@@ -17,6 +17,7 @@
 #include "GameLogic/Skills/SkillEffectMgr.h"
 #include "GameLogic/Skills/SkillManager.h"
 #include "Character/CharacterManager.h"
+#include "Camera/CameraState.h"
 #include "UI/Core/WindowSystem.h"
 #include "Engine/Object/ZzzInterface.h"
 #include "MoveHandlers.h"
@@ -6309,7 +6310,7 @@ namespace Render::Effects::Behaviors
                     {
                         o->Position[2] = 800.f;
                     }
-                    g_pCatapultWindow->SetCameraPos(o->Position[0], o->Position[1], o->Position[2]);
+                    g_Camera.SetFocusOverride(o->Position);
                 }
             }
 
@@ -6317,7 +6318,7 @@ namespace Render::Effects::Behaviors
             {
                 if (o->SubType == 99 && o->Owner == (&Hero->Object))
                 {
-                    g_pCatapultWindow->SetCameraPos(o->Position[0], o->Position[1], o->Position[2]);
+                    g_Camera.SetFocusOverride(o->Position);
                 }
 
                 if (o->LifeTime > o->DamageTime)
@@ -6472,7 +6473,7 @@ namespace Render::Effects::Behaviors
                 {
                     o->Position[2] = 800.f;
                 }
-                g_pCatapultWindow->SetCameraPos(o->Position[0], o->Position[1], o->Position[2]);
+                g_Camera.SetFocusOverride(o->Position);
             }
         }
 
@@ -6481,7 +6482,7 @@ namespace Render::Effects::Behaviors
         {
             if (o->SubType == 99 && o->Owner == (&Hero->Object))
             {
-                g_pCatapultWindow->SetCameraPos(o->Position[0], o->Position[1], o->Position[2]);
+                g_Camera.SetFocusOverride(o->Position);
             }
 
             if (o->LifeTime > o->DamageTime)

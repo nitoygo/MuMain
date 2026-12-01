@@ -164,7 +164,6 @@ void mu::ui::window::CCatapultWindow::OpenningProcess()
 {
     m_iType = 0;
     m_iNpcKey = 0;
-    Vector(0.f, 0.f, 0.f, m_vCameraPos);
 
     // Shoot locked until an area is chosen.
     m_bFireLocked = true;
@@ -246,23 +245,6 @@ void mu::ui::window::CCatapultWindow::DoFireFixStartPosition(int iType, int iPos
     CreateEffect(BITMAP_SHOCK_WAVE, vTargetPos, Hero->Object.Angle, vLight, 6);
 
     PlayBuffer(SOUND_BC_CATAPULT_ATTACK);
-}
-
-void mu::ui::window::CCatapultWindow::SetCameraPos(float x, float y, float z)
-{
-    Vector(x, y, z, m_vCameraPos);
-}
-
-void mu::ui::window::CCatapultWindow::GetCameraPos(vec3_t& vPos)
-{
-    if (m_vCameraPos[0] != 0.f || m_vCameraPos[1] != 0.f || m_vCameraPos[2] != 0.f)
-    {
-        VectorCopy(m_vCameraPos, vPos);
-    }
-    else
-    {
-        VectorCopy(Hero->Object.Position, vPos);
-    }
 }
 
 void mu::ui::window::CCatapultWindow::BindRmlModel(Rml::DataModelConstructor& c, CatapultRmlModel& model)

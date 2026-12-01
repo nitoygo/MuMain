@@ -12,6 +12,28 @@ CameraState::CameraState()
     Reset();
 }
 
+void CameraState::SetFocusOverride(const vec3_t point)
+{
+    VectorCopy(point, FocusOverride);
+}
+
+void CameraState::ClearFocusOverride()
+{
+    Vector(0.f, 0.f, 0.f, FocusOverride);
+}
+
+void CameraState::GetFocus(const vec3_t hero, vec3_t out) const
+{
+    if (FocusOverride[0] != 0.f || FocusOverride[1] != 0.f || FocusOverride[2] != 0.f)
+    {
+        VectorCopy(FocusOverride, out);
+    }
+    else
+    {
+        VectorCopy(hero, out);
+    }
+}
+
 void CameraState::Reset()
 {
     // Transform

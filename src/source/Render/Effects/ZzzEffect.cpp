@@ -25,6 +25,7 @@
 #include "GameLogic/Skills/SkillEffectMgr.h"
 #include "GameLogic/Skills/SkillManager.h"
 #include "Character/CharacterManager.h"
+#include "Camera/CameraState.h"
 #include "UI/Core/WindowSystem.h"
 #include "Engine/Object/ZzzInterface.h"
 #include "Scenes/MainScene.h"
@@ -7737,7 +7738,7 @@ void MoveEffects()
 {
     if (SceneFlag == MAIN_SCENE)
     {
-        g_pCatapultWindow->SetCameraPos();
+        g_Camera.ClearFocusOverride();
     }
 
     for (int i = 0; i < MAX_EFFECTS; i++)

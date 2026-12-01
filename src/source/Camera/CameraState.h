@@ -32,6 +32,16 @@ public:
     // Custom camera distance (for special terrain)
     float CustomDistance;
 
+    // ========== Focus ==========
+    // A point the camera follows in place of the hero, all zero for none: the hero's flying stones of a siege set it
+    // as they fly, and MoveEffects clears it at the start of each main-scene frame.
+    vec3_t FocusOverride = {};
+
+    void SetFocusOverride(const vec3_t point);
+    void ClearFocusOverride();
+    // The focus override, or `hero` where none is set.
+    void GetFocus(const vec3_t hero, vec3_t out) const;
+
     // ========== Projection Cache ==========
     // These are computed by CameraProjection and cached here
     float PerspectiveX;           // Perspective factor X

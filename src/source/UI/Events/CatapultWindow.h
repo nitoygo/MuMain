@@ -49,8 +49,6 @@ public:
     void Init(int iKey, int iType);
     void DoFire(int iKey, int iResult, int iType, int iPositionX, int iPositionY);
     void DoFireFixStartPosition(int iType, int iPositionX, int iPositionY);
-    void SetCameraPos(float x = 0.f, float y = 0.f, float z = 0.f);
-    void GetCameraPos(vec3_t& vPos);
 
 
 private:
@@ -75,7 +73,6 @@ private:
 
     int m_iType;
     int m_iNpcKey;
-    vec3_t m_vCameraPos;
 };
 }
 
