@@ -29,6 +29,7 @@
 #include "UI/Core/WindowSystem.h"
 #include "Engine/Object/ZzzInterface.h"
 #include "Scenes/MainScene.h"
+#include "Render/Effects/EffectClock.h"
 #include "Render/Effects/PreviewSlots.h"
 
 PARTICLE  Particles[MAX_PARTICLES];
@@ -3776,7 +3777,7 @@ void CreateEffect(int Type, vec3_t Position, vec3_t Angle, vec3_t Light, int Sub
                 VectorCopy(Position, o->Position);
                 VectorCopy(Light, o->Light);
                 o->Alpha = 1.0f;
-                o->m_dwTime = timeGetTime();
+                o->m_dwTime = Render::Effects::Clock::Now();
                 o->Position[2] = 0.0f;
                 break;
             case MODEL_TWINTAIL_EFFECT:
@@ -3788,7 +3789,7 @@ void CreateEffect(int Type, vec3_t Position, vec3_t Angle, vec3_t Light, int Sub
                     VectorCopy(Light, o->Light);
                     o->Alpha = 1.0f;
                     o->Position[2] = 0.0f;
-                    o->m_dwTime = timeGetTime();
+                    o->m_dwTime = Render::Effects::Clock::Now();
                     o->m_iAnimation = 0;
                 }
                 else if (o->SubType == 1 || o->SubType == 2)
@@ -4184,7 +4185,7 @@ void CreateEffect(int Type, vec3_t Position, vec3_t Angle, vec3_t Light, int Sub
                 VectorCopy(Light, o->Light);
                 o->Alpha = 1.0f;
                 o->Position[2] = 0.0f;
-                o->m_dwTime = timeGetTime();
+                o->m_dwTime = Render::Effects::Clock::Now();
                 o->Scale = o->Scale;
             }
             break;

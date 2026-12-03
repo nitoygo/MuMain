@@ -21,6 +21,7 @@
 #include "UI/Core/WindowSystem.h"
 #include "Engine/Object/ZzzInterface.h"
 #include "MoveHandlers.h"
+#include "Render/Effects/EffectClock.h"
 #include "PhoenixShotMoves.h"
 
 namespace Render::Effects::Behaviors
@@ -6867,12 +6868,12 @@ namespace Render::Effects::Behaviors
             if (o->Alpha <= 0.0f)
                 o->Live = false;
 
-            if (timeGetTime() - o->m_dwTime > 200)
+            if (Render::Effects::Clock::Now() - o->m_dwTime > 200)
             {
                 o->m_iAnimation++;
                 if (o->m_iAnimation > 4)
                     o->Live = false;
-                o->m_dwTime = timeGetTime();
+                o->m_dwTime = Render::Effects::Clock::Now();
             }
         }
         return true;
@@ -6894,7 +6895,7 @@ namespace Render::Effects::Behaviors
             o->Light[1] *= pow(1.0f / (1.02f), FPS_ANIMATION_FACTOR);
             o->Light[2] *= pow(1.0f / (1.02f), FPS_ANIMATION_FACTOR);
 
-            if (timeGetTime() - o->m_dwTime > 1000)
+            if (Render::Effects::Clock::Now() - o->m_dwTime > 1000)
             {
                 if (o->m_iAnimation == 0)
                 {
@@ -6905,7 +6906,7 @@ namespace Render::Effects::Behaviors
                     o->m_iAnimation = 0;
                 }
 
-                o->m_dwTime = timeGetTime();
+                o->m_dwTime = Render::Effects::Clock::Now();
             }
 
             if (o->m_iAnimation == 0)
