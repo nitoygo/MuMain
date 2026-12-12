@@ -50,6 +50,8 @@ public:
     {
         return m_Size.cx;
     }
+    // Takes the dialog's size from the theme (UI::Login::DialogSize()), so CSceneUICoordinator
+    // centres and UpdateMouseEvent() hit-tests the dialog the theme draws.
     void RefreshLayout();
     int GetHeight() const
     {

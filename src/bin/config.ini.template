@@ -19,6 +19,8 @@ MusicVolume=5
 [CONNECTION SETTINGS]
 ServerIP=localhost
 ServerPort=44406
+; The chat server the friend window's chat rooms connect to: 45980 for OpenMU, 55980 for the original server.
+ChatServerPort=45980
 ; A WebSocket relay every connection goes through instead of TCP, e.g. wss://relay.example.com/{host}/{port}:
 ; {host} and {port} become the server being dialled. Empty: connect over TCP.
 ; Use wss:// for a relay on the internet; ws:// is for a relay on your own machine or network.
@@ -53,6 +55,7 @@ StyleBrightness=0
 StyleWarmth=0
 StyleContrast=0
 EnhancedMovement=0
+WasdMovement=0
 DisableEffects=0
 DisableParticles=0
 DisableSkillEffectModels=0

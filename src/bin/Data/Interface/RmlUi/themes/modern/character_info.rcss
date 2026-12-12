@@ -8,20 +8,33 @@
 
 /* Right-hand pieces are pinned to #panel's edges, so they follow a wider or filled panel. */
 
+/* The text layer (character_info.rml): cancels #panel's scale through base.rcss's .sharp-text and
+   is as large as #panel on screen, so everything inside it is placed and sized in screen px -- each
+   reference length below is multiplied by --root-scale. Glyphs are then rasterised at the size they
+   are shown at; text scaled up with the panel was blurred. */
+.chainfo-text {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: calc(100% * var(--root-scale, 1));
+	height: calc(100% * var(--root-scale, 1));
+	pointer-events: none;
+}
+
 #name, #classname, #servername {
 	position: absolute;
 	left: 0;
-	top: 12px;
+	top: calc(12px * var(--root-scale, 1));
 	width: 100%;
 	text-align: center;
 	font-weight: bold;
-	font-size: 12px;
+	font-size: min(calc(var(--text-px, 13px) * 12 / 11), calc(12px * var(--root-scale, 1)));
 	font-family: "token(font-body)";
 	pointer-events: none;
 	font-effect: shadow(0px 1px #000000);
 }
 #name { color: token(text-warm); }
-#classname, #servername { top: 27px; color: token(text-secondary); font-weight: normal; font-size: 11px; }
+#classname, #servername { top: calc(27px * var(--root-scale, 1)); color: token(text-secondary); font-weight: normal; font-size: min(calc(var(--text-px, 13px) * 11 / 11), calc(11px * var(--root-scale, 1))); }
 
 .summary-fill {
 	position: absolute;
@@ -34,22 +47,34 @@
 	pointer-events: none;
 }
 
-/* 10px, one line each: the longest lines (a level-400 EXP pair, the fruit counts) fit the 165px
-   summary box; the level-up points get a line of their own (beside the level they overlapped). */
+/* 10px, one line each, inside the summary box; the level-up points get a line of their own (beside
+   the level they overlapped). Text grows faster than the panel at larger window sizes, so each line
+   is a .text-fit box as wide as the summary box: a line that does not fit (a level-400 EXP pair at
+   1080p) shrinks instead of running past the edge. .text-fit inherits its maximum size from
+   .summary-lines. */
+.summary-lines {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 0;
+	font-size: min(calc(var(--text-px, 13px) * 10 / 11), calc(10px * var(--root-scale, 1)));
+	font-family: "token(font-body)";
+	pointer-events: none;
+}
 .level-text, .levelup-point-text, .exp-text, .point-probability-text, .point-text {
 	display: block;
 	position: absolute;
-	left: 18px;
-	font-size: 10px;
-	font-family: "token(font-body)";
+	left: calc(18px * var(--root-scale, 1));
+	right: calc(18px * var(--root-scale, 1));
 	white-space: nowrap;
 	pointer-events: none;
 }
-.level-text { top: 51px; color: token(accent-gold-hover); font-weight: bold; }
-.levelup-point-text { top: 63px; color: token(accent-gold-hover); font-weight: bold; }
-.exp-text { top: 76px; color: token(text-primary); }
-.point-probability-text { top: 89px; color: token(accent-steel-hover); }
-.point-text { top: 102px; color: token(accent-steel-hover); }
+.level-text { top: calc(51px * var(--root-scale, 1)); color: token(accent-gold-hover); font-weight: bold; }
+.levelup-point-text { top: calc(63px * var(--root-scale, 1)); color: token(accent-gold-hover); font-weight: bold; }
+.exp-text { top: calc(76px * var(--root-scale, 1)); color: token(text-primary); }
+.point-probability-text { top: calc(89px * var(--root-scale, 1)); color: token(accent-steel-hover); }
+.point-text { top: calc(102px * var(--root-scale, 1)); color: token(accent-steel-hover); }
 
 .attr-textbox {
 	position: absolute;
@@ -68,29 +93,33 @@
 .attr-textbox-ene { top: 295px; }
 .attr-textbox-cmd { top: 350px; }
 
+/* The attribute's name at the box's left, its value right-aligned just before the "+" button, so
+   names and values each form a column instead of floating in the middle of their halves. */
 .attr-label, .attr-value {
 	display: block;
 	position: absolute;
-	text-align: center;
 	font-weight: bold;
-	font-size: 12px;
+	font-size: min(calc(var(--text-px, 13px) * 12 / 11), calc(12px * var(--root-scale, 1)));
 	font-family: "token(font-body)";
+	white-space: nowrap;
 	pointer-events: none;
 }
-.attr-label { left: 12px; width: 74px; color: token(text-secondary); }
-.attr-value { left: 86px; right: 18px; color: rgb(230, 230, 0); }
-.attr-label-str, .attr-value-str { top: 126px; }
-.attr-label-agi, .attr-value-agi { top: 194px; }
-.attr-label-vit, .attr-value-vit { top: 259px; }
-.attr-label-ene, .attr-value-ene { top: 301px; }
-.attr-label-cmd, .attr-value-cmd { top: 356px; }
+.attr-label { left: calc(20px * var(--root-scale, 1)); width: calc(70px * var(--root-scale, 1)); text-align: left; color: token(text-secondary); }
+.attr-value { left: calc(90px * var(--root-scale, 1)); right: calc(38px * var(--root-scale, 1)); text-align: right; color: rgb(230, 230, 0); }
+.attr-label-str, .attr-value-str { top: calc(126px * var(--root-scale, 1)); }
+.attr-label-agi, .attr-value-agi { top: calc(194px * var(--root-scale, 1)); }
+.attr-label-vit, .attr-value-vit { top: calc(259px * var(--root-scale, 1)); }
+.attr-label-ene, .attr-value-ene { top: calc(301px * var(--root-scale, 1)); }
+.attr-label-cmd, .attr-value-cmd { top: calc(356px * var(--root-scale, 1)); }
 
-.attr-lines { position: absolute; width: 160px; pointer-events: none; }
-.attr-lines span { display: block; line-height: 13px; font-size: 12px; font-family: "token(font-body)"; white-space: nowrap; }
-.attr-lines-str { left: 20px; top: 145px; }
-.attr-lines-agi { left: 20px; top: 212px; }
-.attr-lines-vit { left: 20px; top: 277px; }
-.attr-lines-ene { left: 18px; top: 319px; }
+/* The lines under an attribute end at the panel's inner edge; each is a .text-fit box, so a long line
+   (the defense rate with its bonus) shrinks to fit instead of running out of the window. */
+.attr-lines { position: absolute; right: calc(14px * var(--root-scale, 1)); font-size: min(calc(var(--text-px, 13px) * 12 / 11), calc(12px * var(--root-scale, 1))); font-family: "token(font-body)"; pointer-events: none; }
+.attr-lines span { display: block; line-height: calc(13px * var(--root-scale, 1)); white-space: nowrap; }
+.attr-lines-str { left: calc(20px * var(--root-scale, 1)); top: calc(145px * var(--root-scale, 1)); }
+.attr-lines-agi { left: calc(20px * var(--root-scale, 1)); top: calc(212px * var(--root-scale, 1)); }
+.attr-lines-vit { left: calc(20px * var(--root-scale, 1)); top: calc(277px * var(--root-scale, 1)); }
+.attr-lines-ene { left: calc(20px * var(--root-scale, 1)); top: calc(319px * var(--root-scale, 1)); }
 
 /* Flat "+" button -- a generic affordance, kept simple rather than a full forged-metal square
    (too small at 16x15 to carry that much chrome); recolored to this window's own metal/border
@@ -123,14 +152,16 @@
 /* The Rage Fighter's second Vitality line (melee damage) moves the Energy row down a line too; it has no
    Command row, so Energy keeps its room below. */
 #panel.vitality-two-lines .attr-textbox-ene { top: 308px; }
-#panel.vitality-two-lines .attr-label-ene, #panel.vitality-two-lines .attr-value-ene { top: 314px; }
-#panel.vitality-two-lines .attr-lines-ene { top: 332px; }
+#panel.vitality-two-lines .attr-label-ene, #panel.vitality-two-lines .attr-value-ene { top: calc(314px * var(--root-scale, 1)); }
+#panel.vitality-two-lines .attr-lines-ene { top: calc(332px * var(--root-scale, 1)); }
 #panel.vitality-two-lines .stat-btn-ene { top: 310px; }
 
 /* Action row: base.rcss's .modern-icon-btn-px at its own default geometry (top:392/37x26) --
    same shared class CMyInventory's Exit/Repair/My Shop/Expand use, just this window's own left
-   offsets and glyphs. */
+   offsets and icons. */
 .chainfo-btn-exit        { left: 13px;  color: #d59b79; border-color: #5c382b; }
+/* The warm-red exit tints its icon the way it tints its border. */
+.chainfo-btn-exit .modern-icon-btn-icon-px { image-color: #d59b79; }
 .chainfo-btn-quest       { left: 54px; }
 .chainfo-btn-pet         { left: 95px; }
 .chainfo-btn-masterlevel { left: 136px; }

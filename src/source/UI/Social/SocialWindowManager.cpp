@@ -31,8 +31,7 @@
 #include "Render/Text/CUIRenderText.h"
 #include "Render/Text/TextWrap.h"
 #include "Core/Input/ImeInput.h"
-
-
+#include "Data/GameConfig/GameConfig.h"
 
 extern int	 g_iChatInputType;
 extern DWORD g_dwActiveUIID;
@@ -998,7 +997,8 @@ void CUIChatWindow::ConnectToChatServer(const wchar_t* pszIP, DWORD dwRoomNumber
 {
     m_dwRoomNumber = dwRoomNumber;
 
-    _connection = new Connection(MU_C16(pszIP), 55980, true, &HandlePacketS);
+    const auto chatServerPort = static_cast<unsigned short>(GameConfig::GetInstance().GetChatServerPort());
+    _connection = new Connection(MU_C16(pszIP), chatServerPort, true, &HandlePacketS);
 
     // Only a connect that couldn't start fails here; the authentication below waits until the connection opens.
     if (_connection->State() == Network::ConnectionState::Closed)

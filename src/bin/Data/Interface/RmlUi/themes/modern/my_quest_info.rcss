@@ -143,7 +143,7 @@
 .quest-btn-open { left: 50px; decorator: image(myquest-btn-open); }
 .quest-btn-giveup { left: 87px; decorator: image(myquest-btn-giveup); }
 
-/* Exit: base.rcss's shared .modern-icon-btn-px/.modern-icon-btn-glyph-px family (same primitive
+/* Exit: base.rcss's shared .modern-icon-btn-px/.modern-icon-btn-icon-px family (same primitive
    as every other window's corner buttons) -- only this window's own left offset needed on top of
    its defaults (top:392px, 37x26, hover/locked states all included). */
 .quest-btn-exit { left: 13px; }

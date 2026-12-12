@@ -66,6 +66,11 @@ public:
     // Connection
     std::wstring GetServerIP() const { return m_serverIP; }
     int GetServerPort() const { return m_serverPort; }
+    // The port of the chat server the friend window's chat rooms connect to.
+    int GetChatServerPort() const
+    {
+        return m_chatServerPort;
+    }
     // The WebSocket relay every connection goes through, or empty for plain TCP.
     std::wstring GetRelay() const
     {
@@ -218,6 +223,14 @@ public:
     {
         m_enhancedMovement = enabled;
     }
+    bool GetWasdMovement() const
+    {
+        return m_wasdMovement;
+    }
+    void SetWasdMovement(bool enabled)
+    {
+        m_wasdMovement = enabled;
+    }
 
     // DXP-23's per-system effect-cost toggles, promoted from console-only ($effects ...)
     // diagnostics to persisted, in-game-options-exposed settings -- see MainScene.h's
@@ -302,6 +315,7 @@ private:
 
     std::wstring m_serverIP;
     int m_serverPort;
+    int m_chatServerPort;
     std::wstring m_relay;
 
     std::wstring m_uiLocale;
@@ -330,6 +344,7 @@ private:
     bool m_ambientOcclusion;
     Render::PostProcessing::PlayerStyle m_style;
     bool m_enhancedMovement;
+    bool m_wasdMovement;
     std::wstring m_renderBackend;
     bool m_disableEffects;
     bool m_disableParticles;

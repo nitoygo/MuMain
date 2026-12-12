@@ -82,14 +82,18 @@
 	position: absolute;
 	left: 13px;
 	top: 392px;
-	width: 36px;
-	height: 28px;
+	width: 18px;
+	height: 18px;
+	/* The 36x28 button, its icon in the middle 18x18. */
+	padding: 5px 9px;
 	background-color: token(surface-raised);
 	border: 1px token(border-frame);
 	border-radius: token(radius-sm)px;
 	pointer-events: auto;
+	decorator: image(icons/icon_close.tga contain) content-box;
+	image-color: token(text-secondary);
 }
-#btn_exit:hover { border-color: token(accent-steel-hover); }
+#btn_exit:hover { border-color: token(accent-steel-hover); image-color: token(text-primary); }
 
 /* The rank strip and the description box, piece by piece. */
 .fill-strip { left: 16px; top: 252px; width: 52px; height: 20px; }

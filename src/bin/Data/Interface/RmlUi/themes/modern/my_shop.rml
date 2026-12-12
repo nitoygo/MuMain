@@ -58,17 +58,17 @@
 		       data-value="shop_title"/>
 
 		<div id="btn_exit" class="modern-icon-btn-px shop-btn-exit" data-event-click="my_shop_exit_click" data-attr-data-hint="exit_tooltip">
-			<span class="modern-icon-btn-glyph-px">&#215;</span>
+			<span class="modern-icon-btn-icon-px icon-close"></span>
 		</div>
 
 		<div id="btn_open" class="modern-icon-btn-px shop-btn-open" data-class-locked="open_locked"
 		     data-event-click="my_shop_open_click" data-attr-data-hint="open_tooltip">
-			<span class="modern-icon-btn-glyph-px">&#10003;</span>
+			<span class="modern-icon-btn-icon-px icon-accept"></span>
 		</div>
 
 		<div id="btn_close" class="modern-icon-btn-px shop-btn-close" data-class-locked="close_locked"
 		     data-event-click="my_shop_close_click" data-attr-data-hint="close_tooltip">
-			<span class="modern-icon-btn-glyph-px">&#9632;</span>
+			<span class="modern-icon-btn-icon-px icon-lock"></span>
 		</div>
 
 		<!-- Former RenderTextInfo(): native's rows, each a block that wraps, in its three

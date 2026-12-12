@@ -187,4 +187,25 @@ void AttackSkillRotation::Complete(GameLogic::Automation::SkillResult result)
         m_notReadyAttempts = 0;
     }
 }
+
+void ComboSequence::Reset()
+{
+    m_step = 0;
+    m_notReadyAttempts = 0;
+}
+
+void ComboSequence::Complete(GameLogic::Automation::SkillResult result)
+{
+    using GameLogic::Automation::SkillResult;
+    const bool retryExhausted = result == SkillResult::NotReady && ++m_notReadyAttempts >= MaxNotReadyAttempts;
+    if (result == SkillResult::Cast || result == SkillResult::Refused || retryExhausted)
+    {
+        m_step = (m_step + 1) % AttackSkillRotation::SlotCount;
+        m_notReadyAttempts = 0;
+    }
+    else if (result != SkillResult::NotReady)
+    {
+        m_notReadyAttempts = 0;
+    }
+}
 } // namespace GameLogic::Automation

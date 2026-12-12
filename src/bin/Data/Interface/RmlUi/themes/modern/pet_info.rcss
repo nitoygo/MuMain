@@ -187,7 +187,7 @@
 .skill-label-2 { top: 321px; }
 .skill-label-3 { top: 361px; }
 
-/* Exit: base.rcss's shared .modern-icon-btn-px/.modern-icon-btn-glyph-px family, this window's own
+/* Exit: base.rcss's shared .modern-icon-btn-px/.modern-icon-btn-icon-px family, this window's own
    left offset only. */
 .pet-btn-exit { left: 13px; }
 

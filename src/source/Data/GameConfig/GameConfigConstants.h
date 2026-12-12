@@ -37,6 +37,7 @@ namespace CfgKeys
     inline constexpr wchar_t CfgKeyServerIP[]   = L"ServerIP";
     inline constexpr wchar_t CfgKeyServerPort[] = L"ServerPort";
     inline constexpr wchar_t CfgKeyRelay[] = L"Relay";
+    inline constexpr wchar_t CfgKeyChatServerPort[] = L"ChatServerPort";
 
     // UI
     inline constexpr wchar_t CfgKeyUILocale[] = L"Locale";
@@ -94,6 +95,8 @@ namespace CfgKeys
     // The character realism features (smooth turning, look-at, flight feel, mount lean, foot
     // placement and the like); off moves and draws characters as before them. Both looks.
     inline constexpr wchar_t CfgKeyEnhancedMovement[] = L"EnhancedMovement";
+    // W/A/S/D walk the hero relative to the camera; their single-letter hotkeys stay quiet.
+    inline constexpr wchar_t CfgKeyWasdMovement[] = L"WasdMovement";
 
     inline constexpr wchar_t CfgKeyRenderBackend[] = L"Backend";
     // DXP-23's per-system effect-cost toggles (MainScene.h's SetDisableEffects/SetDisableParticles/
@@ -134,6 +137,9 @@ namespace CfgDefaults
     inline constexpr wchar_t CfgDefaultServerIP[] = L"localhost";
     inline constexpr int CfgDefaultServerPort = 44406;
     inline constexpr wchar_t CfgDefaultRelay[] = L"";
+    // OpenMU's chat server port; the original server's is 55980 (#853). The chat room packet (0xCA) carries only
+    // the chat server's address, so the port comes from config.ini.
+    inline constexpr int CfgDefaultChatServerPort = 45980;
 
     inline constexpr int CfgDefaultZoom = 1735;  // OrbitalCamera DEFAULT_RADIUS — matches Default-cam camera-to-Hero distance
 
@@ -193,6 +199,12 @@ namespace CfgDefaults
     inline constexpr bool CfgDefaultAmbientOcclusion = true;
     inline constexpr int CfgDefaultStyleStep = 0;
     inline constexpr bool CfgDefaultEnhancedMovement = false;
+    // Off unless the build sets MU_DEFAULT_WASD_MOVEMENT (see src/CMakeLists.txt).
+#ifdef MU_DEFAULT_WASD_MOVEMENT
+    inline constexpr bool CfgDefaultWasdMovement = true;
+#else
+    inline constexpr bool CfgDefaultWasdMovement = false;
+#endif
 
     inline constexpr bool CfgDefaultDisableEffects = false;
     inline constexpr bool CfgDefaultDisableParticles = false;

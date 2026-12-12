@@ -30,6 +30,8 @@
 /* Buttons: base.rcss's shared .modern-icon-btn-px family at its default 37x26/top:392 geometry --
    only left offsets differ (13/53/93, this window's own native spacing). */
 .shop-btn-exit  { left: 13px; color: #d59b79; border-color: #5c382b; }
+/* The warm-red exit tints its icon the way it tints its border. */
+.shop-btn-exit .modern-icon-btn-icon-px { image-color: #d59b79; }
 .shop-btn-open  { left: 53px; }
 .shop-btn-close { left: 93px; }
 

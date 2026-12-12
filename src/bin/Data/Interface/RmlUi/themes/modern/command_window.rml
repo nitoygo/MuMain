@@ -38,7 +38,7 @@
 		</div>
 
 		<div id="btn_exit" class="modern-icon-btn-px cmd-btn-exit" data-event-click="command_exit" data-attr-data-hint="exit_tooltip">
-			<span class="modern-icon-btn-glyph-px">&#215;</span>
+			<span class="modern-icon-btn-icon-px icon-close"></span>
 		</div>
 
 		<div id="target" data-if="target_visible" data-class-out-of-range="!target_in_range"

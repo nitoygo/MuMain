@@ -9,6 +9,7 @@
 #include "UI/Windows/CreditWin.h"
 #include "UI/Windows/SysMenuWin.h"
 #include "UI/Windows/MsgWin.h"
+#include "UI/Windows/LoginDialogSize.h"
 #include "Core/Globals/_enum.h"
 #include "Render/Models/ZzzBMD.h"
 #include "Engine/Object/ZzzInfomation.h"
@@ -41,7 +42,6 @@
 #include <RmlUi/Core/Context.h>
 #include <RmlUi/Core/Elements/ElementFormControlInput.h>
 #include <RmlUi/Core/Event.h>
-#include <cmath>
 
 extern unsigned int WindowWidth, WindowHeight;
 
@@ -55,11 +55,6 @@ float LoginUIScaleRatio()
 {
     return UI::RmlBridge::SceneWindowRatio(static_cast<int>(WindowWidth), static_cast<int>(WindowHeight));
 }
-
-    int ScaledOffset(int value, float ratio)
-    {
-        return static_cast<int>(std::lround(value * ratio));
-    }
 }
 
 extern int g_iChatInputType;
@@ -89,9 +84,8 @@ void CLoginWin::Create()
         m_Password[0] = L'\0';
     }
 
-    // Tracks login.rcss's #panel width/height (329 x 245 original pixels) by the same ratio rather than a fixed
-    // 329x245, so UpdateMouseEvent()'s hit-test rect (m_Size) doesn't go stale against RmlUi's
-    // auto-fitting visuals.
+    // The document isn't built yet on the first entry, so this is the original's box until
+    // CSceneUICoordinator::RepositionLoginWindows() measures the theme's panel.
     RefreshLayout();
     m_ptPos.x = m_ptPos.y = 0;
 
@@ -157,22 +151,16 @@ void CLoginWin::BindRmlModel(Rml::DataModelConstructor& c, LoginRmlModel& model)
 
 void CLoginWin::OnRmlReloaded()
 {
-    // The panel's size follows the theme's units (LoginUIScaleRatio()); keep it where
+    // The new theme may size its panel differently; keep it where
     // CSceneUICoordinator::CreateLoginScene() places it: centred, 2/3 down the free height.
     const SIZE previousSize = m_Size;
-    const float uiScale = LoginUIScaleRatio();
-    m_Size.cx = ScaledOffset(329, uiScale);
-    m_Size.cy = ScaledOffset(245, uiScale);
+    RefreshLayout();
     SetPosition(m_ptPos.x + (previousSize.cx - m_Size.cx) / 2, m_ptPos.y + (previousSize.cy - m_Size.cy) * 2 / 3);
 }
 
 void CLoginWin::RefreshLayout()
 {
-    constexpr int panelWidth = 329;
-    constexpr int panelHeight = 245;
-    const float uiScale = LoginUIScaleRatio();
-    m_Size.cx = ScaledOffset(panelWidth, uiScale);
-    m_Size.cy = ScaledOffset(panelHeight, uiScale);
+    m_Size = UI::Login::DialogSize(m_RmlView.Document(), LoginUIScaleRatio());
 }
 
 void CLoginWin::SetPosition(int x, int y)

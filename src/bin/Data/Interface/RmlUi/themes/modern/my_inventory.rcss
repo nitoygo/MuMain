@@ -37,22 +37,29 @@
    here: each button's own left offset, the exit button's warm-red accent, myshop's close-mode
    accent. */
 .inv-btn-exit   { left: 15px;  color: #d59b79; border-color: #5c382b; }
+/* The warm-red exit tints its icon the way it tints its border. */
+.inv-btn-exit .modern-icon-btn-icon-px { image-color: #d59b79; }
 .inv-btn-repair { left: 56px;  }
 .inv-btn-myshop { left: 97px;  }
 .inv-btn-myshop.close-mode { color: token(accent-gold-hover); border-color: token(border-hover); }
+.inv-btn-myshop.close-mode .modern-icon-btn-icon-px { image-color: token(accent-gold-hover); }
 .inv-btn-expand { left: 138px; }
 
 /* Set/Socket option header labels -- gray/yellow match legacy since they're semantic
-   (active vs. inactive), not part of modern's chrome palette. */
+   (active vs. inactive), not part of modern's chrome palette. They cancel the panel's scale around
+   their top-left and are sized in screen px (reference * --root-scale), so the text is sharp; the
+   box covers the same area as before. */
 .option-label {
 	position: absolute;
 	top: 32px;
-	width: 95px;
-	height: 12px;
+	width: calc(95px * var(--root-scale, 1));
+	height: calc(12px * var(--root-scale, 1));
+	transform-origin: left top;
+	transform: scale(calc(1 / var(--root-scale, 1)));
 	text-align: center;
 	font-family: "token(font-body)";
 	font-weight: normal;
-	font-size: 10px;
+	font-size: min(calc(var(--text-px, 13px) * 10 / 11), calc(10px * var(--root-scale, 1)));
 	color: #666666;
 	pointer-events: auto;
 	cursor: default;
@@ -78,13 +85,28 @@
 #slot_amulet { left: 54px; top: 87px; width: 28px; height: 28px; }
 #slot_ring_right { left: 54px; top: 150px; width: 28px; height: 28px; }
 /* The slots: recessed boxes. */
-.equip-slot { box-sizing: border-box; border: 1px token(border-inner); background-color: rgba(0, 0, 0, 90); }
+.equip-slot { box-sizing: border-box; border: 1px token(border-inner); background-color: rgba(0, 0, 0, 90);
+	image-color: rgba(205, 184, 129, 46); }
+/* Each slot shows a faint outline of what it takes (icons/icon_slot_*);
+   an item worn in it is drawn over it. */
+#slot_helper { decorator: image(icons/icon_slot_helper.tga contain); }
+#slot_helm { decorator: image(icons/icon_slot_helm.tga contain); }
+#slot_wing { decorator: image(icons/icon_slot_wings.tga contain); }
+#slot_weapon_left { decorator: image(icons/icon_slot_shield.tga contain); }
+#slot_armor { decorator: image(icons/icon_slot_armor.tga contain); }
+#slot_weapon_right { decorator: image(icons/icon_slot_sword.tga contain); }
+#slot_gloves { decorator: image(icons/icon_slot_gloves.tga contain); }
+#slot_pants { decorator: image(icons/icon_slot_pants.tga contain); }
+#slot_boots { decorator: image(icons/icon_slot_boots.tga contain); }
+#slot_ring_left { decorator: image(icons/icon_slot_ring.tga contain); }
+#slot_amulet { decorator: image(icons/icon_slot_amulet.tga contain); }
+#slot_ring_right { decorator: image(icons/icon_slot_ring.tga contain); }
 
 /* A slot's state (CMyInventory::SyncSlotStates()): no-art where the class wears nothing there (a
    Dark Lord's helm, a Rage Fighter's gloves); its item's wear or unfitness as a tint inset 1 from the
    left and 4 from the right and bottom, as RenderEquippedItem() drew it; refused while the item on
    the cursor cannot go in. */
-.equip-slot.no-art { background-color: transparent; border-color: transparent; }
+.equip-slot.no-art { background-color: transparent; border-color: transparent; decorator: none; }
 /* Where the equipped item draws and the pointer hits it (CMyInventory), tinted by the slot's state. */
 .equip-slot-item { position: absolute; left: 1px; top: 0; right: 3px; bottom: 4px; }
 .equip-slot.broken .equip-slot-item, .equip-slot.unequipable .equip-slot-item { background-color: rgba(255, 0, 0, 64); }

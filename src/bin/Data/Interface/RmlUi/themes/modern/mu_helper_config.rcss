@@ -5,18 +5,66 @@
    Controls a class doesn't have are hidden in the RML from UI::MuHelper::ResolveClassFeatures(),
    never here. */
 
+/* --- Sharp text: everything with text sits in one layer that cancels #panel's scale ----------- */
+/* #panel is laid out in reference px and scaled whole (base.rcss's .slot-placed), which enlarged
+   every glyph and blurred it. The title, the tabs, the pages and the footer sit in .mhc-sharp
+   (mu_helper_config.rml), which cancels that scale (.sharp-text) and is as large as #panel on
+   screen; every length inside it is the reference length times --root-scale, so the layout is the
+   same and the text is rasterised at the size it is shown at. Borders stay 1px.
+   The rules below are mu_helper_common.rcss's, scoped to the layer and scaled; they come first so
+   this window's own rules, further down, still win over them. */
+.mhc-sharp { position: absolute; left: 0; top: 0; width: calc(100% * var(--root-scale, 1));
+             height: calc(100% * var(--root-scale, 1)); }
+/* In the layer the panel's scale is cancelled, so the scroll pane's scrollbar is a plain 8dp. */
+.mhc-sharp .scroll-pane scrollbarvertical { width: 8dp; }
+.mhc-sharp #btn_exit { left: calc(20px * var(--root-scale, 1)); top: calc(388px * var(--root-scale, 1)); }
+.mhc-sharp .mh-text { display: block; position: absolute; white-space: nowrap; font-family: "token(font-body)"; font-size: min(calc(var(--text-px, 13px) * 11 / 11), calc(11px * var(--root-scale, 1))); color: token(text-primary); pointer-events: none; }
+.mhc-sharp .mh-title { left: 0; top: calc(12px * var(--root-scale, 1)); width: calc(190px * var(--root-scale, 1)); font-size: min(calc(var(--text-px, 13px) * 12 / 11), calc(12px * var(--root-scale, 1))); color: token(text-warm); font-effect: shadow(0px 1px #000000); }
+.mhc-sharp .mh-pane { position: absolute; width: calc(165px * var(--root-scale, 1)); pointer-events: none; }
+.mhc-sharp .mh-pane .p-tab { left: 0; top: 0; width: calc(65px * var(--root-scale, 1)); height: calc(19px * var(--root-scale, 1)); background-color: token(surface-raised); border-width: 1px; border-color: token(border-frame); border-bottom-width: 0; border-radius: token(radius-sm)px token(radius-sm)px 0 0; }
+.mhc-sharp .mh-pane .p-body { left: 0; top: calc(18px * var(--root-scale, 1)); width: calc(165px * var(--root-scale, 1)); height: calc(45px * var(--root-scale, 1)); background-color: token(surface-panel); border-width: 1px; border-color: token(border-frame); border-radius: 0 token(radius-sm)px token(radius-sm)px token(radius-sm)px; }
+.mhc-sharp .mh-pane-h70 .p-body { height: calc(70px * var(--root-scale, 1)); }
+.mhc-sharp .mh-pane .mh-text { left: calc(9px * var(--root-scale, 1)); top: calc(4px * var(--root-scale, 1)); color: token(text-secondary); font-weight: bold; }
+.mhc-sharp .mh-gauge { position: absolute; width: calc(124px * var(--root-scale, 1)); height: calc(16px * var(--root-scale, 1)); }
+.mhc-sharp .mh-gauge-hit { left: calc(-7px * var(--root-scale, 1)); right: calc(-1px * var(--root-scale, 1)); }
+.mhc-sharp .mh-gauge-fill { height: calc(16px * var(--root-scale, 1)); }
+.mhc-sharp .mh-check .checkbox-box { left: calc(1px * var(--root-scale, 1)); top: calc(1px * var(--root-scale, 1)); width: calc(13px * var(--root-scale, 1)); height: calc(13px * var(--root-scale, 1)); cursor: pointer; pointer-events: auto; }
+.mhc-sharp .mh-check.mh-radio .checkbox-box { border-radius: 7px; }
+.mhc-sharp .mh-check .checkbox-label { left: calc(18px * var(--root-scale, 1)); top: calc(1px * var(--root-scale, 1)); color: token(text-secondary); }
+.mhc-sharp .mh-btn-igs { width: calc(52px * var(--root-scale, 1)); height: calc(26px * var(--root-scale, 1)); }
+.mhc-sharp .mh-btn-setting { width: calc(38px * var(--root-scale, 1)); height: calc(24px * var(--root-scale, 1)); }
+.mhc-sharp .mh-btn-label { margin-top: calc(-1px * var(--root-scale, 1)); }
+.mhc-sharp .mh-btn-label-igs { width: calc(52px * var(--root-scale, 1)); height: calc(26px * var(--root-scale, 1)); line-height: calc(26px * var(--root-scale, 1)); }
+.mhc-sharp .mh-btn-label-setting { width: calc(38px * var(--root-scale, 1)); height: calc(24px * var(--root-scale, 1)); line-height: calc(24px * var(--root-scale, 1)); }
+.mhc-sharp .mh-number-plate { position: absolute; width: calc(20px * var(--root-scale, 1)); height: calc(15px * var(--root-scale, 1)); background-color: token(surface-recessed); border-width: 1px; border-color: token(border-inner); border-radius: token(radius-sm)px; box-sizing: border-box; pointer-events: none; }
+.mhc-sharp .mh-field { position: absolute; width: calc(17px * var(--root-scale, 1)); height: calc(12px * var(--root-scale, 1)); font-family: "token(font-body)"; font-size: min(calc(var(--text-px, 13px) * 11 / 11), calc(11px * var(--root-scale, 1))); color: token(text-primary); background-color: transparent; border-width: 0; border-radius: 0; padding: 0; }
+.mhc-sharp .mh-string-plate { position: absolute; width: calc(94px * var(--root-scale, 1)); height: calc(15px * var(--root-scale, 1)); background-color: token(surface-recessed); border-width: 1px; border-color: token(border-inner); border-radius: token(radius-sm)px; box-sizing: border-box; pointer-events: none; }
+.mhc-sharp #item_name { width: calc(88px * var(--root-scale, 1)); }
+.mhc-sharp .mh-box .b-fill { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: token(surface-panel); border-width: 1px; border-color: token(border-frame); border-radius: token(radius-sm)px; pointer-events: none; }
+.mhc-sharp .mh-tab { position: absolute; top: calc(48px * var(--root-scale, 1)); width: calc(55px * var(--root-scale, 1)); height: calc(22px * var(--root-scale, 1)); cursor: pointer; pointer-events: auto; background-color: token(surface-raised); border-width: 1px; border-color: token(border-frame); border-radius: token(radius-sm)px token(radius-sm)px 0 0; box-sizing: border-box; }
+.mhc-sharp .mh-tab-label { top: calc(48px * var(--root-scale, 1)); width: calc(56px * var(--root-scale, 1)); height: calc(22px * var(--root-scale, 1)); line-height: calc(22px * var(--root-scale, 1)); color: token(text-muted); }
+.mhc-sharp #tab_0, .mhc-sharp #tab_0_label { left: calc(10px * var(--root-scale, 1)); }
+.mhc-sharp #tab_1, .mhc-sharp #tab_1_label { left: calc(66px * var(--root-scale, 1)); }
+.mhc-sharp #tab_2, .mhc-sharp #tab_2_label { left: calc(122px * var(--root-scale, 1)); }
+.mhc-sharp .mh-btn-plus, .mhc-sharp .mh-btn-minus { width: calc(16px * var(--root-scale, 1)); height: calc(15px * var(--root-scale, 1)); line-height: calc(13px * var(--root-scale, 1)); }
+.mhc-sharp .mh-glyph { font-family: "token(font-body)"; font-size: min(calc(var(--text-px, 13px) * 12 / 11), calc(12px * var(--root-scale, 1))); font-weight: bold; pointer-events: none; }
+.mhc-sharp .mh-range-digit { width: calc(15px * var(--root-scale, 1)); height: calc(19px * var(--root-scale, 1)); line-height: calc(19px * var(--root-scale, 1)); text-align: center; font-size: min(calc(var(--text-px, 13px) * 16 / 11), calc(16px * var(--root-scale, 1))); font-weight: bold; color: token(text-warm); }
+.mhc-sharp .mh-slot { position: absolute; width: calc(32px * var(--root-scale, 1)); height: calc(38px * var(--root-scale, 1)); border-width: 1px; box-sizing: border-box; cursor: pointer; pointer-events: auto; }
+.mhc-sharp .mh-slot-icon { position: absolute; left: calc(5px * var(--root-scale, 1)); top: calc(5px * var(--root-scale, 1)); width: calc(20px * var(--root-scale, 1)); height: calc(28px * var(--root-scale, 1)); pointer-events: none; }
+.mhc-sharp .mh-extra-row { display: block; box-sizing: border-box; width: 100%; height: calc(13px * var(--root-scale, 1)); padding: calc(1px * var(--root-scale, 1)) 0 0 calc(8px * var(--root-scale, 1)); font-family: "token(font-body)"; font-size: min(calc(var(--text-px, 13px) * 11 / 11), calc(11px * var(--root-scale, 1))); white-space: nowrap; color: token(text-secondary); cursor: pointer; pointer-events: auto; }
+
 /* Fifty units wider than native's 190, so labels wrap less; the dock makes room from #panel's size. */
 #panel { width: 240px; }
-#title { width: 240px; }
-#mhc_main { position: absolute; left: 10px; top: 48px; width: 218px; height: 366px; display: flex; flex-direction: column; }
+#title { width: calc(240px * var(--root-scale, 1)); }
+#mhc_main { position: absolute; left: calc(10px * var(--root-scale, 1)); top: calc(48px * var(--root-scale, 1)); width: calc(218px * var(--root-scale, 1)); height: calc(366px * var(--root-scale, 1)); display: flex; flex-direction: column; }
 
 /* --- Tabs: three cells sharing the row; a label wraps rather than leaving its tab -------------- */
-#mhc_tabs { display: flex; flex-direction: row; flex-shrink: 0; margin-bottom: 3px; }
+#mhc_tabs { display: flex; flex-direction: row; flex-shrink: 0; margin-bottom: calc(3px * var(--root-scale, 1)); }
 #mhc_tabs .mhc-tab-cell {
 	position: relative;
 	flex: 1 1 0;
 	min-width: 0;
-	min-height: 22px;
+	min-height: calc(22px * var(--root-scale, 1));
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
@@ -28,42 +76,50 @@
 	top: 0;
 	width: auto;
 	height: auto;
-	padding: 2px 2px;
+	padding: calc(2px * var(--root-scale, 1)) calc(2px * var(--root-scale, 1));
 	line-height: 1.1;
 	white-space: normal;
 	word-break: break-word;
 }
 
 /* --- The pages: native's group boxes, in order, in one scroll pane ----------------------------- */
-#mhc_body { position: relative; flex: 1 1 0; min-height: 0; margin: 0 1px 0 2px; }
+/* The scrollbar is drawn over the pane's right edge, so the boxes keep clear of it. */
+#mhc_body { position: relative; flex: 1 1 0; min-height: 0; margin: 0 calc(1px * var(--root-scale, 1)) 0 calc(2px * var(--root-scale, 1)); padding-right: calc(6px * var(--root-scale, 1)); }
 /* Outranks every display rule below, so a control a class doesn't have stays hidden. */
 #panel #mhc_main .hidden, #panel .hidden { display: none; }
 .mhc-page { display: block; position: relative; }
 /* Native's boxes share their edges: each sits three units into the one above, five into its left. */
-.mhc-page > * + * { margin-top: -3px; }
+.mhc-page > * + * { margin-top: calc(-3px * var(--root-scale, 1)); }
 .mhc-pair { display: flex; flex-direction: row; position: relative; }
-.mhc-pair > .mhc-range { flex: 0 0 68px; }
-.mhc-pair > * + * { flex: 1 1 0; min-width: 0; margin-left: -5px; }
+.mhc-pair > .mhc-range { flex-grow: 0; flex-shrink: 0; flex-basis: calc(68px * var(--root-scale, 1)); }
+.mhc-pair > * + * { flex: 1 1 0; min-width: 0; margin-left: calc(-5px * var(--root-scale, 1)); }
 
 #mhc_body .mh-box { position: relative; left: auto; top: auto; display: block; pointer-events: none; }
-.mhc-content { position: relative; padding: 5px 6px 7px 6px; }
-.mhc-content > * + * { margin-top: 2px; }
+.mhc-content { position: relative; padding: calc(5px * var(--root-scale, 1)) calc(6px * var(--root-scale, 1)) calc(7px * var(--root-scale, 1)) calc(6px * var(--root-scale, 1)); }
+.mhc-content > * + * { margin-top: calc(2px * var(--root-scale, 1)); }
+/* The rows keep off the box's side lines with margins of their own: in game the content box's side
+   padding does not show around them (only the flex .mhc-range content, below, honours it). */
+#mhc_body .mhc-content > * { margin-left: calc(6px * var(--root-scale, 1)); margin-right: calc(6px * var(--root-scale, 1)); }
+#mhc_body .mhc-range .mhc-content > * { margin-left: 0; margin-right: 0; }
 
 /* Each box starts at native's own height and grows with its content. */
-#box_h_range, #box_h_recovery, #box_o_range, #box_o_repair, #box_x_accept { min-height: 50px; }
-#box_h_movement { min-height: 39px; }
-#box_h_skills { min-height: 135px; }
-#box_h_buffs { min-height: 69px; }
-#box_o_mode { min-height: 30px; }
-#box_o_items { min-height: 195px; }
-#box_x_defend { min-height: 222px; }
-#box_extension { min-height: 46px; }
+#box_h_range, #box_h_recovery, #box_o_range, #box_o_repair, #box_x_accept { min-height: calc(50px * var(--root-scale, 1)); }
+#box_h_movement { min-height: calc(39px * var(--root-scale, 1)); }
+#box_h_skills { min-height: calc(135px * var(--root-scale, 1)); }
+#box_h_buffs { min-height: calc(69px * var(--root-scale, 1)); }
+#box_o_mode { min-height: calc(30px * var(--root-scale, 1)); }
+#box_o_items { min-height: calc(195px * var(--root-scale, 1)); }
+#box_x_defend { min-height: calc(222px * var(--root-scale, 1)); }
+#box_extension { min-height: calc(46px * var(--root-scale, 1)); }
 
 /* --- Text: in flow, wrapping inside whatever width its row leaves ------------------------------ */
+/* A unit smaller than the other MU Helper windows: the settings pack two or three controls on a
+   row, and at 11px the labels crowded the steppers, fields and buttons out of their boxes. */
 #mhc_body .mh-text {
 	position: relative;
 	left: auto;
 	top: auto;
+	font-size: min(calc(var(--text-px, 13px) * 10 / 11), calc(10px * var(--root-scale, 1)));
 	white-space: normal;
 	word-break: break-word;
 }
@@ -75,13 +131,13 @@
 	top: auto;
 	width: auto;
 	height: auto;
-	min-height: 15px;
+	min-height: calc(15px * var(--root-scale, 1));
 	display: flex;
 	flex-direction: row;
 	align-items: center;
 }
 #mhc_body .mh-check .checkbox-box { position: relative; left: auto; top: auto; flex: 0 0 auto; }
-#mhc_body .mh-check .checkbox-label { flex: 1 1 auto; margin-left: 2px; }
+#mhc_body .mh-check .checkbox-label { flex: 1 1 auto; margin-left: calc(2px * var(--root-scale, 1)); }
 
 /* --- Buttons: the art fills a box that grows to its label -------------------------------------- */
 #panel .mhc-btn {
@@ -90,10 +146,10 @@
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
-	min-width: 38px;
-	min-height: 24px;
+	min-width: calc(38px * var(--root-scale, 1));
+	min-height: calc(24px * var(--root-scale, 1));
 }
-#panel .mhc-btn-igs { min-width: 0; min-height: 26px; }
+#panel .mhc-btn-igs { min-width: 0; min-height: calc(26px * var(--root-scale, 1)); }
 #panel .mhc-btn .mh-btn-setting, #panel .mhc-btn .mh-btn-igs {
 	position: absolute;
 	left: 0;
@@ -109,8 +165,8 @@
 	top: auto;
 	width: auto;
 	height: auto;
-	margin-top: -1px;
-	padding: 0 3px;
+	margin-top: calc(-1px * var(--root-scale, 1));
+	padding: 0 calc(3px * var(--root-scale, 1));
 	line-height: 1.1;
 	white-space: normal;
 	word-break: break-word;
@@ -123,10 +179,10 @@
 .mhc-wrap > .mh-check { flex: 1 0 auto; max-width: 100%; }
 .mhc-wrap > .mhc-inline, .mhc-wrap > .mhc-btn { margin-left: auto; }
 .mhc-inline { display: flex; flex-direction: row; align-items: center; flex: 0 0 auto; }
-.mhc-inline > * + * { margin-left: 2px; }
+.mhc-inline > * + * { margin-left: calc(2px * var(--root-scale, 1)); }
 
 /* Numeric field: the plate under a transparent field, wide enough for two digits. */
-.mhc-number { position: relative; flex: 0 0 auto; width: 20px; min-width: 1.9em; height: 15px; min-height: 1.3em; }
+.mhc-number { position: relative; flex: 0 0 auto; width: calc(20px * var(--root-scale, 1)); min-width: 1.9em; height: calc(15px * var(--root-scale, 1)); min-height: 1.3em; }
 #mhc_body .mhc-number .mh-number-plate,
 #mhc_body .mhc-string .mh-string-plate { position: absolute; left: 0; right: 0; top: 0; bottom: 0; width: auto; height: auto; }
 /* An input keeps its intrinsic width under left/right, so the field fills the plate by percentage. */
@@ -138,75 +194,78 @@
 	width: 100%;
 	height: 100%;
 	box-sizing: border-box;
-	padding: 1px 1px 0 2px;
+	padding: calc(1px * var(--root-scale, 1)) calc(1px * var(--root-scale, 1)) 0 calc(2px * var(--root-scale, 1));
+	/* The chat field's size (chat_input.rcss): in this unscaled layer dp is screen dp. */
+	font-size: 8.5dp;
 }
 
 /* --- Range: the label over the value, the steppers beside them --------------------------------- */
-.mhc-range .mhc-content { display: flex; flex-direction: row; align-items: flex-start; padding-right: 3px; }
+.mhc-range .mhc-content { display: flex; flex-direction: row; align-items: flex-start; padding-right: calc(3px * var(--root-scale, 1)); }
 .mhc-range .mhc-content > * + * { margin-top: 0; }
 .mhc-range-value { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; }
-#mhc_body .mhc-range-label { align-self: stretch; padding-bottom: 1px; border-bottom-width: 1px; border-color: token(text-muted); }
-#mhc_body .mhc-range-value .mh-range-digit { position: relative; left: auto; top: auto; margin-top: 3px; }
-.mhc-steps { flex: 0 0 auto; display: flex; flex-direction: column; margin-left: 2px; }
+#mhc_body .mhc-range-label { align-self: stretch; padding-bottom: calc(1px * var(--root-scale, 1)); border-bottom-width: 1px; border-color: token(text-muted); }
+/* The range keeps its large digit; #mhc_body .mh-text's 10px would outrank the common 16px. */
+#mhc_body .mhc-range-value .mh-range-digit { position: relative; left: auto; top: auto; margin-top: calc(3px * var(--root-scale, 1)); font-size: min(calc(var(--text-px, 13px) * 16 / 11), calc(16px * var(--root-scale, 1))); }
+.mhc-steps { flex: 0 0 auto; display: flex; flex-direction: column; margin-left: calc(2px * var(--root-scale, 1)); }
 #mhc_body .mhc-steps > * { position: relative; left: auto; top: auto; }
-.mhc-steps > * + * { margin-top: 4px; }
+.mhc-steps > * + * { margin-top: calc(4px * var(--root-scale, 1)); }
 
 /* --- Recovery: the checks, with Setting beside them (below, when there's no room) -------------- */
 .mhc-split { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; }
-.mhc-col { flex: 1 1 45px; }
-.mhc-col > * + * { margin-top: 2px; }
+.mhc-col { flex-grow: 1; flex-shrink: 1; flex-basis: calc(45px * var(--root-scale, 1)); }
+.mhc-col > * + * { margin-top: calc(2px * var(--root-scale, 1)); }
 .mhc-split > .mhc-btn { margin-left: auto; }
 
 /* --- Movement --------------------------------------------------------------------------------- */
-#box_h_movement .mhc-content { padding-top: 2px; }
+#box_h_movement .mhc-content { padding-top: calc(2px * var(--root-scale, 1)); }
 #box_h_movement .mhc-content > * + * { margin-top: 0; }
 
 /* --- Skills: slot columns, their options beside them; the class's own options on the left ------ */
 .mhc-skill-row { display: flex; flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
-.mhc-skill-row + .mhc-skill-row { margin-top: 4px; }
-.mhc-slot-col { flex: 0 1 auto; min-width: 42px; display: flex; flex-direction: column; align-items: flex-start; }
+.mhc-skill-row + .mhc-skill-row { margin-top: calc(4px * var(--root-scale, 1)); }
+.mhc-slot-col { flex: 0 1 auto; min-width: calc(42px * var(--root-scale, 1)); display: flex; flex-direction: column; align-items: flex-start; }
 #mhc_body .mh-slot { position: relative; left: auto; top: auto; flex: 0 0 auto; }
-.mhc-skill-row > * + * { margin-left: 4px; }
-.mhc-slot-col .mh-slot { margin-top: 1px; }
-.mhc-opts { flex: 3 1 45px; display: flex; flex-direction: column; padding-top: 10px; }
-.mhc-opts > * + * { margin-top: 2px; }
-.mhc-class-col { flex: 1 1 42px; display: flex; flex-direction: column; align-items: flex-start; }
-.mhc-class-col > * + * { margin-top: 2px; }
-.mhc-radios { display: flex; flex-direction: row; flex-wrap: wrap; padding-left: 12px; }
-.mhc-radios > .mh-check { flex: 0 1 auto; margin-right: 6px; }
+.mhc-skill-row > * + * { margin-left: calc(4px * var(--root-scale, 1)); }
+.mhc-slot-col .mh-slot { margin-top: calc(1px * var(--root-scale, 1)); }
+.mhc-opts { flex-grow: 3; flex-shrink: 1; flex-basis: calc(45px * var(--root-scale, 1)); display: flex; flex-direction: column; padding-top: calc(10px * var(--root-scale, 1)); }
+.mhc-opts > * + * { margin-top: calc(2px * var(--root-scale, 1)); }
+.mhc-class-col { flex-grow: 1; flex-shrink: 1; flex-basis: calc(42px * var(--root-scale, 1)); display: flex; flex-direction: column; align-items: flex-start; }
+.mhc-class-col > * + * { margin-top: calc(2px * var(--root-scale, 1)); }
+.mhc-radios { display: flex; flex-direction: row; flex-wrap: wrap; padding-left: calc(12px * var(--root-scale, 1)); }
+.mhc-radios > .mh-check { flex: 0 1 auto; margin-right: calc(6px * var(--root-scale, 1)); }
 /* Native's order: Auto and Together on the left, Cease to the right of Auto. */
 #rb_raven_auto { order: 1; }
 #rb_raven_cease { order: 2; }
 #rb_raven_together { order: 3; }
-#cb_fallback { margin-top: 6px; }
+#cb_fallback { margin-top: calc(6px * var(--root-scale, 1)); }
 
 /* --- Buffs ------------------------------------------------------------------------------------ */
-.mhc-slot-row { display: flex; flex-direction: row; padding-left: 3px; }
-.mhc-slot-row > * + * { margin-left: 2px; }
+.mhc-slot-row { display: flex; flex-direction: row; padding-left: calc(3px * var(--root-scale, 1)); }
+.mhc-slot-row > * + * { margin-left: calc(2px * var(--root-scale, 1)); }
 
 /* --- Item pick-up ------------------------------------------------------------------------------ */
-#box_o_mode .mhc-content { padding-top: 3px; }
-.mhc-grid { display: flex; flex-direction: row; flex-wrap: wrap; padding-left: 5px; }
+#box_o_mode .mhc-content { padding-top: calc(3px * var(--root-scale, 1)); }
+.mhc-grid { display: flex; flex-direction: row; flex-wrap: wrap; padding-left: calc(5px * var(--root-scale, 1)); }
 #mhc_body .mhc-grid > .mh-check { flex: 0 0 50%; }
-#cb_pick_extra { margin-left: 5px; }
+#mhc_body #cb_pick_extra { margin-left: calc(11px * var(--root-scale, 1)); }
 /* "Socket items" and its minimum socket count (a number field, 1-5, like the delays). */
-.mhc-socket-row { display: flex; flex-direction: row; align-items: center; padding-left: 5px; }
+.mhc-socket-row { display: flex; flex-direction: row; align-items: center; padding-left: calc(5px * var(--root-scale, 1)); }
 .mhc-socket-row > .mh-check { flex: 1 1 auto; }
 .mhc-socket-row > .mhc-number { flex: 0 0 auto; }
-.mhc-entry { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; padding-left: 16px; }
+.mhc-entry { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; padding-left: calc(16px * var(--root-scale, 1)); }
 .mhc-entry > .mhc-btn { margin-left: auto; }
-.mhc-string { position: relative; flex: 1 1 auto; min-width: 40px; height: 15px; min-height: 1.3em; margin-right: 4px; }
-#box_o_list { min-height: 75px; margin: 3px -2px 0 -2px; }
-#box_o_list .mhc-content { padding: 3px 1px 3px 4px; }
-#extra_list { position: relative; left: auto; top: auto; width: auto; height: 70px; }
-#panel .mh-extra-row { height: auto; min-height: 13px; padding: 1px 0 1px 8px; white-space: normal; word-break: break-word; }
+.mhc-string { position: relative; flex: 1 1 auto; min-width: calc(40px * var(--root-scale, 1)); height: calc(15px * var(--root-scale, 1)); min-height: 1.3em; margin-right: calc(4px * var(--root-scale, 1)); }
+#mhc_body #box_o_list { min-height: calc(75px * var(--root-scale, 1)); margin: calc(3px * var(--root-scale, 1)) calc(-2px * var(--root-scale, 1)) 0 calc(-2px * var(--root-scale, 1)); }
+#box_o_list .mhc-content { padding: calc(3px * var(--root-scale, 1)) calc(1px * var(--root-scale, 1)) calc(3px * var(--root-scale, 1)) calc(4px * var(--root-scale, 1)); }
+#extra_list { position: relative; left: auto; top: auto; width: auto; height: calc(70px * var(--root-scale, 1)); }
+#panel .mh-extra-row { height: auto; min-height: calc(13px * var(--root-scale, 1)); padding: calc(1px * var(--root-scale, 1)) 0 calc(1px * var(--root-scale, 1)) calc(8px * var(--root-scale, 1)); white-space: normal; word-break: break-word; }
 .mhc-end { display: flex; flex-direction: row; justify-content: flex-end; }
 
 /* --- Footer: Initialization and Save sharing native's 107 units right of the exit button; a
    wrapped label takes its height from the pane above, not from below the frame. */
-#mhc_footer { display: flex; flex-direction: row; flex-shrink: 0; margin: 2px 6px 0 55px; }
+#mhc_footer { display: flex; flex-direction: row; flex-shrink: 0; margin: calc(2px * var(--root-scale, 1)) calc(6px * var(--root-scale, 1)) 0 calc(55px * var(--root-scale, 1)); }
 #mhc_footer .mhc-btn { flex: 1 1 0; min-width: 0; }
-#mhc_footer .mhc-btn + .mhc-btn { margin-left: 3px; }
+#mhc_footer .mhc-btn + .mhc-btn { margin-left: calc(3px * var(--root-scale, 1)); }
 
 /* --- Piece offsets ----------------------------------------------------------------------------- */
-#mhc_body .mh-check .checkbox-box { margin: 1px; }
+#mhc_body .mh-check .checkbox-box { margin: calc(1px * var(--root-scale, 1)); }

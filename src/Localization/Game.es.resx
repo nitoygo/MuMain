@@ -9165,4 +9165,7 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
   <data name="Tuning Seconds Unit" xml:space="preserve">
     <value>s</value>
   </data>
+  <data name="WASD Movement" xml:space="preserve">
+    <value>Movimiento WASD</value>
+  </data>
 </root>

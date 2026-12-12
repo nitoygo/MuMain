@@ -2,7 +2,8 @@
    constants there -- see legacy/chat_input.rcss rather than repeating the derivation. What differs
    is that this theme draws no sprite art at all: legacy's background bitmap carries every button's
    OFF state, so an unlit button is invisible-but-present there, whereas here each button needs a
-   visible resting state of its own. */
+   visible resting state of its own. Each button shows its own icon (icons/small/, the
+   heavier set for small buttons) in its content box, so the padding is the margin round the picture. */
 
 #panel.workspace-placed { bottom: auto; transform-origin: left top; }
 #panel {
@@ -27,13 +28,16 @@
 	top: 3dp;
 	width: 24dp;
 	height: 20dp;
+	box-sizing: border-box;
+	padding: 3dp 5dp;
 	background-color: token(metal-rail-dark);
 	border-radius: token(radius-sm)px;
+	image-color: token(text-secondary);
 	pointer-events: auto;
 	cursor: pointer;
 }
-.cib-btn:hover { background-color: token(metal-edge); }
-.cib-btn.on { background-color: token(accent-gold); }
+.cib-btn:hover { background-color: token(metal-edge); image-color: token(accent-gold-hover); }
+.cib-btn.on { background-color: token(accent-gold); image-color: token(surface-deep); }
 .cib-btn:active { filter: brightness(0.75); }
 
 .cib-btn-normal  { left: 2dp; }
@@ -47,13 +51,26 @@
 .cib-btn-size    { left: 230dp; }
 .cib-btn-alpha   { left: 257dp; }
 
+.cib-btn-normal  { decorator: image(icons/small/icon_chat.tga contain) content-box; }
+.cib-btn-party   { decorator: image(icons/small/icon_party.tga contain) content-box; }
+.cib-btn-guild   { decorator: image(icons/small/icon_guild.tga contain) content-box; }
+.cib-btn-gens    { decorator: image(icons/small/icon_gens.tga contain) content-box; }
+.cib-btn-whisper { decorator: image(icons/small/icon_whisper_block.tga contain) content-box; }
+.cib-btn-system  { decorator: image(icons/small/icon_system.tga contain) content-box; }
+.cib-btn-chatlog { decorator: image(icons/small/icon_chat_log.tga contain) content-box; }
+.cib-btn-frame   { decorator: image(icons/small/icon_frame.tga contain) content-box; }
+.cib-btn-size    { decorator: image(icons/small/icon_resize.tga contain) content-box; }
+.cib-btn-alpha   { decorator: image(icons/small/icon_transparency.tga contain) content-box; }
+
+/* The typed text fills about two thirds of the 14dp field, centred by the top padding. */
 .cib-whisper-field {
 	position: absolute;
 	left: 5dp;
 	top: 30dp;
 	width: 50dp;
 	height: 14dp;
-	font-size: 11dp;
+	padding: 2dp 3dp 0;
+	font-size: 8.5dp;
 }
 .cib-chat-field {
 	position: absolute;
@@ -61,7 +78,8 @@
 	top: 30dp;
 	width: 176dp;
 	height: 14dp;
-	font-size: 11dp;
+	padding: 2dp 3dp 0;
+	font-size: 8.5dp;
 }
 
 .cib-whisper-field:disabled { color: token(text-disabled); }

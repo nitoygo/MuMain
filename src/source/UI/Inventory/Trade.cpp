@@ -37,9 +37,9 @@ using namespace mu::ui::window;
 
 namespace
 {
-// Frames the confirm button waits after my offer changed, so the partner can
-// see the change before I confirm.
-constexpr int MyTradeWaitAfterChange = 150;
+// Reference frames (1.5 seconds) the confirm button waits after an offer
+// changed, so the change can be seen before confirming.
+constexpr int MyTradeWaitAfterChange = 38;
 
 // The warning before confirming a trade whose items changed, in line order.
 const wchar_t* const* const kTradeAlertLines[] = {

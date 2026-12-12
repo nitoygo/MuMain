@@ -46,7 +46,7 @@
 		</div>
 
 		<div id="btn_exit" class="modern-icon-btn-px storext-btn-exit" data-event-click="storage_ext_exit_click" data-attr-data-hint="exit_tooltip">
-			<span class="modern-icon-btn-glyph-px">&#215;</span>
+			<span class="modern-icon-btn-icon-px icon-close"></span>
 		</div>
 	</div>
 </body>

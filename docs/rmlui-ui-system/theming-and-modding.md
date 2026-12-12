@@ -263,9 +263,9 @@ themes/<your-theme-name>/
 `CGlobalBitmap::LoadImage` only recognizes two extensions, `.jpg`/`.tga` — and **both internally
 swap the extension to `.OZJ`/`.OZT` before opening.** Concretely: if your RCSS references
 `panel_bg.tga`, the file that actually needs to exist on disk is `panel_bg.OZT`, not a real
-`.tga`. There is no PNG/JPG→OZT/OZJ converter in this repository — producing one needs an
-external tool from the wider MU private-server modding community (the format predates this
-project).
+`.tga`. `tools/MapNameFont/ozt.py` writes an RGBA image as `.OZT` (`write_ozt`),
+so a theme can bring its own art: the `modern` theme's icons are white outlines tinted per
+state with `image-color`.
 
 **RmlUi file images load at their original dimensions**, including non-power-of-two images.
 Use `@spritesheet` when selecting a rectangle from an atlas, or when a named sprite makes the

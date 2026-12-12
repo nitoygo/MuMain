@@ -1,15 +1,12 @@
 /* Modern theme for CQuestProgress/CQuestProgressByEtc -- shared by both windows' own documents
    (quest_progress.rml/quest_progress_etc.rml). #panel/shell-edge/groove/header-rail fill come from
    docked_panel_frame.rcss, shared with character_info/my_quest_info/pet_info/party_info -- see
-   that file's own header comment. L/R pagination arrows reuse legacy's own sprites (theme-local
-   duplication), same reasoning my_quest_info.rcss's Open/Give-up buttons use -- a quest-specific
-   action with no generic modern equivalent. The Complete button uses base.rcss's shared .btn/
+   that file's own header comment. L/R pagination arrows are small modern buttons with this
+   theme's own left/right icons (icons/). The Complete button uses base.rcss's shared .btn/
    .btn-ok primary-action pair instead (a real generic confirm action) -- see its own comment below.
 
    `#panel.qp-etc` overrides mark the same handful of per-window pixel deltas the legacy theme's own
    quest_progress.rcss documents -- see that file's header comment for the full explanation. */
-@spritesheet qp-btn-l-sheet { src: "../../../Quest_bt_L.tga"; qp-btn-l: 0px 0px 17px 18px; }
-@spritesheet qp-btn-r-sheet { src: "../../../Quest_bt_R.tga"; qp-btn-r: 0px 0px 17px 18px; }
 
 .qp-subject {
 	display: block;
@@ -57,15 +54,21 @@
 .qp-btn-l, .qp-btn-r {
 	position: absolute;
 	top: 168px;
-	width: 17px;
-	height: 18px;
+	/* 17x18 outside, like the original arrows: an 11x12 icon inside 2px of padding and the border. */
+	width: 11px;
+	height: 12px;
+	padding: 2px;
+	background-color: token(surface-raised);
+	border: 1px token(border-frame);
+	border-radius: token(radius-sm)px;
+	image-color: token(text-secondary);
 	cursor: pointer;
 	pointer-events: auto;
 }
 #panel.qp-etc .qp-btn-l, #panel.qp-etc .qp-btn-r { top: 165px; }
-.qp-btn-l { left: 131px; decorator: image(qp-btn-l); }
-.qp-btn-r { left: 153px; decorator: image(qp-btn-r); }
-.qp-btn-l:hover, .qp-btn-r:hover { filter: brightness(1.25); }
+.qp-btn-l { left: 131px; decorator: image(icons/icon_left.tga contain) content-box; }
+.qp-btn-r { left: 153px; decorator: image(icons/icon_right.tga contain) content-box; }
+.qp-btn-l:hover, .qp-btn-r:hover { border-color: token(border-hover); image-color: token(accent-gold-hover); }
 .qp-btn-l.locked, .qp-btn-r.locked { filter: brightness(0.6); }
 
 /* No explicit display -- see the legacy theme's own .qp-player-name comment for why (base.rcss's
@@ -159,7 +162,7 @@
 	font-size: 12px;
 }
 
-/* Exit: base.rcss's shared .modern-icon-btn-px/.modern-icon-btn-glyph-px family (same primitive as
+/* Exit: base.rcss's shared .modern-icon-btn-px/.modern-icon-btn-icon-px family (same primitive as
    every other window's corner buttons) -- only this window's own left offset needed on top of its
    defaults (top:392px, 37x26, hover/locked states all included). */
 .qp-btn-exit { left: 13px; }

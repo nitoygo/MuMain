@@ -11,15 +11,17 @@
    against, so everything without a stacking context of its own stops taking clicks. An id beats
    both classes outright. */
 #panel { transform: none; }
-/* Roomier than legacy by this theme's character, but held near the same proportions: legacy is
-   sized from CUIFriendWindow::Init()'s own 250x170. This theme's window_shell body carries no
+/* A little roomier than legacy's 300x212 and near the same proportions: legacy is sized from
+   CUIFriendWindow::Init()'s own 250x170. 340x240 took a third of a 1080p screen for a list. This theme's window_shell body carries no
    `native-text` class and its sibling dialogs size in dp, so text stays dp here -- the rem rule
    legacy follows does not apply. */
-#panel { width: 340dp; height: 240dp; min-width: 300dp; min-height: 200dp; max-width: 100%; max-height: 100%; font-family: "token(font-body)"; font-size: 10dp; color: token(text-primary); }
+#panel { width: 290dp; height: 205dp; min-width: 260dp; min-height: 175dp; max-width: 100%; max-height: 100%; font-family: "token(font-body)"; font-size: 10dp; color: token(text-primary); }
 
 /* Full-bleed the content well horizontally so a five-column mail row has room, and drop the
    template's own has-title padding: top:0 makes every child's own top panel-relative, which the
    header-rail clearance below is measured in.
+   Left/right 8dp are the rail's own (base.rcss's .modern-header-rail), so the well's border
+   continues the rail's edges; the parts inside keep 4dp off that border.
 
    pointer-events must go back to none here. base.rcss gives `body` none and window_shell.rcss
    makes this well the one `auto` region, which is right for a dialog whose well sits below the
@@ -27,8 +29,8 @@
    header rail and the window stops being draggable. Each interactive part opts back in instead. */
 .window-shell-content, .window-shell-content.has-title
 {
-	left: 12dp;
-	right: 12dp;
+	left: 8dp;
+	right: 8dp;
 	top: 0;
 	bottom: 14dp;
 	padding: 0;
@@ -39,20 +41,29 @@
 div { display: block; }
 button { font-family: "token(font-body)"; font-size: 10dp; color: token(text-secondary); cursor: pointer; pointer-events: auto; }
 
-/* Reaches back out over the rail to the panel's own top-right corner. Glyph buttons rather than
-   the legacy theme's sprite set -- this theme draws no window art of its own. z-index because the
-   rail behind it is a drag handle that claims pointer events of its own. */
+/* Reaches back out over the rail to the panel's own top-right corner. Icon buttons (icons/small/,
+   the heavier set for small buttons) rather than the legacy theme's sprite set; the shared markup's
+   letters stay for other themes and are made clear here. z-index because the rail behind it is a
+   drag handle that claims pointer events of its own. */
 /* Centred in the rail, which this theme puts at top 7dp with a height of 38dp. */
-#window_controls { position: absolute; right: -2dp; top: 17dp; z-index: 10; pointer-events: auto; }
+#window_controls { position: absolute; right: 2dp; top: 17dp; z-index: 10; pointer-events: auto; }
 #window_controls button { display: inline-block; box-sizing: border-box; width: 16dp; height: 16dp; margin-left: 4dp; padding: 0; line-height: 14dp; text-align: center; font-size: 12dp; color: token(text-muted); background-color: token(surface-control); border: 1dp token(border-inner); }
 #window_controls button:hover { color: token(text-primary); border-color: token(border-hover); }
 #btn_close:hover { color: token(accent-crimson-hover); border-color: token(accent-crimson); }
+#window_controls button, #window_controls button:hover { color: rgba(0, 0, 0, 0); padding: 3dp; image-color: token(text-muted); }
+#window_controls button:hover { image-color: token(text-primary); }
+#btn_close:hover { image-color: token(accent-crimson-hover); }
+#btn_minimize { decorator: image(icons/small/icon_minus.tga contain) content-box; }
+#btn_maximize { decorator: image(icons/small/icon_plus.tga contain) content-box; }
+/* Maximized: the button restores the window, shown as a window outline. */
+#btn_maximize.restore { decorator: image(icons/small/icon_frame.tga contain) content-box; }
+#btn_close { decorator: image(icons/small/icon_close.tga contain) content-box; }
 
-/* Clear of the header rail (top 7dp, 38dp tall). */
-#tabs { position: absolute; left: 0; right: 0; top: 42dp; white-space: nowrap; }
+/* 4dp under the header rail (top 7dp, 38dp tall, so it ends at 45dp). */
+#tabs { position: absolute; left: 4dp; right: 4dp; top: 49dp; white-space: nowrap; }
 #tabs .btn { width: 24%; margin-right: 1%; }
 /* On the tab row, right-aligned, where RenderTabStrip() drew it. */
-#reject { position: absolute; right: 0; top: 42dp; height: 18dp; line-height: 18dp; padding: 0; background-color: transparent; border: 0; font-size: 9dp; }
+#reject { position: absolute; right: 4dp; top: 49dp; height: 18dp; line-height: 18dp; padding: 0; background-color: transparent; border: 0; font-size: 9dp; }
 
 /* base.rcss's .btn is the absolute 108x30 hero button; a list window's rows need a compact
    in-flow one, so the box is restated here while the palette stays this theme's own. border-box
@@ -60,22 +71,32 @@ button { font-family: "token(font-body)"; font-size: 10dp; color: token(text-sec
    overflows the row and drops the last button out of the window. */
 .btn { position: relative; display: inline-block; box-sizing: border-box; width: auto; height: 18dp; padding: 0 3dp; line-height: 16dp; vertical-align: top; text-align: center; overflow: hidden; pointer-events: auto; background-color: token(surface-raised); border: 1dp token(border-inner); decorator: none; }
 .btn:hover { background-color: token(surface-control); border-color: token(border-hover); color: token(text-primary); }
+/* 9dp like the rest of the window's text, so the three tabs and Refuse Chat share the row. */
+#tabs .btn { font-size: 9dp; }
 #tabs .btn.selected { color: token(accent-gold); border-bottom-color: token(border-selected); }
 .headers .sorted { color: token(accent-gold); }
 
 .check { display: inline-block; box-sizing: border-box; width: 8dp; height: 8dp; margin-right: 4dp; margin-top: 5dp; background-color: token(surface-recessed); border: 1dp token(border-inner); }
 .checked .check { background-color: token(accent-gold); border-color: token(border-selected); }
 
-.page { position: absolute; left: 0; right: 0; top: 66dp; bottom: 0; }
+.page { position: absolute; left: 4dp; right: 4dp; top: 73dp; bottom: 4dp; }
 .headers { position: absolute; left: 0; right: 0; top: 0; height: 18dp; line-height: 18dp; white-space: nowrap; border-bottom: 1dp token(border-rail); }
 .headers button { display: inline-block; box-sizing: border-box; height: 17dp; padding: 0 3dp; line-height: 17dp; text-align: left; overflow: hidden; background-color: transparent; border: 0; font-size: 9dp; color: token(text-muted); }
 .headers button:hover { color: token(text-secondary); }
+/* As thin as the warp list's (move_command.rcss), about 8px at 1080p, rather than base.rcss's 8dp. */
+.scroll-pane scrollbarvertical { width: 4dp; }
 .scroll-pane { position: absolute; left: 0; right: 0; top: 19dp; bottom: 24dp; overflow: hidden scroll; background-color: token(surface-recessed); border: 1dp token(border-recessed); pointer-events: auto; }
 
-.row { height: 16dp; line-height: 16dp; white-space: nowrap; overflow: hidden; cursor: pointer; }
+.row { height: 16dp; line-height: 16dp; white-space: nowrap; overflow: hidden; cursor: pointer; font-size: 9dp; }
 .row:hover { background-color: token(surface-control); }
 .row.selected { background-color: token(surface-raised); color: token(accent-gold); }
 .row span { display: inline-block; vertical-align: top; overflow: hidden; }
+/* The rows' text keeps the column headers' 3dp inset, so a name lines up under its header instead
+   of touching the list's border; border-box like the header buttons, so the columns' percentages
+   stay the same in both. The window list's rows hold their text directly. */
+.row span { box-sizing: border-box; padding: 0 3dp; }
+.row .read_state { padding: 0; }
+#windows_pane .row { padding: 0 3dp; }
 .row .check { margin-top: 4dp; }
 .unread { color: token(text-primary); }
 /* A dot, not the native mail sprite: this theme draws no legacy window art. */
@@ -98,6 +119,6 @@ button { font-family: "token(font-body)"; font-size: 10dp; color: token(text-sec
 .actions .btn.wide { width: 47%; }
 
 /* Reaches back out to the panel's own bottom-right corner. */
-#resize { display: block; position: absolute; right: -2dp; bottom: -8dp; width: 10dp; height: 10dp; z-index: 10; pointer-events: auto; box-sizing: border-box; background-color: token(surface-control); border-right: 2dp token(accent-steel); border-bottom: 2dp token(accent-steel); cursor: resize; }
+#resize { display: block; position: absolute; right: 2dp; bottom: -8dp; width: 10dp; height: 10dp; z-index: 10; pointer-events: auto; box-sizing: border-box; background-color: token(surface-control); border-right: 2dp token(accent-steel); border-bottom: 2dp token(accent-steel); cursor: resize; }
 #resize:hover { border-right-color: token(accent-steel-hover); border-bottom-color: token(accent-steel-hover); }
 

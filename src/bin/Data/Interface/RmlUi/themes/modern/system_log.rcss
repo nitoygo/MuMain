@@ -6,9 +6,15 @@
 	position: absolute;
 	left: 4dp;
 	top: 84dp;
-	width: 273dp;
+	/* At least native's 273 wide, but as wide as the longest line: a line longer than the panel
+	   (the friend-request notice at 1080p) kept its background only to the panel's edge, because a
+	   flex item is never wider than its container. Native drew each background at its text's
+	   measured width, whatever the window's. */
+	min-width: 273dp;
 	font-family: "token(font-body)";
-	font-size: 11dp;
+	/* The native text size (text_px), as legacy's chat log draws it: C++ measures and splits the
+	   messages at that size, so dp text, which grows faster, ran past the window at 1080p. */
+	font-size: var(--text-px, 11dp);
 	pointer-events: none;
 	display: flex;
 	flex-direction: column;

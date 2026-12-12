@@ -1,15 +1,21 @@
 #include "stdafx.h"
 #include "doctest.h"
 
+#include "Data/DataHandler/BuffData/BuffStorage.h"
+#include "Data/DataHandler/SkillData/SkillStorage.h"
 #include "Engine/AI/ZzzAI.h"
 #include "Engine/Object/ZzzCharacter.h"
+#include "Engine/Object/ZzzInventory.h"
 #include "Engine/Object/ZzzObject.h"
 #include "GameLogic/Automation/Pickup.h"
 #include "GameLogic/Automation/Skill.h"
+#include "GameLogic/Buffs/SkillBuffValues.h"
 #include "GameLogic/Skills/SkillManager.h"
 #include "MUHelper/MuHelper.h"
 #include "Render/Terrain/ZzzLodTerrain.h"
 #include "Scenes/SceneCore.h"
+#include "UI/MuHelper/MuHelperSkillPicker.h"
+#include "../data/BuffTableScope.h"
 #include "../data/SkillTableScope.h"
 
 #include <algorithm>
@@ -158,6 +164,78 @@ struct HelperActionFixture
         MUHelper::g_MuHelper.Tick(now);
     }
 };
+
+// The shipped skill and buff data, which say the buff each skill casts. Declared after the fixture, whose skill table
+// it fills and which puts the previous one back.
+struct ShippedSkillsAndBuffs
+{
+    BuffTableScope buffs{
+        Data::Buffs::LoadBuffsFile(std::filesystem::path(MU_TEST_DATA_DIR) / "Buffs" / "Buffs.json").buffs, "en"};
+
+    ShippedSkillsAndBuffs()
+    {
+        const auto skills =
+            Data::Skills::LoadSkillsFile(std::filesystem::path(MU_TEST_DATA_DIR) / "Skills" / "Skills.json");
+        g_SkillDatabase.Build(skills.skills, "en");
+    }
+};
+
+// Every skill the MU Helper's skill picker offers for a buff slot.
+std::vector<ActionSkillType> PickerBuffSkills()
+{
+    std::vector<ActionSkillType> skills;
+    for (int skill = 0; skill < SkillTableScope::DefaultRows; ++skill)
+    {
+        if (mu::ui::window::CMuHelperSkillPicker::IsBuffSkill(skill))
+            skills.push_back(static_cast<ActionSkillType>(skill));
+    }
+    return skills;
+}
+
+void UseBuffSkill(ActionSkillType skill, bool supportParty)
+{
+    auto config = MUHelper::g_MuHelper.GetConfig();
+    config.aiBuff = {static_cast<uint32_t>(skill), 0, 0};
+    config.bSupportParty = supportParty;
+    MUHelper::g_MuHelper.Load(config);
+}
+
+size_t CastsOf(ActionSkillType skill)
+{
+    return std::count_if(submittedCasts.begin(), submittedCasts.end(),
+                         [skill](const auto& cast) { return cast.first == skill; });
+}
+
+// A party of one other player standing next to the hero; the party list is put back when it goes.
+struct PartyMemberScope
+{
+    static constexpr int Key = 456;
+    std::array<PARTY_t, 2> previousParty{Party[0], Party[1]};
+    int previousPartyNumber = PartyNumber;
+
+    explicit PartyMemberScope(CHARACTER& member)
+    {
+        member.Key = Key;
+        member.Object.Live = true;
+        member.Object.Kind = KIND_PLAYER;
+        wcscpy(member.ID, L"Member");
+        member.PositionX = member.TargetX = HeroTile;
+        member.PositionY = member.TargetY = HeroRow;
+        member.Object.Position[0] = (HeroTile + 0.5f) * TERRAIN_SCALE;
+        member.Object.Position[1] = (HeroRow + 0.5f) * TERRAIN_SCALE;
+        Party[0] = PARTY_t{};
+        Party[1] = PARTY_t{};
+        wcscpy(Party[0].Name, member.ID);
+        PartyNumber = 2;
+    }
+
+    ~PartyMemberScope()
+    {
+        Party[0] = previousParty[0];
+        Party[1] = previousParty[1];
+        PartyNumber = previousPartyNumber;
+    }
+};
 } // namespace
 
 // Link-time action spies verify helper submissions without a game server; the real primitives have separate tests.
@@ -266,6 +344,52 @@ TEST_CASE("The helper casts Berserker Proficiency as a buff [helper_actions]")
     CHECK(submittedCasts[0].first == AT_SKILL_BerserkerProficiency);
 }
 
+// Attack Increase Mastery (422) was offered by the picker but never cast: the helper did not know it as a buff.
+TEST_CASE("Every buff skill the helper offers is cast while the hero lacks its buff [helper_actions]")
+{
+    const std::vector<ActionSkillType> skills = PickerBuffSkills();
+    REQUIRE_FALSE(skills.empty());
+    for (const ActionSkillType skill : skills)
+    {
+        INFO("skill " << skill);
+        HelperActionFixture fixture;
+        UseBuffSkill(skill, false);
+        fixture.Tick();
+        CHECK(CastsOf(skill) == 1);
+    }
+}
+
+TEST_CASE("Every buff skill the helper offers waits while the hero has its buff [helper_actions]")
+{
+    for (const ActionSkillType skill : PickerBuffSkills())
+    {
+        INFO("skill " << skill);
+        HelperActionFixture fixture;
+        const ShippedSkillsAndBuffs data;
+        const int buff = GameLogic::Buffs::FindSkillBuff(skill);
+        REQUIRE(buff != 0);
+        fixture.hero.Object.m_BuffMap.RegisterBuff(static_cast<eBuffState>(buff));
+        UseBuffSkill(skill, false);
+        fixture.Tick();
+        CHECK(CastsOf(skill) == 0);
+    }
+}
+
+TEST_CASE("The targeted party buffs are cast on a party member who lacks them [helper_actions]")
+{
+    for (const ActionSkillType skill : {AT_SKILL_ATTACK, AT_SKILL_ATTACK_STR, AT_SKILL_ATTACK_MASTERY, AT_SKILL_DEFENSE,
+                                        AT_SKILL_DEFENSE_STR, AT_SKILL_DEFENSE_MASTERY, AT_SKILL_SOUL_BARRIER,
+                                        AT_SKILL_SOUL_BARRIER_STR, AT_SKILL_SOUL_BARRIER_PROFICIENCY})
+    {
+        INFO("skill " << skill);
+        HelperActionFixture fixture;
+        const PartyMemberScope party(fixture.characters[1]);
+        UseBuffSkill(skill, true);
+        fixture.Tick();
+        CHECK(std::count(submittedCasts.begin(), submittedCasts.end(), std::pair{skill, PartyMemberScope::Key}) == 1);
+    }
+}
+
 TEST_CASE("Starting the helper finds monsters that were already in view [helper_actions]")
 {
     HelperActionFixture fixture;
@@ -332,6 +456,38 @@ TEST_CASE("A monster standing out of hunting range is attacked again once back i
     fixture.Tick();
     REQUIRE_FALSE(submittedCasts.empty());
     CHECK(submittedCasts.back().second == 123);
+}
+
+TEST_CASE("The long range counterattack does not leave monsters in range for a far attacker [helper_actions]")
+{
+    HelperActionFixture fixture;
+    MUHelper::ConfigData config = MUHelper::g_MuHelper.GetConfig();
+    config.bLongRangeCounterAttack = true;
+    MUHelper::g_MuHelper.Load(config);
+    const auto place = [&](int index, int key, int tileX, bool attacking)
+    {
+        auto& monster = fixture.characters[index];
+        monster.Key = key;
+        monster.Object.Live = true;
+        monster.Object.Kind = KIND_MONSTER;
+        monster.PositionX = monster.TargetX = tileX;
+        monster.PositionY = monster.TargetY = HeroRow;
+        MUHelper::g_MuHelper.AddTarget(key, attacking);
+    };
+    place(1, 124, HeroTile + 1, true);
+    place(2, 125, HeroTile + 20, true);
+    place(3, 126, HeroTile + 15, true);
+
+    fixture.Tick();
+    REQUIRE(submittedCasts.size() == 1);
+    CHECK(submittedCasts[0].second == 123);
+
+    // With nothing left in range, the counterattack goes for the nearest attacker.
+    MUHelper::g_MuHelper.DeleteTarget(123);
+    MUHelper::g_MuHelper.DeleteTarget(124);
+    fixture.Tick();
+    REQUIRE(submittedCasts.size() == 2);
+    CHECK(submittedCasts[1].second == 126);
 }
 
 TEST_CASE("An unreachable monster waits out a cooldown while a reachable one is attacked [helper_actions]")

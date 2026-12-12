@@ -24,20 +24,21 @@
 /* Overrides modern-header-text-px's left-aligned single-line layout with a full-width centered
    two-line block, matching this window's own native RT3_SORT_CENTER title/tax-rate lines (unlike
    MyInventory/Storage Ext's left-aligned single title). margin-top approximates vertical centering
-   of the ~24px-tall two-line block within the 42px rail. */
+   of the ~24px-tall two-line block within the 42px rail. The width is in the header text's screen
+   px (base.rcss's .modern-header-text-px), so the lines centre on the same 190px. */
 .shop-header-text-px {
 	left: 0;
-	width: 190px;
+	width: calc(190px * var(--root-scale, 1));
 	text-align: center;
 	margin-top: -13px;
 }
 .shop-tax-rate-px {
 	display: block;
-	margin-top: 2px;
+	margin-top: calc(2px * var(--root-scale, 1));
 }
 
 /* Repair/Repair-All buttons: same 37x26 chrome as every other CInventoryCtrl-owning window's
-   corner buttons (base.rcss's .modern-icon-btn-px). Both use the same repair glyph -- the native
+   corner buttons (base.rcss's .modern-icon-btn-px). Both show the same hammer icon -- the native
    buttons shared one identical sprite (newui_repair_00.tga) too, differing only by tooltip. */
 .shop-btn-repair     { left: 54px; }
 .shop-btn-repair-all { left: 98px; }

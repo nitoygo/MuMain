@@ -142,7 +142,7 @@
 }
 .party-kick-btn:hover { border-color: token(border-hover); color: #ff8080; }
 
-/* Exit: base.rcss's shared .modern-icon-btn-px/.modern-icon-btn-glyph-px family, this window's own
+/* Exit: base.rcss's shared .modern-icon-btn-px/.modern-icon-btn-icon-px family, this window's own
    left offset only. */
 .party-btn-exit { left: 13px; }
 

@@ -1,7 +1,7 @@
 /* Modern theme for CMasterLevel -- the master skill tree. Same reference layout as the
    legacy theme (master_level.rml): the tree is a map of fixed node positions, so the geometry is
    content, not chrome. The chrome is modern's: forged-panel surfaces in place of the painted
-   background, one recessed well behind the columns, bordered node sockets and a crimson close button.
+   background, one recessed well behind the columns, bordered node sockets and a crimson close button with the theme's cross.
    The icon atlases (master_skill_icons.rcss) and the arrow sprites are content and stay. Node
    state comes from what C++ binds as meaning (usable/locked), never a pushed colour. */
 
@@ -82,9 +82,13 @@
 	position: absolute;
 	left: 611px;
 	top: 9px;
-	width: 13px;
-	height: 14px;
+	/* 13x14 inside the border, like before: a 9x10 cross in 2px of padding. */
+	width: 9px;
+	height: 10px;
+	padding: 2px;
 	background-color: token(accent-crimson);
+	decorator: image(icons/icon_close.tga contain) content-box;
+	image-color: token(text-primary);
 	border-width: 1px;
 	border-color: token(border-title);
 	border-radius: token(radius-sm)px;

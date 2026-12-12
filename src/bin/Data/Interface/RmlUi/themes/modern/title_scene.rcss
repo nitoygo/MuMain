@@ -5,9 +5,9 @@
 	position: absolute;
 	/* left/top/width/height pushed from C++. */
 }
-/* Reuses main_frame.rcss's modern-theme AG-gauge amber gradient (literal hex, matching that
-   file's convention for gauge fills). */
+/* The amber gradient the AG gauge had before it took the original's violet; the loading bar
+   keeps it (literal hex, matching main_frame.rcss's convention for gauge fills). */
 .gauge-fill fill {
-	background-color: token(resource-ag);
-	decorator: linear-gradient(to bottom, #d4a94f, token(resource-ag) 45%, #5c4118);
+	background-color: #af8630;
+	decorator: linear-gradient(to bottom, #d4a94f, #af8630 45%, #5c4118);
 }

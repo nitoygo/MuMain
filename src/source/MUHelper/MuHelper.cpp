@@ -119,7 +119,7 @@ namespace MUHelper
 
         m_attackSkills.Reset();
         m_iTotalCost = 0;
-        m_iComboState = 0;
+        m_combo.Reset();
         m_iCurrentBuffIndex = 0;
         m_iCurrentBuffPartyIndex = 0;
         m_iCurrentHealPartyIndex = 0;
@@ -188,6 +188,10 @@ namespace MUHelper
         {
             g_ConsoleDebug->Write(MCD_NORMAL, L"[MU Helper] Entered safezone. Stopping.");
             TriggerStop();
+
+            // As in Toggle(): do not wait for the server's answer, which does
+            // not come when the server has no helper running for this session.
+            Stop();
             return;
         }
 
@@ -399,10 +403,10 @@ namespace MUHelper
         return iClosestMonsterId;
     }
 
-    int CMuHelper::GetFarthestAttackingTarget()
+    int CMuHelper::GetNearestAttackingTarget()
     {
-        int iFarthestMonsterId = -1;
-        int iMaxDistance = -1;
+        int iClosestMonsterId = -1;
+        int iMinDistance = -1;
 
         std::set<int> setTargets;
         {
@@ -422,14 +426,14 @@ namespace MUHelper
             }
 
             int iDistance = ComputeDistanceFromTarget(pTarget);
-            if (iDistance > iMaxDistance)
+            if (iMinDistance == -1 || iDistance < iMinDistance)
             {
-                iMaxDistance = iDistance;
-                iFarthestMonsterId = iMonsterId;
+                iMinDistance = iDistance;
+                iClosestMonsterId = iMonsterId;
             }
         }
 
-        return iFarthestMonsterId;
+        return iClosestMonsterId;
     }
 
     void CMuHelper::CleanupTargets()
@@ -575,10 +579,21 @@ namespace MUHelper
             return 1;
         };
 
+        // Expansion of Wizardry only ever lands on its caster: a party member never has it, and looking for it on one
+        // cast it again on every pass.
+        const bool bCasterOnly = iBuffSkill == AT_SKILL_EXPANSION_OF_WIZARDRY ||
+                                 iBuffSkill == AT_SKILL_EXPANSION_OF_WIZARDRY_STR ||
+                                 iBuffSkill == AT_SKILL_EXPANSION_OF_WIZARDRY_MASTERY;
+        if (bCasterOnly && pTargetChar != Hero)
+        {
+            return 1;
+        }
+
         switch (iBuffSkill)
         {
         case AT_SKILL_ATTACK:
         case AT_SKILL_ATTACK_STR:
+        case AT_SKILL_ATTACK_MASTERY:
             return CastIfMissing(g_isCharacterBuff(obj, eBuff_Attack), true, true);
 
         case AT_SKILL_DEFENSE:
@@ -599,7 +614,7 @@ namespace MUHelper
         case AT_SKILL_SWELL_LIFE:
         case AT_SKILL_SWELL_LIFE_STR:
         case AT_SKILL_SWELL_LIFE_PROFICIENCY:
-            if (m_iComboState == 2)
+            if (m_combo.Step() == 2)
             {
                 return 1;
             }
@@ -839,10 +854,11 @@ namespace MUHelper
             else
                 m_iCurrentTarget = -1; // Still tracked, but no longer chased out of hunting range.
         }
-        if (m_config.bLongRangeCounterAttack)
-            m_iCurrentTarget = GetFarthestAttackingTarget();
-        if (m_iCurrentTarget == -1)
-            m_iCurrentTarget = GetNearestTarget();
+        // A monster in hunting range comes first; the counterattack only reaches out when there is none, and then
+        // to the nearest attacker. Going for the farthest one left a surrounded hero walking instead of fighting.
+        m_iCurrentTarget = GetNearestTarget();
+        if (m_iCurrentTarget == -1 && m_config.bLongRangeCounterAttack)
+            m_iCurrentTarget = GetNearestAttackingTarget();
         return m_iCurrentTarget != -1;
     }
 
@@ -851,7 +867,7 @@ namespace MUHelper
         if (!SelectAttackTarget())
         {
             if (m_setTargets.empty())
-                m_iComboState = 0;
+                m_combo.Reset();
             return 0;
         }
 
@@ -903,17 +919,9 @@ namespace MUHelper
             }
         }
 
-        if (SimulateAttack((ActionSkillType)m_config.aiSkill[m_iComboState]))
-        {
-            m_iComboState = (m_iComboState + 1) % 3;
-        }
+        m_combo.Complete(CastSkill((ActionSkillType)m_config.aiSkill[m_combo.Step()], true, m_iCurrentTarget));
 
         return 1;
-    }
-
-    int CMuHelper::SimulateAttack(ActionSkillType iSkill)
-    {
-        return SimulateSkill(iSkill, true, m_iCurrentTarget);
     }
 
     int CMuHelper::SimulateSkill(ActionSkillType iSkill, bool bTargetRequired, int iTarget)
@@ -983,7 +991,7 @@ namespace MUHelper
             return 1;
 
         m_iSecondsAway = 0;
-        m_iComboState = 0;
+        m_combo.Reset();
         m_iCurrentTarget = -1;
 
         return 1;

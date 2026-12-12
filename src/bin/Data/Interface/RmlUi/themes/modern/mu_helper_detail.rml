@@ -143,7 +143,7 @@
 		<span class="mh-text mh-center mh-btn-label mh-btn-label-igs" id="btn_init_label">{{labels.init}}</span>
 
 		<div id="btn_exit" class="modern-icon-btn-px" data-event-click="muhelper_detail_close" data-attr-data-hint="labels.close_tip">
-			<span class="modern-icon-btn-glyph-px">&#215;</span>
+			<span class="modern-icon-btn-icon-px icon-close"></span>
 		</div>
 	</div>
 </body>

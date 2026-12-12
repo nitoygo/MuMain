@@ -271,6 +271,11 @@ element geometry; check the remaining integration and validation limits below wh
 | 4. Item grids | inventory, extension, vault, NPC shop, mix, trade, personal shops | Done: each grid's box and its `.item-cell` pitch (`--item-cell`, `CInventoryCtrl::FollowGridPx()`), the equipment slots and their item boxes (`#slot_*_item`) and the option tooltip are the theme's; C++ hit-tests and draws the items in them. Legacy headings centre on `panel_width`. |
 | 5. Shared views | Gold Bowman (both), Doppelganger and Empire Guardian entry, lucky coin exchange | Each registers its document, so slots take the theme's size; native parts still need anchors. |
 
+The login dialog has no slot: the game centres it, two thirds of the way down the free height, on
+its `#panel`'s size, and takes clicks inside that box. Give `#panel` the dialog's real size, with
+no margin. A theme that places its own box instead (classic) leaves `#panel` empty and keeps the
+original's 329x245 box.
+
 ## Validation still needed
 
 - Custom region arrangements need focus and overlap checks. Regions supply geometry;
