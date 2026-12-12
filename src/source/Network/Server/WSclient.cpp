@@ -15100,6 +15100,8 @@ void ProcessPacketCallback(const PacketInfo* Packet)
         return;
     }
 
+    MUHelper::g_MuHelper.OnServerPacket(std::chrono::steady_clock::now());
+
     try
     {
         SuppressOptionalPresentation = Packet->SuppressOptionalPresentation;
