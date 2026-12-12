@@ -888,24 +888,24 @@ TEST_CASE("Item Sync applies a file from the server [data][items][editor]")
     g_ItemEdits.GetHistory().Clear();
 }
 
-// Sphere 4 and 5: the client has their numbers as entries without a name (models, no item), the
-// server has the items. Neither side has an item where the server has nothing.
+// 12,20: the client has the number as an entry without a name (a model, no item) and a server
+// has an item there. Neither side has an item where the server has nothing.
 TEST_CASE("Update from server fills the client's entry without a name [data][items][editor]")
 {
     Sides sides;
     g_ItemEdits.GetHistory().Clear();
-    const int sphere4Type = MakeItemType(12, 73);
-    const ItemDefinition before = g_ItemDatabase.GetAllSlots()[sphere4Type];
+    const int entryType = MakeItemType(12, 20);
+    const ItemDefinition before = g_ItemDatabase.GetAllSlots()[entryType];
     REQUIRE(before.entryWithoutName);
-    ItemDefinition sphere4;
-    sphere4.group = 12;
-    sphere4.number = 73;
-    sphere4.names = Data::LocalizedString::Parse("Sphere (4)");
+    ItemDefinition serverItem;
+    serverItem.group = 12;
+    serverItem.number = 20;
+    serverItem.names = Data::LocalizedString::Parse("Server Item");
     // A size the client's entry does not have (it is 1x1).
-    sphere4.width = 2;
-    sphere4.height = 2;
-    sphere4.statProfile = std::string(StatProfileNames::Default);
-    sides.file.items.push_back(sphere4);
+    serverItem.width = 2;
+    serverItem.height = 2;
+    serverItem.statProfile = std::string(StatProfileNames::Default);
+    sides.file.items.push_back(serverItem);
     const std::string url = "http://localhost:8080/api/items/exchange";
 
     // Without fields there is nothing to compare: no row, as for every other item.
@@ -920,16 +920,16 @@ TEST_CASE("Update from server fills the client's entry without a name [data][ite
     REQUIRE(g_MuItemSyncUI.GetDiff());
     REQUIRE(g_MuItemSyncUI.GetDiff()->items.size() == 1);
     const SyncItem& row = g_MuItemSyncUI.GetDiff()->items.front();
-    CHECK(MakeItemType(row.group, row.number) == sphere4Type);
+    CHECK(MakeItemType(row.group, row.number) == entryType);
     CHECK(row.change == SyncChange::Changed);
     CHECK(row.locked.empty());
     CHECK(row.fields.size() == 2);
     REQUIRE(g_MuItemSyncUI.Apply());
-    const ItemDefinition& entry = g_ItemDatabase.GetAllSlots()[sphere4Type];
+    const ItemDefinition& entry = g_ItemDatabase.GetAllSlots()[entryType];
     CHECK(entry.entryWithoutName);
     CHECK(entry.width == 2);
     CHECK(entry.height == 2);
-    CHECK(g_ItemDatabase.Find(sphere4Type) == nullptr);
+    CHECK(g_ItemDatabase.Find(entryType) == nullptr);
 
     // Its name makes it the item.
     sides.file.fields = std::set<std::string, std::less<>>{"height", "name", "width"};
@@ -937,13 +937,13 @@ TEST_CASE("Update from server fills the client's entry without a name [data][ite
     REQUIRE(g_MuItemSyncUI.GetDiff());
     REQUIRE(g_MuItemSyncUI.GetDiff()->items.size() == 1);
     REQUIRE(g_MuItemSyncUI.Apply());
-    REQUIRE(g_ItemDatabase.Find(sphere4Type) != nullptr);
-    CHECK(g_ItemDatabase.Find(sphere4Type)->names.GetNeutral() == "Sphere (4)");
-    CHECK_FALSE(g_ItemDatabase.Find(sphere4Type)->entryWithoutName);
+    REQUIRE(g_ItemDatabase.Find(entryType) != nullptr);
+    CHECK(g_ItemDatabase.Find(entryType)->names.GetNeutral() == "Server Item");
+    CHECK_FALSE(g_ItemDatabase.Find(entryType)->entryWithoutName);
 
     REQUIRE(g_ItemEdits.Undo());
     REQUIRE(g_ItemEdits.Undo());
-    CHECK(g_ItemDatabase.GetAllSlots()[sphere4Type] == before);
+    CHECK(g_ItemDatabase.GetAllSlots()[entryType] == before);
     g_ItemEdits.GetHistory().Clear();
 }
 

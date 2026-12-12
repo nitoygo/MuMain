@@ -211,7 +211,7 @@ TEST_CASE("The item browser lists the entries without a name among the numbers w
     }
     GlobalItemsScope scope(items);
     ItemModelDatabaseScope restoreModels;
-    // 0,40 has a model, as Sphere 4 and 5 have; 0,41 has none.
+    // 0,40 has a model, as 12,20 has; 0,41 has none.
     ItemModelDefinition model;
     model.number = 40;
     model.file = "Data/Item/Sword31.bmd";
