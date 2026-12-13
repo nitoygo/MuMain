@@ -1,4 +1,3 @@
-#include "stdafx.h"
 #include "GameLogic/Automation/ServerReplyWatch.h"
 
 namespace GameLogic::Automation
