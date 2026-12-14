@@ -15,11 +15,11 @@ typedef struct DemendConditionInfo
     WORD SkillType;
     wchar_t SkillName[100];
     WORD SkillLevel;
-    WORD SkillStrength;
-    WORD SkillDexterity;
-    WORD SkillVitality;
-    WORD SkillEnergy;
-    WORD SkillCharisma;
+    int SkillStrength;
+    int SkillDexterity;
+    int SkillVitality;
+    int SkillEnergy;
+    int SkillCharisma;
 
     DemendConditionInfo() : SkillType(0), SkillLevel(0), SkillStrength(0),
         SkillDexterity(0), SkillVitality(0), SkillEnergy(0), SkillCharisma(0)

@@ -299,11 +299,13 @@ typedef struct
     WORD Level;
     DWORD Resets;
 
-    WORD Strength;
-    WORD Dexterity;
-    WORD Vitality;
-    WORD Energy;
-    WORD Charisma;
+    // 32-bit, as the server keeps them: base stats above 65535 come with F3 32 (PRECEIVE_SET_POINTS_EXTENDED).
+    // Signed, so that sums and comparisons with them stay signed like they were with the former WORD.
+    int Strength;
+    int Dexterity;
+    int Vitality;
+    int Energy;
+    int Charisma;
     DWORD Life;
     DWORD Mana;
     DWORD LifeMax;

@@ -121,23 +121,18 @@ void ComputeRequirements(const ITEM& item, ItemTooltipValues& values)
     { return hero != nullptr ? std::optional<int>(value(*hero)) : std::nullopt; };
     values.level =
         HeroRequirement(item.RequireLevel, stat([](const CHARACTER_ATTRIBUTE& h) { return int(h.Level); }), 0);
-    values.strength = HeroRequirement(
-        item.RequireStrength,
-        stat([](const CHARACTER_ATTRIBUTE& h) { return int(static_cast<WORD>(h.Strength + h.AddStrength)); }),
-        strengthReduction);
-    values.dexterity = HeroRequirement(
-        item.RequireDexterity,
-        stat([](const CHARACTER_ATTRIBUTE& h) { return int(static_cast<WORD>(h.Dexterity + h.AddDexterity)); }),
-        dexterityReduction);
-    values.vitality = HeroRequirement(
-        item.RequireVitality,
-        stat([](const CHARACTER_ATTRIBUTE& h) { return int(static_cast<WORD>(h.Vitality + h.AddVitality)); }), 0);
-    values.energy = HeroRequirement(
-        item.RequireEnergy,
-        stat([](const CHARACTER_ATTRIBUTE& h) { return int(static_cast<WORD>(h.Energy + h.AddEnergy)); }), 0);
+    values.strength = HeroRequirement(item.RequireStrength,
+                                      stat([](const CHARACTER_ATTRIBUTE& h) { return h.Strength + h.AddStrength; }),
+                                      strengthReduction);
+    values.dexterity = HeroRequirement(item.RequireDexterity,
+                                       stat([](const CHARACTER_ATTRIBUTE& h) { return h.Dexterity + h.AddDexterity; }),
+                                       dexterityReduction);
+    values.vitality = HeroRequirement(item.RequireVitality,
+                                      stat([](const CHARACTER_ATTRIBUTE& h) { return h.Vitality + h.AddVitality; }), 0);
+    values.energy = HeroRequirement(item.RequireEnergy,
+                                    stat([](const CHARACTER_ATTRIBUTE& h) { return h.Energy + h.AddEnergy; }), 0);
     values.leadership = HeroRequirement(
-        item.RequireCharisma,
-        stat([](const CHARACTER_ATTRIBUTE& h) { return int(static_cast<WORD>(h.Charisma + h.AddCharisma)); }), 0);
+        item.RequireCharisma, stat([](const CHARACTER_ATTRIBUTE& h) { return h.Charisma + h.AddCharisma; }), 0);
 }
 } // namespace
 

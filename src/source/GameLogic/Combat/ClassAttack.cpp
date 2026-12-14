@@ -677,8 +677,8 @@ void AttackKnight(CHARACTER* c, ActionSkillType Skill, float Distance)
             case AT_SKILL_FIRE_SLASH_STR:
                 o->Angle[2] = CreateAngle2D(o->Position, c->TargetPosition);
                 {
-                    WORD Strength;
-                    const WORD notStrength = 596;
+                    int Strength;
+                    const int notStrength = 596;
                     Strength = CharacterAttribute->Strength + CharacterAttribute->AddStrength;
                     if (Strength < notStrength)
                     {
