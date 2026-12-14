@@ -215,6 +215,11 @@ int CCharacterManager::GetHeroMasterLevel()
     return Master_Level_Data.nMLevel;
 }
 
+int CCharacterManager::GetHeroTotalLevel()
+{
+    return CharacterAttribute != nullptr ? CharacterAttribute->Level + this->GetHeroMasterLevel() : 0;
+}
+
 void CCharacterManager::ForgetHeroMasterLevel()
 {
     Master_Level_Data = {};

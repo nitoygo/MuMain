@@ -433,7 +433,7 @@ bool CMyInventory::IsEquipable(int iIndex, ITEM* pItem) const
     const WORD wEnergy = CharacterAttribute->Energy + CharacterAttribute->AddEnergy;
     const WORD wVitality = CharacterAttribute->Vitality + CharacterAttribute->AddVitality;
     const WORD wCharisma = CharacterAttribute->Charisma + CharacterAttribute->AddCharisma;
-    const WORD wLevel = CharacterAttribute->Level;
+    const int wLevel = gCharacterManager.GetHeroTotalLevel();
 
     const int iItemLevel = pItem->Level;
 

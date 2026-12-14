@@ -1154,7 +1154,7 @@ bool IsRequireEquipItem(const ITEM* pItem)
     WORD wEnergy = CharacterAttribute->Energy + CharacterAttribute->AddEnergy;
     WORD wVitality = CharacterAttribute->Vitality + CharacterAttribute->AddVitality;
     WORD wCharisma = CharacterAttribute->Charisma + CharacterAttribute->AddCharisma;
-    WORD wLevel = CharacterAttribute->Level;
+    const int wLevel = gCharacterManager.GetHeroTotalLevel();
 
     int iItemLevel = pItem->Level;
 
