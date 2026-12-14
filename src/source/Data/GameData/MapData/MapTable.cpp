@@ -20,6 +20,19 @@ constexpr const char* MapsKey = "maps";
 constexpr const char* NameKey = "name";
 constexpr const char* FilesFolderKey = "filesFolder";
 constexpr const char* ObjectTypesKey = "objectTypes";
+constexpr const char* ExtTilesKey = "extTiles";
+constexpr const char* TileLayoutKey = "tileLayout";
+
+bool ReadTileLayout(const OrderedJson& json, TileLayout& layout)
+{
+    if (json == "classic")
+        layout = TileLayout::Classic;
+    else if (json == "alphaTileFirst")
+        layout = TileLayout::AlphaTileFirst;
+    else
+        return false;
+    return true;
+}
 
 void AddIssue(std::vector<ItemDataIssue>& issues, ItemDataIssueSeverity severity, const std::string& source,
               const std::string& field, const std::string& message)
@@ -95,7 +108,20 @@ void ReadMapsJson(std::string_view text, const std::string& source, std::vector<
         {
             continue;
         }
-        Items::Json::WarnAboutUnknownKeys(json, {MapsKey, NameKey, FilesFolderKey, ObjectTypesKey}, field + ".", warn);
+        if (const auto extTiles = json.find(ExtTilesKey);
+            extTiles != json.end() && !Items::Json::ReadWholeNumberInRange(*extTiles, field + "." + ExtTilesKey, 0,
+                                                                           MaxExtTiles, entry.tiles.extTiles, addFatal))
+        {
+            continue;
+        }
+        if (const auto layout = json.find(TileLayoutKey);
+            layout != json.end() && !ReadTileLayout(*layout, entry.tiles.layout))
+        {
+            fail(TileLayoutKey, "must be \"classic\" or \"alphaTileFirst\"");
+            continue;
+        }
+        Items::Json::WarnAboutUnknownKeys(
+            json, {MapsKey, NameKey, FilesFolderKey, ObjectTypesKey, ExtTilesKey, TileLayoutKey}, field + ".", warn);
         maps.push_back(std::move(entry));
     }
 }
@@ -148,5 +174,11 @@ int MapTable::FindObjectTypes(int map) const
 {
     const MapEntry* entry = FindEntry(map);
     return entry != nullptr ? entry->objectTypes : ClassicObjectTypes;
+}
+
+MapTiles MapTable::FindTiles(int map) const
+{
+    const MapEntry* entry = FindEntry(map);
+    return entry != nullptr ? entry->tiles : MapTiles{};
 }
 } // namespace Data::Maps

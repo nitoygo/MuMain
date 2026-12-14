@@ -12,8 +12,8 @@ objects; the light mood of the maps has its own page
 `Data/Maps/Maps.json` holds what identifies a map, by the numbers the server
 sends: its name, shown on the map-name banner, the party window, the chat
 commands and the names of the editor's map picker, the folder its files load
-from and how many object types it has. One entry names every map that shares
-them, as the rounds of an event do.
+from, how many object types it has and which ExtTile textures it loads. One
+entry names every map that shares them, as the rounds of an event do.
 
 ```json
 {
@@ -31,6 +31,12 @@ them, as the rounds of an event do.
 | `name` | The name per UI language (the language codes of `src/Localization`); English is required, a language without its own name shows the English one. |
 | `filesFolder` | n of `Data/World<n>` and `Data/Object<n>`, 1 to 255. Left out: each map's number + 1. All rounds of an event share one folder: Blood Castle 12, Chaos Castle 19, Kalima 25, Illusion Temple 47, Devil Square 10. |
 | `objectTypes` | How many object types the maps load, `Object1.bmd` on, 1 to 256 (the model slots for map objects). Left out: 160, the classic maps' count. An object of the map's `.obj` file whose type is at or past it is left out, with one warning per file in the log naming its types. |
+| `extTiles` | How many `ExtTileNN.jpg` of `Data/World<n>` the maps load, 0 to 84. Left out: 16, the classic maps' count. |
+| `tileLayout` | Where the tile textures go: `classic` (left out; `ExtTile01.jpg` on is tile 14 on) or `alphaTileFirst` (`AlphaTile01.Tga` is tile 14, `ExtTile01.jpg` on is tile 15 on, and each `ExtTileNN.tga` is the grass of its tile). |
+
+A terrain tile id selects one of 99 tile textures (0 to 98) and the grass of a
+cell the grass texture of the same id; a cell whose tile id is 99 or higher
+draws no grass.
 
 A map without an entry is "Unknown map" and loads from the folder of its
 number + 1. The login and character scenes (54, 55, 73, 74, 77, 78) have no
@@ -40,10 +46,11 @@ The file is read at start, before the object sounds; a fatal problem stops
 the game with a message. Fatal: a value of the wrong form (the problem names
 the entry and field, e.g. `maps[3].filesFolder`), a map number out of range
 or in two entries, an entry without maps or without an English name, a files
-folder or object type count out of range. A warning: unknown fields. Data
-Checks lists them under **Maps**, and also warns about a files folder without its `Data/World<n>` in
-the client folder (the map has no terrain); the game doesn't check that at
-start, as a web client gets a map's folder with the map. No tool edits the
+folder, object type or ExtTile count out of range, an unknown tile layout. A
+warning: unknown fields. Data Checks lists them under **Maps**, and also warns
+about a files folder without its `Data/World<n>` in the client folder (the
+map has no terrain); the game doesn't check that at start, as a web client
+gets a map's folder with the map. No tool edits the
 file yet, and the rows of the editor's map picker (which maps, which belong to
 one event) are still code.
 

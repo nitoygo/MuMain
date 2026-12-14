@@ -10,6 +10,8 @@
 #include "Render/Textures/ZzzTexture.h"      // LoadBitmap
 #include "UI/Console/MuEditorConsoleUI.h"
 #include "Core/Content/ContentStore.h"
+#include "Data/GameData/MapData/MapTable.h"
+#include "World/MapInfra/MapManager.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -23,9 +25,11 @@ namespace Editor::TextureImport
 {
 namespace
 {
-    // ExtTile slots occupy tile indices 14..29 (ExtTile01..16); index = 13 + i.
-    constexpr int EXT_FIRST_TILE_INDEX = 14;
-    constexpr int EXT_COUNT            = 16;
+// The current map's ExtTiles and the tile index ExtTile01 loads into (Data/Maps/Maps.json).
+Data::Maps::MapTiles CurrentMapTiles()
+{
+    return Data::Maps::g_MapTable.FindTiles(gMapManager.WorldActive);
+}
 
     // OZJ = a 24-byte header the loader skips, followed by the raw JPEG stream.
     constexpr int OZJ_HEADER_BYTES = 24;
@@ -37,7 +41,7 @@ namespace
         return s;
     }
 
-    // ExtTile01..09 are zero-padded, ExtTile10..16 are not (matches the client's
+    // ExtTile01..09 are zero-padded, ExtTile10 on are not (matches the client's
     // CreateTerrain naming).
     std::wstring ExtTileBaseName(int i)
     {
@@ -54,11 +58,11 @@ namespace
         return L"Data\\World" + std::to_wstring(world);
     }
 
-    // First ExtTile index (1..16) with no file yet, or -1 if all are taken.
+    // First ExtTile index (1..the map's extTiles) with no file yet, or -1 if all are taken.
     int FindFreeExtIndex(int world)
     {
         const std::wstring folder = WorldFolder(world);
-        for (int i = 1; i <= EXT_COUNT; ++i)
+        for (int i = 1; i <= CurrentMapTiles().extTiles; ++i)
         {
             const std::wstring base = folder + L"\\" + ExtTileBaseName(i);
             std::error_code ec;
@@ -138,7 +142,7 @@ int UseTextureFile(int world, const std::wstring& sourcePath)
     const int i = FindFreeExtIndex(world);
     if (i < 0)
     {
-        g_MuEditorConsoleUI.LogEditor("[MapEditor] Import failed: all 16 ExtTile slots are used on this map");
+        g_MuEditorConsoleUI.LogEditor("[MapEditor] Import failed: all ExtTile slots of this map (extTiles) are used");
         return -1;
     }
 
@@ -154,7 +158,7 @@ int UseTextureFile(int world, const std::wstring& sourcePath)
 
     // Load it live into the matching tile slot (LoadBitmap prepends Data\\ and
     // swaps .jpg -> .OZJ, so pass the world-relative .jpg name).
-    const int tileIndex = EXT_FIRST_TILE_INDEX + (i - 1);
+    const int tileIndex = Data::Maps::ExtTileId(CurrentMapTiles().layout, i);
     const std::wstring relative = L"World" + std::to_wstring(world) + L"\\" + ExtTileBaseName(i) + L".jpg";
     if (!LoadBitmap(relative.c_str(), BITMAP_MAPTILE + tileIndex, GL_LINEAR, GL_REPEAT, false))
     {

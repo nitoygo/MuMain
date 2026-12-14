@@ -23,7 +23,7 @@ namespace Editor::Minimap
 namespace
 {
     constexpr int kOut = 1024;   // every stock world minimap is 1024x1024
-    constexpr int kTileSlots = 30;   // BITMAP_MAPTILE + 0..29
+    constexpr int kTileSlots = MAX_MAP_TILES; // BITMAP_MAPTILE + 0..98
 
     struct RGB { float r, g, b; bool valid; };
 
