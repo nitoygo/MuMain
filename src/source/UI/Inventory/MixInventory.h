@@ -186,7 +186,7 @@ namespace mu::ui::window
         bool RefreshSocketOptions();
         void SelectSocket(int index);
     bool PrepareSocketMix();
-    void ConfirmMix(int mixType, int mixId, int socketIndex, const std::vector<DWORD>& itemKeys);
+    void ConfirmMix(int mixType, int mixId, int runCount, int socketIndex, const std::vector<DWORD>& itemKeys);
 
         bool CheckMixInventory();
         void DescribePreviewBox();

@@ -17,6 +17,7 @@ using GameLogic::Items::MixOutcome;
 using GameLogic::Items::MixPreview;
 using GameLogic::Items::MixPreviewAnswer;
 using GameLogic::Items::MixPreviewState;
+using GameLogic::Items::NeedsExtendedMixRequest;
 using Network::Packets::ParseMixPreview;
 
 namespace
@@ -212,6 +213,26 @@ TEST_CASE("a matching answer with a mix above 255 confirms that mix")
 
     CHECK(preview.State() == MixPreviewState::Matched);
     CHECK(preview.Resolve(kLocalMatch).mixId == 300);
+}
+
+TEST_CASE("a matching answer of several runs confirms that run count with the price of all runs")
+{
+    auto preview = OpenedPreview();
+    preview.BoxChanged(kOneItem);
+    preview.Receive({.mixType = 300, .successRate = 100, .runCount = 2, .price = 2000});
+
+    const auto outcome = preview.Resolve(kLocalMatch);
+    CHECK(outcome.ready);
+    CHECK(outcome.runCount == 2);
+    CHECK(outcome.price == 2000u);
+}
+
+TEST_CASE("only a number above 255 or more than one run needs the extended mix request")
+{
+    CHECK(NeedsExtendedMixRequest(300, 1));
+    CHECK(NeedsExtendedMixRequest(36, 2));
+    CHECK_FALSE(NeedsExtendedMixRequest(255, 1));
+    CHECK_FALSE(NeedsExtendedMixRequest(36, 0));
 }
 
 TEST_CASE("a no-match answer shows nothing even when the client's recipes match")

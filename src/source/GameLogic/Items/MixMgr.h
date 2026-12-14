@@ -226,6 +226,10 @@ namespace SEASON3A
         {
             return GetMixOutcome().mixId;
         }
+        int GetMixRunCount()
+        {
+            return GetMixOutcome().runCount;
+        }
         BOOL GetCurRecipeName(wchar_t* pszNameOut, int iNameLine);
         BOOL GetCurRecipeDesc(wchar_t* pszDescOut, int iDescLine)
         {

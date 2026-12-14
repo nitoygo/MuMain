@@ -50,7 +50,16 @@ struct MixOutcome
     int mixId = 0;
     int successRate = 0;
     std::uint32_t price = 0;
+    // The runs the price covers and the confirmation asks for; 0 and 1 are one run.
+    std::uint8_t runCount = 1;
 };
+
+// The old mix request has a one-byte number and no run count. Only a server with the extended preview names more
+// than one run, so it also understands the extended request.
+constexpr bool NeedsExtendedMixRequest(int mixId, int runCount)
+{
+    return mixId > 0xFF || runCount > 1;
+}
 
 enum class MixPreviewState
 {

@@ -96,7 +96,11 @@ MixOutcome MixPreview::Resolve(const MixOutcome& local) const
     case MixPreviewState::Pending:
         return {.successRate = m_answer.successRate, .price = m_answer.price};
     case MixPreviewState::Matched:
-        return {.ready = true, .mixId = m_answer.mixType, .successRate = m_answer.successRate, .price = m_answer.price};
+        return {.ready = true,
+                .mixId = m_answer.mixType,
+                .successRate = m_answer.successRate,
+                .price = m_answer.price,
+                .runCount = m_answer.runCount};
     default:
         return {};
     }

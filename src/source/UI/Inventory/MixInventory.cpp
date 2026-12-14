@@ -902,13 +902,16 @@ bool CMixInventory::PrepareSocketMix()
     return true;
 }
 
-void CMixInventory::ConfirmMix(int mixType, int mixId, int socketIndex, const std::vector<DWORD>& itemKeys)
+void CMixInventory::ConfirmMix(int mixType, int mixId, int runCount, int socketIndex,
+                               const std::vector<DWORD>& itemKeys)
 {
     if (!IsVisible() || GetMixState() != MIX_READY)
         return;
     CheckMixInventory();
     RefreshSocketOptions();
-    if (g_MixRecipeMgr.GetMixInventoryType() != mixType || g_MixRecipeMgr.GetCurMixID() != mixId)
+    // The box may have changed since the dialog showed this mix and price.
+    if (g_MixRecipeMgr.GetMixInventoryType() != mixType || g_MixRecipeMgr.GetCurMixID() != mixId ||
+        g_MixRecipeMgr.GetMixRunCount() != runCount)
         return;
     if (mixType == SEASON3A::MIXTYPE_ATTACH_SOCKET || mixType == SEASON3A::MIXTYPE_DETACH_SOCKET)
     {
@@ -916,10 +919,12 @@ void CMixInventory::ConfirmMix(int mixType, int mixId, int socketIndex, const st
             return;
     }
     SetMixState(MIX_REQUESTED);
-    // A server without the extended request reads its byte 4 as the socket slot, so only numbers above a byte use it.
-    if (mixId > UCHAR_MAX)
+    // A server without the extended request reads its byte 4 as the socket slot, so a mix the old request can carry
+    // keeps it.
+    if (GameLogic::Items::NeedsExtendedMixRequest(mixId, runCount))
         SocketClient->ToGameServer()->SendChaosMachineMixRequestExtended(
-            static_cast<uint16_t>(mixId), static_cast<BYTE>(g_MixRecipeMgr.GetMixSubType()), 1);
+            static_cast<uint16_t>(mixId), static_cast<BYTE>(g_MixRecipeMgr.GetMixSubType()),
+            static_cast<BYTE>(std::max(runCount, 1)));
     else
         SocketClient->ToGameServer()->SendChaosMachineMixRequest(static_cast<ChaosMachineMixType>(mixId),
                                                                  g_MixRecipeMgr.GetMixSubType());
@@ -1024,10 +1029,9 @@ bool CMixInventory::Mix()
         }
         cfg.lines.push_back({I18N::Game::DoYouWantToCombineYourItems, false});
         cfg.onPrimary = [mixType = g_MixRecipeMgr.GetMixInventoryType(), mixId = g_MixRecipeMgr.GetCurMixID(),
-                         socketIndex = m_SocketSelection.Selected(), itemKeys = m_SocketItemKeys]
-        {
-            g_pMixInventory->ConfirmMix(mixType, mixId, socketIndex, itemKeys);
-        };
+                         runCount = g_MixRecipeMgr.GetMixRunCount(), socketIndex = m_SocketSelection.Selected(),
+                         itemKeys = m_SocketItemKeys]
+        { g_pMixInventory->ConfirmMix(mixType, mixId, runCount, socketIndex, itemKeys); };
         mu::ui::window::g_pGenericConfirmDialog->Show(std::move(cfg));
         return true;
     }
