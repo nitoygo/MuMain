@@ -43,6 +43,11 @@ constexpr const char* MaxSuccessRate = "maxSuccessRate";
 constexpr const char* MixOption = "mixOption";
 constexpr const char* CharmOption = "charmOption";
 constexpr const char* ChaosCharmOption = "chaosCharmOption";
+constexpr const char* Luck = "luck";
+constexpr const char* ChaosAssembly = "chaosAssembly";
+constexpr const char* TierChaosAssembly = "tierChaosAssembly";
+constexpr const char* WingCharmKind = "wingCharmKind";
+constexpr const char* MaxMultiMix = "maxMultiMix";
 constexpr const char* Sources = "sources";
 constexpr const char* ItemMin = "itemMin";
 constexpr const char* ItemMax = "itemMax";
@@ -90,32 +95,42 @@ constexpr std::array<std::pair<const char*, DWORD>, 5> SpecialNames = {{
     {"socket", SEASON3A::RCP_SP_SOCKETITEM},
 }};
 
-const Items::Json::KeySet RecipeKeys{Keys::MixType,
-                                     Keys::Id,
-                                     Keys::Name,
-                                     Keys::Description,
-                                     Keys::Advice,
-                                     Keys::Width,
-                                     Keys::Height,
-                                     Keys::RequiredLevel,
-                                     Keys::ZenType,
-                                     Keys::Zen,
-                                     Keys::SuccessRate,
-                                     Keys::MaxSuccessRate,
-                                     Keys::MixOption,
-                                     Keys::CharmOption,
-                                     Keys::ChaosCharmOption,
-                                     Keys::Sources};
+const Items::Json::KeySet RecipeKeysV1{Keys::MixType,
+                                       Keys::Id,
+                                       Keys::Name,
+                                       Keys::Description,
+                                       Keys::Advice,
+                                       Keys::Width,
+                                       Keys::Height,
+                                       Keys::RequiredLevel,
+                                       Keys::ZenType,
+                                       Keys::Zen,
+                                       Keys::SuccessRate,
+                                       Keys::MaxSuccessRate,
+                                       Keys::MixOption,
+                                       Keys::CharmOption,
+                                       Keys::ChaosCharmOption,
+                                       Keys::Sources};
+
+// Format 2 names the talismans instead of the two option letters and adds the runs of one request.
+const Items::Json::KeySet RecipeKeysV2{
+    Keys::MixType,       Keys::Id,          Keys::Name,          Keys::Description,
+    Keys::Advice,        Keys::Width,       Keys::Height,        Keys::RequiredLevel,
+    Keys::ZenType,       Keys::Zen,         Keys::SuccessRate,   Keys::MaxSuccessRate,
+    Keys::MixOption,     Keys::Luck,        Keys::ChaosAssembly, Keys::TierChaosAssembly,
+    Keys::WingCharmKind, Keys::MaxMultiMix, Keys::Sources};
 
 const Items::Json::KeySet SourceKeys{Keys::ItemMin,   Keys::ItemMax,   Keys::LevelMin,      Keys::LevelMax,
                                      Keys::OptionMin, Keys::OptionMax, Keys::DurabilityMin, Keys::DurabilityMax,
                                      Keys::CountMin,  Keys::CountMax,  Keys::Special};
 
-// The item numbers of the sources are shorts, the recipe id a byte as the mix request carries it; the zen goes up to
-// the largest int, the price the mix window works with; the other numbers ints.
+// The item numbers of the sources are shorts; the recipe id a byte in format 1, as the mix request carries it, and a
+// word from format 2 on; the zen goes up to the largest int, the price the mix window works with; the other numbers
+// ints.
 constexpr int MinItemNumber = SHRT_MIN;
 constexpr int MaxItemNumber = SHRT_MAX;
-constexpr int MaxRecipeId = UCHAR_MAX;
+constexpr int MaxRecipeIdV1 = UCHAR_MAX;
+constexpr int MaxRecipeIdV2 = USHRT_MAX;
 
 // "a, b or c" of the names of a table of names or of (name, value) pairs.
 template <typename TEntry, size_t Count> std::string ListNames(const std::array<TEntry, Count>& entries)
@@ -205,6 +220,22 @@ public:
             return Fail(Field(key), "must be one capital letter");
         }
         value = static_cast<BYTE>(found->get_ref<const std::string&>()[0]);
+        return true;
+    }
+
+    // true or false; left out is false.
+    bool Flag(const char* key, bool& value)
+    {
+        const OrderedJson* found = Find(key);
+        if (found == nullptr)
+        {
+            return true;
+        }
+        if (!found->is_boolean())
+        {
+            return Fail(Field(key), "must be true or false");
+        }
+        value = found->get<bool>();
         return true;
     }
 
@@ -538,10 +569,39 @@ bool ReadSources(EntryReader& reader, MIX_RECIPE& recipe)
     return true;
 }
 
-bool ReadRecipe(EntryReader& reader, int& mixType, MIX_RECIPE& recipe)
+// The talismans a format 2 recipe takes. The mix window asks for the option letters of format 1.
+bool ReadTalismans(EntryReader& reader, MIX_RECIPE& recipe)
 {
-    reader.WarnAboutUnknownKeys(RecipeKeys);
-    return ReadMixType(reader, mixType) && reader.Whole(Keys::Id, 0, MaxRecipeId, recipe.m_iMixID, true) &&
+    bool luck = false;
+    bool chaosAssembly = false;
+    if (!reader.Flag(Keys::Luck, luck) || !reader.Flag(Keys::ChaosAssembly, chaosAssembly) ||
+        !reader.Flag(Keys::TierChaosAssembly, recipe.m_bTierChaosAssembly) ||
+        !reader.Whole(Keys::WingCharmKind, 0, INT_MAX, recipe.m_iWingCharmKind))
+    {
+        return false;
+    }
+    recipe.m_bCharmOption = luck ? 'A' : 0;
+    recipe.m_bChaosCharmOption = chaosAssembly ? 'A' : 0;
+    return true;
+}
+
+bool ReadFormatFields(EntryReader& reader, int formatVersion, MIX_RECIPE& recipe)
+{
+    if (formatVersion == 1)
+    {
+        return reader.Whole(Keys::Id, 0, MaxRecipeIdV1, recipe.m_iMixID, true) &&
+               reader.Letter(Keys::CharmOption, recipe.m_bCharmOption) &&
+               reader.Letter(Keys::ChaosCharmOption, recipe.m_bChaosCharmOption);
+    }
+    return reader.Whole(Keys::Id, 0, MaxRecipeIdV2, recipe.m_iMixID, true) &&
+           reader.Whole(Keys::MaxMultiMix, 1, MAX_MIX_MULTI_RUNS, recipe.m_iMaxMultiMix) &&
+           ReadTalismans(reader, recipe);
+}
+
+bool ReadRecipe(EntryReader& reader, int formatVersion, int& mixType, MIX_RECIPE& recipe)
+{
+    reader.WarnAboutUnknownKeys(formatVersion == 1 ? RecipeKeysV1 : RecipeKeysV2);
+    return ReadMixType(reader, mixType) && ReadFormatFields(reader, formatVersion, recipe) &&
            reader.Texts(Keys::Name, recipe.m_iMixName, MAX_MIX_NAMES) &&
            reader.Texts(Keys::Description, recipe.m_iMixDesc, MAX_MIX_DESCRIPTIONS) &&
            reader.Texts(Keys::Advice, recipe.m_iMixAdvice, MAX_MIX_DESCRIPTIONS) &&
@@ -551,9 +611,7 @@ bool ReadRecipe(EntryReader& reader, int& mixType, MIX_RECIPE& recipe)
            reader.Letter(Keys::ZenType, recipe.m_bRequiredZenType) &&
            reader.Whole(Keys::Zen, 0, INT_MAX, recipe.m_dwRequiredZen) && ReadSuccessRate(reader, recipe) &&
            reader.Whole(Keys::MaxSuccessRate, 0, 100, recipe.m_iSuccessRate) &&
-           reader.Letter(Keys::MixOption, recipe.m_bMixOption) &&
-           reader.Letter(Keys::CharmOption, recipe.m_bCharmOption) &&
-           reader.Letter(Keys::ChaosCharmOption, recipe.m_bChaosCharmOption) && ReadSources(reader, recipe);
+           reader.Letter(Keys::MixOption, recipe.m_bMixOption) && ReadSources(reader, recipe);
 }
 } // namespace
 
@@ -565,6 +623,7 @@ void ReadMixRecipesJson(std::string_view text, const std::string& source, SEASON
     {
         return;
     }
+    const int formatVersion = root[Items::Json::Keys::FormatVersion].get<int>();
     Items::Json::WarnAboutUnknownKeys(root, {Items::Json::Keys::FormatVersion, Keys::Recipes}, "",
                                       [&](const std::string& field, const std::string& message)
                                       {
@@ -589,8 +648,9 @@ void ReadMixRecipesJson(std::string_view text, const std::string& source, SEASON
             continue;
         }
         MIX_RECIPE recipe{};
+        recipe.m_iMaxMultiMix = 1;
         int mixType = 0;
-        if (ReadRecipe(reader, mixType, recipe))
+        if (ReadRecipe(reader, formatVersion, mixType, recipe))
         {
             // The mix window finds a recipe by its place in the list of its mix type.
             recipe.m_iMixIndex = static_cast<int>(recipes[mixType].size());

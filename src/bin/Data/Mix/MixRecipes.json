@@ -1,5 +1,5 @@
 {
-  "formatVersion": 1,
+  "formatVersion": 2,
   "recipes": [
     {
       "mixType": "goblinNormal",
@@ -14,8 +14,7 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 90,
       "mixOption": "A",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 7190, "itemMax": 7190, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1}
@@ -34,8 +33,8 @@
       "successRate": [50, "+", "luck"],
       "maxSuccessRate": 75,
       "mixOption": "E",
-      "charmOption": "A",
-      "chaosCharmOption": "A",
+      "luck": true,
+      "chaosAssembly": true,
       "sources": [
         {"itemMax": 7167, "levelMin": 9, "levelMax": 9, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1, "special": ["excellent"]},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -56,8 +55,8 @@
       "successRate": [50, "+", "luck"],
       "maxSuccessRate": 75,
       "mixOption": "E",
-      "charmOption": "A",
-      "chaosCharmOption": "A",
+      "luck": true,
+      "chaosAssembly": true,
       "sources": [
         {"itemMax": 7167, "levelMin": 9, "levelMax": 9, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1, "special": ["set"]},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -78,8 +77,8 @@
       "successRate": [50, "+", "luck"],
       "maxSuccessRate": 75,
       "mixOption": "E",
-      "charmOption": "A",
-      "chaosCharmOption": "A",
+      "luck": true,
+      "chaosAssembly": true,
       "sources": [
         {"itemMax": 7167, "levelMin": 9, "levelMax": 9, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1, "special": ["add380"]},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -100,8 +99,8 @@
       "successRate": [40, "+", "luck"],
       "maxSuccessRate": 65,
       "mixOption": "E",
-      "charmOption": "A",
-      "chaosCharmOption": "A",
+      "luck": true,
+      "chaosAssembly": true,
       "sources": [
         {"itemMax": 7167, "levelMin": 9, "levelMax": 9, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1, "special": ["socket"]},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -122,8 +121,8 @@
       "successRate": [60, "+", "luck"],
       "maxSuccessRate": 85,
       "mixOption": "E",
-      "charmOption": "A",
-      "chaosCharmOption": "A",
+      "luck": true,
+      "chaosAssembly": true,
       "sources": [
         {"itemMax": 7167, "levelMin": 9, "levelMax": 9, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -144,8 +143,8 @@
       "successRate": [50, "+", "luck"],
       "maxSuccessRate": 75,
       "mixOption": "E",
-      "charmOption": "A",
-      "chaosCharmOption": "A",
+      "luck": true,
+      "chaosAssembly": true,
       "sources": [
         {"itemMax": 7167, "levelMin": 10, "levelMax": 10, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1, "special": ["excellent"]},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -166,8 +165,8 @@
       "successRate": [50, "+", "luck"],
       "maxSuccessRate": 75,
       "mixOption": "E",
-      "charmOption": "A",
-      "chaosCharmOption": "A",
+      "luck": true,
+      "chaosAssembly": true,
       "sources": [
         {"itemMax": 7167, "levelMin": 10, "levelMax": 10, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1, "special": ["set"]},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -188,8 +187,8 @@
       "successRate": [50, "+", "luck"],
       "maxSuccessRate": 75,
       "mixOption": "E",
-      "charmOption": "A",
-      "chaosCharmOption": "A",
+      "luck": true,
+      "chaosAssembly": true,
       "sources": [
         {"itemMax": 7167, "levelMin": 10, "levelMax": 10, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1, "special": ["add380"]},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -210,8 +209,8 @@
       "successRate": [40, "+", "luck"],
       "maxSuccessRate": 65,
       "mixOption": "E",
-      "charmOption": "A",
-      "chaosCharmOption": "A",
+      "luck": true,
+      "chaosAssembly": true,
       "sources": [
         {"itemMax": 7167, "levelMin": 10, "levelMax": 10, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1, "special": ["socket"]},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -232,8 +231,8 @@
       "successRate": [60, "+", "luck"],
       "maxSuccessRate": 85,
       "mixOption": "E",
-      "charmOption": "A",
-      "chaosCharmOption": "A",
+      "luck": true,
+      "chaosAssembly": true,
       "sources": [
         {"itemMax": 7167, "levelMin": 10, "levelMax": 10, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -254,8 +253,8 @@
       "successRate": [45, "+", "luck"],
       "maxSuccessRate": 70,
       "mixOption": "E",
-      "charmOption": "A",
-      "chaosCharmOption": "A",
+      "luck": true,
+      "chaosAssembly": true,
       "sources": [
         {"itemMax": 7167, "levelMin": 11, "levelMax": 11, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1, "special": ["excellent"]},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -276,8 +275,8 @@
       "successRate": [45, "+", "luck"],
       "maxSuccessRate": 70,
       "mixOption": "E",
-      "charmOption": "A",
-      "chaosCharmOption": "A",
+      "luck": true,
+      "chaosAssembly": true,
       "sources": [
         {"itemMax": 7167, "levelMin": 11, "levelMax": 11, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1, "special": ["set"]},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -298,8 +297,8 @@
       "successRate": [45, "+", "luck"],
       "maxSuccessRate": 70,
       "mixOption": "E",
-      "charmOption": "A",
-      "chaosCharmOption": "A",
+      "luck": true,
+      "chaosAssembly": true,
       "sources": [
         {"itemMax": 7167, "levelMin": 11, "levelMax": 11, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1, "special": ["add380"]},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -320,8 +319,8 @@
       "successRate": [35, "+", "luck"],
       "maxSuccessRate": 60,
       "mixOption": "E",
-      "charmOption": "A",
-      "chaosCharmOption": "A",
+      "luck": true,
+      "chaosAssembly": true,
       "sources": [
         {"itemMax": 7167, "levelMin": 11, "levelMax": 11, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1, "special": ["socket"]},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -342,8 +341,8 @@
       "successRate": [55, "+", "luck"],
       "maxSuccessRate": 80,
       "mixOption": "E",
-      "charmOption": "A",
-      "chaosCharmOption": "A",
+      "luck": true,
+      "chaosAssembly": true,
       "sources": [
         {"itemMax": 7167, "levelMin": 11, "levelMax": 11, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -364,8 +363,8 @@
       "successRate": [45, "+", "luck"],
       "maxSuccessRate": 70,
       "mixOption": "E",
-      "charmOption": "A",
-      "chaosCharmOption": "A",
+      "luck": true,
+      "chaosAssembly": true,
       "sources": [
         {"itemMax": 7167, "levelMin": 12, "levelMax": 12, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1, "special": ["excellent"]},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -386,8 +385,8 @@
       "successRate": [45, "+", "luck"],
       "maxSuccessRate": 70,
       "mixOption": "E",
-      "charmOption": "A",
-      "chaosCharmOption": "A",
+      "luck": true,
+      "chaosAssembly": true,
       "sources": [
         {"itemMax": 7167, "levelMin": 12, "levelMax": 12, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1, "special": ["set"]},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -408,8 +407,8 @@
       "successRate": [45, "+", "luck"],
       "maxSuccessRate": 70,
       "mixOption": "E",
-      "charmOption": "A",
-      "chaosCharmOption": "A",
+      "luck": true,
+      "chaosAssembly": true,
       "sources": [
         {"itemMax": 7167, "levelMin": 12, "levelMax": 12, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1, "special": ["add380"]},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -430,8 +429,8 @@
       "successRate": [35, "+", "luck"],
       "maxSuccessRate": 60,
       "mixOption": "E",
-      "charmOption": "A",
-      "chaosCharmOption": "A",
+      "luck": true,
+      "chaosAssembly": true,
       "sources": [
         {"itemMax": 7167, "levelMin": 12, "levelMax": 12, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1, "special": ["socket"]},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -452,8 +451,8 @@
       "successRate": [55, "+", "luck"],
       "maxSuccessRate": 80,
       "mixOption": "E",
-      "charmOption": "A",
-      "chaosCharmOption": "A",
+      "luck": true,
+      "chaosAssembly": true,
       "sources": [
         {"itemMax": 7167, "levelMin": 12, "levelMax": 12, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -474,8 +473,8 @@
       "successRate": [40, "+", "luck"],
       "maxSuccessRate": 65,
       "mixOption": "E",
-      "charmOption": "A",
-      "chaosCharmOption": "A",
+      "luck": true,
+      "chaosAssembly": true,
       "sources": [
         {"itemMax": 7167, "levelMin": 13, "levelMax": 13, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1, "special": ["excellent"]},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -496,8 +495,8 @@
       "successRate": [40, "+", "luck"],
       "maxSuccessRate": 65,
       "mixOption": "E",
-      "charmOption": "A",
-      "chaosCharmOption": "A",
+      "luck": true,
+      "chaosAssembly": true,
       "sources": [
         {"itemMax": 7167, "levelMin": 13, "levelMax": 13, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1, "special": ["set"]},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -518,8 +517,8 @@
       "successRate": [40, "+", "luck"],
       "maxSuccessRate": 65,
       "mixOption": "E",
-      "charmOption": "A",
-      "chaosCharmOption": "A",
+      "luck": true,
+      "chaosAssembly": true,
       "sources": [
         {"itemMax": 7167, "levelMin": 13, "levelMax": 13, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1, "special": ["add380"]},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -540,8 +539,8 @@
       "successRate": [30, "+", "luck"],
       "maxSuccessRate": 55,
       "mixOption": "E",
-      "charmOption": "A",
-      "chaosCharmOption": "A",
+      "luck": true,
+      "chaosAssembly": true,
       "sources": [
         {"itemMax": 7167, "levelMin": 13, "levelMax": 13, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1, "special": ["socket"]},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -562,8 +561,8 @@
       "successRate": [50, "+", "luck"],
       "maxSuccessRate": 75,
       "mixOption": "E",
-      "charmOption": "A",
-      "chaosCharmOption": "A",
+      "luck": true,
+      "chaosAssembly": true,
       "sources": [
         {"itemMax": 7167, "levelMin": 13, "levelMax": 13, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -584,8 +583,8 @@
       "successRate": [40, "+", "luck"],
       "maxSuccessRate": 65,
       "mixOption": "E",
-      "charmOption": "A",
-      "chaosCharmOption": "A",
+      "luck": true,
+      "chaosAssembly": true,
       "sources": [
         {"itemMax": 7167, "levelMin": 14, "levelMax": 14, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1, "special": ["excellent"]},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -606,8 +605,8 @@
       "successRate": [40, "+", "luck"],
       "maxSuccessRate": 65,
       "mixOption": "E",
-      "charmOption": "A",
-      "chaosCharmOption": "A",
+      "luck": true,
+      "chaosAssembly": true,
       "sources": [
         {"itemMax": 7167, "levelMin": 14, "levelMax": 14, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1, "special": ["set"]},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -628,8 +627,8 @@
       "successRate": [40, "+", "luck"],
       "maxSuccessRate": 65,
       "mixOption": "E",
-      "charmOption": "A",
-      "chaosCharmOption": "A",
+      "luck": true,
+      "chaosAssembly": true,
       "sources": [
         {"itemMax": 7167, "levelMin": 14, "levelMax": 14, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1, "special": ["add380"]},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -650,8 +649,8 @@
       "successRate": [30, "+", "luck"],
       "maxSuccessRate": 55,
       "mixOption": "E",
-      "charmOption": "A",
-      "chaosCharmOption": "A",
+      "luck": true,
+      "chaosAssembly": true,
       "sources": [
         {"itemMax": 7167, "levelMin": 14, "levelMax": 14, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1, "special": ["socket"]},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -672,8 +671,8 @@
       "successRate": [50, "+", "luck"],
       "maxSuccessRate": 75,
       "mixOption": "E",
-      "charmOption": "A",
-      "chaosCharmOption": "A",
+      "luck": true,
+      "chaosAssembly": true,
       "sources": [
         {"itemMax": 7167, "levelMin": 14, "levelMax": 14, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -694,8 +693,7 @@
       "successRate": ["item", "/", 20000],
       "maxSuccessRate": 100,
       "mixOption": "A",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 1030, "itemMax": 1030, "levelMin": 4, "levelMax": 255, "optionMin": 4, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 255},
@@ -717,8 +715,7 @@
       "successRate": ["item", "/", 20000],
       "maxSuccessRate": 100,
       "mixOption": "A",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 2054, "itemMax": 2054, "levelMin": 4, "levelMax": 255, "optionMin": 4, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 255},
@@ -740,8 +737,7 @@
       "successRate": ["item", "/", 20000],
       "maxSuccessRate": 100,
       "mixOption": "A",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 2567, "itemMax": 2567, "levelMin": 4, "levelMax": 255, "optionMin": 4, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 255},
@@ -763,8 +759,7 @@
       "successRate": ["int", "(", "wing", "/", 4000000, ")", "+", "int", "(", "excellent", "/", 40000, ")"],
       "maxSuccessRate": 90,
       "mixOption": "A",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 6144, "itemMax": 6146, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 6670, "itemMax": 6670, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -785,8 +780,7 @@
       "successRate": ["int", "(", "wing", "/", 4000000, ")", "+", "int", "(", "excellent", "/", 40000, ")"],
       "maxSuccessRate": 90,
       "mixOption": "A",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 6185, "itemMax": 6185, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 6670, "itemMax": 6670, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -807,8 +801,6 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 70,
       "mixOption": "A",
-      "charmOption": "U",
-      "chaosCharmOption": "U",
       "sources": [
         {"itemMin": 6658, "itemMax": 6658, "levelMax": 255, "optionMax": 255, "durabilityMin": 255, "durabilityMax": 255, "countMin": 10, "countMax": 10},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1}
@@ -828,8 +820,7 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 80,
       "mixOption": "F",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 6672, "itemMax": 6672, "levelMin": 1, "levelMax": 1, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 6673, "itemMax": 6673, "levelMin": 1, "levelMax": 1, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -850,8 +841,7 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 80,
       "mixOption": "F",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 6672, "itemMax": 6672, "levelMin": 2, "levelMax": 2, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 6673, "itemMax": 6673, "levelMin": 2, "levelMax": 2, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -872,8 +862,7 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 80,
       "mixOption": "F",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 6672, "itemMax": 6672, "levelMin": 3, "levelMax": 3, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 6673, "itemMax": 6673, "levelMin": 3, "levelMax": 3, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -894,8 +883,7 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 80,
       "mixOption": "F",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 6672, "itemMax": 6672, "levelMin": 4, "levelMax": 4, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 6673, "itemMax": 6673, "levelMin": 4, "levelMax": 4, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -916,8 +904,7 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 80,
       "mixOption": "F",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 6672, "itemMax": 6672, "levelMin": 5, "levelMax": 5, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 6673, "itemMax": 6673, "levelMin": 5, "levelMax": 5, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -938,8 +925,7 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 80,
       "mixOption": "F",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 6672, "itemMax": 6672, "levelMin": 6, "levelMax": 6, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 6673, "itemMax": 6673, "levelMin": 6, "levelMax": 6, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -960,8 +946,7 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 80,
       "mixOption": "F",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 6672, "itemMax": 6672, "levelMin": 7, "levelMax": 7, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 6673, "itemMax": 6673, "levelMin": 7, "levelMax": 7, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -982,8 +967,7 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 80,
       "mixOption": "F",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 6672, "itemMax": 6672, "levelMin": 8, "levelMax": 8, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 6673, "itemMax": 6673, "levelMin": 8, "levelMax": 8, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -1004,8 +988,7 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 60,
       "mixOption": "F",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 7185, "itemMax": 7185, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 7186, "itemMax": 7186, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -1026,8 +1009,7 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 80,
       "mixOption": "F",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 7185, "itemMax": 7185, "levelMin": 1, "levelMax": 1, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 7186, "itemMax": 7186, "levelMin": 1, "levelMax": 1, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -1048,8 +1030,7 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 80,
       "mixOption": "F",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 7185, "itemMax": 7185, "levelMin": 2, "levelMax": 2, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 7186, "itemMax": 7186, "levelMin": 2, "levelMax": 2, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -1070,8 +1051,7 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 80,
       "mixOption": "F",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 7185, "itemMax": 7185, "levelMin": 3, "levelMax": 3, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 7186, "itemMax": 7186, "levelMin": 3, "levelMax": 3, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -1092,8 +1072,7 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 80,
       "mixOption": "F",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 7185, "itemMax": 7185, "levelMin": 4, "levelMax": 4, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 7186, "itemMax": 7186, "levelMin": 4, "levelMax": 4, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -1114,8 +1093,7 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 70,
       "mixOption": "F",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 7185, "itemMax": 7185, "levelMin": 5, "levelMax": 5, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 7186, "itemMax": 7186, "levelMin": 5, "levelMax": 5, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -1136,8 +1114,7 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 70,
       "mixOption": "F",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 7185, "itemMax": 7185, "levelMin": 6, "levelMax": 6, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 7186, "itemMax": 7186, "levelMin": 6, "levelMax": 6, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -1158,8 +1135,7 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 70,
       "mixOption": "F",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 7185, "itemMax": 7185, "levelMin": 7, "levelMax": 7, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 7186, "itemMax": 7186, "levelMin": 7, "levelMax": 7, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -1179,8 +1155,7 @@
       "successRate": ["int", "(", "wing", "/", 4000000, ")", "+", "int", "(", "excellent", "/", 40000, ")"],
       "maxSuccessRate": 90,
       "mixOption": "A",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 6144, "itemMax": 6146, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 6670, "itemMax": 6670, "levelMin": 1, "levelMax": 1, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -1201,8 +1176,7 @@
       "successRate": ["int", "(", "wing", "/", 4000000, ")", "+", "int", "(", "excellent", "/", 40000, ")"],
       "maxSuccessRate": 90,
       "mixOption": "A",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 6185, "itemMax": 6185, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 6670, "itemMax": 6670, "levelMin": 1, "levelMax": 1, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -1222,8 +1196,7 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 70,
       "mixOption": "A",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 6688, "itemMax": 6688, "levelMax": 255, "optionMax": 255, "durabilityMin": 20, "durabilityMax": 20, "countMin": 1, "countMax": 1},
         {"itemMin": 6689, "itemMax": 6689, "levelMax": 255, "optionMax": 255, "durabilityMin": 20, "durabilityMax": 20, "countMin": 1, "countMax": 1},
@@ -1242,8 +1215,7 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 50,
       "mixOption": "A",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 6690, "itemMax": 6690, "levelMax": 255, "optionMax": 255, "durabilityMin": 10, "durabilityMax": 10, "countMin": 1, "countMax": 1},
         {"itemMin": 6691, "itemMax": 6691, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 5, "countMax": 5},
@@ -1263,8 +1235,7 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 30,
       "mixOption": "A",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 6692, "itemMax": 6692, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 7184, "itemMax": 7184, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 3, "countMax": 3},
@@ -1284,8 +1255,7 @@
       "successRate": ["(", "equipment", "*", 100, ")", "/", 3000000],
       "maxSuccessRate": 79,
       "mixOption": "D",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 6693, "itemMax": 6693, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 7184, "itemMax": 7184, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 5, "countMax": 5},
@@ -1306,8 +1276,7 @@
       "successRate": ["(", "equipment", "*", 100, ")", "/", 3000000],
       "maxSuccessRate": 79,
       "mixOption": "D",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 6693, "itemMax": 6693, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 7184, "itemMax": 7184, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 5, "countMax": 5},
@@ -1328,8 +1297,7 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 50,
       "mixOption": "A",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 7171, "itemMax": 7171, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 3, "countMax": 3}
       ]
@@ -1347,8 +1315,7 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 30,
       "mixOption": "A",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 7206, "itemMax": 7206, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 3, "countMax": 3}
       ]
@@ -1366,8 +1333,7 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 30,
       "mixOption": "A",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 7207, "itemMax": 7207, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 3, "countMax": 3}
       ]
@@ -1384,8 +1350,6 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 100,
       "mixOption": "A",
-      "charmOption": "U",
-      "chaosCharmOption": "U",
       "sources": [
         {"itemMin": 7181, "itemMax": 7181, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 25}
       ]
@@ -1402,8 +1366,6 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 100,
       "mixOption": "A",
-      "charmOption": "U",
-      "chaosCharmOption": "U",
       "sources": [
         {"itemMin": 7182, "itemMax": 7182, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 25}
       ]
@@ -1420,8 +1382,6 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 100,
       "mixOption": "A",
-      "charmOption": "U",
-      "chaosCharmOption": "U",
       "sources": [
         {"itemMin": 7181, "itemMax": 7181, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 5, "countMax": 5},
         {"itemMin": 7182, "itemMax": 7182, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 5, "countMax": 5},
@@ -1443,8 +1403,7 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 70,
       "mixOption": "F",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 6705, "itemMax": 6705, "levelMin": 1, "levelMax": 1, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 6706, "itemMax": 6706, "levelMin": 1, "levelMax": 1, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -1465,8 +1424,7 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 70,
       "mixOption": "F",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 6705, "itemMax": 6705, "levelMin": 2, "levelMax": 2, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 6706, "itemMax": 6706, "levelMin": 2, "levelMax": 2, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -1487,8 +1445,7 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 70,
       "mixOption": "F",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 6705, "itemMax": 6705, "levelMin": 3, "levelMax": 3, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 6706, "itemMax": 6706, "levelMin": 3, "levelMax": 3, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -1509,8 +1466,7 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 70,
       "mixOption": "F",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 6705, "itemMax": 6705, "levelMin": 4, "levelMax": 4, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 6706, "itemMax": 6706, "levelMin": 4, "levelMax": 4, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -1531,8 +1487,7 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 70,
       "mixOption": "F",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 6705, "itemMax": 6705, "levelMin": 5, "levelMax": 5, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 6706, "itemMax": 6706, "levelMin": 5, "levelMax": 5, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -1553,8 +1508,7 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 70,
       "mixOption": "F",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 6705, "itemMax": 6705, "levelMin": 6, "levelMax": 6, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 6706, "itemMax": 6706, "levelMin": 6, "levelMax": 6, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -1574,8 +1528,7 @@
       "successRate": ["set", "/", 300000, "+", 1],
       "maxSuccessRate": 60,
       "mixOption": "A",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 6147, "itemMax": 6150, "levelMin": 9, "levelMax": 255, "optionMin": 4, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -1597,8 +1550,7 @@
       "successRate": ["set", "/", 300000, "+", 1],
       "maxSuccessRate": 60,
       "mixOption": "A",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 6686, "itemMax": 6686, "levelMin": 9, "levelMax": 255, "optionMin": 4, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -1620,8 +1572,7 @@
       "successRate": ["set", "/", 300000, "+", 1],
       "maxSuccessRate": 60,
       "mixOption": "A",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 6186, "itemMax": 6186, "levelMin": 9, "levelMax": 255, "optionMin": 4, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -1643,8 +1594,7 @@
       "successRate": ["set", "/", 300000, "+", 1],
       "maxSuccessRate": 60,
       "mixOption": "A",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 6193, "itemMax": 6193, "levelMin": 9, "levelMax": 255, "optionMin": 4, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -1666,8 +1616,7 @@
       "successRate": ["excellent", "/", 3000000, "+", 1],
       "maxSuccessRate": 40,
       "mixOption": "A",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 6709, "itemMax": 6709, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 6708, "itemMax": 6708, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -1690,8 +1639,6 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 100,
       "mixOption": "A",
-      "charmOption": "U",
-      "chaosCharmOption": "U",
       "sources": [
         {"itemMin": 7271, "itemMax": 7271, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 7272, "itemMax": 7272, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -1712,8 +1659,6 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 100,
       "mixOption": "A",
-      "charmOption": "U",
-      "chaosCharmOption": "U",
       "sources": [
         {"itemMin": 7281, "itemMax": 7281, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 7289, "itemMax": 7289, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1}
@@ -1730,8 +1675,6 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 100,
       "mixOption": "A",
-      "charmOption": "U",
-      "chaosCharmOption": "U",
       "sources": [
         {"itemMin": 7280, "itemMax": 7280, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 7290, "itemMax": 7290, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1}
@@ -1751,8 +1694,6 @@
       "successRate": ["item", "/", 20000],
       "maxSuccessRate": 100,
       "mixOption": "B",
-      "charmOption": "U",
-      "chaosCharmOption": "U",
       "sources": [
         {"itemMax": 6143, "levelMin": 4, "levelMax": 255, "optionMin": 4, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 255},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 255},
@@ -1772,8 +1713,6 @@
       "successRate": [50, "+", "int", "(", "(", "firstItemLevel", "-", 4, ")", "/", 3, ")", "*", 10],
       "maxSuccessRate": 70,
       "mixOption": "C",
-      "charmOption": "U",
-      "chaosCharmOption": "U",
       "sources": [
         {"itemMax": 6143, "levelMin": 4, "levelMax": 255, "optionMin": 4, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1, "special": ["add380"]},
         {"itemMin": 7199, "itemMax": 7199, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -1792,8 +1731,6 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 100,
       "mixOption": "A",
-      "charmOption": "U",
-      "chaosCharmOption": "U",
       "sources": [
         {"itemMin": 7199, "itemMax": 7199, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 30, "countMax": 30},
         {"itemMin": 6174, "itemMax": 6174, "levelMin": 2, "levelMax": 2, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -1812,8 +1749,7 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 60,
       "mixOption": "A",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 6687, "itemMax": 6687, "levelMin": 1, "levelMax": 1, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 7181, "itemMax": 7181, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 2, "countMax": 2},
@@ -1834,8 +1770,7 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 60,
       "mixOption": "A",
-      "charmOption": "A",
-      "chaosCharmOption": "U",
+      "luck": true,
       "sources": [
         {"itemMin": 6687, "itemMax": 6687, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 7181, "itemMax": 7181, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 5, "countMax": 5},
@@ -1856,8 +1791,6 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 50,
       "mixOption": "G",
-      "charmOption": "U",
-      "chaosCharmOption": "U",
       "sources": [
         {"itemMax": 6143, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1, "special": ["excellent"]}
       ]
@@ -1874,8 +1807,6 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 20,
       "mixOption": "G",
-      "charmOption": "U",
-      "chaosCharmOption": "U",
       "sources": [
         {"itemMax": 6143, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1}
       ]
@@ -1891,8 +1822,6 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 100,
       "mixOption": "A",
-      "charmOption": "U",
-      "chaosCharmOption": "U",
       "sources": [
         {"itemMax": 6143, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1, "special": ["harmony"]}
       ]
@@ -1908,8 +1837,6 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 80,
       "mixOption": "A",
-      "charmOption": "U",
-      "chaosCharmOption": "U",
       "sources": [
         {"itemMin": 7209, "itemMax": 7209, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1}
       ]
@@ -1926,8 +1853,6 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 100,
       "mixOption": "A",
-      "charmOption": "U",
-      "chaosCharmOption": "U",
       "sources": [
         {"itemMin": 7263, "itemMax": 7263, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1}
       ]
@@ -1944,8 +1869,6 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 100,
       "mixOption": "A",
-      "charmOption": "U",
-      "chaosCharmOption": "U",
       "sources": [
         {"itemMin": 7222, "itemMax": 7222, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1}
       ]
@@ -1962,8 +1885,6 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 100,
       "mixOption": "A",
-      "charmOption": "U",
-      "chaosCharmOption": "U",
       "sources": [
         {"itemMin": 7260, "itemMax": 7260, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1}
       ]
@@ -1980,8 +1901,6 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 100,
       "mixOption": "A",
-      "charmOption": "U",
-      "chaosCharmOption": "U",
       "sources": [
         {"itemMin": 7261, "itemMax": 7261, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1}
       ]
@@ -1997,8 +1916,6 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 100,
       "mixOption": "A",
-      "charmOption": "U",
-      "chaosCharmOption": "U",
       "sources": [
         {"itemMin": 7258, "itemMax": 7258, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 255, "countMax": 255}
       ]
@@ -2015,8 +1932,6 @@
       "successRate": [80, "+", "(", "excellent", "+", "set", ")", "/", 200000],
       "maxSuccessRate": 90,
       "mixOption": "A",
-      "charmOption": "U",
-      "chaosCharmOption": "U",
       "sources": [
         {"itemMax": 6143, "levelMin": 4, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1, "special": ["excellent"]},
         {"itemMax": 6143, "levelMin": 4, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1, "special": ["set"]},
@@ -2037,8 +1952,6 @@
       "successRate": [80, "+", "nonJewelItem", "/", 200000],
       "maxSuccessRate": 90,
       "mixOption": "A",
-      "charmOption": "U",
-      "chaosCharmOption": "U",
       "sources": [
         {"itemMin": 6204, "itemMax": 6209, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
         {"itemMin": 6214, "itemMax": 6218, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -2058,8 +1971,6 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 100,
       "mixOption": "H",
-      "charmOption": "U",
-      "chaosCharmOption": "U",
       "sources": [
         {"itemMax": 3071, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1, "special": ["socket"]},
         {"itemMin": 6244, "itemMax": 6272, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -2079,8 +1990,6 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 100,
       "mixOption": "I",
-      "charmOption": "U",
-      "chaosCharmOption": "U",
       "sources": [
         {"itemMin": 3072, "itemMax": 6143, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1, "special": ["socket"]},
         {"itemMin": 6245, "itemMax": 6273, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1},
@@ -2100,8 +2009,6 @@
       "successRate": ["maxRate"],
       "maxSuccessRate": 100,
       "mixOption": "A",
-      "charmOption": "U",
-      "chaosCharmOption": "U",
       "sources": [
         {"itemMax": 6143, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1, "special": ["socket"]}
       ]

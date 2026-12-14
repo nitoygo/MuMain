@@ -55,6 +55,7 @@ enum _MIX_TYPES_
 #define MAX_MIX_NAMES 3
 #define MAX_MIX_DESCRIPTIONS 3
 #define MAX_MIX_RATE_TOKEN 32
+#define MAX_MIX_MULTI_RUNS 16
 
 enum _MIXRATE_OPS
 {
@@ -103,6 +104,11 @@ typedef struct _MIX_RECIPE
     BYTE m_bChaosCharmOption;
     MIX_RECIPE_ITEM m_MixSources[MAX_MIX_SOURCES];
     int m_iNumMixSoruces;
+    // How often one request may run the mix, 1 to MAX_MIX_MULTI_RUNS.
+    int m_iMaxMultiMix;
+    // Stored and checked, not used by the mix window yet.
+    bool m_bTierChaosAssembly;
+    int m_iWingCharmKind;
 } MIX_RECIPE;
 
 // Every recipe, by mix type (MIXTYPE_*), in the order the mix window checks them.

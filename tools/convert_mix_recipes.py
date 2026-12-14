@@ -8,7 +8,9 @@ each, type after type; all of it XOR-encrypted with the bmd key. The JSON has ev
   converter checks that the bmd agrees);
 - the entries of the rate formula and of the source items past their counts are left out; the client never reads
   them, and in mix.bmd they hold leftovers of the tool that wrote it;
-- fields with the value 0 are left out, and so are text lists without a text.
+- fields with the value 0 are left out, and so are text lists without a text;
+- the talisman option letters become the flags `luck` and `chaosAssembly`, true where the letter is A (the only
+  letter the client acts on); mix.bmd has no other talisman and allows one run per request.
 
 Usage: python tools/convert_mix_recipes.py --bmd tests/data/legacy/mix.bmd --out src/bin/Data/Mix/MixRecipes.json
 """
@@ -20,7 +22,7 @@ import sys
 from pathlib import Path
 
 XOR_KEY = bytes([0xFC, 0xCF, 0xAB])
-FORMAT_VERSION = 1
+FORMAT_VERSION = 2
 
 MIX_TYPES = [
     "goblinNormal",
@@ -152,11 +154,11 @@ def read_recipe(mix_type, position, record):
         ("successRate", [read_token(record, at) for at in range(token_count)]),
         ("maxSuccessRate", max_rate),
         ("mixOption", letter(mix_option, "mixOption")),
-        ("charmOption", letter(charm_option, "charmOption")),
-        ("chaosCharmOption", letter(chaos_charm_option, "chaosCharmOption")),
+        ("luck", letter(charm_option, "charmOption") == "A"),
+        ("chaosAssembly", letter(chaos_charm_option, "chaosCharmOption") == "A"),
         ("sources", [read_source(record, at) for at in range(source_count)]),
     ]
-    recipe.update((key, value) for key, value in optional if value not in (None, 0, []))
+    recipe.update((key, value) for key, value in optional if value not in (None, 0, [], False))
     return recipe
 
 

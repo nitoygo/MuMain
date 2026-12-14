@@ -5,6 +5,9 @@ cherry blossom and socket mixes) check the items against are data in `Data/Mix/M
 a problem in the file stops the game with a message that names the recipe and the field. The file replaces
 `Data/Local/mix.bmd`, which `tools/convert_mix_recipes.py` converted 1:1.
 
+The file is `formatVersion` 2. The game still reads version 1 files, where the id goes only to 255, the talismans are
+the letters `charmOption` and `chaosCharmOption`, and a mix runs once per request.
+
 The client only shows what a mix needs and costs, and its chance; the server decides the result.
 
 The editor's Data Checks show the file's problems (area **Mix recipes**); no tool edits the file yet.
@@ -13,7 +16,7 @@ The editor's Data Checks show the file's problems (area **Mix recipes**); no too
 
 ```json
 {
-  "formatVersion": 1,
+  "formatVersion": 2,
   "recipes": [
     {
       "mixType": "goblinNormal",
@@ -28,8 +31,8 @@ The editor's Data Checks show the file's problems (area **Mix recipes**); no too
       "successRate": [50, "+", "luck"],
       "maxSuccessRate": 75,
       "mixOption": "E",
-      "charmOption": "A",
-      "chaosCharmOption": "A",
+      "luck": true,
+      "chaosAssembly": true,
       "sources": [
         {"itemMax": 7167, "levelMin": 9, "levelMax": 9, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1, "special": ["excellent"]},
         {"itemMin": 6159, "itemMax": 6159, "levelMax": 255, "optionMax": 255, "durabilityMax": 255, "countMin": 1, "countMax": 1}
@@ -41,12 +44,12 @@ The editor's Data Checks show the file's problems (area **Mix recipes**); no too
 
 The window of a mix type checks its recipes in the order of the file; a recipe's place in the list of its mix type
 (counting from 0) is its position in its window, which the window's texts and its closest recipe go by. A field
-whose value is 0 is left out.
+whose value is 0 or false is left out.
 
 | Field | Meaning |
 |---|---|
 | `mixType` | The window: `goblinNormal`, `goblinChaosItem`, `goblinAdd380`, `castleSenior`, `trainer`, `osbourne`, `jerridon`, `elpis`, `chaosCard`, `cherryBlossom`, `extractSeed`, `seedSphere`, `attachSocket` or `detachSocket`. |
-| `id` | The mix the client asks the server for, 0 to 255: the request carries it in one byte. |
+| `id` | The mix the client asks the server for, 0 to 65535. The mix request carries it in one byte, so the window shows a recipe above 255 but does not send its mix yet. |
 | `name`, `description`, `advice` | Up to 3 game text numbers each: the recipe's name, the lines describing it and the lines shown for the recipe the items come closest to. 0 is no text; a number the mix window has no text for is a warning. |
 | `width`, `height` | The inventory space the result needs; -1 for no check. |
 | `requiredLevel` | The hero level the mix needs. |
@@ -54,6 +57,8 @@ whose value is 0 is left out.
 | `successRate` | The chance, as a formula, checked at load (a formula the window can't work out, like a trailing operator or a bracket without its partner, stops the game, as does a number too large for a float): numbers, `+ - * / ( )`, `int` followed by a bracket, and the values `maxRate` (`maxSuccessRate`), `item`, `wing`, `excellent`, `equipment`, `set`, `nonJewelItem` (the mix value of those items), `firstItemLevel` and `luck` (25 with a luck option). A division by zero or a result too large for a float makes the chance 0; a result beyond the int range is capped there. |
 | `maxSuccessRate` | The highest chance before Talismans of Luck, 0 to 100. |
 | `mixOption` | An extra rule on the items: `B` no chaos weapon, `C` no item with the 380 option, `D` no Horn of Fenrir with an option, `E` only items that can be upgraded, `G` only items a refining stone is made of, `H` and `I` seed spheres for armor and for weapons. Other letters add no rule. |
-| `charmOption` | `A`: Talismans of Luck raise the chance and a Talisman of Chaos Assembly may be added. |
-| `chaosCharmOption` | Kept as mix.bmd had it; the client does not use it. |
+| `luck` | `true`: Talismans of Luck raise the chance and a Talisman of Chaos Assembly may be added. |
+| `chaosAssembly` | `true`: a Talisman of Chaos Assembly the recipe's items leave over still counts as a match. |
+| `tierChaosAssembly`, `wingCharmKind` (0 or more) | The tier Talisman of Chaos Assembly and the kind of wing charm the mix takes. Checked and kept; the mix window does not use them yet. |
+| `maxMultiMix` | How often one request may run the mix, 1 to 16; 1 when left out. Kept; the mix window has no run count yet. |
 | `sources` | Up to 8 items the mix takes: the item numbers (group × 512 + index), level, option, durability and count from min to max (a count of 0 makes the item optional), and `special`: `excellent`, `add380`, `set`, `harmony` and `socket` items. A min above its max for the item, level or count is a warning. |

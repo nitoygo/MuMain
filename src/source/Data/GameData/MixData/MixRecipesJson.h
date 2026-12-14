@@ -10,7 +10,7 @@
 // Data/Mix/MixRecipes.json: reading and its checks.
 namespace Data::Mix
 {
-constexpr int MixRecipesFormatVersion = 1;
+constexpr int MixRecipesFormatVersion = 2;
 
 // Appends the file's recipes to `recipes`, each to the list of its mix type in the order of the file, and its
 // problems to `issues`. A recipe with a fatal problem is left out.

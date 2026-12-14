@@ -8,6 +8,7 @@
 #include "Data/GameData/MixData/MixRecipesJson.h"
 #include "GameLogic/Items/MixMgr.h"
 
+#include <cstddef>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
@@ -27,9 +28,9 @@ using SEASON3A::MixRecipeTable;
 const std::filesystem::path ClientDirectory = std::filesystem::path(MU_TEST_DATA_DIR).parent_path();
 
 // The recipes as the client read them from mix.bmd before Data/Mix/MixRecipes.json replaced it: the recipe count of
-// each mix type, then the recipes as MIX_RECIPE records, all of it XOR-encrypted.
+// each mix type, then the recipes as the first fields of MIX_RECIPE, all of it XOR-encrypted.
 constexpr size_t MixBmdRecordSize = 656;
-static_assert(sizeof(MIX_RECIPE) == MixBmdRecordSize, "MIX_RECIPE is the record of mix.bmd");
+static_assert(offsetof(MIX_RECIPE, m_iMaxMultiMix) == MixBmdRecordSize, "MIX_RECIPE starts with the record of mix.bmd");
 
 void Decrypt(char* bytes, size_t size)
 {
@@ -59,7 +60,7 @@ MixRecipeTable ReadMixBmd(const std::filesystem::path& file)
         {
             REQUIRE(at + MixBmdRecordSize <= bytes.size());
             Decrypt(bytes.data() + at, MixBmdRecordSize);
-            MIX_RECIPE recipe;
+            MIX_RECIPE recipe{};
             std::memcpy(&recipe, bytes.data() + at, MixBmdRecordSize);
             table[type].push_back(recipe);
             at += MixBmdRecordSize;
@@ -106,8 +107,10 @@ void CheckRecipe(const MIX_RECIPE& json, const MIX_RECIPE& bmd)
     CHECK(json.m_dwRequiredZen == bmd.m_dwRequiredZen);
     CHECK(json.m_iSuccessRate == bmd.m_iSuccessRate);
     CHECK(json.m_bMixOption == bmd.m_bMixOption);
-    CHECK(json.m_bCharmOption == bmd.m_bCharmOption);
-    CHECK(json.m_bChaosCharmOption == bmd.m_bChaosCharmOption);
+    // The mix window only asks whether a talisman option is 'A'; mix.bmd has 'U' for the others.
+    CHECK((json.m_bCharmOption == 'A') == (bmd.m_bCharmOption == 'A'));
+    CHECK((json.m_bChaosCharmOption == 'A') == (bmd.m_bChaosCharmOption == 'A'));
+    CHECK(json.m_iMaxMultiMix == 1);
     REQUIRE(json.m_iNumRateData == bmd.m_iNumRateData);
     for (int token = 0; token < bmd.m_iNumRateData; ++token)
     {
@@ -134,9 +137,14 @@ ReadResult Read(const std::string& text)
     return result;
 }
 
-ReadResult ReadRecipe(const std::string& recipe)
+ReadResult ReadRecipe(const std::string& recipe, int formatVersion = 1)
 {
-    return Read(R"({"formatVersion": 1, "recipes": [)" + recipe + "]}");
+    return Read(R"({"formatVersion": )" + std::to_string(formatVersion) + R"(, "recipes": [)" + recipe + "]}");
+}
+
+ReadResult ReadRecipeV2(const std::string& recipe)
+{
+    return ReadRecipe(recipe, 2);
 }
 
 size_t CountRecipes(const MixRecipeTable& recipes)
@@ -214,7 +222,7 @@ TEST_CASE("MixRecipes.json: invalid JSON is fatal and reads no recipe [data][mix
 
 TEST_CASE("MixRecipes.json: a newer format or no list of recipes is fatal [data][mix]")
 {
-    CHECK(HasFatal(Read(R"({"formatVersion": 99, "recipes": []})").issues, "formatVersion"));
+    CHECK(HasFatal(Read(R"({"formatVersion": 3, "recipes": []})").issues, "formatVersion"));
     CHECK(HasFatal(Read(R"({"formatVersion": 1})").issues, "recipes"));
 }
 
@@ -323,7 +331,7 @@ TEST_CASE("MixRecipes.json: an unknown text number and a range the wrong way rou
     CHECK(CountRecipes(ranges.recipes) == 1);
 }
 
-TEST_CASE("MixRecipes.json: the zen goes up to the largest int, the id from 0 to 255 [data][mix]")
+TEST_CASE("MixRecipes.json: the zen goes up to the largest int, the id from 0 to 255 in format 1 [data][mix]")
 {
     const ReadResult zen = ReadRecipe(TrainerRecipe(R"("zen": 2147483647)"));
     REQUIRE(zen.issues.empty());
@@ -338,6 +346,68 @@ TEST_CASE("MixRecipes.json: the zen goes up to the largest int, the id from 0 to
         REQUIRE(result.recipes[SEASON3A::MIXTYPE_TRAINER].size() == 1);
         CHECK(result.recipes[SEASON3A::MIXTYPE_TRAINER].front().m_iMixID == id);
     }
+}
+
+TEST_CASE("MixRecipes.json: format 2 takes ids from 0 to 65535 [data][mix]")
+{
+    for (const int id : {0, 256, 65535})
+    {
+        INFO("id " << id);
+        const ReadResult result = ReadRecipeV2(R"({"mixType": "trainer", "id": )" + std::to_string(id) + "}");
+        REQUIRE(result.issues.empty());
+        REQUIRE(result.recipes[SEASON3A::MIXTYPE_TRAINER].size() == 1);
+        CHECK(result.recipes[SEASON3A::MIXTYPE_TRAINER].front().m_iMixID == id);
+    }
+    CHECK(HasFatal(ReadRecipeV2(R"({"mixType": "trainer", "id": 65536})").issues, "recipes[0].id"));
+    CHECK(HasFatal(ReadRecipeV2(R"({"mixType": "trainer", "id": -1})").issues, "recipes[0].id"));
+}
+
+TEST_CASE("MixRecipes.json: a mix runs once unless format 2 allows up to 16 runs [data][mix]")
+{
+    const ReadResult v1 = ReadRecipe(TrainerRecipe(R"("maxMultiMix": 4)"));
+    CHECK(HasWarning(v1.issues, "recipes[0].maxMultiMix"));
+    REQUIRE(v1.recipes[SEASON3A::MIXTYPE_TRAINER].size() == 1);
+    CHECK(v1.recipes[SEASON3A::MIXTYPE_TRAINER].front().m_iMaxMultiMix == 1);
+
+    const ReadResult once = ReadRecipeV2(R"({"mixType": "trainer", "id": 1})");
+    REQUIRE(once.recipes[SEASON3A::MIXTYPE_TRAINER].size() == 1);
+    CHECK(once.recipes[SEASON3A::MIXTYPE_TRAINER].front().m_iMaxMultiMix == 1);
+
+    const ReadResult most = ReadRecipeV2(TrainerRecipe(R"("maxMultiMix": 16)"));
+    REQUIRE(most.issues.empty());
+    REQUIRE(most.recipes[SEASON3A::MIXTYPE_TRAINER].size() == 1);
+    CHECK(most.recipes[SEASON3A::MIXTYPE_TRAINER].front().m_iMaxMultiMix == 16);
+
+    CHECK(HasFatal(ReadRecipeV2(TrainerRecipe(R"("maxMultiMix": 0)")).issues, "recipes[0].maxMultiMix"));
+    CHECK(HasFatal(ReadRecipeV2(TrainerRecipe(R"("maxMultiMix": 17)")).issues, "recipes[0].maxMultiMix"));
+}
+
+TEST_CASE("MixRecipes.json: format 2 names the talismans a recipe takes [data][mix]")
+{
+    const ReadResult result = ReadRecipeV2(
+        TrainerRecipe(R"("luck": true, "chaosAssembly": true, "tierChaosAssembly": true, "wingCharmKind": 85)"));
+    REQUIRE(result.issues.empty());
+    REQUIRE(result.recipes[SEASON3A::MIXTYPE_TRAINER].size() == 1);
+    const MIX_RECIPE& recipe = result.recipes[SEASON3A::MIXTYPE_TRAINER].front();
+    CHECK(recipe.m_bCharmOption == 'A');
+    CHECK(recipe.m_bChaosCharmOption == 'A');
+    CHECK(recipe.m_bTierChaosAssembly);
+    CHECK(recipe.m_iWingCharmKind == 85);
+
+    const ReadResult none = ReadRecipeV2(TrainerRecipe(R"("luck": false)"));
+    REQUIRE(none.issues.empty());
+    REQUIRE(none.recipes[SEASON3A::MIXTYPE_TRAINER].size() == 1);
+    CHECK(none.recipes[SEASON3A::MIXTYPE_TRAINER].front().m_bCharmOption != 'A');
+    CHECK(none.recipes[SEASON3A::MIXTYPE_TRAINER].front().m_bChaosCharmOption != 'A');
+    CHECK_FALSE(none.recipes[SEASON3A::MIXTYPE_TRAINER].front().m_bTierChaosAssembly);
+    CHECK(none.recipes[SEASON3A::MIXTYPE_TRAINER].front().m_iWingCharmKind == 0);
+
+    CHECK(HasFatal(ReadRecipeV2(TrainerRecipe(R"("luck": "A")")).issues, "recipes[0].luck"));
+    CHECK(HasFatal(ReadRecipeV2(TrainerRecipe(R"("chaosAssembly": 1)")).issues, "recipes[0].chaosAssembly"));
+    CHECK(HasFatal(ReadRecipeV2(TrainerRecipe(R"("tierChaosAssembly": null)")).issues, "recipes[0].tierChaosAssembly"));
+    CHECK(HasFatal(ReadRecipeV2(TrainerRecipe(R"("wingCharmKind": -1)")).issues, "recipes[0].wingCharmKind"));
+    CHECK(HasWarning(ReadRecipeV2(TrainerRecipe(R"("charmOption": "A")")).issues, "recipes[0].charmOption"));
+    CHECK(HasWarning(ReadRecipe(TrainerRecipe(R"("luck": true)")).issues, "recipes[0].luck"));
 }
 
 TEST_CASE("MixRecipes.json: a recipe's values go into the fields the mix window reads [data][mix]")
@@ -454,6 +524,21 @@ TEST_CASE("Mix window: the charm bonus goes on top of the largest success rate a
     CHECK(probe.Evaluate(recipe, 0, 10) == 100);
     CHECK(probe.Evaluate(TrainerRecipeRead(R"("maxSuccessRate": 50, "charmOption": "A", "successRate": [80])"), 0,
                          10) == 60);
+}
+
+TEST_CASE("Mix window: a format 2 recipe with Talismans of Luck takes their bonus like charmOption A [data][mix]")
+{
+    const auto read = [](const std::string& fields)
+    {
+        const ReadResult result =
+            ReadRecipeV2(TrainerRecipe(R"("maxSuccessRate": 50, "successRate": [80], )" + fields));
+        REQUIRE(result.issues.empty());
+        REQUIRE(result.recipes[SEASON3A::MIXTYPE_TRAINER].size() == 1);
+        return result.recipes[SEASON3A::MIXTYPE_TRAINER].front();
+    };
+    SuccessRateProbe probe;
+    CHECK(probe.Evaluate(read(R"("luck": true)"), 0, 10) == 60);
+    CHECK(probe.Evaluate(read(R"("luck": false)"), 0, 10) == 50);
 }
 
 TEST_CASE("Mix window: a price per percent stops at the largest int, and so does the chaos tax on top [data][mix]")
