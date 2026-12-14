@@ -4,6 +4,8 @@
 
 #include "ShippedMapTableScope.h"
 
+#include "Data/GameData/MapData/MapTable.h"
+
 // The client's view of the maps (World/MapInfra/MapManager.h).
 
 #include "I18N/All.h"
@@ -160,6 +162,29 @@ TEST_CASE("Chat commands: my map uses the server number rather than the loaded w
 
     gMapManager.WorldActive = WD_0LORENCIA;
     CHECK(ValueLookup::GetOwnValue(parameter) == L"0");
+}
+
+TEST_CASE("Chat commands: a map number past the classic maps is named by the map table [maps][chat-commands]")
+{
+    using namespace GameLogic::Commands;
+    const MapTableScope mapTable;
+    Data::Maps::MapEntry testMap;
+    testMap.maps = {116};
+    testMap.name.Set("en", "Test map");
+    Data::Maps::g_MapTable.Build({testMap});
+    ChatCommandParameter parameter;
+    parameter.ShortName = L"mapIdOrName";
+    parameter.ValueReference = ChatCommandValueReference::Map;
+    ChatCommand command;
+    command.Command = L"/move";
+    command.Parameters.push_back(parameter);
+    CHECK(ValueLookup::DescribeValue(command, 0, {L"116"}) == L"Test map");
+    // A number the table doesn't name refers to nothing known.
+    for (const wchar_t* unnamed : {L"0", L"54", L"82", L"255", L"256", L"-1"})
+    {
+        CAPTURE(std::wstring(unnamed));
+        CHECK(ValueLookup::DescribeValue(command, 0, {unnamed}).empty());
+    }
 }
 
 TEST_CASE("Maps: a test's hero map leaves no server map or stage behind [maps]")
