@@ -32,6 +32,7 @@
 #include "Core/Utilities/StringUtils.h"
 #include <RmlUi/Core/ComputedValues.h>
 #include <algorithm>
+#include <climits>
 #include <array>
 #include "UI/RmlBridge/RmlSyncField.h"
 #include <RmlUi/Core/ElementDocument.h>
@@ -914,6 +915,9 @@ void CMixInventory::ConfirmMix(int mixType, int mixId, int socketIndex, const st
         if (itemKeys != m_SocketItemKeys || socketIndex != m_SocketSelection.Selected() || !PrepareSocketMix())
             return;
     }
+    // The mix request carries the mix in one byte; a larger number needs a request the client does not send yet.
+    if (mixId > UCHAR_MAX)
+        return;
     SetMixState(MIX_REQUESTED);
     SocketClient->ToGameServer()->SendChaosMachineMixRequest(
         static_cast<ChaosMachineMixType>(mixId), g_MixRecipeMgr.GetMixSubType());
