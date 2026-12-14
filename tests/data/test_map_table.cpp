@@ -5,6 +5,7 @@
 #include "ClientDataScope.h"
 #include "ShippedMapTableScope.h"
 
+#include "Core/Globals/_enum.h"
 #include "Core/Text/Utf8.h"
 #include "Data/DataHandler/MapData/MapTableStorage.h"
 #include "Data/GameData/ItemData/ItemJsonCommon.h"
@@ -103,14 +104,34 @@ TEST_CASE("A map's name in a language without its own is the English one [data][
     CHECK(std::wstring(Data::Maps::g_MapTable.FindName(200, "ja")) == L"Test map");
 }
 
-TEST_CASE("A map entry with wrong maps, name or folder is a fatal problem [data][maps]")
+TEST_CASE("A map's object types come from the table, else the classic 160 [data][maps]")
+{
+    const MapTableScope restore;
+    std::vector<ItemDataIssue> issues;
+    const std::vector<Data::Maps::MapEntry> maps = ReadMaps(OneEntry({{"objectTypes", 201}}), issues);
+    REQUIRE(issues.empty());
+    REQUIRE(maps.size() == 1);
+    CHECK(maps[0].objectTypes == 201);
+    Data::Maps::g_MapTable.Build(maps);
+    CHECK(gMapManager.GetObjectTypes(200) == 201);
+    CHECK(gMapManager.GetObjectTypes(201) == 160);
+    CHECK(gMapManager.GetObjectTypes(0) == 160);
+
+    issues.clear();
+    CHECK(ReadMaps(OneEntry({{"objectTypes", MAX_WORLD_OBJECTS}}), issues).size() == 1);
+    CHECK(issues.empty());
+}
+
+TEST_CASE("A map entry with wrong maps, name, folder or object types is a fatal problem [data][maps]")
 {
     for (const OrderedJson& fields :
          {OrderedJson{{"filesFolder", -1}}, OrderedJson{{"filesFolder", 0}}, OrderedJson{{"filesFolder", 256}},
           OrderedJson{{"filesFolder", 1.5}}, OrderedJson{{"filesFolder", "42"}}, OrderedJson{{"filesFolder", nullptr}},
           OrderedJson{{"maps", {-1}}}, OrderedJson{{"maps", {256}}}, OrderedJson{{"maps", {"1"}}},
           OrderedJson{{"maps", OrderedJson::array()}}, OrderedJson{{"maps", 200}}, OrderedJson{{"maps", {200, 200}}},
-          OrderedJson{{"name", {{"de", "Nur deutsch"}}}}, OrderedJson{{"name", 7}}})
+          OrderedJson{{"name", {{"de", "Nur deutsch"}}}}, OrderedJson{{"name", 7}}, OrderedJson{{"objectTypes", 0}},
+          OrderedJson{{"objectTypes", MAX_WORLD_OBJECTS + 1}}, OrderedJson{{"objectTypes", 1.5}},
+          OrderedJson{{"objectTypes", "201"}}})
     {
         CAPTURE(fields.dump());
         std::vector<ItemDataIssue> issues;

@@ -684,7 +684,9 @@ enum
     MODEL_HERO_CHAIR,
     MODEL_HERO_GUARD,
     MODEL_MURDERER_DOG,
-    MAX_WORLD_OBJECTS = 160,
+    // The slots of map object types: a map loads the first objectTypes of them (Data/Maps/Maps.json), 160 when the
+    // data gives no count.
+    MAX_WORLD_OBJECTS = 256,
     // logo
     MODEL_LOGO = MAX_WORLD_OBJECTS,
     MODEL_WAVEBYSHIP,

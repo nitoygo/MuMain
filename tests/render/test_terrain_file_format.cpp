@@ -86,6 +86,28 @@ TEST_CASE("an object record's size follows the object file's version [render][te
     CHECK(ObjectRecordSize(6) == 0);
 }
 
+TEST_CASE("an object file's records of types past the map's count are left out, each type named once [render][terrain]")
+{
+    constexpr std::size_t RecordSize = 30;
+    std::vector<std::uint8_t> records(4 * RecordSize);
+    const std::array<std::int16_t, 4> types = {0, 170, 159, 170};
+    for (std::size_t i = 0; i < types.size(); ++i)
+        Write(records, i * RecordSize, types[i]);
+
+    std::vector<int> typesPast;
+    CHECK(MapObjectRecords(records, RecordSize, 160, typesPast) == std::vector<std::size_t>{0, 2 * RecordSize});
+    CHECK(typesPast == std::vector<int>{170});
+
+    typesPast.clear();
+    CHECK(MapObjectRecords(records, RecordSize, 201, typesPast).size() == 4);
+    CHECK(typesPast.empty());
+
+    Write(records, 0, std::int16_t{-1});
+    typesPast.clear();
+    CHECK(MapObjectRecords(records, RecordSize, 201, typesPast).size() == 3);
+    CHECK(typesPast == std::vector<int>{-1});
+}
+
 TEST_CASE("a height map holds 24-bit heights when its file is larger than an 8-bit one [render][terrain]")
 {
     // 8-bit: the 4-byte prefix, 1080 bytes of BMP headers and palette, a byte a tile (every classic world but three).

@@ -1,4 +1,4 @@
-# What the looks whose things on bones moved from code into Data/Effects/ItemEffects.json create in the update:
+# What the looks whose things on bones moved from code into Data/Effects/Effects.json create in the update:
 # one line per item, clock time and random seed, the look, the item and the moment, then the number of things
 # and five digests of them and of what the look left on the object, rounded on five grids
 # (tests/data/LookRecorder.h). First recorded from the old code before each look moved
@@ -81,11 +81,11 @@ spawn wingOfRuin (12,39) t=2718.50 seed=7	44 1bda2bc86ce0e471 1aaa03f213b8cdb1 1
 spawn wingOfRuin (12,39) t=65536.75 seed=4	44 70624631968c8aea e25e1a609720e492 313b812ca26a0b97 7007162c5dcc50c7 5b53f016f7b85960
 spawn wingOfRuin (12,39) t=65536.75 seed=8	44 57c19138007cb65a 961be00083480cda cef58d4857dc0313 056b3eedf2118997 2204c25a44f990fe
 spawn wingOfStorm (12,36) t=0.00 seed=1	47 8ba4f6862502cf04 4eceb1058d894456 cfe95a8c27658d8b c84490827044218d 13f037370b058e40
-spawn wingOfStorm (12,36) t=0.00 seed=5	49 b4c5b16166f027f6 dd8a0385ca54072b 02813c790d353958 7f5c47879ff33062 4d0fc38729c8bb0d
+spawn wingOfStorm (12,36) t=0.00 seed=5	49 8a9ed8dd98f35223 3c9a96b425e3dae8 1c10edf446e3207f 126a23ccb777424b ea45469ee0198126
 spawn wingOfStorm (12,36) t=1000.25 seed=2	47 8341eec4fb1ec7a7 4a0365af413c3ceb c232a588b1f10edd 4c94b96e09c3b1aa 26829ecc872234c5
 spawn wingOfStorm (12,36) t=1000.25 seed=6	47 9d3f6a94d79e9e00 67b4d00ce79af5ac c6f17fd60c3b7d5e cb0f4962004db89f d5d4c12248d44916
 spawn wingOfStorm (12,36) t=2718.50 seed=3	47 6cf899d5f32a6132 b7d5026133b507c2 a833e25191c79aff ce1f23c24d8f8a50 c95e19f78d79a183
-spawn wingOfStorm (12,36) t=2718.50 seed=7	49 6afa56dae224a122 daa38189dae98c0b edf6c25c9b75b56f 35fc0dfa58e0123f 6e0a970f364b687d
+spawn wingOfStorm (12,36) t=2718.50 seed=7	49 ea1024b32ce18815 3bf5450cd8207536 1d330708b996a49e 3d6eca4569d98a68 0582067ba1929540
 spawn wingOfStorm (12,36) t=65536.75 seed=4	47 f0d26733ee0875be 3386d0e17a4960c4 ce66363d9f1514f4 0b8492b22c302134 c4dc367100bbecfb
 spawn wingOfStorm (12,36) t=65536.75 seed=8	47 472088dba74f1323 d765203cc66849d9 885822c87808f0c9 2100a28cf6d76e09 bcd750c407aca696
 spawn wingsOfDarkness (12,6) t=0.00 seed=1	30 2cfab44b7e6a3b6d fef3857087a8fb3e 2a06fb639c716605 82a7730905191c3e db0052b992e60d17

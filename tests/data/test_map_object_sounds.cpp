@@ -213,7 +213,7 @@ TEST_CASE("Map object sounds: wrong values are fatal and name the entry and fiel
         {R"({"objects": [37], )" + sound + "}", "objectSounds[0]", "maps and sound"},
         {R"({"maps": [], "objects": [37], )" + sound + "}", "objectSounds[0].maps", "one map or more"},
         {R"({"maps": [24], "objects": [], )" + sound + "}", "objectSounds[0].objects", "left out: any object"},
-        {R"({"maps": [24], "objects": [160], )" + sound + "}", "objectSounds[0].objects[0]", "from 0 to 159"},
+        {R"({"maps": [24], "objects": [256], )" + sound + "}", "objectSounds[0].objects[0]", "from 0 to 255"},
         {R"({"maps": [24], "objects": [37, 37], )" + sound + "}", "objectSounds[0].objects", "37 more than once"},
         {R"({"maps": [24], "objects": [37], "sound": {"channels": 3}})", "objectSounds[0].sound", "with file"},
         {R"({"maps": [24], "objects": [37], "sound": {"file": "C:/a.wav"}})", "objectSounds[0].sound.file",

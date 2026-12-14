@@ -742,7 +742,7 @@ void CMapManager::LoadMapModels()
 void CMapManager::Load()
 {
     LoadMapModels();
-    LoadWorldObjects(MODEL_WORLD_OBJECT, MAX_WORLD_OBJECTS);
+    LoadWorldObjects(MODEL_WORLD_OBJECT, MODEL_WORLD_OBJECT + GetObjectTypes(this->WorldActive));
 }
 
 // The map's objects from `first` to before `last`: a map load reads them a chunk per step.
@@ -842,7 +842,7 @@ void CMapManager::LoadWorldObjects(int first, int last)
         }
 
         // The tweaks below need every object loaded.
-        if (last != MAX_WORLD_OBJECTS)
+        if (last != MODEL_WORLD_OBJECT + GetObjectTypes(this->WorldActive))
         {
             return;
         }
@@ -924,6 +924,11 @@ int CMapManager::GetLoadedWorld(int serverMap)
     return serverMap == SecondDevilSquareMapId ? WD_9DEVILSQUARE : serverMap;
 }
 
+int CMapManager::GetObjectTypes(int serverMap)
+{
+    return Data::Maps::g_MapTable.FindObjectTypes(serverMap);
+}
+
 int CMapManager::GetFilesFolder(int serverMap)
 {
     const int dataFolder = Data::Maps::g_MapTable.FindFilesFolder(serverMap);
@@ -951,10 +956,11 @@ std::vector<Core::StagedLoad::Step> CMapManager::LoadWorldSteps(int Map)
     };
     // Most of a map's load is its numbered objects, so they load a chunk per step.
     static constexpr int ObjectsPerStep = 16;
-    for (int first = MODEL_WORLD_OBJECT; first < MAX_WORLD_OBJECTS; first += ObjectsPerStep)
+    const int objectsEnd = MODEL_WORLD_OBJECT + GetObjectTypes(Map);
+    for (int first = MODEL_WORLD_OBJECT; first < objectsEnd; first += ObjectsPerStep)
     {
-        steps.emplace_back([this, first]
-                           { LoadWorldObjects(first, std::min<int>(first + ObjectsPerStep, MAX_WORLD_OBJECTS)); });
+        steps.emplace_back([this, first, objectsEnd]
+                           { LoadWorldObjects(first, std::min<int>(first + ObjectsPerStep, objectsEnd)); });
     }
     steps.insert(steps.end(),
                  {
