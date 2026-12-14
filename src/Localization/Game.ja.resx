@@ -5593,6 +5593,9 @@
   <data name="Reinforced item can't be sold." xml:space="preserve">
     <value>エンチャントされたアイテムは販売できません。</value>
   </data>
+  <data name="Equipped items can't be sold." xml:space="preserve">
+    <value>装備中のアイテムは販売できません。</value>
+  </data>
   <data name="Reinforced item can't be used in personal store." xml:space="preserve">
     <value>エンチャントされたアイテムは個人商店の利用が出来ません。</value>
   </data>

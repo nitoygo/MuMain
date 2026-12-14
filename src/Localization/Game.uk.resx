@@ -5706,6 +5706,9 @@
   <data name="Reinforced item can't be sold." xml:space="preserve">
     <value>Посилений предмет не можна продати.</value>
   </data>
+  <data name="Equipped items can't be sold." xml:space="preserve">
+    <value>Одягнені предмети не можна продати.</value>
+  </data>
   <data name="Reinforced item can't be used in personal store." xml:space="preserve">
     <value>Посилений предмет не можна використовувати в особистому магазині.</value>
   </data>

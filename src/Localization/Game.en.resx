@@ -6192,6 +6192,9 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="Reinforced item can't be sold." xml:space="preserve">
     <value>Reinforced item can't be sold.</value>
   </data>
+  <data name="Equipped items can't be sold." xml:space="preserve">
+    <value>Equipped items can't be sold.</value>
+  </data>
   <data name="Reinforced item can't be used in personal store." xml:space="preserve">
     <value>Reinforced item can't be used in personal store.</value>
   </data>

@@ -428,6 +428,13 @@ bool mu::ui::window::CNPCShop::InventoryProcess()
                 g_pNPCShop->SetSellingItem(true);
                 return true;
             }
+            if (iSourceIndex >= 0 && iSourceIndex < MAX_EQUIPMENT_INDEX)
+            {
+                // The merchant only buys from the inventory; say so and put the item back on the character.
+                g_pSystemLogBox->AddText(I18N::Game::EquippedItemsCanTBeSold, mu::ui::window::TYPE_ERROR_MESSAGE);
+                mu::ui::window::CInventoryCtrl::BackupPickedItem();
+                return true;
+            }
         }
     }
 

@@ -5689,6 +5689,9 @@
   <data name="Reinforced item can't be sold." xml:space="preserve">
     <value>強化物品無法出售。</value>
   </data>
+  <data name="Equipped items can't be sold." xml:space="preserve">
+    <value>已裝備的物品無法出售。</value>
+  </data>
   <data name="Reinforced item can't be used in personal store." xml:space="preserve">
     <value>強化物品不能在個人商店中使用。</value>
   </data>

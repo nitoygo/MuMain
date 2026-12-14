@@ -5706,6 +5706,9 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="Reinforced item can't be sold." xml:space="preserve">
     <value>Item reforçado não pode ser vendido.</value>
   </data>
+  <data name="Equipped items can't be sold." xml:space="preserve">
+    <value>Itens equipados não podem ser vendidos.</value>
+  </data>
   <data name="Reinforced item can't be used in personal store." xml:space="preserve">
     <value>Item reforçado não pode ser usado em loja pessoal.</value>
   </data>

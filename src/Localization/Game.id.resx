@@ -5689,6 +5689,9 @@
   <data name="Reinforced item can't be sold." xml:space="preserve">
     <value>Item yang diperkuat tidak bisa dijual.</value>
   </data>
+  <data name="Equipped items can't be sold." xml:space="preserve">
+    <value>Item yang sedang dipakai tidak bisa dijual.</value>
+  </data>
   <data name="Reinforced item can't be used in personal store." xml:space="preserve">
     <value>Item yang diperkuat tidak dapat digunakan di toko pribadi.</value>
   </data>
