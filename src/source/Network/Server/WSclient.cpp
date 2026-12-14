@@ -8392,6 +8392,9 @@ void Receive_Master_LevelUp(const BYTE* ReceiveBuffer, int Size)
         Master_Level_Data.wMaxBP = Data->wMaxBP;
     }
 
+    // Set and excellent options whose level requirement counts the master level may turn on.
+    CharacterMachine->CalculateAll();
+
     wchar_t szText[256] = {};
     DWORD iExp = Master_Level_Data.lNext_MasterLevel_Experince - Master_Level_Data.lMasterLevel_Experince;
     if (iExp > 0)
@@ -8469,6 +8472,9 @@ void Receive_Master_Level_Exp(const BYTE* ReceiveBuffer, int Size)
         Master_Level_Data.wMaxShield = Data->wMaxShield;
         Master_Level_Data.wMaxBP = Data->wMaxSkillMana;
     }
+
+    // Set and excellent options whose level requirement counts the master level may turn on.
+    CharacterMachine->CalculateAll();
 
     g_ConsoleDebug->Write(MCD_RECEIVE, L"0x50 [Receive_Master_Level_Exp]");
 }

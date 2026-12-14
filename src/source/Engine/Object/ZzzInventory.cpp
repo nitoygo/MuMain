@@ -725,7 +725,7 @@ bool CanEquipItemInfoRow(const int (&row)[_COLUMN_TYPE_COUNT], const ItemInfoHer
 
 ItemInfoHeroStats GetItemInfoHeroStats()
 {
-    return {CharacterAttribute->Level,
+    return {static_cast<WORD>(gCharacterManager.GetHeroTotalLevel()),
             static_cast<WORD>(CharacterAttribute->Strength + CharacterAttribute->AddStrength),
             static_cast<WORD>(CharacterAttribute->Dexterity + CharacterAttribute->AddDexterity),
             static_cast<WORD>(CharacterAttribute->Energy + CharacterAttribute->AddEnergy),

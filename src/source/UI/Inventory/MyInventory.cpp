@@ -433,7 +433,7 @@ bool CMyInventory::IsEquipable(int iIndex, ITEM* pItem) const
     const WORD wEnergy = CharacterAttribute->Energy + CharacterAttribute->AddEnergy;
     const WORD wVitality = CharacterAttribute->Vitality + CharacterAttribute->AddVitality;
     const WORD wCharisma = CharacterAttribute->Charisma + CharacterAttribute->AddCharisma;
-    const WORD wLevel = CharacterAttribute->Level;
+    const int level = gCharacterManager.GetHeroTotalLevel();
 
     const int iItemLevel = pItem->Level;
 
@@ -478,7 +478,7 @@ bool CMyInventory::IsEquipable(int iIndex, ITEM* pItem) const
         return false;
     if (pItem->RequireCharisma > wCharisma)
         return false;
-    if (pItem->RequireLevel > wLevel)
+    if (pItem->RequireLevel > level)
         return false;
 
     if (pItem->Type == ITEM_DARK_RAVEN_ITEM)
