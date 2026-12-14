@@ -70,6 +70,14 @@ public:
     /// </summary>
     /// <param name="token">The token the server sends back.</param>
     void SendRoundTripRequest(uint32_t token);
+
+    /// <summary>
+    /// Sends a ChaosMachineMixRequestExtended (C1 07 86): the mix request whose mix number takes two bytes.
+    /// </summary>
+    /// <param name="mixNumber">The number of the mix.</param>
+    /// <param name="socketSlot">The socket slot of the socket mixes.</param>
+    /// <param name="runCount">How many times the mix runs.</param>
+    void SendChaosMachineMixRequestExtended(uint16_t mixNumber, BYTE socketSlot, BYTE runCount);
 };
 
 /// <summary>

@@ -124,4 +124,44 @@ public unsafe partial class ConnectionManager
             ManagedLog.Write(ManagedLog.Level.Error, $"NET: Round trip request staging failed, handle={handle}: {ex}");
         }
     }
+
+    /// <summary>
+    /// Sends a ChaosMachineMixRequestExtended (C1 07 86): the mix request whose mix number takes two bytes.
+    /// </summary>
+    /// <param name="handle">The handle of the connection.</param>
+    /// <param name="mixNumber">The number of the mix.</param>
+    /// <param name="socketSlot">The socket slot of the socket mixes.</param>
+    /// <param name="runCount">How many times the mix runs; the server takes 0 as 1.</param>
+    /// <remarks>
+    /// shortcut: written by hand because the OpenMU packets package this library uses predates the packet;
+    /// generate it from the package once a release has it.
+    /// </remarks>
+    [UnmanagedCallersOnly(EntryPoint = "ConnectionManager_SendChaosMachineMixRequestExtended")]
+    public static void SendChaosMachineMixRequestExtended(int handle, ushort mixNumber, byte socketSlot, byte runCount)
+    {
+        if (!Connections.TryGetValue(handle, out var connection))
+        {
+            return;
+        }
+
+        try
+        {
+            connection.CreateAndSend(pipeWriter =>
+            {
+                const int length = 7;
+                var packet = pipeWriter.GetSpan(length)[..length];
+                packet[0] = 0xC1;
+                packet[1] = length;
+                packet[2] = 0x86;
+                BinaryPrimitives.WriteUInt16LittleEndian(packet[3..], mixNumber);
+                packet[5] = socketSlot;
+                packet[6] = runCount;
+                return length;
+            });
+        }
+        catch (Exception ex)
+        {
+            ManagedLog.Write(ManagedLog.Level.Error, $"NET: Extended mix request staging failed, handle={handle}: {ex}");
+        }
+    }
 }

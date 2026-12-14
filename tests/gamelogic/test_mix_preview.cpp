@@ -87,6 +87,26 @@ TEST_CASE("a preview packet gives the mix, the success rate and the little-endia
     CHECK(answer->price == 0x12345678u);
 }
 
+TEST_CASE("a preview packet of a server with numbers above 255 gives the 16-bit mix and the run count")
+{
+    // Mix 300 does not fit byte 3, so the server sends 0 there; 4 runs fit the box.
+    constexpr std::array<std::uint8_t, 12> packet = {0xC1, 12, 0x88, 0, 75, 4, 0x2C, 0x01, 0x78, 0x56, 0x34, 0x12};
+    const auto answer = ParseMixPreview(packet);
+    REQUIRE(answer.has_value());
+    CHECK(answer->mixType == 300);
+    CHECK(answer->runCount == 4);
+    CHECK(answer->successRate == 75);
+    CHECK(answer->price == 0x12345678u);
+}
+
+TEST_CASE("a preview packet without the 16-bit mix is read from byte 3")
+{
+    const auto answer = ParseMixPreview(kMatchPacket);
+    REQUIRE(answer.has_value());
+    CHECK(answer->mixType == 36);
+    CHECK(answer->runCount == 0);
+}
+
 TEST_CASE("a preview packet longer than 12 bytes is read from its first 12")
 {
     std::array<std::uint8_t, 14> packet{};
@@ -182,6 +202,16 @@ TEST_CASE("a matching answer gives the server's mix, rate and price")
     CHECK(outcome.mixId == 36);
     CHECK(outcome.successRate == 75);
     CHECK(outcome.price == 2000000u);
+}
+
+TEST_CASE("a matching answer with a mix above 255 confirms that mix")
+{
+    auto preview = OpenedPreview();
+    preview.BoxChanged(kOneItem);
+    preview.Receive({.mixType = 300, .successRate = 75, .runCount = 1, .price = 2000000});
+
+    CHECK(preview.State() == MixPreviewState::Matched);
+    CHECK(preview.Resolve(kLocalMatch).mixId == 300);
 }
 
 TEST_CASE("a no-match answer shows nothing even when the client's recipes match")

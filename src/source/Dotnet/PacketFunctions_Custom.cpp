@@ -49,6 +49,19 @@ void PacketFunctions_ClientToServer_Custom::SendRoundTripRequest(uint32_t token)
     }
 }
 
+typedef void(CORECLR_DELEGATE_CALLTYPE* SendChaosMachineMixRequestExtendedFn)(int32_t, uint16_t, BYTE, BYTE);
+
+void PacketFunctions_ClientToServer_Custom::SendChaosMachineMixRequestExtended(uint16_t mixNumber, BYTE socketSlot,
+                                                                               BYTE runCount)
+{
+    static const SendChaosMachineMixRequestExtendedFn dotnet_SendChaosMachineMixRequestExtended =
+        LoadManagedSymbol<SendChaosMachineMixRequestExtendedFn>("ConnectionManager_SendChaosMachineMixRequestExtended");
+    if (dotnet_SendChaosMachineMixRequestExtended)
+    {
+        dotnet_SendChaosMachineMixRequestExtended(this->GetHandle(), mixNumber, socketSlot, runCount);
+    }
+}
+
 typedef void(CORECLR_DELEGATE_CALLTYPE* SendAuthenticateExtFn)(int32_t, uint16_t, uint32_t);
 
 void PacketFunctions_ChatServer_Custom::SendAuthenticateExt(uint16_t roomId, uint32_t token)

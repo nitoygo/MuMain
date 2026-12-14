@@ -27,6 +27,7 @@ constexpr ManagedExport kManagedExports_Connection[] = {
     {"ConnectionManager_SendLogin"},
     // Libraries from before it can't measure the ping.
     {"ConnectionManager_SendRoundTripRequest", true},
+    {"ConnectionManager_SendChaosMachineMixRequestExtended"},
     {"ConnectionManager_SendAuthenticateExt"},
     {"ConnectionManager_SendChatMessageExt"},
 };

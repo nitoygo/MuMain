@@ -915,12 +915,14 @@ void CMixInventory::ConfirmMix(int mixType, int mixId, int socketIndex, const st
         if (itemKeys != m_SocketItemKeys || socketIndex != m_SocketSelection.Selected() || !PrepareSocketMix())
             return;
     }
-    // The mix request carries the mix in one byte; a larger number needs a request the client does not send yet.
-    if (mixId > UCHAR_MAX)
-        return;
     SetMixState(MIX_REQUESTED);
-    SocketClient->ToGameServer()->SendChaosMachineMixRequest(
-        static_cast<ChaosMachineMixType>(mixId), g_MixRecipeMgr.GetMixSubType());
+    // A server without the extended request reads its byte 4 as the socket slot, so only numbers above a byte use it.
+    if (mixId > UCHAR_MAX)
+        SocketClient->ToGameServer()->SendChaosMachineMixRequestExtended(
+            static_cast<uint16_t>(mixId), static_cast<BYTE>(g_MixRecipeMgr.GetMixSubType()), 1);
+    else
+        SocketClient->ToGameServer()->SendChaosMachineMixRequest(static_cast<ChaosMachineMixType>(mixId),
+                                                                 g_MixRecipeMgr.GetMixSubType());
 }
 
 namespace

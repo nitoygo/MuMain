@@ -10,11 +10,13 @@ namespace GameLogic::Items
 {
 // The mix the server finds for the items in the mix box, with its success rate (the character's bonuses included)
 // and its price (the chaos machine's tax not included). Mix type 0: the items match no mix. Several of the server's
-// mixes may share one number, so the number names what the client sends to mix, not a single recipe.
+// mixes may share one number, so the number names what the client sends to mix, not a single recipe. The rate is
+// per run; the price covers runCount runs, the most the box's items allow (0 from a server that runs a mix once).
 struct MixPreviewAnswer
 {
-    std::uint8_t mixType = 0;
+    std::uint16_t mixType = 0;
     std::uint8_t successRate = 0;
+    std::uint8_t runCount = 0;
     std::uint32_t price = 0;
 };
 
