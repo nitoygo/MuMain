@@ -10,6 +10,7 @@
 #include "Data/DataHandler/EffectData/EffectTypeStorage.h"
 #include "Data/DataHandler/ItemData/ItemJsonStorage.h"
 #include "Data/DataHandler/MapData/MapObjectSoundStorage.h"
+#include "Data/DataHandler/MapData/MapTableStorage.h"
 #include "Data/DataHandler/MapData/WarpStorage.h"
 #include "Data/DataHandler/MixData/MixRecipeStorage.h"
 #include "Data/DataHandler/ModelData/ModelFileDataHandler.h"
@@ -163,6 +164,18 @@ std::unique_ptr<DataCheckArea> CreateMixRecipeCheckArea()
 {
     return std::make_unique<FileCheckArea>(
         &I18N::Editor::MixRecipes, [] { return Data::Mix::LoadMixRecipesFile().issues; }, nullptr, nullptr);
+}
+
+std::unique_ptr<DataCheckArea> CreateMapTableCheckArea()
+{
+    return std::make_unique<FileCheckArea>(
+        &I18N::Editor::Maps,
+        []
+        {
+            std::vector<Data::Maps::MapEntry> maps;
+            return Data::Maps::ReadMapsFile(maps);
+        },
+        nullptr, nullptr);
 }
 
 std::unique_ptr<DataCheckArea> CreateMapSoundCheckArea()

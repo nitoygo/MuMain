@@ -2,6 +2,8 @@
 
 #include "doctest.h"
 
+#include "ShippedMapTableScope.h"
+
 #ifdef _EDITOR
 
 // The editor's map picker (monsters design, D67).
@@ -101,6 +103,7 @@ TEST_CASE("Map picker: each map or stage a server sends once, the levels of an e
 
 TEST_CASE("Map picker: the name of a map or stage [editor][maps]")
 {
+    const ShippedMapTableScope maps(MU_TEST_DATA_DIR);
     const std::string devilSquare = GameName(WD_9DEVILSQUARE);
     CHECK(MapPicker::NameOf({WD_9DEVILSQUARE, 2}) == devilSquare + " 2");
     CHECK(MapPicker::NameOf({32, 6}) == devilSquare + " 6");
@@ -117,6 +120,7 @@ TEST_CASE("Map picker: the name of a map or stage [editor][maps]")
 
 TEST_CASE("Map picker: a list says its maps, a whole event by its name (D67) [editor][maps]")
 {
+    const ShippedMapTableScope maps(MU_TEST_DATA_DIR);
     CHECK(MapPicker::Describe({}, "every map") == "every map");
     CHECK(MapPicker::Describe({{32}}, "") == GameName(WD_9DEVILSQUARE) + " 5-7");
     CHECK(MapPicker::Describe({{32}, {WD_0LORENCIA}}, "") ==
@@ -135,6 +139,7 @@ TEST_CASE("Map picker: a list says its maps, a whole event by its name (D67) [ed
 
 TEST_CASE("Map picker: a row's server numbers and world folders (D67) [editor][maps]")
 {
+    const ShippedMapTableScope maps(MU_TEST_DATA_DIR);
     CHECK(MapPicker::InfoOf(RowOf(WD_9DEVILSQUARE)) == "server 9 stages 1-4, 32 stages 5-7; World10");
     CHECK(MapPicker::InfoOf(RowOf(WD_11BLOODCASTLE1)) == "server 11-17, 52; World12");
     CHECK(MapPicker::InfoOf(RowOf(WD_24HELLAS)) == "server 24-29, 36; World25");
