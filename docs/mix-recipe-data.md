@@ -49,7 +49,7 @@ whose value is 0 or false is left out.
 | Field | Meaning |
 |---|---|
 | `mixType` | The window: `goblinNormal`, `goblinChaosItem`, `goblinAdd380`, `castleSenior`, `trainer`, `osbourne`, `jerridon`, `elpis`, `chaosCard`, `cherryBlossom`, `extractSeed`, `seedSphere`, `attachSocket` or `detachSocket`. |
-| `id` | The mix the client asks the server for, 0 to 65535. The mix request carries it in one byte, so the window shows a recipe above 255 but does not send its mix yet. |
+| `id` | The mix the client asks the server for, 0 to 65535. Up to 255 the old mix request carries it in one byte; above 255 the window sends the extended request (C1 07 86: the number as a 16-bit value, the socket slot and the run count), which only a server with the 16-bit crafting numbers understands. |
 | `name`, `description`, `advice` | Up to 3 game text numbers each: the recipe's name, the lines describing it and the lines shown for the recipe the items come closest to. 0 is no text; a number the mix window has no text for is a warning. |
 | `width`, `height` | The inventory space the result needs; -1 for no check. |
 | `requiredLevel` | The hero level the mix needs. |
@@ -60,5 +60,5 @@ whose value is 0 or false is left out.
 | `luck` | `true`: Talismans of Luck raise the chance and a Talisman of Chaos Assembly may be added. |
 | `chaosAssembly` | `true`: a Talisman of Chaos Assembly the recipe's items leave over still counts as a match. |
 | `tierChaosAssembly`, `wingCharmKind` (0 or more) | The tier Talisman of Chaos Assembly and the kind of wing charm the mix takes. Checked and kept; the mix window does not use them yet. |
-| `maxMultiMix` | How often one request may run the mix, 1 to 16; 1 when left out. Kept; the mix window has no run count yet. |
+| `maxMultiMix` | How often one request may run the mix, 1 to 16; 1 when left out. Kept; the server decides the run count from the box's items and the window confirms the count its preview names (with the extended request when above 1). |
 | `sources` | Up to 8 items the mix takes: the item numbers (group × 512 + index), level, option, durability and count from min to max (a count of 0 makes the item optional), and `special`: `excellent`, `add380`, `set`, `harmony` and `socket` items. A min above its max for the item, level or count is a warning. |
