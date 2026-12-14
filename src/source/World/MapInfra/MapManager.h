@@ -100,7 +100,9 @@ public:
     bool IsEmpireGuardian4();
     bool IsEmpireGuardian();
     bool InBattleCastle(int iMap = -1);
+    // The map's name in the UI language from Data/Maps/Maps.json; nothing for a map without an entry.
     const wchar_t* FindMapName(int iMap);
+    // FindMapName, or "Unknown map".
     const wchar_t* GetMapName(int iMap);
 
     // The hero's map as the server names it (monsters design, D67): WorldActive
@@ -123,8 +125,7 @@ public:
     // The world the client loads for a server map.
     static int GetLoadedWorld(int serverMap);
     // The number n of the Data/World<n> and Data/Object<n> folders a server map
-    // loads: one for all rounds of Blood Castle, Chaos Castle, Kalima, Illusion
-    // Temple and Devil Square.
+    // loads: its filesFolder in Data/Maps/Maps.json, else the map number + 1.
     int GetFilesFolder(int serverMap);
 
 public:

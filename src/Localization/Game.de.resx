@@ -91,33 +91,6 @@
   <data name="Unknown map" xml:space="preserve">
     <value>Unbekannte Karte</value>
   </data>
-  <data name="Lorencia" xml:space="preserve">
-    <value>Lorencia</value>
-  </data>
-  <data name="Dungeon" xml:space="preserve">
-    <value>Verlies</value>
-  </data>
-  <data name="Devias" xml:space="preserve">
-    <value>Devias</value>
-  </data>
-  <data name="Noria" xml:space="preserve">
-    <value>Noria</value>
-  </data>
-  <data name="Lost Tower" xml:space="preserve">
-    <value>Verlorener Turm</value>
-  </data>
-  <data name="A place of exile" xml:space="preserve">
-    <value>Ein Ort des Exils</value>
-  </data>
-  <data name="Arena" xml:space="preserve">
-    <value>Arena</value>
-  </data>
-  <data name="Atlans" xml:space="preserve">
-    <value>Atlans</value>
-  </data>
-  <data name="Tarkan" xml:space="preserve">
-    <value>Tarkan</value>
-  </data>
   <data name="Devil Square" xml:space="preserve">
     <value>Devil Square</value>
   </data>
@@ -157,9 +130,6 @@
   <data name="Water" xml:space="preserve">
     <value>Wasser</value>
   </data>
-  <data name="Icarus" xml:space="preserve">
-    <value>Ikarus</value>
-  </data>
   <data name="Blood Castle" xml:space="preserve">
     <value>Blutburg</value>
   </data>
@@ -168,9 +138,6 @@
   </data>
   <data name="Kalima" xml:space="preserve">
     <value>Kalima</value>
-  </data>
-  <data name="Land of Trials" xml:space="preserve">
-    <value>Land der Prüfungen</value>
   </data>
   <data name="Cannot be equipped by %s" xml:space="preserve">
     <value>Kann nicht von %s ausgerüstet werden</value>
@@ -1831,9 +1798,6 @@ Vollbild stellt den Monitor auf die gewählte Auflösung um.</value>
   </data>
   <data name="These items cannot be stored in the inventory." xml:space="preserve">
     <value>Diese Gegenstände können nicht im Inventar abgelegt werden.</value>
-  </data>
-  <data name="Valley of Loren" xml:space="preserve">
-    <value>Tal von Loren</value>
   </data>
   <data name="You've been given a chance to prove your bravery." xml:space="preserve">
     <value>Sie haben die Chance erhalten, Ihren Mut unter Beweis zu stellen.</value>
@@ -4517,12 +4481,6 @@ Vollbild stellt den Monitor auf die gewählte Auflösung um.</value>
   <data name="ApostleDevinSThirdMissionRequest" xml:space="preserve">
     <value>Die dritte Mission des Apostels Devin ermöglicht den Zutritt zur Ruhestätte.</value>
   </data>
-  <data name="Balgass' Barrack" xml:space="preserve">
-    <value>Balgass-Kaserne</value>
-  </data>
-  <data name="Balgass' Resting Place" xml:space="preserve">
-    <value>Balgass’ Ruhestätte</value>
-  </data>
   <data name="Fenrir's Horn, Scroll of Blood, Condor's Feather" xml:space="preserve">
     <value>Horn des Fenrir, Schriftrolle des Blutes, Kondorfeder</value>
   </data>
@@ -4963,27 +4921,6 @@ Vollbild stellt den Monitor auf die gewählte Auflösung um.</value>
   </data>
   <data name="Metal Bowl" xml:space="preserve">
     <value>Metallschale</value>
-  </data>
-  <data name="Aida" xml:space="preserve">
-    <value>Aida</value>
-  </data>
-  <data name="Crywolf Fortress" xml:space="preserve">
-    <value>Crywolf-Festung</value>
-  </data>
-  <data name="Lost Kalima" xml:space="preserve">
-    <value>Verlorenes Kalima</value>
-  </data>
-  <data name="Elveland" xml:space="preserve">
-    <value>Elfenland</value>
-  </data>
-  <data name="Swamp of Peace" xml:space="preserve">
-    <value>Sumpf des Friedens</value>
-  </data>
-  <data name="La Cleon" xml:space="preserve">
-    <value>La Cleon</value>
-  </data>
-  <data name="Hatchery" xml:space="preserve">
-    <value>Brutstätte</value>
   </data>
   <data name="Increase final damage %d%%" xml:space="preserve">
     <value>Endschaden erhöhen %d%%</value>
@@ -5636,15 +5573,6 @@ Vollbild stellt den Monitor auf die gewählte Auflösung um.</value>
   <data name="YouCanOnlyWarpRidingA" xml:space="preserve">
     <value>Sie können nur auf einem Dinorant, Dunklen Pferd oder Fenrir oder mit Flügeln oder Umhang warpen.</value>
   </data>
-  <data name="Kanturu" xml:space="preserve">
-    <value>Kanturu</value>
-  </data>
-  <data name="Kanturu3" xml:space="preserve">
-    <value>Kanturu-Ruinen</value>
-  </data>
-  <data name="Refinery Tower" xml:space="preserve">
-    <value>Raffinerieturm</value>
-  </data>
   <data name="Character: %d" xml:space="preserve">
     <value>Charaktere: %d</value>
   </data>
@@ -5971,9 +5899,6 @@ Vollbild stellt den Monitor auf die gewählte Auflösung um.</value>
   </data>
   <data name="You do not have sufficient points." xml:space="preserve">
     <value>Sie haben nicht genügend Punkte.</value>
-  </data>
-  <data name="GM summon zone" xml:space="preserve">
-    <value>GM-Beschwörungszone</value>
   </data>
   <data name="PC cafe point store" xml:space="preserve">
     <value>PC-Café-Punkteladen</value>
@@ -6503,9 +6428,6 @@ Vollbild stellt den Monitor auf die gewählte Auflösung um.</value>
   <data name="This item cannot be used along with an item that's already in use." xml:space="preserve">
     <value>Dieser Gegenstand kann nicht zusammen mit einem bereits aktiven Gegenstand verwendet werden.</value>
   </data>
-  <data name="Santa's village" xml:space="preserve">
-    <value>Das Dorf des Weihnachtsmanns</value>
-  </data>
   <data name="Not applicable to Master level." xml:space="preserve">
     <value>Gilt nicht für das Master-Level.</value>
   </data>
@@ -6641,9 +6563,6 @@ Vollbild stellt den Monitor auf die gewählte Auflösung um.</value>
   <data name="water, wind, earth" xml:space="preserve">
     <value>Wasser, Wind, Erde</value>
   </data>
-  <data name="Vulcanus" xml:space="preserve">
-    <value>Vulkanus</value>
-  </data>
   <data name="%s is now invited to duel." xml:space="preserve">
     <value>%s ist nun zum Duell eingeladen.</value>
   </data>
@@ -6685,9 +6604,6 @@ Vollbild stellt den Monitor auf die gewählte Auflösung um.</value>
   </data>
   <data name="Watch" xml:space="preserve">
     <value>Zuschauen</value>
-  </data>
-  <data name="Colosseum" xml:space="preserve">
-    <value>Kolosseum</value>
   </data>
   <data name="Open only for level %d or higher." xml:space="preserve">
     <value>Nur ab Level %d geöffnet.</value>
@@ -6811,9 +6727,6 @@ Vollbild stellt den Monitor auf die gewählte Auflösung um.</value>
   </data>
   <data name="Round %d (Zone %d)" xml:space="preserve">
     <value>Runde %d (Zone %d)</value>
-  </data>
-  <data name="Varka" xml:space="preserve">
-    <value>Varka</value>
   </data>
   <data name="Requirements" xml:space="preserve">
     <value>Anforderungen</value>
@@ -7304,9 +7217,6 @@ Vollbild stellt den Monitor auf die gewählte Auflösung um.</value>
   <data name="Warp3016" xml:space="preserve">
     <value>Warp</value>
   </data>
-  <data name="Loren Market" xml:space="preserve">
-    <value>Loren-Markt</value>
-  </data>
   <data name="Runedil" xml:space="preserve">
     <value>Runedil</value>
   </data>
@@ -7405,9 +7315,6 @@ Vollbild stellt den Monitor auf die gewählte Auflösung um.</value>
   </data>
   <data name="Because you can only use this item once, you cannot buy it." xml:space="preserve">
     <value>Da Sie diesen Artikel nur einmal verwenden können, können Sie ihn nicht kaufen.</value>
-  </data>
-  <data name="Doppelganger" xml:space="preserve">
-    <value>Doppelgänger</value>
   </data>
   <data name="PC Cafe Bonus" xml:space="preserve">
     <value>PC-Café-Bonus</value>
@@ -7735,9 +7642,6 @@ Vollbild stellt den Monitor auf die gewählte Auflösung um.</value>
   </data>
   <data name="The same type seal is already in use." xml:space="preserve">
     <value>Ein Siegel derselben Art ist bereits aktiv.</value>
-  </data>
-  <data name="Karutan" xml:space="preserve">
-    <value>Karutan</value>
   </data>
   <data name="YouCannotUseTheTalismanOf" xml:space="preserve">
     <value>Sie können den Talisman der Chaos-Kombination und den Talisman des Glücks nicht zusammen verwenden.</value>
