@@ -92,6 +92,12 @@ public:
     {
         return m_state != MixPreviewState::Unsupported;
     }
+    // A server that has sent no preview may know only the old request, which reads byte 4 as the socket slot of a
+    // one-byte mix: a mix of the client's recipes above 255 would run another mix there, so the window offers none.
+    bool Unavailable(const MixOutcome& local) const
+    {
+        return m_state == MixPreviewState::Unsupported && local.ready && local.mixId > 0xFF;
+    }
     // Only a server that sends no previews leaves the window to its own recipes. While the next answer is on its way
     // the last answer's rate and price stay, but nothing is ready.
     MixOutcome Resolve(const MixOutcome& local) const;

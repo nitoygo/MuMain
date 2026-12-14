@@ -24,7 +24,7 @@ custom handler is reported as no match.
 
 | State | When | What the window shows and allows |
 |---|---|---|
-| no previews | the server has sent none since you connected | its own recipes, as without the server |
+| no previews | the server has sent none since you connected | its own recipes, as without the server; a recipe above mix 255 shows "Can't execute combination." and is not sent, because such a server may know only the one-byte request |
 | waiting | you changed the box and the server's answer is on its way | the last answer's rate and price, in the not-ready style; combining does nothing |
 | no match | the server answered mix 0 | no mix, no rate, no price, even when the client's recipes would match |
 | match | the server answered a mix | the server's mix, rate and price |

@@ -732,6 +732,9 @@ void CMixInventory::SyncMixContentModel()
 
             sourceLines.push_back({ StringUtils::WideToNarrow(szText), kind });
         }
+
+        if (g_MixRecipeMgr.IsMixUnavailable())
+            statusLines.push_back({StringUtils::WideToNarrow(I18N::Game::CanTExecuteCombination), "missing"});
     }
     else if (g_MixRecipeMgr.IsMixInit())
     {
@@ -990,6 +993,12 @@ bool CMixInventory::Mix()
     if (nMixZen > (int)dwGold)
     {
         g_pSystemLogBox->AddText(I18N::Game::NotEnoughZenToCombineItems, mu::ui::window::TYPE_ERROR_MESSAGE);
+        return false;
+    }
+
+    if (g_MixRecipeMgr.IsMixUnavailable())
+    {
+        g_pSystemLogBox->AddText(I18N::Game::CanTExecuteCombination, mu::ui::window::TYPE_ERROR_MESSAGE);
         return false;
     }
 

@@ -92,7 +92,7 @@ MixOutcome MixPreview::Resolve(const MixOutcome& local) const
     switch (m_state)
     {
     case MixPreviewState::Unsupported:
-        return local;
+        return Unavailable(local) ? MixOutcome{} : local;
     case MixPreviewState::Pending:
         return {.successRate = m_answer.successRate, .price = m_answer.price};
     case MixPreviewState::Matched:

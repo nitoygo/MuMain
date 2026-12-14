@@ -255,6 +255,34 @@ TEST_CASE("a matching answer of several runs confirms that run count with the pr
     CHECK(outcome.price == 2000u);
 }
 
+TEST_CASE("a server without previews gets no mix of the client's recipes above 255")
+{
+    // Such a server has only the old request, which reads byte 4 as the socket slot of a one-byte mix.
+    auto preview = OpenedPreview();
+    preview.BoxChanged(kOneItem);
+
+    MixOutcome wide = kLocalMatch;
+    wide.mixId = 300;
+    CheckNothingToShow(preview.Resolve(wide));
+    CHECK(preview.Unavailable(wide));
+
+    MixOutcome narrow = kLocalMatch;
+    narrow.mixId = 255;
+    CHECK(preview.Resolve(narrow).mixId == 255);
+    CHECK_FALSE(preview.Unavailable(narrow));
+}
+
+TEST_CASE("a server with previews may get a mix above 255")
+{
+    auto preview = OpenedPreview();
+    preview.BoxChanged(kOneItem);
+    preview.Receive({.mixType = 300, .successRate = 75, .runCount = 1, .price = 2000000});
+
+    MixOutcome wide = kLocalMatch;
+    wide.mixId = 300;
+    CHECK_FALSE(preview.Unavailable(wide));
+}
+
 TEST_CASE("only a number above 255 or more than one run needs the extended mix request")
 {
     CHECK(NeedsExtendedMixRequest(300, 1));

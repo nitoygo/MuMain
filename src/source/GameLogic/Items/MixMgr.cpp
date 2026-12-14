@@ -1222,15 +1222,25 @@ void CMixRecipeMgr::CheckMixInventory()
     CheckRecipeSimilarity(m_MixItemInventory.GetNumMixItems(), m_MixItemInventory.GetMixItems());
 }
 
-GameLogic::Items::MixOutcome CMixRecipeMgr::GetMixOutcome()
+GameLogic::Items::MixOutcome CMixRecipeMgr::GetLocalMixOutcome()
 {
     CMixRecipes& recipes = m_MixRecipe[GetMixInventoryType()];
-    return m_Preview.Resolve({
+    return {
         .ready = recipes.IsReadyToMix() == TRUE,
         .mixId = recipes.GetCurMixID(),
         .successRate = recipes.GetSuccessRate(),
         .price = recipes.GetReqiredZen(),
-    });
+    };
+}
+
+GameLogic::Items::MixOutcome CMixRecipeMgr::GetMixOutcome()
+{
+    return m_Preview.Resolve(GetLocalMixOutcome());
+}
+
+bool CMixRecipeMgr::IsMixUnavailable()
+{
+    return m_Preview.Unavailable(GetLocalMixOutcome());
 }
 
 MIX_RECIPE* CMixRecipeMgr::GetCurRecipe()

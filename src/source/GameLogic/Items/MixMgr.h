@@ -242,6 +242,8 @@ namespace SEASON3A
             return m_Preview;
         }
         GameLogic::Items::MixOutcome GetMixOutcome();
+        // The client's recipes match a mix this server cannot be asked for (MixPreview::Unavailable).
+        bool IsMixUnavailable();
         MIX_RECIPE* GetMostSimilarRecipe()
         {
             return m_MixRecipe[GetMixInventoryType()].GetMostSimilarRecipe();
@@ -287,6 +289,8 @@ namespace SEASON3A
 #endif //LJH_MOD_CANNOT_USE_CHARMITEM_AND_CHAOSCHARMITEM_SIMULTANEOUSLY
 
     protected:
+        GameLogic::Items::MixOutcome GetLocalMixOutcome();
+
         CMixRecipes m_MixRecipe[MAX_MIX_TYPES];
         CMixItemInventory m_MixItemInventory;
         int m_iMixType;
