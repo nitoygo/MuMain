@@ -465,8 +465,8 @@ TEST_CASE("Monster data: a player-shaped monster's class, class step, bodies and
     CHECK(Data::Monsters::FindMonsterBodyPartSlot("MODEL_BODY_HELM+15") == MODEL_BODY_HELM + 15);
     // A class form by its name: the slot is stage * MAX_CLASS + class, so a number depends on the class count.
     CHECK(Data::Monsters::FindMonsterBodyPartSlot("MODEL_BODY_HELM+SKIN_CLASS_DUELMASTER") ==
-          MODEL_BODY_HELM + SKIN_CLASS_DUELMASTER);
-    CHECK(Data::Monsters::GetMonsterBodyPartSymbol(MODEL_BODY_HELM + SKIN_CLASS_DUELMASTER) ==
+          MODEL_BODY_HELM + static_cast<int>(SKIN_CLASS_DUELMASTER));
+    CHECK(Data::Monsters::GetMonsterBodyPartSymbol(MODEL_BODY_HELM + static_cast<int>(SKIN_CLASS_DUELMASTER)) ==
           "MODEL_BODY_HELM+SKIN_CLASS_DUELMASTER");
     CHECK(Data::Monsters::GetMonsterBodyPartSymbol(MODEL_BODY_HELM + 15) == "MODEL_BODY_HELM+SKIN_CLASS_BLADEMASTER");
     CHECK(Data::Monsters::GetMonsterBodyPartSymbol(MODEL_BODY_HELM + 10) == "MODEL_BODY_HELM+10");
