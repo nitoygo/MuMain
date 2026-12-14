@@ -90,8 +90,10 @@ TEST_CASE("a preview packet gives the mix, the success rate and the little-endia
 
 TEST_CASE("a preview packet of a server with numbers above 255 gives the 16-bit mix and the run count")
 {
-    // Mix 300 does not fit byte 3, so the server sends 0 there; 4 runs fit the box.
-    constexpr std::array<std::uint8_t, 12> packet = {0xC1, 12, 0x88, 0, 75, 4, 0x2C, 0x01, 0x78, 0x56, 0x34, 0x12};
+    // Bytes 0-11 as before; mix 300 does not fit byte 3, so the server sends 0 there. The word at 12 is the mix and
+    // byte 14 the 4 runs the box allows.
+    constexpr std::array<std::uint8_t, 15> packet = {0xC1, 15,   0x88, 0,    75,   0,    0, 0,
+                                                     0x78, 0x56, 0x34, 0x12, 0x2C, 0x01, 4};
     const auto answer = ParseMixPreview(packet);
     REQUIRE(answer.has_value());
     CHECK(answer->mixType == 300);
@@ -100,22 +102,48 @@ TEST_CASE("a preview packet of a server with numbers above 255 gives the 16-bit 
     CHECK(answer->price == 0x12345678u);
 }
 
-TEST_CASE("a preview packet without the 16-bit mix is read from byte 3")
+TEST_CASE("a 12-byte preview packet is read from byte 3 with one run, whatever bytes 5 to 7 hold")
 {
-    const auto answer = ParseMixPreview(kMatchPacket);
+    // Deployed servers write only bytes 3, 4 and 8-11 and leave 5-7 as the buffer had them.
+    auto packet = kMatchPacket;
+    packet[5] = 0x07;
+    packet[6] = 0x2C;
+    packet[7] = 0x01;
+    const auto answer = ParseMixPreview(packet);
     REQUIRE(answer.has_value());
     CHECK(answer->mixType == 36);
-    CHECK(answer->runCount == 0);
+    CHECK(answer->runCount == 1);
+    CHECK(answer->successRate == 75);
+    CHECK(answer->price == 0x12345678u);
 }
 
-TEST_CASE("a preview packet longer than 12 bytes is read from its first 12")
+TEST_CASE("a 14-byte preview packet gives the 16-bit mix and one run")
 {
     std::array<std::uint8_t, 14> packet{};
     std::ranges::copy(kMatchPacket, packet.begin());
     packet[1] = 14;
+    packet[3] = 0;
+    packet[12] = 0x2C;
+    packet[13] = 0x01;
     const auto answer = ParseMixPreview(packet);
     REQUIRE(answer.has_value());
+    CHECK(answer->mixType == 300);
+    CHECK(answer->runCount == 1);
     CHECK(answer->price == 0x12345678u);
+}
+
+TEST_CASE("a preview packet reads no field past the length its header states")
+{
+    // 15 bytes arrived, but the header states 12: the word at 12 and byte 14 belong to no field.
+    std::array<std::uint8_t, 15> packet{};
+    std::ranges::copy(kMatchPacket, packet.begin());
+    packet[12] = 0x2C;
+    packet[13] = 0x01;
+    packet[14] = 4;
+    const auto answer = ParseMixPreview(packet);
+    REQUIRE(answer.has_value());
+    CHECK(answer->mixType == 36);
+    CHECK(answer->runCount == 1);
 }
 
 TEST_CASE("a preview packet that is too short is not read")
