@@ -818,7 +818,7 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
             const WORD wStrength = CharacterAttribute->Strength + CharacterAttribute->AddStrength;
             const WORD wEnergy = CharacterAttribute->Energy + CharacterAttribute->AddEnergy;
 
-            if (CharacterAttribute->Level >= ItemAttribute[pItem->Type].RequireLevel &&
+            if (gCharacterManager.GetHeroTotalLevel() >= ItemAttribute[pItem->Type].RequireLevel &&
                 wEnergy >= pItem->RequireEnergy && wStrength >= pItem->RequireStrength)
             {
                 SendRequestUse(iIndex, 0);

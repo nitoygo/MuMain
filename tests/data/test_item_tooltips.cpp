@@ -2123,3 +2123,65 @@ TEST_CASE("A ground label's background takes its style's alpha [data][items][too
     CHECK(ticketLabel().backgroundColor == 0x80302010u);
     g_ItemDatabase.SetGroundLabels(shipped);
 }
+
+// An item's required level is held against level + master level, in the tooltip, the equip check and the item help
+// table; the hero level the option formulas read stays the plain level.
+TEST_CASE("Item level requirements count master levels at the boundary [data][items][tooltip]")
+{
+    ClientDataScope client(ClientDirectory);
+    std::string errorMessage;
+    REQUIRE(g_ItemDataHandler.Load(errorMessage));
+    TooltipDataScope data;
+    HeroScope hero;
+    MakeBladeMaster(hero.Hero());
+    hero.HeroCharacter().Class = hero.Hero().Class;
+    ITEM item;
+    FillItemFromParameters(item, Engine::Items::TooltipSnapshot::FullItemParameters(0, 0));
+    const MASTER_LEVEL_VALUE savedMasterLevel = Master_Level_Data;
+    struct RequirementCase
+    {
+        int masterLevel;
+        int requiredLevel;
+        int missing;
+        bool equips;
+    };
+    const std::array cases = {RequirementCase{50, 450, 0, true}, RequirementCase{49, 450, 1, false},
+                              RequirementCase{0, 400, 0, true}, RequirementCase{1200, 1600, 0, true},
+                              RequirementCase{1199, 1600, 1, false}};
+    for (const auto& test : cases)
+    {
+        CAPTURE(test.masterLevel);
+        CAPTURE(test.requiredLevel);
+        Master_Level_Data.nMLevel = test.masterLevel;
+        item.RequireLevel = static_cast<WORD>(test.requiredLevel);
+        const auto values = Engine::Items::TooltipValues::ComputeItemTooltipValues(item);
+        CHECK(values.level.missing == test.missing);
+        CHECK(IsRequireEquipItem(&item) == test.equips);
+        CHECK(values.heroLevel == 400);
+        CHECK(GetItemInfoHeroStats().level == 400 + test.masterLevel);
+    }
+    Master_Level_Data = savedMasterLevel;
+}
+
+// Master levels count only from the third class on: a second class hero's leftover master level adds nothing.
+TEST_CASE("A second class hero's master level doesn't count for item level requirements [data][items][tooltip]")
+{
+    ClientDataScope client(ClientDirectory);
+    std::string errorMessage;
+    REQUIRE(g_ItemDataHandler.Load(errorMessage));
+    TooltipDataScope data;
+    HeroScope hero;
+    MakeBladeMaster(hero.Hero());
+    hero.Hero().Class = CLASS_BLADEKNIGHT;
+    hero.HeroCharacter().Class = hero.Hero().Class;
+    ITEM item;
+    FillItemFromParameters(item, Engine::Items::TooltipSnapshot::FullItemParameters(0, 0));
+    item.RequireLevel = 450;
+    const MASTER_LEVEL_VALUE savedMasterLevel = Master_Level_Data;
+    Master_Level_Data.nMLevel = 50;
+
+    CHECK(Engine::Items::TooltipValues::ComputeItemTooltipValues(item).level.missing == 50);
+    CHECK_FALSE(IsRequireEquipItem(&item));
+    CHECK(GetItemInfoHeroStats().level == 400);
+    Master_Level_Data = savedMasterLevel;
+}
