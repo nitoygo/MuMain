@@ -27,6 +27,7 @@
 #include "UI/Tooltip/LegacyTextListTooltip.h"
 #include "Data/GameData/SkillData/MasterSkillDatabase.h"
 #include "Data/GameData/SkillData/SkillDatabase.h"
+#include "Data/GameData/SkillData/SkillNumber.h"
 #include "GameLogic/Skills/MasterSkillLevels.h"
 #include <RmlUi/Core/ElementDocument.h>
 
@@ -970,7 +971,9 @@ bool mu::ui::window::CMasterLevel::CheckBeforeSkill(ActionSkillType skill, BYTE 
         return true;
     }
 
-    const auto Index = g_MasterSkillDatabase.Get(skill).brand;
+    // The tree asks for the skill the character learned, e.g. Nova for Nova Cast Strengthener's Nova's charge.
+    const auto Index =
+        static_cast<ActionSkillType>(Data::Skills::GetLearnedSkill(g_MasterSkillDatabase.Get(skill).brand));
 
     if (Index == 0)
     {
