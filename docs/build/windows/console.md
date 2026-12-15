@@ -10,6 +10,9 @@ Windows client from Linux/WSL instead, see [wsl.md](wsl.md).
 
 - Visual Studio C++ build tools (CMake + Ninja).
 - The **.NET 10 SDK**.
+- **Python 3**, from [python.org](https://www.python.org/downloads/) or
+  `winget install Python.Python.3.13` (the Microsoft Store `python.exe` alias
+  isn't enough), see [the build guide](../README.md#dependencies-and-first-configuration).
 - [vcpkg](https://github.com/microsoft/vcpkg), with `VCPKG_ROOT` set to its
   installation directory. The presets select `x64-windows` or `x86-windows`
   and chainload the repository architecture toolchain automatically.
