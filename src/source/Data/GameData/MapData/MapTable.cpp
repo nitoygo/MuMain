@@ -2,6 +2,7 @@
 
 #include "MapTable.h"
 
+#include "Core/Globals/_enum.h"
 #include "Data/GameData/ItemData/ItemJsonCommon.h"
 #include "Data/GameData/MapData/MapRef.h"
 
@@ -18,6 +19,7 @@ using Items::Json::OrderedJson;
 constexpr const char* MapsKey = "maps";
 constexpr const char* NameKey = "name";
 constexpr const char* FilesFolderKey = "filesFolder";
+constexpr const char* ObjectTypesKey = "objectTypes";
 
 void AddIssue(std::vector<ItemDataIssue>& issues, ItemDataIssueSeverity severity, const std::string& source,
               const std::string& field, const std::string& message)
@@ -87,7 +89,13 @@ void ReadMapsJson(std::string_view text, const std::string& source, std::vector<
         {
             continue;
         }
-        Items::Json::WarnAboutUnknownKeys(json, {MapsKey, NameKey, FilesFolderKey}, field + ".", warn);
+        if (const auto types = json.find(ObjectTypesKey);
+            types != json.end() && !Items::Json::ReadWholeNumberInRange(*types, field + "." + ObjectTypesKey, 1,
+                                                                        MAX_WORLD_OBJECTS, entry.objectTypes, addFatal))
+        {
+            continue;
+        }
+        Items::Json::WarnAboutUnknownKeys(json, {MapsKey, NameKey, FilesFolderKey, ObjectTypesKey}, field + ".", warn);
         maps.push_back(std::move(entry));
     }
 }
@@ -134,5 +142,11 @@ int MapTable::FindFilesFolder(int map) const
 {
     const MapEntry* entry = FindEntry(map);
     return entry != nullptr ? entry->filesFolder : 0;
+}
+
+int MapTable::FindObjectTypes(int map) const
+{
+    const MapEntry* entry = FindEntry(map);
+    return entry != nullptr ? entry->objectTypes : ClassicObjectTypes;
 }
 } // namespace Data::Maps

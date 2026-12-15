@@ -127,6 +127,8 @@ public:
     // The number n of the Data/World<n> and Data/Object<n> folders a server map
     // loads: its filesFolder in Data/Maps/Maps.json, else the map number + 1.
     int GetFilesFolder(int serverMap);
+    // How many object types (Object1.bmd on) a server map loads: its objectTypes in Data/Maps/Maps.json, else 160.
+    static int GetObjectTypes(int serverMap);
 
 public:
     int WorldActive;
