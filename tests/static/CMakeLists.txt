@@ -59,6 +59,9 @@ add_test(NAME model_files_check_fixtures
 # A map's object types are its objectTypes (Data/Maps/Maps.json) under MAX_WORLD_OBJECTS, never a literal 159/160.
 add_test(NAME object_types_not_bounded_by_literals
     COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/check_object_type_bounds.py" "${MU_REPO_ROOT}")
+# A cell's grass texture comes from MapGrassTexture, so a tile id past the grass range draws no grass.
+add_test(NAME map_grass_texture_in_range
+    COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/check_map_grass_bounds.py" "${MU_REPO_ROOT}")
 
 # The network library's exports are all resolved at startup, and its headers stay free of platform code.
 add_test(NAME network_bridge_exports_listed_and_headers_platform_free

@@ -32,6 +32,7 @@
 #include "Render/RmlUi/RmlUiRuntime.h"     // a game text field being typed in
 #include "Render/Terrain/ZzzLodTerrain.h"  // CurrentLayer
 #include "World/MapInfra/MapManager.h"     // gMapManager.WorldActive
+#include "Data/GameData/MapData/MapTable.h" // a map's ExtTiles
 #include "Core/MuEditorCore.h"             // hover flag for input blocking
 #include "UI/Console/MuEditorConsoleUI.h"
 #include "Core/Utilities/StringUtils.h"    // WideToNarrow (UTF-8 safe, unlike raw truncation)
@@ -89,27 +90,33 @@ extern bool MouseRButton, MouseRButtonPop, MouseRButtonPush;
 
 namespace
 {
-    // Number of terrain tile slots the loader fills (BITMAP_MAPTILE + 0..29):
-    // 14 base Tile* slots followed by 16 ExtTile slots. Index N in a mapping
-    // layer selects BITMAP_MAPTILE + N.
-    constexpr int TILE_SLOT_COUNT = 30;
+// Number of terrain tile slots the loader fills for the current map: 14 base
+// Tile* slots, AlphaTile01 when the map's tile layout puts it first, then its
+// ExtTiles (Data/Maps/Maps.json). Index N in a mapping layer selects
+// BITMAP_MAPTILE + N.
+int TileSlotCount()
+{
+    const Data::Maps::MapTiles tiles = Data::Maps::g_MapTable.FindTiles(gMapManager.WorldActive);
+    return Data::Maps::ExtTileId(tiles.layout, tiles.extTiles) + 1;
+}
 
-    // Human labels for the fixed base slots; the rest are ExtTile01..16.
-    // Mirrors the slot->filename chain in MapManager::CreateTerrain.
-    const char* TileSlotName(int slot)
-    {
-        static const char* kBase[] = {
-            "TileGrass01", "TileGrass02", "TileGround01", "TileGround02",
-            "TileGround03", "TileWater01", "TileWood01",  "TileRock01",
-            "TileRock02",   "TileRock03",  "TileRock04",  "TileRock05",
-            "TileRock06",   "TileRock07",
-        };
-        if (slot >= 0 && slot < (int)(sizeof(kBase) / sizeof(kBase[0])))
-            return kBase[slot];
-        static char ext[16];
-        snprintf(ext, sizeof(ext), "ExtTile%02d", slot - 13);  // slot 14 -> ExtTile01
-        return ext;
-    }
+// Human labels for the fixed base slots; the rest are AlphaTile01 and the
+// ExtTiles. Mirrors the slot->filename chain in MapManager::LoadWorldTextures.
+const char* TileSlotName(int slot)
+{
+    static const char* kBase[] = {
+        "TileGrass01", "TileGrass02", "TileGround01", "TileGround02", "TileGround03", "TileWater01", "TileWood01",
+        "TileRock01",  "TileRock02",  "TileRock03",   "TileRock04",   "TileRock05",   "TileRock06",  "TileRock07",
+    };
+    if (slot >= 0 && slot < (int)(sizeof(kBase) / sizeof(kBase[0])))
+        return kBase[slot];
+    const Data::Maps::TileLayout layout = Data::Maps::g_MapTable.FindTiles(gMapManager.WorldActive).layout;
+    if (layout == Data::Maps::TileLayout::AlphaTileFirst && slot == 14)
+        return "AlphaTile01";
+    static char ext[16];
+    snprintf(ext, sizeof(ext), "ExtTile%02d", slot - Data::Maps::ExtTileId(layout, 1) + 1);
+    return ext;
+}
 
     // Palette thumbnail size (pixels) and grid width (columns).
     constexpr float TILE_THUMB_SIZE = 56.0f;
@@ -469,7 +476,8 @@ void CMapEditorUI::RenderTextureTab()
 
     // Palette of the current world's loaded tile textures. Each cell is the
     // actual GPU texture the terrain samples, so it always matches this map.
-    for (int slot = 0; slot < TILE_SLOT_COUNT; ++slot)
+    const int tileSlots = TileSlotCount();
+    for (int slot = 0; slot < tileSlots; ++slot)
     {
         if (slot % TILE_COLUMNS != 0)
             ImGui::SameLine();

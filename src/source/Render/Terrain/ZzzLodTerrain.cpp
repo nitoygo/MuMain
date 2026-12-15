@@ -1802,9 +1802,9 @@ void RenderTerrainFace(float xf, float yf, int xi, int yi, float lodf)
             CurrentLayer == 0 && (gMapManager.InBloodCastle() == false)
             )
         {
-            int Texture = BITMAP_MAPGRASS + TerrainMappingLayer1[TerrainIndex1];
+            const int Texture = MapGrassTexture(TerrainMappingLayer1[TerrainIndex1]);
 
-            BITMAP_t* pBitmap = Bitmaps.FindTexture(Texture);
+            BITMAP_t* pBitmap = Texture >= 0 ? Bitmaps.FindTexture(Texture) : nullptr;
             if (pBitmap)
             {
                 float Height = pBitmap->Height * 2.f;

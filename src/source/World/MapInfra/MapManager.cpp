@@ -1263,13 +1263,25 @@ void CMapManager::LoadWorldTextures(WorldLoad& load)
         mu_swprintf(FileName, L"%ls\\TileRock07.jpg", WorldName);
         LoadBitmap(FileName, BITMAP_MAPTILE + 13, GL_NEAREST, GL_REPEAT, false);
 
-        for (int i = 1; i <= 16; i++)
+        static_assert(Data::Maps::ExtTileId(Data::Maps::TileLayout::AlphaTileFirst, Data::Maps::MaxExtTiles) <
+                      MAX_MAP_TILES);
+        const Data::Maps::MapTiles tiles = Data::Maps::g_MapTable.FindTiles(Map);
+        const bool alphaTileFirst = tiles.layout == Data::Maps::TileLayout::AlphaTileFirst;
+        if (alphaTileFirst)
         {
-            if (i >= 10)
-                mu_swprintf(FileName, L"%ls\\ExtTile%d.jpg", WorldName, i);
-            else
-                mu_swprintf(FileName, L"%ls\\ExtTile0%d.jpg", WorldName, i);
-            LoadBitmap(FileName, BITMAP_MAPTILE + 13 + i, GL_NEAREST, GL_REPEAT, false);
+            mu_swprintf(FileName, L"%ls\\AlphaTile01.Tga", WorldName);
+            LoadBitmap(FileName, BITMAP_MAPTILE + 14, GL_NEAREST, GL_REPEAT, false);
+        }
+        for (int i = 1; i <= tiles.extTiles; i++)
+        {
+            const int tile = Data::Maps::ExtTileId(tiles.layout, i);
+            mu_swprintf(FileName, L"%ls\\ExtTile%02d.jpg", WorldName, i);
+            LoadBitmap(FileName, BITMAP_MAPTILE + tile, GL_NEAREST, GL_REPEAT, false);
+            if (alphaTileFirst)
+            {
+                mu_swprintf(FileName, L"%ls\\ExtTile%02d.tga", WorldName, i);
+                LoadBitmap(FileName, MapGrassTexture(tile), GL_NEAREST, GL_REPEAT, false);
+            }
         }
         if (IsPKField() || IsDoppelGanger2())
         {

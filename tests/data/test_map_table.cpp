@@ -5,6 +5,7 @@
 #include "ClientDataScope.h"
 #include "ShippedMapTableScope.h"
 
+#include "Core/Globals/_TextureIndex.h"
 #include "Core/Globals/_enum.h"
 #include "Core/Text/Utf8.h"
 #include "Data/DataHandler/MapData/MapTableStorage.h"
@@ -122,16 +123,64 @@ TEST_CASE("A map's object types come from the table, else the classic 160 [data]
     CHECK(issues.empty());
 }
 
-TEST_CASE("A map entry with wrong maps, name, folder or object types is a fatal problem [data][maps]")
+TEST_CASE("A map's ExtTiles come from the table, else the classic 16 at tile 14 on [data][maps]")
 {
-    for (const OrderedJson& fields :
-         {OrderedJson{{"filesFolder", -1}}, OrderedJson{{"filesFolder", 0}}, OrderedJson{{"filesFolder", 256}},
-          OrderedJson{{"filesFolder", 1.5}}, OrderedJson{{"filesFolder", "42"}}, OrderedJson{{"filesFolder", nullptr}},
-          OrderedJson{{"maps", {-1}}}, OrderedJson{{"maps", {256}}}, OrderedJson{{"maps", {"1"}}},
-          OrderedJson{{"maps", OrderedJson::array()}}, OrderedJson{{"maps", 200}}, OrderedJson{{"maps", {200, 200}}},
-          OrderedJson{{"name", {{"de", "Nur deutsch"}}}}, OrderedJson{{"name", 7}}, OrderedJson{{"objectTypes", 0}},
-          OrderedJson{{"objectTypes", MAX_WORLD_OBJECTS + 1}}, OrderedJson{{"objectTypes", 1.5}},
-          OrderedJson{{"objectTypes", "201"}}})
+    using Data::Maps::TileLayout;
+    const MapTableScope restore;
+    std::vector<ItemDataIssue> issues;
+    Data::Maps::g_MapTable.Build(
+        ReadMaps(OneEntry({{"maps", {200, 201}}, {"extTiles", 84}, {"tileLayout", "alphaTileFirst"}}), issues));
+    REQUIRE(issues.empty());
+    const Data::Maps::MapTiles tiles = Data::Maps::g_MapTable.FindTiles(201);
+    CHECK(tiles.extTiles == 84);
+    CHECK(tiles.layout == TileLayout::AlphaTileFirst);
+    const Data::Maps::MapTiles classic = Data::Maps::g_MapTable.FindTiles(0);
+    CHECK(classic.extTiles == 16);
+    CHECK(classic.layout == TileLayout::Classic);
+
+    // The classic layout loads ExtTile01..16 where the loop always did: tile 13 + n.
+    for (int n = 1; n <= 16; ++n)
+        CHECK(Data::Maps::ExtTileId(TileLayout::Classic, n) == 13 + n);
+    // AlphaTile01 takes tile 14, so ExtTile01 is tile 15 and the last ExtTile the last tile with a grass texture.
+    CHECK(Data::Maps::ExtTileId(TileLayout::AlphaTileFirst, 1) == 15);
+    CHECK(Data::Maps::ExtTileId(TileLayout::AlphaTileFirst, Data::Maps::MaxExtTiles) == MAX_MAP_TILES - 1);
+    CHECK(MapGrassTexture(Data::Maps::ExtTileId(TileLayout::AlphaTileFirst, Data::Maps::MaxExtTiles)) ==
+          BITMAP_MAPGRASS_END);
+
+    issues.clear();
+    const std::vector<Data::Maps::MapEntry> none =
+        ReadMaps(OneEntry({{"extTiles", 0}, {"tileLayout", "classic"}}), issues);
+    REQUIRE(none.size() == 1);
+    CHECK(issues.empty());
+    CHECK(none[0].tiles.extTiles == 0);
+}
+
+TEST_CASE("A map entry with wrong maps, name, folder, object types or tiles is a fatal problem [data][maps]")
+{
+    for (const OrderedJson& fields : {OrderedJson{{"filesFolder", -1}},
+                                      OrderedJson{{"filesFolder", 0}},
+                                      OrderedJson{{"filesFolder", 256}},
+                                      OrderedJson{{"filesFolder", 1.5}},
+                                      OrderedJson{{"filesFolder", "42"}},
+                                      OrderedJson{{"filesFolder", nullptr}},
+                                      OrderedJson{{"maps", {-1}}},
+                                      OrderedJson{{"maps", {256}}},
+                                      OrderedJson{{"maps", {"1"}}},
+                                      OrderedJson{{"maps", OrderedJson::array()}},
+                                      OrderedJson{{"maps", 200}},
+                                      OrderedJson{{"maps", {200, 200}}},
+                                      OrderedJson{{"name", {{"de", "Nur deutsch"}}}},
+                                      OrderedJson{{"name", 7}},
+                                      OrderedJson{{"objectTypes", 0}},
+                                      OrderedJson{{"objectTypes", MAX_WORLD_OBJECTS + 1}},
+                                      OrderedJson{{"objectTypes", 1.5}},
+                                      OrderedJson{{"objectTypes", "201"}},
+                                      OrderedJson{{"extTiles", -1}},
+                                      OrderedJson{{"extTiles", Data::Maps::MaxExtTiles + 1}},
+                                      OrderedJson{{"extTiles", 1.5}},
+                                      OrderedJson{{"extTiles", "16"}},
+                                      OrderedJson{{"tileLayout", "newer"}},
+                                      OrderedJson{{"tileLayout", 1}}})
     {
         CAPTURE(fields.dump());
         std::vector<ItemDataIssue> issues;
