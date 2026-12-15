@@ -77,6 +77,7 @@ mu_add_test(
 )
 target_compile_definitions(map_data_tests PRIVATE
     MU_TEST_DATA_DIR="${CMAKE_SOURCE_DIR}/src/bin/Data"
+    MU_MAP_TABLE_CLASSIC_BASELINE="${CMAKE_CURRENT_SOURCE_DIR}/map_table_classic_baseline.json"
 )
 
 # The code's sounds and their files (Data/Audio/SoundFiles.json): reader,
