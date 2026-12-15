@@ -1360,6 +1360,10 @@ void GetSpecialOptionText(wchar_t* Text, WORD Option, WORD Value, int iMana)
         gSkillManager.GetSkillInformation(Option, 1, NULL, &iMana, NULL);
         mu_swprintf(Text, I18N::Game::BeastUppercutManaD, iMana);
         break;
+    case AT_SKILL_PHOENIX_SHOT:
+        gSkillManager.GetSkillInformation(Option, 1, NULL, &iMana, NULL);
+        mu_swprintf(Text, I18N::Game::PhoenixShotManaD, iMana);
+        break;
     }
 }
 

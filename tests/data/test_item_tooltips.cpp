@@ -1071,6 +1071,26 @@ TEST_CASE("An item's luck lines are its option texts in the UI's language [data]
     CHECK(Engine::Items::TooltipSnapshot::TooltipOfParameters(kris).size() == english.size());
 }
 
+// The skill an item gives is its first option line; a skill with no text there left an empty row, and the tooltip is
+// cut at its first empty row, so the Phoenix Soul Star lost its luck and every option line after the skill.
+TEST_CASE("The Phoenix Soul Star's skill has its line and the option lines after it stay [data][items][tooltip]")
+{
+    ClientDataScope client(ClientDirectory);
+    std::string errorMessage;
+    REQUIRE(g_ItemDataHandler.Load(errorMessage));
+    TooltipDataScope data;
+    ItemCreationParams star = Engine::Items::TooltipSnapshot::FullItemParameters(0, 35);
+    star.WithSkill = true;
+    star.WithLuck = true;
+
+    const std::vector<ItemTooltipLine> lines = Engine::Items::TooltipSnapshot::TooltipOfParameters(star);
+    const auto skill = std::find_if(lines.begin(), lines.end(), [](const ItemTooltipLine& line)
+                                    { return line.text.rfind(L"Phoenix Shot (Mana", 0) == 0; });
+    CHECK(skill != lines.end());
+    CHECK(HasLine(lines, L"Luck (success rate of Jewel of Soul +25%)", TEXT_COLOR_BLUE));
+    CHECK(HasLine(lines, L"Luck (critical damage rate +5%)", TEXT_COLOR_BLUE));
+}
+
 // The tooltip rows are shared by all tooltips, and each tooltip starts with every row empty, white and not bold. The
 // Horn of Fenrir's colour lines set their colour but no bold, so they were bold after a tooltip that had a bold row
 // there (O31): a tooltip drawn after one that left every row bold and red is the one drawn alone.
