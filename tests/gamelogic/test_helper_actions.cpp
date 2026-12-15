@@ -161,6 +161,8 @@ struct HelperActionFixture
     void Tick(std::chrono::milliseconds elapsed = HelperTick)
     {
         now += elapsed;
+        // The server answers every step; the helper holds its attacks only while it stays silent.
+        MUHelper::g_MuHelper.OnServerPacket(now);
         MUHelper::g_MuHelper.Tick(now);
     }
 };

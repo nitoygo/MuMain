@@ -11,6 +11,7 @@
 
 #include "MuHelperData.h"
 #include "GameLogic/Automation/AttackSkillRotation.h"
+#include "GameLogic/Automation/ServerReplyWatch.h"
 
 namespace MUHelper
 {
@@ -55,6 +56,8 @@ public:
 
     // One helper step at `now`; TimerProc passes the current time.
     void Tick(std::chrono::steady_clock::time_point now);
+    // Any packet from the game server; see GameLogic::Automation::ServerReplyWatch.
+    void OnServerPacket(std::chrono::steady_clock::time_point now);
 
 private:
     void Work();
@@ -122,6 +125,9 @@ private:
     int m_iTotalCost;
 
     GameLogic::Automation::AttackSkillRotation m_attackSkills;
+    GameLogic::Automation::ServerReplyWatch m_serverReplies;
+    bool m_bHoldingForServer = false;
+    bool HoldForServer();
     bool SelectAttackTarget();
     GameLogic::Automation::SkillResult CastSkill(ActionSkillType skill, bool targetRequired, int target);
 
