@@ -69,6 +69,9 @@ rise, a class's skill multiplier) are not in them.
 
 The original client chose the line by the hero's class for every skill. So the Magic Gladiator's wizardry skills
 (Evil Spirit, Gigantic Storm, Lightning, ...) showed its attack damage, though the server computes them as wizardry.
+The shipped `damageType`s are OpenMU's (Season 6), for the skills whose tooltip they leave as it was. Left out
+are four Magic Gladiator master skills OpenMU defines without a master skill definition (Ice Mastery, Earth Prison
+and its strengthener, Gigantic Storm Strengthener), whose type there is doubtful.
 
 A number or a name used twice, an unknown class, a value out of its field's range or a
 field of the wrong form stops the game. A field the game doesn't know, a text in
