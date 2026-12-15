@@ -11,6 +11,7 @@
 #include "GameLogic/Buffs/SkillBuffValues.h"
 #include "GameLogic/Skills/SkillManager.h"
 #include "UI/HUD/Skills/SkillBuffLines.h"
+#include "UI/HUD/Skills/SkillDamageLine.h"
 #include "UI/Inventory/UIJewelHarmony.h"     // StrengthenCapability
 #include "UI/Core/UIManager.h"          // g_pUIJewelHarmonyinfo
 #include "Data/GameData/SkillData/SkillDatabase.h"
@@ -216,11 +217,9 @@ DamageContext BuildDamageContext(int skillType)
     return ctx;
 }
 
-// Wizard/Summoner: Soul Barrier specifics + regular magical damage.
+// DamageLine::Magical: Soul Barrier specifics + regular magical damage.
 void EmitMagicalDamage(Model& m, int skillType, const DamageContext& ctx)
 {
-    if (ctx.heroClass != CLASS_WIZARD && ctx.heroClass != CLASS_SUMMONER) return;
-
     // Soul Barrier's lines come from its buff's data (EmitBuffValues).
     if (skillType == AT_SKILL_SOUL_BARRIER
         || skillType == AT_SKILL_SOUL_BARRIER_STR
@@ -252,13 +251,9 @@ void EmitMagicalDamage(Model& m, int skillType, const DamageContext& ctx)
                  ctx.magicMax + ctx.skillAttackPowerRate);
 }
 
-// Knight/Dark/Elf/Dark Lord/Rage Fighter: physical skill damage.
+// DamageLine::Physical: physical skill damage.
 void EmitPhysicalDamage(Model& m, int skillType, const DamageContext& ctx)
 {
-    if (ctx.heroClass != CLASS_KNIGHT && ctx.heroClass != CLASS_DARK
-        && ctx.heroClass != CLASS_ELF && ctx.heroClass != CLASS_DARK_LORD
-        && ctx.heroClass != CLASS_RAGEFIGHTER) return;
-
     switch (skillType)
     {
     case AT_SKILL_TELEPORT:
@@ -389,12 +384,28 @@ void EmitBuffValues(Model& m, int skillType)
     }
 }
 
+// The magical or the physical damage line, as the skill's damage type (or else the hero's class) calls for.
+void EmitSkillDamage(Model& m, int skillType, const DamageContext& ctx)
+{
+    const auto damageType = static_cast<SkillDamageType>(g_SkillDatabase.Get(skillType).DamageType);
+    switch (ChooseDamageLine(damageType, ctx.heroClass))
+    {
+    case DamageLine::Magical:
+        EmitMagicalDamage(m, skillType, ctx);
+        return;
+    case DamageLine::Physical:
+        EmitPhysicalDamage(m, skillType, ctx);
+        return;
+    default:
+        return;
+    }
+}
+
 void EmitBodyDamage(Model& m, int skillType)
 {
     const int before = m.count;
     const DamageContext ctx = BuildDamageContext(skillType);
-    EmitMagicalDamage(m, skillType, ctx);
-    EmitPhysicalDamage(m, skillType, ctx);
+    EmitSkillDamage(m, skillType, ctx);
     EmitPlasmaStormFenrirDamage(m, skillType, ctx);
     EmitElfBuffValues(m, skillType, ctx);
     EmitBuffValues(m, skillType);
