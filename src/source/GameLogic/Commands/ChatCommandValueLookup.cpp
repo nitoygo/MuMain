@@ -19,12 +19,7 @@ constexpr const wchar_t* UnknownMonsterName = L"()";
 
 std::wstring GetMapName(int map)
 {
-    if (map < 0 || map >= NUM_WD)
-    {
-        return {};
-    }
-
-    const auto* name = gMapManager.GetMapName(map);
+    const auto* name = gMapManager.FindMapName(map);
     return name != nullptr ? name : std::wstring();
 }
 

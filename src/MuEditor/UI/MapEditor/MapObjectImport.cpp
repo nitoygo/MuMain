@@ -9,6 +9,7 @@
 #include "Core/Globals/_enum.h"             // MODEL_WORLD_OBJECT / MAX_WORLD_OBJECTS
 #include "Render/Sprites/GlobalBitmap.h"    // GL_REPEAT / GL_LINEAR
 #include "UI/Console/MuEditorConsoleUI.h"
+#include "World/MapInfra/MapManager.h"
 
 #include <algorithm>
 #include <cwctype>
@@ -45,12 +46,13 @@ namespace
         return buf;
     }
 
-    // First world-object slot that's empty on the current map (no loaded model and
+    // First world-object slot of the current map's object types that's empty (no loaded model and
     // no existing generic file to clobber), or -1 if none.
     int FindFreeSlot(int currentWorld)
     {
         const std::wstring folder = ObjectFolder(currentWorld);
-        for (int i = 0; i < MAX_WORLD_OBJECTS; ++i)
+        const int objectTypes = gMapManager.GetObjectTypes(gMapManager.WorldActive);
+        for (int i = 0; i < objectTypes; ++i)
         {
             if (Models[MODEL_WORLD_OBJECT + i].Meshs != nullptr)
                 continue;

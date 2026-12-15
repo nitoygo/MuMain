@@ -170,6 +170,18 @@ TEST_CASE("Soul Barrier absorbs 10 % + energy/200 % + agility/50 %, and its prof
     REQUIRE(ComputeSkillBuff(AT_SKILL_SOUL_BARRIER_PROFICIENCY, scope.hero.MasterSkills(), stats, values));
     CHECK(CutToWhole(Total(values, "soulBarrierReceiveDecrement") * 100) == 40);
     CHECK(CutToWhole(values.duration.total) == 161);
+    // The strengthener's 10 levels take 0.1 % of the maximum mana each on top of the 2 %: 60 + 30.
+    CHECK(CutToWhole(Total(values, "soulBarrierManaTollPerHit")) == 90);
+
+    // OpenMU stops the absorb at 70 %, the master skills' part counted.
+    REQUIRE(ComputeSkillBuff(AT_SKILL_SOUL_BARRIER_PROFICIENCY, scope.hero.MasterSkills(),
+                             Stats({{BuffTermAttribute::TotalAgility, 5000}}), values));
+    CHECK(values.powerUps[0].stoppedAtTotalMaximum);
+    CHECK(CutToWhole(Total(values, "soulBarrierReceiveDecrement") * 100) == 70);
+
+    // The base skill is cast without the strengthener, so its levels take nothing.
+    REQUIRE(ComputeSkillBuff(AT_SKILL_SOUL_BARRIER, scope.hero.MasterSkills(), stats, values));
+    CHECK(CutToWhole(Total(values, "soulBarrierManaTollPerHit")) == 60);
 }
 
 TEST_CASE("Critical Damage Increase stops its duration at 180 s before its master skill extends it [data][buffs]")
@@ -444,8 +456,9 @@ TEST_CASE("The skill tooltip shows percents and Berserker's chained values [data
         L"  energy 2000: +10 % (1 per 200)",
         L"  agility 500: +10 % (1 per 50)",
         L"  " + strengthener + L": +10 %",
-        L"Mana per absorbed hit 60",
+        L"Mana per absorbed hit 90",
         L"  maximum mana 3000: +60 (x0.02)",
+        L"  " + strengthener + L": +30",
         L"Duration: 161 seconds",
         L"  base: +60 s",
         L"  energy 2000: +50 s (1 per 40)",

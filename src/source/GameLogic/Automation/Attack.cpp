@@ -164,8 +164,11 @@ AttackResult AttackObject(int targetKey, bool allowPlayers, int huntingDistance)
 
     Hero->MovementType = MOVEMENT_ATTACK;
     ActionTarget = targetIndex;
-    Attacking = 1;
     Action(Hero, &Hero->Object, true);
+    // With auto-attack on, Attacking = 1 is the latch that keeps the character under the cursor selected
+    // (SelectObjects) and has MoveHero walk to it and strike it: the hero would leave the helper's target and follow
+    // the mouse. As with CastSkill, an automated attack leaves the state auto-attack off has; the caller picks targets.
+    Attacking = -1;
     return AttackResult::Attacked;
 }
 } // namespace GameLogic::Automation

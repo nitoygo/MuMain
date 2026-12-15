@@ -7,6 +7,7 @@
 #include "GameLogic/Automation/Skill.h"
 #include "GameLogic/Combat/SkillExecution.h"
 #include "GameLogic/Items/ShopRestrictions.h"
+#include "GameLogic/Items/ItemSounds.h"
 
 #include <thread>
 #include <atomic>
@@ -118,6 +119,8 @@ namespace MUHelper
         }
 
         m_attackSkills.Reset();
+        m_serverReplies.Reset();
+        m_bHoldingForServer = false;
         m_iTotalCost = 0;
         m_combo.Reset();
         m_iCurrentBuffIndex = 0;
@@ -205,6 +208,24 @@ namespace MUHelper
         }
 
         Work();
+    }
+
+    void CMuHelper::OnServerPacket(std::chrono::steady_clock::time_point now)
+    {
+        m_serverReplies.OnServerPacket(now);
+    }
+
+    bool CMuHelper::HoldForServer()
+    {
+        const bool bHold = m_serverReplies.ShouldHold(m_now);
+        if (bHold != m_bHoldingForServer)
+        {
+            m_bHoldingForServer = bHold;
+            g_ConsoleDebug->Write(MCD_NORMAL, bHold ? L"[MU Helper] No answer from the server. Holding attacks."
+                                                    : L"[MU Helper] Attacking again.");
+        }
+
+        return bHold;
     }
 
     void CMuHelper::Work()
@@ -831,7 +852,7 @@ namespace MUHelper
                     int64_t iGoldCost = CalcSelfRepairCost(ItemValue(pItem, 2), iDurability, iMaxDurability, pItem->Type);
                     if (iGoldCost <= CharacterMachine->Gold)
                     {
-                        SocketClient->ToGameServer()->SendRepairItemRequest(i, 1);
+                        GameLogic::Items::RequestRepair(i, true);
                     }
                 }
             }
@@ -871,6 +892,13 @@ namespace MUHelper
             return 0;
         }
 
+        // Attacks made while the connection stalls are played locally but reach the server all at once later,
+        // where most of them are dropped as too fast.
+        if (HoldForServer())
+        {
+            return 0;
+        }
+
         if (m_config.bUseCombo)
         {
             return SimulateComboAttack();
@@ -883,6 +911,10 @@ namespace MUHelper
             if (GameLogic::Combat::CanExecuteSkill(Hero, m_iCurrentSkill, fSkillDistance))
             {
                 const auto result = CastSkill(m_iCurrentSkill, true, m_iCurrentTarget);
+                if (result == GameLogic::Automation::SkillResult::Cast)
+                {
+                    m_serverReplies.OnAttackSent(m_now);
+                }
                 m_attackSkills.Complete(result);
                 return result == GameLogic::Automation::SkillResult::Cast ? 1 : 0;
             }
@@ -919,7 +951,12 @@ namespace MUHelper
             }
         }
 
-        m_combo.Complete(CastSkill((ActionSkillType)m_config.aiSkill[m_combo.Step()], true, m_iCurrentTarget));
+        const auto result = CastSkill((ActionSkillType)m_config.aiSkill[m_combo.Step()], true, m_iCurrentTarget);
+        if (result == GameLogic::Automation::SkillResult::Cast)
+        {
+            m_serverReplies.OnAttackSent(m_now);
+        }
+        m_combo.Complete(result);
 
         return 1;
     }
@@ -975,7 +1012,13 @@ namespace MUHelper
             ForgetTarget(iTarget, result == AttackResult::NoPath || result == AttackResult::Blocked);
         }
 
-        return result == AttackResult::Attacked ? 1 : 0;
+        if (result == AttackResult::Attacked)
+        {
+            m_serverReplies.OnAttackSent(m_now);
+            return 1;
+        }
+
+        return 0;
     }
 
     int CMuHelper::Regroup()

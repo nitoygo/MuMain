@@ -91,33 +91,6 @@
   <data name="Unknown map" xml:space="preserve">
     <value>不明なマップ</value>
   </data>
-  <data name="Lorencia" xml:space="preserve">
-    <value>ロレンシア</value>
-  </data>
-  <data name="Dungeon" xml:space="preserve">
-    <value>ダンジョン</value>
-  </data>
-  <data name="Devias" xml:space="preserve">
-    <value>デビアス</value>
-  </data>
-  <data name="Noria" xml:space="preserve">
-    <value>ノリア</value>
-  </data>
-  <data name="Lost Tower" xml:space="preserve">
-    <value>ロストタワー</value>
-  </data>
-  <data name="A place of exile" xml:space="preserve">
-    <value>留置場</value>
-  </data>
-  <data name="Arena" xml:space="preserve">
-    <value>競技場</value>
-  </data>
-  <data name="Atlans" xml:space="preserve">
-    <value>アトランス</value>
-  </data>
-  <data name="Tarkan" xml:space="preserve">
-    <value>タルカン</value>
-  </data>
   <data name="Devil Square" xml:space="preserve">
     <value>デビルスクエア</value>
   </data>
@@ -157,9 +130,6 @@
   <data name="Water" xml:space="preserve">
     <value>水</value>
   </data>
-  <data name="Icarus" xml:space="preserve">
-    <value>イカロス</value>
-  </data>
   <data name="Blood Castle" xml:space="preserve">
     <value>ブラッドキャッスル</value>
   </data>
@@ -168,9 +138,6 @@
   </data>
   <data name="Kalima" xml:space="preserve">
     <value>カルリマ</value>
-  </data>
-  <data name="Land of Trials" xml:space="preserve">
-    <value>試練の地</value>
   </data>
   <data name="Cannot be equipped by %s" xml:space="preserve">
     <value>%s着用不可</value>
@@ -1716,9 +1683,6 @@
   </data>
   <data name="These items cannot be stored in the inventory." xml:space="preserve">
     <value>倉庫利用ができないアイテムです。</value>
-  </data>
-  <data name="Valley of Loren" xml:space="preserve">
-    <value>ロレン峡谷</value>
   </data>
   <data name="You've been given a chance to prove your bravery." xml:space="preserve">
     <value>君は自分の力を試す</value>
@@ -4384,12 +4348,6 @@
   <data name="ApostleDevinSThirdMissionRequest" xml:space="preserve">
     <value>司祭デヴィンの三番目の要請を遂行する間、安息所への入場が可能になります。</value>
   </data>
-  <data name="Balgass' Barrack" xml:space="preserve">
-    <value>バルガスの兵営</value>
-  </data>
-  <data name="Balgass' Resting Place" xml:space="preserve">
-    <value>バルガスの安息所</value>
-  </data>
   <data name="Fenrir's Horn, Scroll of Blood, Condor's Feather" xml:space="preserve">
     <value>フェンリルの角笛、血の巻物、コンドルの羽</value>
   </data>
@@ -4830,27 +4788,6 @@
   </data>
   <data name="Metal Bowl" xml:space="preserve">
     <value>Metal Bowl</value>
-  </data>
-  <data name="Aida" xml:space="preserve">
-    <value>アイダ</value>
-  </data>
-  <data name="Crywolf Fortress" xml:space="preserve">
-    <value>クライウルフ要塞</value>
-  </data>
-  <data name="Lost Kalima" xml:space="preserve">
-    <value>喪失のカルリマ</value>
-  </data>
-  <data name="Elveland" xml:space="preserve">
-    <value>エルベランド</value>
-  </data>
-  <data name="Swamp of Peace" xml:space="preserve">
-    <value>平穏の沼地</value>
-  </data>
-  <data name="La Cleon" xml:space="preserve">
-    <value>ラクリオン</value>
-  </data>
-  <data name="Hatchery" xml:space="preserve">
-    <value>孵化場</value>
   </data>
   <data name="Increase final damage %d%%" xml:space="preserve">
     <value>最終ダメージ%d%%増加</value>
@@ -5503,15 +5440,6 @@
   <data name="YouCanOnlyWarpRidingA" xml:space="preserve">
     <value>ディノラント、ダークホースやフェンリルに乗ったり、羽やマントを着用しないと移動できません。</value>
   </data>
-  <data name="Kanturu" xml:space="preserve">
-    <value>カントル廃墟地帯</value>
-  </data>
-  <data name="Kanturu3" xml:space="preserve">
-    <value>カントル遺跡地帯</value>
-  </data>
-  <data name="Refinery Tower" xml:space="preserve">
-    <value>精製の塔</value>
-  </data>
   <data name="Character: %d" xml:space="preserve">
     <value>現在人数：%d</value>
   </data>
@@ -5592,6 +5520,9 @@
   </data>
   <data name="Reinforced item can't be sold." xml:space="preserve">
     <value>エンチャントされたアイテムは販売できません。</value>
+  </data>
+  <data name="Equipped items can't be sold." xml:space="preserve">
+    <value>装備中のアイテムは販売できません。</value>
   </data>
   <data name="Reinforced item can't be used in personal store." xml:space="preserve">
     <value>エンチャントされたアイテムは個人商店の利用が出来ません。</value>
@@ -5826,9 +5757,6 @@
   </data>
   <data name="You do not have sufficient points." xml:space="preserve">
     <value>ポイントが足りません。</value>
-  </data>
-  <data name="GM summon zone" xml:space="preserve">
-    <value>GM召喚地域</value>
   </data>
   <data name="PC cafe point store" xml:space="preserve">
     <value>ネットカフェポイントショップ</value>
@@ -6241,9 +6169,6 @@
   <data name="This item cannot be used along with an item that's already in use." xml:space="preserve">
     <value>既に活性化されたアイテムが存在するため使用できません。</value>
   </data>
-  <data name="Santa's village" xml:space="preserve">
-    <value>サンタの村</value>
-  </data>
   <data name="Not applicable to Master level." xml:space="preserve">
     <value>マスターレベルには経験値獲得量増加は適用されません。</value>
   </data>
@@ -6376,9 +6301,6 @@
   <data name="water, wind, earth" xml:space="preserve">
     <value>水、風</value>
   </data>
-  <data name="Vulcanus" xml:space="preserve">
-    <value>ヴォルカノス</value>
-  </data>
   <data name="%s is now invited to duel." xml:space="preserve">
     <value>%s様に決闘を要請しました。</value>
   </data>
@@ -6420,9 +6342,6 @@
   </data>
   <data name="Watch" xml:space="preserve">
     <value>観戦</value>
-  </data>
-  <data name="Colosseum" xml:space="preserve">
-    <value>決闘場</value>
   </data>
   <data name="Open only for level %d or higher." xml:space="preserve">
     <value>%dレベル以上のキャラクターのみ決闘することができます。</value>
@@ -6546,9 +6465,6 @@
   </data>
   <data name="Round %d (Zone %d)" xml:space="preserve">
     <value>第%d要塞、%dの間</value>
-  </data>
-  <data name="Varka" xml:space="preserve">
-    <value>バルカ要塞</value>
   </data>
   <data name="Requirements" xml:space="preserve">
     <value>要求事項</value>
@@ -7036,9 +6952,6 @@
   <data name="Warp3016" xml:space="preserve">
     <value>移 動</value>
   </data>
-  <data name="Loren Market" xml:space="preserve">
-    <value>ロレン市場</value>
-  </data>
   <data name="Runedil" xml:space="preserve">
     <value>ルネディル</value>
   </data>
@@ -7125,9 +7038,6 @@
   </data>
   <data name="Because you can only use this item once, you cannot buy it." xml:space="preserve">
     <value>重複使用ができないアイテムです。</value>
-  </data>
-  <data name="Doppelganger" xml:space="preserve">
-    <value>次元の狭間</value>
   </data>
   <data name="PC Cafe Bonus" xml:space="preserve">
     <value>ネットカフェボーナス</value>
@@ -7416,9 +7326,6 @@
   </data>
   <data name="The same type seal is already in use." xml:space="preserve">
     <value>同じ種類のエンブレムを既に使用しています。</value>
-  </data>
-  <data name="Karutan" xml:space="preserve">
-    <value>カルタン</value>
   </data>
   <data name="YouCannotUseTheTalismanOf" xml:space="preserve">
     <value>カオス合成の保険証とラッキーチャームは同時に使用できません。</value>

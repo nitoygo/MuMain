@@ -1915,6 +1915,9 @@
   <data name="Sellable when the rental expired" xml:space="preserve">
     <value>Nach Mietende verkaufbar</value>
   </data>
+  <data name="Stacks in a mix window" xml:space="preserve">
+    <value>Stapelt sich im Mixfenster</value>
+  </data>
   <data name="Share the model" xml:space="preserve">
     <value>Modell teilen</value>
   </data>
@@ -5340,6 +5343,9 @@
   </data>
   <data name="Buffs" xml:space="preserve">
     <value>Buffs</value>
+  </data>
+  <data name="Mix recipes" xml:space="preserve">
+    <value>Mix-Rezepte</value>
   </data>
   <data name="Monster model items note" xml:space="preserve">
     <value>Auf einem Monstermodell nehmen nur die Waffen Gegenstände, an den Verbindungsknochen seines Modells; die anderen Plätze nehmen einen Körper (ein Teilmodell, wie es die Händler tragen) oder nichts, denn ein Gegenstand hängt dort an einer zufälligen Stelle.</value>

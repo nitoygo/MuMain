@@ -22,6 +22,11 @@ std::vector<std::uint8_t> DecryptTerrainFile(const std::vector<std::uint8_t>& fi
 // append fields; the leading 30 bytes (type, position, angle, scale) are the same in all. 0 for an unknown version.
 std::size_t ObjectRecordSize(std::uint8_t version);
 
+// The offsets of the records in `records` (a .obj file's records of `recordSize` bytes) whose type (the leading int16)
+// is one of the map's first `objectTypes` types. The types of the other records go into `typesPast`, sorted, each once.
+std::vector<std::size_t> MapObjectRecords(std::span<const std::uint8_t> records, std::size_t recordSize,
+                                          int objectTypes, std::vector<int>& typesPast);
+
 // Whether a TerrainHeight.OZB of this size holds 24-bit heights (three bytes a tile) rather than 8-bit ones.
 bool IsHeightMap24Bit(std::size_t fileSize);
 

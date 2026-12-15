@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Core/Globals/_enum.h"
 #include "Data/GameData/MapData/MapRef.h"
 
 #include <string>
@@ -10,8 +11,8 @@
 // docs/map-data.md.
 namespace Data::Maps
 {
-// The object types a map has (MAX_WORLD_OBJECTS): 0 to this.
-constexpr int MaxMapObjectType = 159;
+// The highest object type a map can have.
+constexpr int MaxMapObjectType = MAX_WORLD_OBJECTS - 1;
 // A sound's channels (MAX_CHANNEL): how many copies of it play at once.
 constexpr int MaxMapSoundChannels = 4;
 

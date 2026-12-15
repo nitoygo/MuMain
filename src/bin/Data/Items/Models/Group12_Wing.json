@@ -839,10 +839,14 @@
       "file": "Data/Item/s30_sphere_body04.bmd",
       "textureFolders": ["Item"],
       "inventory": {
-        "scale": 0.002
+        "rotation": [0, 0, 0],
+        "scale": 0.0017
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "scale": 0.6
+      },
+      "glow": {
+        "level": 0
       }
     },
     {
@@ -850,10 +854,14 @@
       "file": "Data/Item/s30_sphere_body05.bmd",
       "textureFolders": ["Item"],
       "inventory": {
-        "scale": 0.002
+        "rotation": [0, 0, 0],
+        "scale": 0.0017
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "scale": 0.6
+      },
+      "glow": {
+        "level": 0
       }
     },
     {

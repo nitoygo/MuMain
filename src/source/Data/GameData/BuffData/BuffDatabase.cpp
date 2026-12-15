@@ -70,6 +70,11 @@ void BuffDatabase::Build(std::span<const BuffDefinition> buffs, std::string_view
         {
             powerUp.attributeIndex = FindBuffAttribute(powerUp.attribute);
             ResolveTermAttributes(powerUp.value);
+            if (powerUp.perSkillLevel)
+            {
+                BuffTerm& term = powerUp.perSkillLevel->perLevel;
+                term.heroAttribute = FindBuffTermAttribute(term.attribute);
+            }
         }
         for (BuffPowerUp& powerUp : buff.powerUps)
         {

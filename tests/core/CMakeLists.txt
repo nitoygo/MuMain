@@ -174,6 +174,13 @@ mu_add_test(
         test_automation_ranges.cpp
 )
 
+mu_add_test(
+    NAME test_server_reply_watch
+    SOURCES
+        test_server_reply_watch.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/GameLogic/Automation/ServerReplyWatch.cpp
+)
+
 # The injected input paths in Winmain exist only in builds with the control
 # socket, like the transport above.
 if(ENABLE_CONTROL_SOCKET)

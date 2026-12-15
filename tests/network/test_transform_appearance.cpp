@@ -6,6 +6,8 @@
 #include "GameLogic/Pets/CompanionCleanup.h"
 #include "GameLogic/Pets/w_PetProcess.h"
 #include "Network/Server/TransformViewportEntry.h"
+#include "Render/Effects/StatDownDebuffLights.h"
+#include "Render/Effects/ZzzEffect.h"
 #include "../data/ClientDataScope.h"
 #include <memory>
 #include "World/MapInfra/MapManager.h"
@@ -168,6 +170,27 @@ TEST_CASE("Recreating a character clears its old mount before resetting helper i
     CHECK_FALSE(Mounts[0].Live);
     CharactersClient = previous;
     CHECK(Mounts[1].Live);
+}
+
+TEST_CASE("Recreating a character in place removes the lights of the debuffs it lost [transform_appearance]")
+{
+    // #1112: a monster with Weakness made again by a viewport packet without the debuff kept its red lights.
+    AppearanceFixture fixture;
+    auto characters = std::make_unique<CHARACTER[]>(MAX_CHARACTERS_CLIENT + 1);
+    auto* previous = CharactersClient;
+    CharactersClient = characters.get();
+    auto& monster = characters[0];
+    monster.Object.Live = true;
+    monster.Key = 456;
+    g_CharacterRegisterBuff((&monster.Object), eDeBuff_AttackDown);
+    Render::Effects::StatDownDebuffLights::Create(&monster.Object, eDeBuff_AttackDown);
+    REQUIRE(SearchEffect(BITMAP_SHINY + 6, &monster.Object, 1));
+
+    CreateCharacter(456, MODEL_PLAYER, 0, 0);
+
+    CHECK_FALSE(SearchEffect(BITMAP_SHINY + 6, &monster.Object, 1));
+    CHECK_FALSE(SearchEffect(BITMAP_PIN_LIGHT, &monster.Object, 1));
+    CharactersClient = previous;
 }
 
 TEST_CASE("Single and typed companion deletion keep their original scope [transform_appearance]")

@@ -120,7 +120,8 @@ void ComputeRequirements(const ITEM& item, ItemTooltipValues& values)
     const auto stat = [hero](auto value) -> std::optional<int>
     { return hero != nullptr ? std::optional<int>(value(*hero)) : std::nullopt; };
     values.level =
-        HeroRequirement(item.RequireLevel, stat([](const CHARACTER_ATTRIBUTE& h) { return int(h.Level); }), 0);
+        HeroRequirement(item.RequireLevel,
+                        hero != nullptr ? std::optional<int>(gCharacterManager.GetHeroTotalLevel()) : std::nullopt, 0);
     values.strength = HeroRequirement(
         item.RequireStrength,
         stat([](const CHARACTER_ATTRIBUTE& h) { return int(static_cast<WORD>(h.Strength + h.AddStrength)); }),

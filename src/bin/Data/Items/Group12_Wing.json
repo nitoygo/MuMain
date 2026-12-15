@@ -2304,13 +2304,69 @@
     },
     {
       "number": 73,
+      "name": {
+        "en": "Sphere (4)",
+        "de": "Sphäre (4)",
+        "es": "Esfera (4)",
+        "pl": "Sfera (4)",
+        "pt": "Esfera (4)"
+      },
+      "tags": ["socketSphere"],
+      "nameLines": [
+        {
+          "text": {
+            "en": "{name}"
+          },
+          "color": "violet"
+        }
+      ],
+      "groundLabels": [{"style": "seedsAndSpheres"}],
       "width": 1,
-      "height": 1
+      "height": 1,
+      "level": 142,
+      "buyPrice": 250000,
+      "classRequirements": {
+        "darkWizard": 1,
+        "darkKnight": 1,
+        "fairyElf": 1,
+        "magicGladiator": 1,
+        "darkLord": 1,
+        "summoner": 1,
+        "rageFighter": 1
+      }
     },
     {
       "number": 74,
+      "name": {
+        "en": "Sphere (5)",
+        "de": "Sphäre (5)",
+        "es": "Esfera (5)",
+        "pl": "Sfera (5)",
+        "pt": "Esfera (5)"
+      },
+      "tags": ["socketSphere"],
+      "nameLines": [
+        {
+          "text": {
+            "en": "{name}"
+          },
+          "color": "violet"
+        }
+      ],
+      "groundLabels": [{"style": "seedsAndSpheres"}],
       "width": 1,
-      "height": 1
+      "height": 1,
+      "level": 148,
+      "buyPrice": 300000,
+      "classRequirements": {
+        "darkWizard": 1,
+        "darkKnight": 1,
+        "fairyElf": 1,
+        "magicGladiator": 1,
+        "darkLord": 1,
+        "summoner": 1,
+        "rageFighter": 1
+      }
     },
     {
       "number": 100,
