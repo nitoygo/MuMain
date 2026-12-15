@@ -356,3 +356,34 @@ TEST_CASE("A preview's update poses it before its effects read the pose, with no
         Sprites[i].Live = false;
     o.BoneTransform = nullptr;
 }
+
+TEST_CASE("An Illusion Temple team skin hides wings and capes but keeps weapons and shields [data][characters]")
+{
+    for (const int skin : {static_cast<int>(MODEL_CURSEDTEMPLE_ALLIED_PLAYER),
+                           static_cast<int>(MODEL_CURSEDTEMPLE_ILLUSION_PLAYER)})
+    {
+        CAPTURE(skin);
+        const auto c = std::make_unique<CHARACTER>();
+        c->Object.SubType = skin;
+
+        CHECK_FALSE(HidesLinkedPart(c.get(), MODEL_SWORD));
+        CHECK_FALSE(HidesLinkedPart(c.get(), MODEL_BOW + 1));
+        CHECK_FALSE(HidesLinkedPart(c.get(), MODEL_STAFF));
+        CHECK_FALSE(HidesLinkedPart(c.get(), MODEL_SHIELD));
+
+        CHECK(HidesLinkedPart(c.get(), MODEL_WINGS_OF_ELF));
+        CHECK(HidesLinkedPart(c.get(), MODEL_WING_OF_STORM));
+        CHECK(HidesLinkedPart(c.get(), MODEL_CAPE_OF_FIGHTER));
+        for (int small = MODEL_SMALL_CAPE_OF_LORD; small <= MODEL_LITTLE_WARRIORS_CLOAK; ++small)
+        {
+            CHECK(HidesLinkedPart(c.get(), small));
+        }
+        CHECK_FALSE(HidesLinkedPart(c.get(), MODEL_PACKED_JEWEL_OF_LIFE));
+    }
+
+    // Outside the temple the same parts are drawn.
+    const auto c = std::make_unique<CHARACTER>();
+    c->Object.SubType = MODEL_BODY_ARMOR;
+    CHECK_FALSE(HidesLinkedPart(c.get(), MODEL_WINGS_OF_ELF));
+    CHECK_FALSE(HidesLinkedPart(c.get(), MODEL_SWORD));
+}

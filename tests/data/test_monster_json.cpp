@@ -291,7 +291,7 @@ TEST_CASE("Monster data: a monster names the model it appears with [data][monste
 
 TEST_CASE("Monster data: a model that names no model is an error [data][monsters]")
 {
-    for (const char* model : {"MODEL_HOUND", "MODEL_PLAYER", "Player", "mapObject 160", "mapObject x", "\"\""})
+    for (const char* model : {"MODEL_HOUND", "MODEL_PLAYER", "Player", "mapObject 256", "mapObject x", "\"\""})
     {
         const std::string text = std::string(R"({ "number": 2, "name": "X", "kind": "monster", "model": )") +
                                  (model[0] == '"' ? model : "\"" + std::string(model) + "\"") + " }";

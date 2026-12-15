@@ -463,7 +463,14 @@ TEST_CASE("Monster data: a player-shaped monster's class, class step, bodies and
     REQUIRE(setup.equipment.helm.has_value());
     CHECK(setup.equipment.helm->part == "MODEL_BODY_HELM+15");
     CHECK(Data::Monsters::FindMonsterBodyPartSlot("MODEL_BODY_HELM+15") == MODEL_BODY_HELM + 15);
-    CHECK(Data::Monsters::GetMonsterBodyPartSymbol(MODEL_BODY_HELM + 15) == "MODEL_BODY_HELM+15");
+    // A class form by its name: the slot is stage * MAX_CLASS + class, so a number depends on the class count.
+    CHECK(Data::Monsters::FindMonsterBodyPartSlot("MODEL_BODY_HELM+SKIN_CLASS_DUELMASTER") ==
+          MODEL_BODY_HELM + static_cast<int>(SKIN_CLASS_DUELMASTER));
+    CHECK(Data::Monsters::GetMonsterBodyPartSymbol(MODEL_BODY_HELM + static_cast<int>(SKIN_CLASS_DUELMASTER)) ==
+          "MODEL_BODY_HELM+SKIN_CLASS_DUELMASTER");
+    CHECK(Data::Monsters::GetMonsterBodyPartSymbol(MODEL_BODY_HELM + 15) == "MODEL_BODY_HELM+SKIN_CLASS_BLADEMASTER");
+    CHECK(Data::Monsters::GetMonsterBodyPartSymbol(MODEL_BODY_HELM + 10) == "MODEL_BODY_HELM+10");
+    CHECK_FALSE(Data::Monsters::FindMonsterBodyPartSlot("MODEL_BODY_HELM+SKIN_CLASS_NOBODY").has_value());
     REQUIRE(setup.equipment.helper.has_value());
     CHECK(setup.equipment.helper->mountLook == "doppelganger");
     // The helper is the Dark Horse; a body in its place is none.

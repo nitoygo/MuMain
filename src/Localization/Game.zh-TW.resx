@@ -91,33 +91,6 @@
   <data name="Unknown map" xml:space="preserve">
     <value>未知地圖</value>
   </data>
-  <data name="Lorencia" xml:space="preserve">
-    <value>洛倫西亞</value>
-  </data>
-  <data name="Dungeon" xml:space="preserve">
-    <value>地下城</value>
-  </data>
-  <data name="Devias" xml:space="preserve">
-    <value>德維亞斯</value>
-  </data>
-  <data name="Noria" xml:space="preserve">
-    <value>諾裡亞</value>
-  </data>
-  <data name="Lost Tower" xml:space="preserve">
-    <value>失落之塔</value>
-  </data>
-  <data name="A place of exile" xml:space="preserve">
-    <value>流放地</value>
-  </data>
-  <data name="Arena" xml:space="preserve">
-    <value>競技場</value>
-  </data>
-  <data name="Atlans" xml:space="preserve">
-    <value>亞特蘭斯</value>
-  </data>
-  <data name="Tarkan" xml:space="preserve">
-    <value>塔坎</value>
-  </data>
   <data name="Devil Square" xml:space="preserve">
     <value>魔鬼廣場</value>
   </data>
@@ -157,9 +130,6 @@
   <data name="Water" xml:space="preserve">
     <value>水</value>
   </data>
-  <data name="Icarus" xml:space="preserve">
-    <value>伊卡洛斯</value>
-  </data>
   <data name="Blood Castle" xml:space="preserve">
     <value>血色城堡</value>
   </data>
@@ -168,9 +138,6 @@
   </data>
   <data name="Kalima" xml:space="preserve">
     <value>卡利馬</value>
-  </data>
-  <data name="Land of Trials" xml:space="preserve">
-    <value>試煉之地</value>
   </data>
   <data name="Cannot be equipped by %s" xml:space="preserve">
     <value>%s無法裝備</value>
@@ -1794,9 +1761,6 @@
   </data>
   <data name="These items cannot be stored in the inventory." xml:space="preserve">
     <value>這些物品不能存放在庫存中。</value>
-  </data>
-  <data name="Valley of Loren" xml:space="preserve">
-    <value>羅倫谷</value>
   </data>
   <data name="You've been given a chance to prove your bravery." xml:space="preserve">
     <value>你有機會證明你的勇敢。</value>
@@ -4480,12 +4444,6 @@
   <data name="ApostleDevinSThirdMissionRequest" xml:space="preserve">
     <value>使徒德文的第三個任務請求允許進入安息之地。</value>
   </data>
-  <data name="Balgass' Barrack" xml:space="preserve">
-    <value>巴爾加斯的軍營</value>
-  </data>
-  <data name="Balgass' Resting Place" xml:space="preserve">
-    <value>巴爾加斯的安息之地</value>
-  </data>
   <data name="Fenrir's Horn, Scroll of Blood, Condor's Feather" xml:space="preserve">
     <value>芬裡爾之角、鮮血捲軸、神鷹之羽</value>
   </data>
@@ -4926,27 +4884,6 @@
   </data>
   <data name="Metal Bowl" xml:space="preserve">
     <value>金屬碗</value>
-  </data>
-  <data name="Aida" xml:space="preserve">
-    <value>阿伊達</value>
-  </data>
-  <data name="Crywolf Fortress" xml:space="preserve">
-    <value>冷狼要塞</value>
-  </data>
-  <data name="Lost Kalima" xml:space="preserve">
-    <value>失落的卡利馬</value>
-  </data>
-  <data name="Elveland" xml:space="preserve">
-    <value>精靈樂園</value>
-  </data>
-  <data name="Swamp of Peace" xml:space="preserve">
-    <value>和平沼澤</value>
-  </data>
-  <data name="La Cleon" xml:space="preserve">
-    <value>拉克里昂</value>
-  </data>
-  <data name="Hatchery" xml:space="preserve">
-    <value>孵化場</value>
   </data>
   <data name="Increase final damage %d%%" xml:space="preserve">
     <value>增加最終傷害 %d%%</value>
@@ -5599,15 +5536,6 @@
   <data name="YouCanOnlyWarpRidingA" xml:space="preserve">
     <value>你只能騎著 Dynorant、黑馬、芬裡爾或穿著翅膀、斗篷來扭曲。</value>
   </data>
-  <data name="Kanturu" xml:space="preserve">
-    <value>燭光</value>
-  </data>
-  <data name="Kanturu3" xml:space="preserve">
-    <value>坎圖魯遺跡</value>
-  </data>
-  <data name="Refinery Tower" xml:space="preserve">
-    <value>煉油塔</value>
-  </data>
   <data name="Character: %d" xml:space="preserve">
     <value>角色：%d</value>
   </data>
@@ -5934,9 +5862,6 @@
   </data>
   <data name="You do not have sufficient points." xml:space="preserve">
     <value>您沒有足夠的積分。</value>
-  </data>
-  <data name="GM summon zone" xml:space="preserve">
-    <value>GM召喚區</value>
   </data>
   <data name="PC cafe point store" xml:space="preserve">
     <value>PC咖啡廳積分店</value>
@@ -6466,9 +6391,6 @@
   <data name="This item cannot be used along with an item that's already in use." xml:space="preserve">
     <value>該物品不能與已使用的物品一起使用。</value>
   </data>
-  <data name="Santa's village" xml:space="preserve">
-    <value>聖誕老人的村莊</value>
-  </data>
   <data name="Not applicable to Master level." xml:space="preserve">
     <value>不適用於大師等級。</value>
   </data>
@@ -6604,9 +6526,6 @@
   <data name="water, wind, earth" xml:space="preserve">
     <value>水、風、土</value>
   </data>
-  <data name="Vulcanus" xml:space="preserve">
-    <value>武爾坎努斯</value>
-  </data>
   <data name="%s is now invited to duel." xml:space="preserve">
     <value>%s 現在被邀請參加決鬥。</value>
   </data>
@@ -6648,9 +6567,6 @@
   </data>
   <data name="Watch" xml:space="preserve">
     <value>手錶</value>
-  </data>
-  <data name="Colosseum" xml:space="preserve">
-    <value>鬥獸場</value>
   </data>
   <data name="Open only for level %d or higher." xml:space="preserve">
     <value>僅對 %d 或更高級別開放。</value>
@@ -6774,9 +6690,6 @@
   </data>
   <data name="Round %d (Zone %d)" xml:space="preserve">
     <value>圓形 %d（%d 區）</value>
-  </data>
-  <data name="Varka" xml:space="preserve">
-    <value>瓦爾卡</value>
   </data>
   <data name="Requirements" xml:space="preserve">
     <value>要求</value>
@@ -7267,9 +7180,6 @@
   <data name="Warp3016" xml:space="preserve">
     <value>經</value>
   </data>
-  <data name="Loren Market" xml:space="preserve">
-    <value>羅倫市場</value>
-  </data>
   <data name="Runedil" xml:space="preserve">
     <value>魯尼迪爾</value>
   </data>
@@ -7368,9 +7278,6 @@
   </data>
   <data name="Because you can only use this item once, you cannot buy it." xml:space="preserve">
     <value>因為該物品只能使用一次，所以無法購買。</value>
-  </data>
-  <data name="Doppelganger" xml:space="preserve">
-    <value>分身</value>
   </data>
   <data name="PC Cafe Bonus" xml:space="preserve">
     <value>網咖獎金</value>
@@ -7698,9 +7605,6 @@
   </data>
   <data name="The same type seal is already in use." xml:space="preserve">
     <value>相同類型的密封件已投入使用。</value>
-  </data>
-  <data name="Karutan" xml:space="preserve">
-    <value>卡魯坦</value>
   </data>
   <data name="YouCannotUseTheTalismanOf" xml:space="preserve">
     <value>混沌集結符和幸運符不能同時使用。</value>

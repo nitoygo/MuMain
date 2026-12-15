@@ -3,6 +3,7 @@
 #include "Render/Models/BmdModulusCipher.h"
 #include "Render/Terrain/MapFileCipher.h"
 
+#include <algorithm>
 #include <cstring>
 
 namespace Render::Terrain::FileFormat
@@ -62,6 +63,23 @@ std::size_t ObjectRecordSize(std::uint8_t version)
 {
     constexpr std::array<std::size_t, 6> RecordSizes = {30, 32, 33, 45, 46, 54};
     return version < RecordSizes.size() ? RecordSizes[version] : 0;
+}
+
+std::vector<std::size_t> MapObjectRecords(std::span<const std::uint8_t> records, std::size_t recordSize,
+                                          int objectTypes, std::vector<int>& typesPast)
+{
+    std::vector<std::size_t> offsets;
+    for (std::size_t offset = 0; recordSize >= sizeof(std::int16_t) && offset + recordSize <= records.size();
+         offset += recordSize)
+    {
+        std::int16_t type = 0;
+        std::memcpy(&type, records.data() + offset, sizeof(type));
+        if (type >= 0 && type < objectTypes)
+            offsets.push_back(offset);
+        else if (std::find(typesPast.begin(), typesPast.end(), type) == typesPast.end())
+            typesPast.insert(std::upper_bound(typesPast.begin(), typesPast.end(), type), type);
+    }
+    return offsets;
 }
 
 bool IsHeightMap24Bit(std::size_t fileSize)

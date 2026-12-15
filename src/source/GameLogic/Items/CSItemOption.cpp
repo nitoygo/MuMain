@@ -762,7 +762,7 @@ void CSItemOption::CheckItemSetOptions()
     const auto AllEnergy = static_cast<std::uint16_t>(CharacterAttribute->Energy + CharacterAttribute->AddEnergy);
     auto AllVitality = static_cast<std::uint16_t>(CharacterAttribute->Vitality + CharacterAttribute->AddVitality);
     const auto AllCharisma = static_cast<std::uint16_t>(CharacterAttribute->Charisma + CharacterAttribute->AddCharisma);
-    const auto AllLevel = static_cast<std::uint16_t>(CharacterAttribute->Level);
+    const int AllLevel = gCharacterManager.GetHeroTotalLevel();
 
     // And now we're doing all that again, just for checking the required stats?!
     // TODO: How can this be improved?

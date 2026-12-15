@@ -6713,7 +6713,7 @@
           }
         ],
         "helm": {
-          "part": "MODEL_BODY_HELM+15"
+          "part": "MODEL_BODY_HELM+SKIN_CLASS_DUELMASTER"
         },
         "armor": {
           "group": 8,

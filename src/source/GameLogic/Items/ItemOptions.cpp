@@ -89,7 +89,7 @@ int GetHeroTermAttribute(Data::Items::ItemOptionTermAttribute attribute)
     case Data::Items::ItemOptionTermAttribute::Level:
         return CharacterAttribute->Level;
     case Data::Items::ItemOptionTermAttribute::TotalLevel:
-        return CharacterAttribute->Level + gCharacterManager.GetHeroMasterLevel();
+        return gCharacterManager.GetHeroTotalLevel();
     case Data::Items::ItemOptionTermAttribute::MasterLevel:
         return gCharacterManager.GetHeroMasterLevel();
     case Data::Items::ItemOptionTermAttribute::Unread:

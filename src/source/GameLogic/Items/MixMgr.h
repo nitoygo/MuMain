@@ -2,6 +2,10 @@
 #define _MIX_MGR_H_
 
 #pragma once
+#include "GameLogic/Items/MixPreview.h"
+
+#include "Data/GameData/MixData/MixRecipe.h"
+#include "Data/GameData/MixData/MixRecipeTexts.h"
 
 namespace SEASON3A
 {
@@ -78,107 +82,10 @@ namespace SEASON3A
         int m_iNumMixItems;
     };
 
-    enum _SPECIAL_ITEM_RECIPE_
-    {
-        RCP_SP_EXCELLENT = 1,
-        RCP_SP_ADD380ITEM = 2,
-        RCP_SP_SETITEM = 4,
-        RCP_SP_HARMONY = 8,
-        RCP_SP_SOCKETITEM = 16,
-    };
-
-    typedef struct _MIX_RECIPE_ITEM
-    {
-        short m_sTypeMin;
-        short m_sTypeMax;
-        int m_iLevelMin;
-        int m_iLevelMax;
-        int m_iOptionMin;
-        int m_iOptionMax;
-        int m_iDurabilityMin;
-        int m_iDurabilityMax;
-        int m_iCountMin;
-        int m_iCountMax;
-        DWORD m_dwSpecialItem;
-    } MIX_RECIPE_ITEM;
-
-    enum _MIX_TYPES_
-    {
-        MIXTYPE_GOBLIN_NORMAL,
-        MIXTYPE_GOBLIN_CHAOSITEM,
-        MIXTYPE_GOBLIN_ADD380,
-        MIXTYPE_CASTLE_SENIOR,
-        MIXTYPE_TRAINER,
-        MIXTYPE_OSBOURNE,
-        MIXTYPE_JERRIDON,
-        MIXTYPE_ELPIS,
-        MIXTYPE_CHAOS_CARD,
-        MIXTYPE_CHERRYBLOSSOM,
-        MIXTYPE_EXTRACT_SEED,
-        MIXTYPE_SEED_SPHERE,
-        MIXTYPE_ATTACH_SOCKET,
-        MIXTYPE_DETACH_SOCKET,
-        MAX_MIX_TYPES
-    };
-#define MAX_MIX_SOURCES 8
-#define MAX_MIX_NAMES 3
-#define MAX_MIX_DESCRIPTIONS 3
-#define MAX_MIX_RATE_TOKEN 32
-
-    enum _MIXRATE_OPS
-    {
-        MRCP_NUMBER = 0,
-        MRCP_ADD,	// +
-        MRCP_SUB,	// -
-        MRCP_MUL,	// *
-        MRCP_DIV,	// /
-        MRCP_LP,	// (
-        MRCP_RP,	// )
-        MRCP_INT,	// INT()
-        MRCP_MAXRATE = 32,
-        MRCP_ITEM,
-        MRCP_WING,
-        MRCP_EXCELLENT,
-        MRCP_EQUIP,
-        MRCP_SET,
-        MRCP_LEVEL1,
-        MRCP_NONJEWELITEM,
-        MRCP_LUCKOPT = 64
-    };
-
-    typedef struct _MIXRATE_TOKEN
-    {
-        enum _MIXRATE_OPS op;
-        float value;
-    } MIXRATE_TOKEN;
-
-    typedef struct _MIX_RECIPE
-    {
-        int m_iMixIndex;
-        int m_iMixID;
-        int m_iMixName[MAX_MIX_NAMES];
-        int m_iMixDesc[MAX_MIX_DESCRIPTIONS];
-        int m_iMixAdvice[MAX_MIX_DESCRIPTIONS];
-        int m_iWidth;
-        int m_iHeight;
-        int m_iRequiredLevel;
-        BYTE m_bRequiredZenType;
-        DWORD m_dwRequiredZen;
-        int m_iNumRateData;
-        MIXRATE_TOKEN m_RateToken[MAX_MIX_RATE_TOKEN];
-        int m_iSuccessRate;
-        BYTE m_bMixOption;
-        BYTE m_bCharmOption;
-        BYTE m_bChaosCharmOption;
-        MIX_RECIPE_ITEM m_MixSources[MAX_MIX_SOURCES];
-        int m_iNumMixSoruces;
-    } MIX_RECIPE;
-
-    // The text of a number in a recipe's m_iMixName, m_iMixDesc or m_iMixAdvice (as mix.bmd
-    // stores them); empty for a number mix.bmd does not use.
-    const wchar_t* GetMixRecipeText(int textId);
-
     enum _MIX_SOURCE_STATUS { MIX_SOURCE_ERROR, MIX_SOURCE_NO, MIX_SOURCE_PARTIALLY, MIX_SOURCE_YES };
+
+    // The zen of a mix with the chaos tax of taxRate percent on top.
+    int WithChaosTax(DWORD zen, int taxRate);
 
     class CMixRecipes
     {
@@ -275,7 +182,8 @@ namespace SEASON3A
         }
         virtual ~CMixRecipeMgr() {}
 
-        void LoadData();
+        // Replaces every recipe with `recipes`.
+        void SetRecipes(const MixRecipeTable& recipes);
         void SetMixType(int iMixType) { this->m_iMixType = iMixType; }
         int GetMixInventoryType();
         STORAGE_TYPE GetMixInventoryEquipmentIndex();
@@ -299,34 +207,37 @@ namespace SEASON3A
         {
             return m_MixRecipe[GetMixInventoryType()].CheckRecipeSimilarity(iNumMixItems, pMixItems);
         }
+        // Readiness, mix, rate and price come from the server's preview once it sent one (MixPreview).
         BOOL IsReadyToMix()
         {
-            return m_MixRecipe[GetMixInventoryType()].IsReadyToMix();
+            return GetMixOutcome().ready ? TRUE : FALSE;
         }
-        MIX_RECIPE* GetCurRecipe()
-        {
-            return m_MixRecipe[GetMixInventoryType()].GetCurRecipe();
-        }
+        // The client's recipe for the box, only while it is the mix the window confirms.
+        MIX_RECIPE* GetCurRecipe();
         int GetSuccessRate()
         {
-            return m_MixRecipe[GetMixInventoryType()].GetSuccessRate();
+            return GetMixOutcome().successRate;
         }
         int GetReqiredZen()
         {
-            return m_MixRecipe[GetMixInventoryType()].GetReqiredZen();
+            return static_cast<int>(GetMixOutcome().price);
         }
         int GetCurMixID()
         {
-            return m_MixRecipe[GetMixInventoryType()].GetCurMixID();
+            return GetMixOutcome().mixId;
         }
-        BOOL GetCurRecipeName(wchar_t* pszNameOut, int iNameLine)
-        {
-            return m_MixRecipe[GetMixInventoryType()].GetCurRecipeName(pszNameOut, iNameLine);
-        }
+        BOOL GetCurRecipeName(wchar_t* pszNameOut, int iNameLine);
         BOOL GetCurRecipeDesc(wchar_t* pszDescOut, int iDescLine)
         {
+            if (GetCurRecipe() == nullptr)
+                return FALSE;
             return m_MixRecipe[GetMixInventoryType()].GetCurRecipeDesc(pszDescOut, iDescLine);
         }
+        GameLogic::Items::MixPreview& GetPreview()
+        {
+            return m_Preview;
+        }
+        GameLogic::Items::MixOutcome GetMixOutcome();
         MIX_RECIPE* GetMostSimilarRecipe()
         {
             return m_MixRecipe[GetMixInventoryType()].GetMostSimilarRecipe();
@@ -372,15 +283,13 @@ namespace SEASON3A
 #endif //LJH_MOD_CANNOT_USE_CHARMITEM_AND_CHAOSCHARMITEM_SIMULTANEOUSLY
 
     protected:
-        void OpenRecipeFile(const wchar_t* szFileName);	// mix.bmd
-
-    protected:
         CMixRecipes m_MixRecipe[MAX_MIX_TYPES];
         CMixItemInventory m_MixItemInventory;
         int m_iMixType;
         int m_iMixSubType;
         BOOL m_bIsMixInit;
         BYTE m_btPlusChaosRate;
+        GameLogic::Items::MixPreview m_Preview;
     };
 }
 

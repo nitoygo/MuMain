@@ -20,6 +20,7 @@
 #include "UI/Core/UIManager.h"
 #include "GameLogic/Items/ChangeRingManager.h"
 #include "GameLogic/Items/ItemCategories.h"
+#include "GameLogic/Items/ItemSounds.h"
 #include "World/MapInfra/PortalMgr.h"
 #include "GameLogic/Quests/CSQuest.h"
 #include "I18N/All.h"
@@ -525,11 +526,11 @@ bool CInventoryActionController::RepairItemAtMousePoint(CInventoryCtrl* targetCo
 
     if (g_pNewUISystem->IsVisible(INTERFACE_NPCSHOP) && g_pNPCShop->IsRepairShop())
     {
-        SocketClient->ToGameServer()->SendRepairItemRequest(iIndex, 0);
+        GameLogic::Items::RequestRepair(iIndex, false);
     }
     else
     {
-        SocketClient->ToGameServer()->SendRepairItemRequest(iIndex, 1);
+        GameLogic::Items::RequestRepair(iIndex, true);
     }
 
     return true;
@@ -608,15 +609,6 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
         pItem->Type == ITEM_TALISMAN_OF_ITEM_PROTECTION || pItem->Type == ITEM_ELITE_SD_POTION)
     {
         SendRequestUse(iIndex, 0);
-        if (isApple)
-        {
-            PlayBuffer(SOUND_EAT_APPLE01);
-        }
-        else if (isPotion)
-        {
-            PlayBuffer(SOUND_DRINK01);
-        }
-
         return true;
     }
 
@@ -818,7 +810,7 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
             const WORD wStrength = CharacterAttribute->Strength + CharacterAttribute->AddStrength;
             const WORD wEnergy = CharacterAttribute->Energy + CharacterAttribute->AddEnergy;
 
-            if (CharacterAttribute->Level >= ItemAttribute[pItem->Type].RequireLevel &&
+            if (gCharacterManager.GetHeroTotalLevel() >= ItemAttribute[pItem->Type].RequireLevel &&
                 wEnergy >= pItem->RequireEnergy && wStrength >= pItem->RequireStrength)
             {
                 SendRequestUse(iIndex, 0);

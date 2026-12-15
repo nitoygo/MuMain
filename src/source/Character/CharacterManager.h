@@ -13,6 +13,8 @@ public:
     // The hero's master level; 0 for a hero whose class has none, and 0 after a character is picked until the server
     // sends the new hero's (ForgetHeroMasterLevel).
     int GetHeroMasterLevel();
+    // The level an item's required level is held against: the hero's level plus master level; 0 without a hero.
+    int GetHeroTotalLevel();
     // Forgets the master level values of the hero before, when a character is picked: the new hero's come from the
     // server after it enters the game.
     void ForgetHeroMasterLevel();

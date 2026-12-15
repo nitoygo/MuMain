@@ -154,16 +154,7 @@ int CSocketItemMgr::CalcSocketOptionValue(int iOptionType, float fOptionValue)
     case 2:
         return int(fOptionValue);
     case 3:
-    {
-        WORD wLevel;
-
-        if (gCharacterManager.IsMasterLevel(CharacterAttribute->Class) == true)
-            wLevel = CharacterAttribute->Level + Master_Level_Data.nMLevel;
-        else
-            wLevel = CharacterAttribute->Level;
-
-        return int((float)wLevel / fOptionValue);
-    }
+        return int((float)gCharacterManager.GetHeroTotalLevel() / fOptionValue);
     case 4:
     {
         DWORD wLifeMax;

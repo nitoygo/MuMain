@@ -52,7 +52,8 @@
 .tab-btn-darkhorse { left: 0; }
 .tab-btn-darkspirit { left: 56px; }
 
-.pet-tab { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+/* The open tab covers the whole panel and comes after the tab row, so it lets the clicks through to the tabs. */
+.pet-tab { position: absolute; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none; }
 
 /* Native draws it bold in 0xFF0000FF -- an ABGR DWORD, i.e. red -- into a 160x30 text box at
    (15,100) whose background shows as a dark translucent band (the renderer's background colour is

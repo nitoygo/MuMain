@@ -11,6 +11,7 @@
 #include "UI/Dialogs/GenericConfirmDialog.h"
 #include "Engine/Object/ZzzInventory.h"
 #include "GameLogic/Items/ItemCategories.h"
+#include "GameLogic/Items/ItemSounds.h"
 #include "GameLogic/Items/ShopRestrictions.h"
 #include "GameLogic/Items/ZenAmount.h"
 
@@ -108,11 +109,8 @@ void mu::ui::window::CNPCShop::BindRmlModel(Rml::DataModelConstructor& c, NPCSho
 
     c.BindEventCallback("npc_shop_repair_click",
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { ToggleState(); });
-    c.BindEventCallback("npc_shop_repair_all_click",
-        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
-        {
-            SocketClient->ToGameServer()->SendRepairItemRequest(0xFF, 0);
-        });
+    c.BindEventCallback("npc_shop_repair_all_click", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                        { GameLogic::Items::RequestRepair(GameLogic::Items::PendingRepair::AllEquipment, false); });
 }
 
 void mu::ui::window::CNPCShop::BuildRmlUi()
@@ -225,7 +223,7 @@ bool mu::ui::window::CNPCShop::UpdateKeyEvent()
 
     if (mu::ui::window::IsRepeat(VK_SHIFT) && mu::ui::window::IsPress('L'))
     {
-        SocketClient->ToGameServer()->SendRepairItemRequest(0xFF, 0);
+        GameLogic::Items::RequestRepair(GameLogic::Items::PendingRepair::AllEquipment, false);
         return false;
     }
     if (mu::ui::window::IsPress('L'))
