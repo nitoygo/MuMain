@@ -12711,6 +12711,9 @@ CHARACTER* CreateCharacter(int Key, int Type, unsigned char PositionX, unsigned 
             ResetSlotLeftovers(*c);
             CreateCharacterPointer(c, Type, PositionX, PositionY, Rotation);
             g_CharacterClearBuff(o);
+            // Its buffs are gone, so their stat-down lights go too; the packet that made it again registers the
+            // debuffs it still has, which creates their lights again (#1112).
+            Render::Effects::StatDownDebuffLights::Update(o);
             return c;
         }
     }
