@@ -32,6 +32,7 @@
 #include "GameLogic/Items/PersonalShopTitleImp.h"
 #include "Engine/AI/GOBoid.h"
 #include "GameLogic/Items/CSItemOption.h"
+#include "GameLogic/Items/ItemSounds.h"
 #include "GameLogic/Events/CSChaosCastle.h"
 #include "GameLogic/NPCs/npcBreeder.h"
 #include "GameLogic/Pets/GIPetManager.h"
@@ -423,6 +424,20 @@ void RenderTipTextList(const int sx, const int sy, int TextNum, int Tab, int iSo
     DisableAlphaBlend();
 }
 
+namespace
+{
+// Eating an apple or drinking a potion makes its sound, from the inventory, a hot key or the helper (#1304).
+void PlayUseSound(int inventoryIndex)
+{
+    const ITEM* item = g_pMyInventory != nullptr ? g_pMyInventory->FindItem(inventoryIndex) : nullptr;
+    if (item == nullptr)
+        return;
+
+    if (const auto sound = GameLogic::Items::UseSoundOf(item->Type))
+        PlayBuffer(static_cast<ESound>(*sound));
+}
+} // namespace
+
 bool SendRequestUse(int Index, int Target, bool addPoints)
 {
     if (!IsCanUseItem())
@@ -436,6 +451,7 @@ bool SendRequestUse(int Index, int Target, bool addPoints)
     }
 
     EnableUse = 10;
+    PlayUseSound(Index);
     // The protocol's target 0 means none: a use on another item is on an inventory item, never on an equipment slot.
     GameLogic::Items::HeroPendingItemUses().Add(Index, Target != 0 ? std::optional<int>(Target) : std::nullopt);
     SocketClient->ToGameServer()->SendConsumeItemRequest(Index, Target, addPoints ? FruitUsage::AddPoints : FruitUsage::RemovePoints);

@@ -78,6 +78,7 @@
 #include "GameLogic/NPCs/npcGateSwitch.h"
 #include "GameLogic/Items/CComGem.h"
 #include "GameLogic/Items/InventoryUtils.h"
+#include "GameLogic/Items/ItemSounds.h"
 #include "GameLogic/Items/PendingItemUses.h"
 #include "UI/Inventory/InventoryContents.h"
 #include "GameLogic/Commands/ChatCommandCatalog.h"
@@ -7055,7 +7056,8 @@ void ReceiveRepair(const BYTE* ReceiveBuffer)
     {
         CharacterMachine->Gold = Data->Gold;
         CharacterMachine->CalculateAll();
-        PlayBuffer(SOUND_REPAIR);
+        if (GameLogic::Items::HeroPendingRepair().TakeZenAnswer())
+            PlayBuffer(SOUND_REPAIR);
     }
 
     g_ConsoleDebug->Write(MCD_RECEIVE, L"0x34 [ReceiveRepair(%d)]", Data->Gold);
@@ -7323,21 +7325,29 @@ void ReceiveDurability(const BYTE* ReceiveBuffer)
 {
     auto Data = (LPPHEADER_DEFAULT_VALUE_KEY)ReceiveBuffer;
 
+    ITEM* pItem = nullptr;
     if (Data->Value < MAX_EQUIPMENT)
     {
-        CharacterMachine->Equipment[Data->Value].Durability = Data->KeyH;
+        pItem = &CharacterMachine->Equipment[Data->Value];
     }
     else
     {
-        ITEM* pItem = UI::Inventory::FindMainInventoryItem(Data->Value);
+        pItem = UI::Inventory::FindMainInventoryItem(Data->Value);
         if (pItem == nullptr && IsInventoryExtensionSlot(Data->Value))
         {
             pItem = UI::Inventory::FindPlayerItem(Data->Value);
         }
+    }
 
-        if (pItem)
+    if (pItem)
+    {
+        // OpenMU answers a repair with the new durability alone, without the zen answer (0x34) (#1304).
+        const bool raised = Data->KeyH > pItem->Durability;
+        pItem->Durability = Data->KeyH;
+        if (!Data->KeyL && raised &&
+            GameLogic::Items::HeroPendingRepair().TakeDurabilityRaised(Data->Value, MAX_EQUIPMENT))
         {
-            pItem->Durability = Data->KeyH;
+            PlayBuffer(SOUND_REPAIR);
         }
     }
 

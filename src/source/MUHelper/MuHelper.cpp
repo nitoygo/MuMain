@@ -7,6 +7,7 @@
 #include "GameLogic/Automation/Skill.h"
 #include "GameLogic/Combat/SkillExecution.h"
 #include "GameLogic/Items/ShopRestrictions.h"
+#include "GameLogic/Items/ItemSounds.h"
 
 #include <thread>
 #include <atomic>
@@ -831,7 +832,7 @@ namespace MUHelper
                     int64_t iGoldCost = CalcSelfRepairCost(ItemValue(pItem, 2), iDurability, iMaxDurability, pItem->Type);
                     if (iGoldCost <= CharacterMachine->Gold)
                     {
-                        SocketClient->ToGameServer()->SendRepairItemRequest(i, 1);
+                        GameLogic::Items::RequestRepair(i, true);
                     }
                 }
             }

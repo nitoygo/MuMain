@@ -31,6 +31,7 @@ extern bool SelectFlag;
 #endif // CSK_FIX_BLUELUCKYBAG_MOVECOMMAND
 #include "GameLogic/Items/ChangeRingManager.h"
 #include "GameLogic/Items/EquipmentRestrictions.h"
+#include "GameLogic/Items/ItemSounds.h"
 #include "GameLogic/Social/MonkSystem.h"
 #include "Character/CharacterManager.h"
 #include "GameLogic/Items/ItemCategories.h"
@@ -1553,11 +1554,11 @@ bool CMyInventory::EquipmentWindowProcess()
 
                 if (g_pNewUISystem->IsVisible(INTERFACE_NPCSHOP) && g_pNPCShop->IsRepairShop())
                 {
-                    SocketClient->ToGameServer()->SendRepairItemRequest(m_iPointedSlot, 0);
+                    GameLogic::Items::RequestRepair(m_iPointedSlot, false);
                 }
                 else if (m_bRepairEnableLevel == true)
                 {
-                    SocketClient->ToGameServer()->SendRepairItemRequest(m_iPointedSlot, 1);
+                    GameLogic::Items::RequestRepair(m_iPointedSlot, true);
                 }
 
                 return true;
