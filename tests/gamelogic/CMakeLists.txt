@@ -277,6 +277,11 @@ mu_add_test(
 )
 
 mu_add_test(
+    NAME triple_shot_fan_tests
+    SOURCES test_triple_shot_fan.cpp
+)
+
+mu_add_test(
     NAME item_sounds_tests
     SOURCES
         test_item_sounds.cpp
