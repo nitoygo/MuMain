@@ -7,6 +7,7 @@
 #include "World/MapInfra/MapManager.h"
 #include "Engine/Object/ZzzCharacter.h"
 #include "Data/GameData/SkillData/SkillDatabase.h"
+#include "Data/GameData/SkillData/SkillNumber.h"
 
 CSkillManager gSkillManager;
 
@@ -107,8 +108,7 @@ CSkillManager::~CSkillManager() // OK
 
 int CSkillManager::FindSkillIndex(int skillType) const
 {
-    if (skillType == AT_SKILL_NOVA_BEGIN)
-        skillType = AT_SKILL_NOVA;
+    skillType = Data::Skills::GetLearnedSkill(skillType);
     for (int slot = 0; slot < MAX_MAGIC; ++slot)
     {
         if (CharacterAttribute->Skill[slot] == skillType)
