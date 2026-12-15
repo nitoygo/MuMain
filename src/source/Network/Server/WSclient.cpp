@@ -1894,7 +1894,8 @@ BOOL ReceiveInventoryExtended(std::span<const BYTE> ReceiveBuffer)
     DeleteMount(&Hero->Object);
     giPetManager::DeletePet(Hero);
 
-    ThePetProcess().DeletePet(Hero);
+    // The list equips every worn pet again, and the slots were emptied above without removing any.
+    ThePetProcess().DeletePet(Hero, -1, true);
 
     for (int i = 0; i < Data->Value; i++)
     {
