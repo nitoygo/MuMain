@@ -20,7 +20,8 @@
         "magicGladiator": 1
       },
       "type": "debuff",
-      "masteryType": "poison"
+      "masteryType": "poison",
+      "damageType": "wizardry"
     },
     {
       "number": 2,
@@ -41,7 +42,8 @@
         "magicGladiator": 1,
         "summoner": 1
       },
-      "masteryType": "earth"
+      "masteryType": "earth",
+      "damageType": "wizardry"
     },
     {
       "number": 3,
@@ -61,7 +63,8 @@
         "darkWizard": 1,
         "magicGladiator": 1
       },
-      "masteryType": "lightning"
+      "masteryType": "lightning",
+      "damageType": "wizardry"
     },
     {
       "number": 4,
@@ -82,7 +85,8 @@
         "magicGladiator": 1,
         "summoner": 1
       },
-      "masteryType": "fire"
+      "masteryType": "fire",
+      "damageType": "wizardry"
     },
     {
       "number": 5,
@@ -102,7 +106,8 @@
         "darkWizard": 1,
         "magicGladiator": 1
       },
-      "masteryType": "fire"
+      "masteryType": "fire",
+      "damageType": "wizardry"
     },
     {
       "number": 6,
@@ -142,7 +147,8 @@
         "summoner": 1
       },
       "type": "debuff",
-      "masteryType": "ice"
+      "masteryType": "ice",
+      "damageType": "wizardry"
     },
     {
       "number": 8,
@@ -161,7 +167,8 @@
         "darkWizard": 1,
         "magicGladiator": 1
       },
-      "masteryType": "wind"
+      "masteryType": "wind",
+      "damageType": "wizardry"
     },
     {
       "number": 9,
@@ -180,7 +187,8 @@
       "classRequirements": {
         "darkWizard": 1,
         "magicGladiator": 1
-      }
+      },
+      "damageType": "wizardry"
     },
     {
       "number": 10,
@@ -199,7 +207,8 @@
         "darkWizard": 1,
         "magicGladiator": 1
       },
-      "masteryType": "fire"
+      "masteryType": "fire",
+      "damageType": "wizardry"
     },
     {
       "number": 11,
@@ -219,7 +228,8 @@
         "darkWizard": 1,
         "magicGladiator": 1,
         "summoner": 1
-      }
+      },
+      "damageType": "wizardry"
     },
     {
       "number": 12,
@@ -239,7 +249,8 @@
         "darkWizard": 1,
         "magicGladiator": 1
       },
-      "masteryType": "water"
+      "masteryType": "water",
+      "damageType": "wizardry"
     },
     {
       "number": 13,
@@ -259,7 +270,8 @@
         "darkWizard": 1,
         "magicGladiator": 1
       },
-      "masteryType": "lightning"
+      "masteryType": "lightning",
+      "damageType": "wizardry"
     },
     {
       "number": 14,
@@ -277,7 +289,8 @@
         "darkWizard": 1,
         "magicGladiator": 1
       },
-      "masteryType": "fire"
+      "masteryType": "fire",
+      "damageType": "wizardry"
     },
     {
       "number": 15,
@@ -333,7 +346,8 @@
       "classRequirements": {
         "darkWizard": 1,
         "magicGladiator": 1
-      }
+      },
+      "damageType": "wizardry"
     },
     {
       "number": 18,
@@ -363,7 +377,8 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "rageFighter": 1
-      }
+      },
+      "damageType": "physical"
     },
     {
       "number": 20,
@@ -410,7 +425,8 @@
         "darkKnight": 1,
         "magicGladiator": 1,
         "darkLord": 1
-      }
+      },
+      "damageType": "physical"
     },
     {
       "number": 23,
@@ -425,7 +441,8 @@
         "darkKnight": 1,
         "magicGladiator": 1,
         "darkLord": 1
-      }
+      },
+      "damageType": "physical"
     },
     {
       "number": 24,
@@ -820,7 +837,8 @@
       "distance": 3,
       "classRequirements": {
         "darkKnight": 1
-      }
+      },
+      "damageType": "physical"
     },
     {
       "number": 50,
@@ -1183,7 +1201,8 @@
       "distance": 6,
       "classRequirements": {
         "magicGladiator": 1
-      }
+      },
+      "damageType": "wizardry"
     },
     {
       "number": 74,
@@ -1760,7 +1779,8 @@
       "classRequirements": {
         "magicGladiator": 1
       },
-      "masteryType": "wind"
+      "masteryType": "wind",
+      "damageType": "wizardry"
     },
     {
       "number": 238,
@@ -1796,7 +1816,8 @@
       "classRequirements": {
         "magicGladiator": 1
       },
-      "masteryType": "fire"
+      "masteryType": "fire",
+      "damageType": "wizardry"
     },
     {
       "number": 260,
@@ -3517,7 +3538,8 @@
         "darkWizard": 3,
         "magicGladiator": 3
       },
-      "useType": "masterTree"
+      "useType": "masterTree",
+      "damageType": "wizardry"
     },
     {
       "number": 398,
@@ -3529,7 +3551,8 @@
         "darkWizard": 3,
         "magicGladiator": 3
       },
-      "useType": "masterTree"
+      "useType": "masterTree",
+      "damageType": "wizardry"
     },
     {
       "number": 399,
@@ -3564,7 +3587,8 @@
         "darkWizard": 3,
         "magicGladiator": 3
       },
-      "useType": "masterTree"
+      "useType": "masterTree",
+      "damageType": "wizardry"
     },
     {
       "number": 402,
@@ -4710,7 +4734,8 @@
         "magicGladiator": 3
       },
       "useType": "masterTreeCast",
-      "masteryType": "lightning"
+      "masteryType": "lightning",
+      "damageType": "wizardry"
     },
     {
       "number": 481,
@@ -4760,7 +4785,8 @@
         "magicGladiator": 3
       },
       "useType": "masterTreeCast",
-      "masteryType": "fire"
+      "masteryType": "fire",
+      "damageType": "wizardry"
     },
     {
       "number": 484,
@@ -4778,7 +4804,8 @@
         "magicGladiator": 3
       },
       "useType": "masterTreeCast",
-      "masteryType": "lightning"
+      "masteryType": "lightning",
+      "damageType": "wizardry"
     },
     {
       "number": 485,
@@ -4806,7 +4833,8 @@
         "magicGladiator": 3
       },
       "useType": "masterTreeCast",
-      "masteryType": "fire"
+      "masteryType": "fire",
+      "damageType": "wizardry"
     },
     {
       "number": 487,
@@ -4823,7 +4851,8 @@
       "classRequirements": {
         "magicGladiator": 3
       },
-      "useType": "masterTreeCast"
+      "useType": "masterTreeCast",
+      "damageType": "wizardry"
     },
     {
       "number": 488,
@@ -4852,7 +4881,8 @@
         "magicGladiator": 3
       },
       "useType": "masterTreeCast",
-      "masteryType": "ice"
+      "masteryType": "ice",
+      "damageType": "wizardry"
     },
     {
       "number": 490,

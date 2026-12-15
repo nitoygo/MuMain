@@ -26,6 +26,11 @@ const std::filesystem::path ClientDirectory = std::filesystem::path(MU_TEST_DATA
 
 using ClassSet = std::array<bool, MAX_CLASS>;
 
+// The wizardry skills a Magic Gladiator learns.
+constexpr int MagicGladiatorWizardrySkills = 26;
+// Falling Slash, Cyclone, Slash and Fire Breath for the Dark Wizard, Fire Breath for the Summoner.
+constexpr int PhysicalSkillsFromItems = 5;
+
 // A skill whose tooltip shows another damage line for a class than the class's own line.
 struct LineChange
 {
@@ -97,12 +102,27 @@ std::vector<LineChange> ShippedLineChanges()
 }
 } // namespace
 
-// Moving the damage types into the data keeps every tooltip as it was.
-TEST_CASE("Skills.json: the shipped damage types keep every skill's tooltip damage line")
+// The tooltip now shows the damage the server computes in two cases, and changes nowhere else:
+// - the Magic Gladiator's wizardry skills (its spells, their strengtheners, the staff passives, Mana Rays and the
+//   Doppelganger's self explosion) show its wizardry damage instead of its attack damage;
+// - the physical skills the Dark Wizard and the Summoner get from an item (the slashes of early weapons, the
+//   Dinorant's Fire Breath) show their attack damage instead of their wizardry damage.
+TEST_CASE("Skills.json: the shipped damage types change only the lines the server computes otherwise")
 {
     ClientDataScope client(ClientDirectory);
+    int magicGladiatorWizardry = 0;
+    int physicalFromItem = 0;
     for (const LineChange& change : ShippedLineChanges())
     {
-        CHECK_MESSAGE(false, "skill " << change.skill << ", class " << change.heroClass);
+        const bool isMagicGladiatorWizardry =
+            change.heroClass == CLASS_DARK && change.damageType == SkillDamageType::Wizardry;
+        const bool isPhysicalFromItem = change.fromItem && change.damageType == SkillDamageType::Physical &&
+                                        (change.heroClass == CLASS_WIZARD || change.heroClass == CLASS_SUMMONER);
+        CHECK_MESSAGE((isMagicGladiatorWizardry || isPhysicalFromItem),
+                      "skill " << change.skill << ", class " << change.heroClass);
+        magicGladiatorWizardry += isMagicGladiatorWizardry ? 1 : 0;
+        physicalFromItem += isPhysicalFromItem ? 1 : 0;
     }
+    CHECK(magicGladiatorWizardry == MagicGladiatorWizardrySkills);
+    CHECK(physicalFromItem == PhysicalSkillsFromItems);
 }
