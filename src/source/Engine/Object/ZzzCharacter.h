@@ -29,6 +29,8 @@ struct LinkedPartLook
 vec34_t* RenderLinkObject(float x, float y, float z, const CHARACTER* c, const PART_t* f, int Type, int Level,
                           int Option1, bool Link, bool Translate, int RenderType = 0, bool bRightHandItem = true,
                           int linkBone = -1, const LinkedPartLook* look = nullptr);
+// Parts no draw shows: Cursed Temple players' wings and capes, summoner books, and anything on a cloaked character.
+bool HidesLinkedPart(const CHARACTER* c, int Type);
 bool RendersWingCarriedModels(const CHARACTER* c);
 // A model a Red Dragon or a Saint statue carries on its wing part: where it hangs, and the character's scale for it.
 struct WingCarriedModel
