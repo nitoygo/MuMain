@@ -616,8 +616,17 @@ The build picks the SDK that can target the current OS:
 - **Windows target (incl. WSL/MinGW):** prefers `dotnet.exe`, falling back to
   native `dotnet`.
 
-If no SDK is found, CMake skips the network-library build with a warning; the
-client still compiles and links.
+The first configure of a clean clone needs the SDK: the wire-size codegen reads
+the packet definitions from the `MUnique.OpenMU.Network.Packets` package, and
+CMake restores it into the NuGet cache with `dotnet restore`. Without an SDK and
+without that package in the cache, configure stops with a fatal error. Install
+the SDK, or copy the cache from a machine which has one (see
+[NuGet cache](#nuget-cache)).
+
+Once the package is in the cache, configure gets past this step without an
+SDK. CMake then warns that `MUnique.Client.Library` won't be built, and it also
+leaves out the other .NET build tools (ConstantsReplacer, ResxGen), so a client
+built this way can't connect to a server.
 
 ### Tests
 
