@@ -5617,6 +5617,9 @@
   <data name="Reinforced item can't be sold." xml:space="preserve">
     <value>Hindi maibebenta ang reinforced item.</value>
   </data>
+  <data name="Equipped items can't be sold." xml:space="preserve">
+    <value>Hindi maibebenta ang mga suot na item.</value>
+  </data>
   <data name="Reinforced item can't be used in personal store." xml:space="preserve">
     <value>Ang reinforced item ay hindi magagamit sa personal na tindahan.</value>
   </data>

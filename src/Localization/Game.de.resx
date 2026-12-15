@@ -5654,6 +5654,9 @@ Vollbild stellt den Monitor auf die gewählte Auflösung um.</value>
   <data name="Reinforced item can't be sold." xml:space="preserve">
     <value>Ein verstärkter Gegenstand kann nicht verkauft werden.</value>
   </data>
+  <data name="Equipped items can't be sold." xml:space="preserve">
+    <value>Ausgerüstete Gegenstände können nicht verkauft werden.</value>
+  </data>
   <data name="Reinforced item can't be used in personal store." xml:space="preserve">
     <value>Ein verstärkter Gegenstand kann nicht im persönlichen Laden verwendet werden.</value>
   </data>

@@ -363,6 +363,16 @@ bool mu::ui::window::CNPCShop::InventoryProcess()
 
     if (mu::ui::window::IsRelease(VK_LBUTTON) == true && m_pNewInventoryCtrl->ContainsPointer() == true && m_bSellingItem == false)
     {
+        // The merchant only buys from the inventory; say so and put the item back on the character,
+        // before an expensive item would ask whether to sell it.
+        if (pPickedItem->GetSourceStorageType() == STORAGE_TYPE::INVENTORY && pPickedItem->GetSourceLinealPos() >= 0 &&
+            pPickedItem->GetSourceLinealPos() < MAX_EQUIPMENT_INDEX)
+        {
+            g_pSystemLogBox->AddText(I18N::Game::EquippedItemsCanTBeSold, mu::ui::window::TYPE_ERROR_MESSAGE);
+            mu::ui::window::CInventoryCtrl::BackupPickedItem();
+            return true;
+        }
+
         if (CharacterMachine->Gold + ItemValue(pItem) > GameLogic::Items::kMaxInventoryZen)
         {
             g_pSystemLogBox->AddText(I18N::Game::ExceededMaximumAmountOfZenYouCanPossess, mu::ui::window::TYPE_SYSTEM_MESSAGE);

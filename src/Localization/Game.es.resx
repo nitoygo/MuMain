@@ -5634,6 +5634,9 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
   <data name="Reinforced item can't be sold." xml:space="preserve">
     <value>El artículo reforzado no se puede vender.</value>
   </data>
+  <data name="Equipped items can't be sold." xml:space="preserve">
+    <value>Los artículos equipados no se pueden vender.</value>
+  </data>
   <data name="Reinforced item can't be used in personal store." xml:space="preserve">
     <value>El artículo reforzado no se puede utilizar en la tienda personal.</value>
   </data>

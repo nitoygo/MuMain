@@ -5951,6 +5951,9 @@ Pełny ekran przełącza monitor na wybraną rozdzielczość.</value>
   <data name="Reinforced item can't be sold." xml:space="preserve">
     <value>Wzmocniony przedmiot nie może zostać sprzedany.</value>
   </data>
+  <data name="Equipped items can't be sold." xml:space="preserve">
+    <value>Założonych przedmiotów nie można sprzedać.</value>
+  </data>
   <data name="Reinforced item can't be used in personal store." xml:space="preserve">
     <value>Wzmocniony przedmiot nie może być używany w sklepie osobistym.</value>
   </data>
