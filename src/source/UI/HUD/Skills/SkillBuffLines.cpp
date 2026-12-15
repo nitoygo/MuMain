@@ -132,20 +132,20 @@ void AddTermLines(Model& model, const Data::Buffs::BuffValue& data, const GameLo
     }
 }
 
-void AddMaximumLine(Model& model, const Data::Buffs::BuffValue& data, const SkillBuffValue& value,
-                    const ValueStyle& style)
+// The maximum which stopped the value, if one did.
+void AddMaximumLine(Model& model, const std::optional<double>& limit, bool stopped, const ValueStyle& style)
 {
     const std::wstring* maximum = g_BuffLineTexts.Get(BuffLineText::Maximum);
-    if (maximum == nullptr || !value.stoppedAtMaximum || !data.maximum)
+    if (maximum == nullptr || !stopped || !limit)
     {
         return;
     }
     Number amount;
-    FormatNumber(*data.maximum, style.unit, false, true, amount);
+    FormatNumber(*limit, style.unit, false, true, amount);
     Number shown;
     if (style.seconds)
     {
-        FormatPart(*data.maximum, style, shown);
+        FormatPart(*limit, style, shown);
         std::wcsncpy(amount, shown[0] == L'+' ? shown + 1 : shown, NumberSize);
     }
     Line& line = StartLine(model, LineColor::Gray);
@@ -228,13 +228,14 @@ void AddSkillBuffLines(Model& model, const GameLogic::Buffs::SkillBuffValues& va
         AppendFilled(StartLine(model, LineColor::White).text, *text, total);
         AddBaseLine(model, powerUp.value.values, style);
         AddTermLines(model, powerUp.value, stats, style);
-        AddMaximumLine(model, powerUp.value, value, style);
+        AddMaximumLine(model, powerUp.value.maximum, value.stoppedAtMaximum, style);
         for (size_t added = 0; added < value.valueOfCount; ++added)
         {
             AddChainLine(model, values, value.valueOf[added], false);
         }
         AddMasterLines(model, value, style);
         AddChainLine(model, values, value.multipliedBy, true);
+        AddMaximumLine(model, powerUp.totalMaximum, value.stoppedAtTotalMaximum, style);
     }
     const std::wstring* duration = g_BuffLineTexts.Get(BuffLineText::Duration);
     if (values.hasDuration && duration != nullptr && values.duration.total > 0)
@@ -245,7 +246,7 @@ void AddSkillBuffLines(Model& model, const GameLogic::Buffs::SkillBuffValues& va
         AppendFilled(StartLine(model, LineColor::White).text, *duration, total);
         AddBaseLine(model, values.buff->duration->values, style);
         AddTermLines(model, *values.buff->duration, stats, style);
-        AddMaximumLine(model, *values.buff->duration, values.duration, style);
+        AddMaximumLine(model, values.buff->duration->maximum, values.duration.stoppedAtMaximum, style);
         AddMasterLines(model, values.duration, style);
     }
 }

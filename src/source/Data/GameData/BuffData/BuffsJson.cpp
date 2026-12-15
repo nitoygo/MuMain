@@ -46,6 +46,10 @@ constexpr const char* Per = "per";
 constexpr const char* Times = "times";
 constexpr const char* Divisor = "divisor";
 constexpr const char* Maximum = "maximum";
+constexpr const char* TotalMaximum = "totalMaximum";
+constexpr const char* PerSkillLevel = "perSkillLevel";
+constexpr const char* Skill = "skill";
+constexpr const char* Term = "term";
 constexpr const char* Family = "family";
 constexpr const char* Tier = "tier";
 constexpr const char* Hidden = "hidden";
@@ -71,7 +75,10 @@ const Items::Json::KeySet PowerUpKeys{Keys::Attribute,
                                       Items::ItemOptionAddKeys[1],
                                       Items::ItemOptionAddKeys[2],
                                       Keys::MultipliedBy,
-                                      Keys::ValueOf};
+                                      Keys::ValueOf,
+                                      Keys::PerSkillLevel,
+                                      Keys::TotalMaximum};
+const Items::Json::KeySet SkillLevelKeys{Keys::Skill, Keys::Term};
 const Items::Json::KeySet ValueKeys{Keys::Values, Keys::Per, Keys::Maximum};
 const Items::Json::KeySet TermKeys{Keys::Attribute, Keys::Times, Keys::Divisor};
 // An owner's buff keeps Webzen's whole numbers, which the item tooltips show as they are.
@@ -409,13 +416,61 @@ private:
                            BuffField(m_index, key) + "." + Items::ItemOptionAddKeys[static_cast<size_t>(powerUp.add)],
                            valuesFrom, powerUp.value) ||
                 !ReadChain(entry, key, Keys::MultipliedBy, powerUp.multipliedBy) ||
-                !ReadChainList(entry, key, Keys::ValueOf, powerUp.valueOf))
+                !ReadChainList(entry, key, Keys::ValueOf, powerUp.valueOf) ||
+                !ReadSkillLevelTerm(entry, key, valuesFrom, powerUp.perSkillLevel) ||
+                !ReadTotalMaximum(entry, key, valuesFrom, powerUp.totalMaximum))
             {
                 return false;
             }
             WarnUnknown(entry, PowerUpKeys, key);
             powerUps.push_back(std::move(powerUp));
         }
+        return true;
+    }
+
+    bool ReadSkillLevelTerm(const OrderedJson& entry, const std::string& powerUpKey, BuffValuesFrom valuesFrom,
+                            std::optional<BuffSkillLevelTerm>& part)
+    {
+        const auto found = entry.find(Keys::PerSkillLevel);
+        if (found == entry.end())
+        {
+            return true;
+        }
+        const std::string key = powerUpKey + "." + Keys::PerSkillLevel;
+        if (valuesFrom != BuffValuesFrom::Caster || !found->is_object() || !found->contains(Keys::Term))
+        {
+            return Fail(key,
+                        R"(a caster's only: {"skill": 403, "term": {"attribute": "maximumMana", "times": 0.001}})");
+        }
+        BuffSkillLevelTerm read;
+        if (!ReadWhole(*found, key, Keys::Skill, 1, std::numeric_limits<std::uint16_t>::max(), read.skill) ||
+            !ReadTerm((*found)[Keys::Term], BuffField(m_index, key) + "." + Keys::Term, false, read.perLevel))
+        {
+            return false;
+        }
+        WarnUnknown(*found, SkillLevelKeys, key);
+        part = std::move(read);
+        return true;
+    }
+
+    bool ReadTotalMaximum(const OrderedJson& entry, const std::string& powerUpKey, BuffValuesFrom valuesFrom,
+                          std::optional<double>& totalMaximum)
+    {
+        if (!entry.contains(Keys::TotalMaximum))
+        {
+            return true;
+        }
+        if (valuesFrom != BuffValuesFrom::Caster)
+        {
+            return Fail(powerUpKey + "." + Keys::TotalMaximum, "a caster's only");
+        }
+        double maximum = 0;
+        if (!ReadNumber(entry, BuffField(m_index, powerUpKey), Keys::TotalMaximum, -MaxCasterValue, MaxCasterValue,
+                        maximum))
+        {
+            return false;
+        }
+        totalMaximum = maximum;
         return true;
     }
 
@@ -527,6 +582,21 @@ OrderedJson WriteNumber(double number)
     return number;
 }
 
+OrderedJson WriteTerm(const BuffTerm& term)
+{
+    OrderedJson entry = OrderedJson::object();
+    entry[Keys::Attribute] = term.attribute;
+    if (term.times > 0)
+    {
+        entry[Keys::Times] = WriteNumber(term.times);
+    }
+    else
+    {
+        entry[Keys::Divisor] = WriteNumber(term.divisor);
+    }
+    return entry;
+}
+
 OrderedJson WriteValue(const BuffValue& value)
 {
     OrderedJson json = OrderedJson::object();
@@ -536,17 +606,7 @@ OrderedJson WriteValue(const BuffValue& value)
         OrderedJson per = OrderedJson::array();
         for (const BuffTerm& term : value.per)
         {
-            OrderedJson entry = OrderedJson::object();
-            entry[Keys::Attribute] = term.attribute;
-            if (term.times > 0)
-            {
-                entry[Keys::Times] = WriteNumber(term.times);
-            }
-            else
-            {
-                entry[Keys::Divisor] = WriteNumber(term.divisor);
-            }
-            per.push_back(std::move(entry));
+            per.push_back(WriteTerm(term));
         }
         json[Keys::Per] = std::move(per);
     }
@@ -603,6 +663,17 @@ OrderedJson WriteEntry(const BuffDefinition& buff)
             else if (!powerUp.valueOf.empty())
             {
                 entry[Keys::ValueOf] = powerUp.valueOf;
+            }
+            if (powerUp.perSkillLevel)
+            {
+                OrderedJson part = OrderedJson::object();
+                part[Keys::Skill] = powerUp.perSkillLevel->skill;
+                part[Keys::Term] = WriteTerm(powerUp.perSkillLevel->perLevel);
+                entry[Keys::PerSkillLevel] = std::move(part);
+            }
+            if (powerUp.totalMaximum)
+            {
+                entry[Keys::TotalMaximum] = WriteNumber(*powerUp.totalMaximum);
             }
             powerUps.push_back(std::move(entry));
         }
@@ -853,6 +924,14 @@ void ValidateBuffs(std::span<const BuffDefinition> buffs, std::span<const size_t
                 BuffField(entry, std::string(Keys::PowerUps) + "[" + std::to_string(index) + "]." +
                                      Items::ItemOptionAddKeys[static_cast<size_t>(buff.powerUps[index].add)]),
                 source, issues);
+            if (const auto& part = buff.powerUps[index].perSkillLevel;
+                part && FindBuffTermAttribute(part->perLevel.attribute) == BuffTermAttribute::Unread)
+            {
+                AddIssue(issues, ItemDataIssueSeverity::Warning, source,
+                         BuffField(entry, std::string(Keys::PowerUps) + "[" + std::to_string(index) + "]." +
+                                              Keys::PerSkillLevel),
+                         "the client reads no hero attribute " + part->perLevel.attribute + ": the part adds nothing");
+            }
         }
         if (buff.duration)
         {
