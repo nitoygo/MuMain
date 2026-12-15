@@ -39,6 +39,7 @@ struct ObservedPlayerFixture
     int previousWorld = gMapManager.WorldActive;
     float previousAnimationFactor = FPS_ANIMATION_FACTOR;
     CHARACTER_MACHINE* previousMachine = CharacterMachine;
+    int previousHeroKey = HeroKey;
     // SetPlayerWalk reads the hero's boots and gloves.
     std::unique_ptr<CHARACTER_MACHINE> machine = std::make_unique<CHARACTER_MACHINE>();
     // FindCharacterIndex returns MAX_CHARACTERS_CLIENT for an unknown key, and the handlers write to that slot.
@@ -76,6 +77,7 @@ struct ObservedPlayerFixture
 
     ~ObservedPlayerFixture()
     {
+        HeroKey = previousHeroKey;
         Models[MODEL_PLAYER].Actions = nullptr;
         Models = previousModels;
         FPS_ANIMATION_FACTOR = previousAnimationFactor;
@@ -85,24 +87,39 @@ struct ObservedPlayerFixture
         gMapManager.WorldActive = previousWorld;
     }
 
-    void ReceiveInstantMove(BYTE x, BYTE y)
+    void ReceiveInstantMove(BYTE x, BYTE y, int key = ObservedKey)
     {
         PRECEIVE_MOVE_POSITION packet{};
-        packet.KeyL = ObservedKey;
+        packet.KeyL = static_cast<BYTE>(key);
         packet.PositionX = x;
         packet.PositionY = y;
         ReceiveMovePosition(reinterpret_cast<const BYTE*>(&packet));
     }
 
-    void ReceiveWalk(BYTE sourceX, BYTE sourceY, BYTE targetX, BYTE targetY)
+    void ReceiveWalk(BYTE sourceX, BYTE sourceY, BYTE targetX, BYTE targetY, int key = ObservedKey)
     {
         PMOVE_CHARACTER packet{};
-        packet.KeyL = ObservedKey;
+        packet.KeyL = static_cast<BYTE>(key);
         packet.SourceX = sourceX;
         packet.SourceY = sourceY;
         packet.TargetX = targetX;
         packet.TargetY = targetY;
         ReceiveMoveCharacter(std::span(reinterpret_cast<const BYTE*>(&packet), sizeof(packet)));
+    }
+
+    // The hero stands on (StartTile, StartTile) as a player, the way the walk and the glide expect it.
+    void SetUpHero()
+    {
+        HeroKey = Hero->Key;
+        Hero->Object.Type = MODEL_PLAYER;
+        Hero->Object.Kind = KIND_PLAYER;
+        Hero->Helper.Type = -1;
+        Hero->Weapon[0].Type = -1;
+        Hero->Weapon[1].Type = -1;
+        Hero->PositionX = Hero->TargetX = StartTile;
+        Hero->PositionY = Hero->TargetY = StartTile;
+        Hero->Object.Position[0] = TileCentre(StartTile);
+        Hero->Object.Position[1] = TileCentre(StartTile);
     }
 
     // The movement half of MoveCharacterClient: the walk, then the glide.
@@ -205,4 +222,37 @@ TEST_CASE("A walk that cannot start yet lets the running glide carry the charact
     CHECK_FALSE(fixture.observed.Movement);
     CHECK(fixture.observed.Object.Position[0] > TileCentre(CorrectedTile + 2));
     CHECK(fixture.observed.Object.Position[0] <= TileCentre(WalkTargetTile));
+}
+
+TEST_CASE("The hero's own walk coming back does not turn its glide to the walk target [network][movement]")
+{
+    ObservedPlayerFixture fixture;
+    fixture.SetUpHero();
+    // The server pulls the hero back to a tile of its own, and the hero walks on from there before the glide ends.
+    fixture.ReceiveInstantMove(CorrectedTile, StartTile, Hero->Key);
+    fixture.ReceiveWalk(CorrectedTile, StartTile, WalkTargetTile, StartTile, Hero->Key);
+
+    CHECK(Hero->JumpTime > 0);
+    CHECK(Hero->TargetX == CorrectedTile);
+
+    // A glide ends after 15 frames at the reference rate.
+    for (int frame = 0; frame < 16; ++frame)
+    {
+        PushingCharacter(Hero, &Hero->Object);
+    }
+
+    CHECK(Hero->JumpTime == 0);
+    CHECK(Hero->PositionX == CorrectedTile);
+    CHECK(Hero->Object.Position[0] < TileCentre(CorrectedTile + 1));
+}
+
+TEST_CASE("The hero's own walk coming back without a glide still sets its target [network][movement]")
+{
+    ObservedPlayerFixture fixture;
+    fixture.SetUpHero();
+    Hero->Movement = true;
+    fixture.ReceiveWalk(StartTile, StartTile, WalkTargetTile, StartTile, Hero->Key);
+
+    CHECK(Hero->TargetX == WalkTargetTile);
+    CHECK(Hero->PositionX == StartTile);
 }

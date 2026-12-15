@@ -2274,6 +2274,14 @@ void ReceiveMoveCharacter(std::span<const BYTE> ReceiveBuffer)
         MUHelper::g_MuHelper.AddTarget(Key, false);
     }
 
+    // The walk comes back to the walking player too. While the hero glides to a tile the server set, the glide keeps
+    // heading there: written into TargetX/TargetY, the echo turned it towards the walk's end, and the hero stood there
+    // ahead of the server, which pulled it back again.
+    if (Key == HeroKey && c->JumpTime > 0)
+    {
+        return;
+    }
+
     c->TargetX = Data->TargetX;
     c->TargetY = Data->TargetY;
     c->TargetAngle = Data->PathMetadata >> 4;
