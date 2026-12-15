@@ -27,7 +27,7 @@ using Data::Items::Json::OrderedJson;
 // moved into Data/Maps/Maps.json.
 OrderedJson ReadClassicBaseline()
 {
-    std::ifstream file(std::filesystem::path(__FILE__).parent_path() / "map_table_classic_baseline.json");
+    std::ifstream file(std::filesystem::path(MU_MAP_TABLE_CLASSIC_BASELINE));
     REQUIRE(file.is_open());
     return OrderedJson::parse(file);
 }
