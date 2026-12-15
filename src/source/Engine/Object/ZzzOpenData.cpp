@@ -60,6 +60,7 @@
 #include "Data/DataHandler/MapData/WarpStorage.h"
 #include "I18N/All.h"
 #include "Data/GameData/MapData/WarpDatabase.h"
+#include "Data/DataHandler/MapData/MapTableStorage.h"
 #include "Data/DataHandler/SoundData/SoundEventStorage.h"
 #include "Data/DataHandler/SoundData/SoundFileStorage.h"
 #include "Data/GameData/MonsterData/MonsterModelSlots.h"
@@ -369,12 +370,12 @@ static void OpenSoundData()
     }
 }
 
-// Loads the sounds of map objects (Data/Maps/ObjectSounds.json); errors stop
-// the game.
+// Loads the map table (Data/Maps/Maps.json) and the sounds of map objects
+// (Data/Maps/ObjectSounds.json); errors stop the game.
 static void OpenMapData()
 {
     std::string errorMessage;
-    if (!Data::Maps::LoadMapObjectSounds(errorMessage))
+    if (!Data::Maps::LoadMapTable(errorMessage) || !Data::Maps::LoadMapObjectSounds(errorMessage))
     {
         StopOnDataError("Map data error", errorMessage);
     }

@@ -2,9 +2,49 @@
 
 What a map does besides its terrain is moving into data, step by step
 ([maps design](superpowers/specs/2026-11-01-data-driven-maps-design.md)).
-The first part is the sounds of map objects; the light mood of the maps has
-its own page ([light-mood.md](light-mood.md)), and so has the warp list of
-the M window, `Data/Maps/Warps.json` ([warp-list.md](warp-list.md)).
+So far: the map table (names and files folders) and the sounds of map
+objects; the light mood of the maps has its own page
+([light-mood.md](light-mood.md)), and so has the warp list of the M window,
+`Data/Maps/Warps.json` ([warp-list.md](warp-list.md)).
+
+## Map table
+
+`Data/Maps/Maps.json` holds what identifies a map, by the numbers the server
+sends: its name, shown on the map-name banner, the party window, the chat
+commands and the names of the editor's map picker, and the folder its files
+load from. One entry names every map that shares them, as the rounds of an
+event do.
+
+```json
+{
+  "formatVersion": 1,
+  "maps": [
+    {"maps": [0], "name": {"en": "Lorencia", "de": "Lorencia", "ja": "ロレンシア"}},
+    {"maps": [11, 12, 13, 14, 15, 16, 17, 52], "name": {"en": "Blood Castle", "de": "Blutburg"}, "filesFolder": 12}
+  ]
+}
+```
+
+| Field | Value |
+|---|---|
+| `maps` | The server map numbers, 0 to 255; each in one entry only. |
+| `name` | The name per UI language (the language codes of `src/Localization`); English is required, a language without its own name shows the English one. |
+| `filesFolder` | n of `Data/World<n>` and `Data/Object<n>`, 1 to 255. Left out: each map's number + 1. All rounds of an event share one folder: Blood Castle 12, Chaos Castle 19, Kalima 25, Illusion Temple 47, Devil Square 10. |
+
+A map without an entry is "Unknown map" and loads from the folder of its
+number + 1. The login and character scenes (54, 55, 73, 74, 77, 78) have no
+entry.
+
+The file is read at start, before the object sounds; a fatal problem stops
+the game with a message. Fatal: a value of the wrong form (the problem names
+the entry and field, e.g. `maps[3].filesFolder`), a map number out of range
+or in two entries, an entry without maps or without an English name, a files
+folder out of range. A warning: unknown fields. Data Checks lists them under
+**Maps**, and also warns about a files folder without its `Data/World<n>` in
+the client folder (the map has no terrain); the game doesn't check that at
+start, as a web client gets a map's folder with the map. No tool edits the
+file yet, and the rows of the editor's map picker (which maps, which belong to
+one event) are still code.
 
 ## Object sounds
 
