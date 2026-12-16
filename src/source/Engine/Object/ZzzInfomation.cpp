@@ -1154,7 +1154,7 @@ bool IsRequireEquipItem(const ITEM* pItem)
     int wEnergy = CharacterAttribute->Energy + CharacterAttribute->AddEnergy;
     int wVitality = CharacterAttribute->Vitality + CharacterAttribute->AddVitality;
     int wCharisma = CharacterAttribute->Charisma + CharacterAttribute->AddCharisma;
-    WORD wLevel = CharacterAttribute->Level;
+    const int level = gCharacterManager.GetHeroTotalLevel();
 
     int iItemLevel = pItem->Level;
 
@@ -1183,7 +1183,7 @@ bool IsRequireEquipItem(const ITEM* pItem)
         return false;
     if (pItem->RequireCharisma > wCharisma)
         return false;
-    if (pItem->RequireLevel > wLevel)
+    if (pItem->RequireLevel > level)
         return false;
 
     if (pItem->Type == ITEM_DARK_RAVEN_ITEM)

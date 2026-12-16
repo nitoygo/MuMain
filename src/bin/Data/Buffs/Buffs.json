@@ -223,7 +223,8 @@
                 "divisor": 5000
               }
             ]
-          }
+          },
+          "totalMaximum": 0.7
         },
         {
           "attribute": "soulBarrierManaTollPerHit",
@@ -235,6 +236,13 @@
                 "times": 0.02
               }
             ]
+          },
+          "perSkillLevel": {
+            "skill": 403,
+            "term": {
+              "attribute": "maximumMana",
+              "times": 0.001
+            }
           }
         }
       ],

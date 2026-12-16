@@ -1086,3 +1086,13 @@ TEST_CASE("A slot saved as a number before phase 3 still loads [data][items]")
     CHECK_FALSE(HasFatal(result.issues));
     CHECK(WriteItemGroupJson(0, result.items).find(R"("slot": "wings")") != std::string::npos);
 }
+
+TEST_CASE("Item JSON keeps a total level requirement of 1600 [data][items]")
+{
+    ItemDefinition item = MakeKris();
+    item.requirements.level = 1600;
+    const ReadResult result = Read(WriteItemGroupJson(0, std::vector<ItemDefinition>{item}));
+    REQUIRE_FALSE(HasFatal(result.issues));
+    REQUIRE(result.items.size() == 1);
+    CHECK(result.items.front().requirements.level == 1600);
+}

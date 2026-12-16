@@ -231,6 +231,61 @@ constexpr BodyRange BodyRanges[] = {
     {"MODEL_BODY_BOOTS", MODEL_BODY_BOOTS},
 };
 
+namespace
+{
+// The class forms of the player bodies by the code's names: MODEL_BODY_HELM+SKIN_CLASS_DUELMASTER. A body slot is
+// stage * MAX_CLASS + class, so a number written for fewer classes points at another class form; a name doesn't.
+struct SkinName
+{
+    std::string_view symbol;
+    int offset;
+};
+constexpr SkinName SkinNames[] = {
+    {"SKIN_CLASS_WIZARD", SKIN_CLASS_WIZARD},
+    {"SKIN_CLASS_KNIGHT", SKIN_CLASS_KNIGHT},
+    {"SKIN_CLASS_ELF", SKIN_CLASS_ELF},
+    {"SKIN_CLASS_DARK", SKIN_CLASS_DARK},
+    {"SKIN_CLASS_DARK_LORD", SKIN_CLASS_DARK_LORD},
+    {"SKIN_CLASS_SUMMONER", SKIN_CLASS_SUMMONER},
+    {"SKIN_CLASS_RAGEFIGHTER", SKIN_CLASS_RAGEFIGHTER},
+    {"SKIN_CLASS_SOULMASTER", SKIN_CLASS_SOULMASTER},
+    {"SKIN_CLASS_BLADEKNIGHT", SKIN_CLASS_BLADEKNIGHT},
+    {"SKIN_CLASS_MUSEELF", SKIN_CLASS_MUSEELF},
+    {"SKIN_CLASS_BLOODYSUMMONER", SKIN_CLASS_BLOODYSUMMONER},
+    {"SKIN_CLASS_GRANDMASTER", SKIN_CLASS_GRANDMASTER},
+    {"SKIN_CLASS_BLADEMASTER", SKIN_CLASS_BLADEMASTER},
+    {"SKIN_CLASS_HIGHELF", SKIN_CLASS_HIGHELF},
+    {"SKIN_CLASS_DUELMASTER", SKIN_CLASS_DUELMASTER},
+    {"SKIN_CLASS_LORDEMPEROR", SKIN_CLASS_LORDEMPEROR},
+    {"SKIN_CLASS_DIMENSIONMASTER", SKIN_CLASS_DIMENSIONMASTER},
+    {"SKIN_CLASS_TEMPLENIGHT", SKIN_CLASS_TEMPLENIGHT},
+};
+
+std::optional<int> FindBodyOffset(std::string_view text)
+{
+    for (const SkinName& skin : SkinNames)
+    {
+        if (skin.symbol == text)
+            return skin.offset;
+    }
+    int offset = 0;
+    const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), offset);
+    if (error == std::errc() && end == text.data() + text.size())
+        return offset;
+    return std::nullopt;
+}
+
+std::string GetBodyOffsetSymbol(int offset)
+{
+    for (const SkinName& skin : SkinNames)
+    {
+        if (skin.offset == offset)
+            return std::string(skin.symbol);
+    }
+    return std::to_string(offset);
+}
+} // namespace
+
 std::optional<int> FindMonsterBodyPartSlot(std::string_view symbol)
 {
     if (const std::optional<int> slot = FindMonsterModelSlot(symbol))
@@ -242,11 +297,11 @@ std::optional<int> FindMonsterBodyPartSlot(std::string_view symbol)
         const std::string_view rest = symbol.substr(range.symbol.size());
         if (rest.empty())
             return range.first;
-        int offset = 0;
-        const auto [end, error] = std::from_chars(rest.data() + 1, rest.data() + rest.size(), offset);
-        if (rest.front() == '+' && error == std::errc() && end == rest.data() + rest.size() && offset >= 0 &&
-            offset < MODEL_BODY_NUM)
-            return range.first + offset;
+        if (rest.front() != '+')
+            continue;
+        const std::optional<int> offset = FindBodyOffset(rest.substr(1));
+        if (offset && *offset >= 0 && *offset < MODEL_BODY_NUM)
+            return range.first + *offset;
     }
     return std::nullopt;
 }
@@ -258,7 +313,8 @@ std::string GetMonsterBodyPartSymbol(int slot)
     for (const BodyRange& range : BodyRanges)
     {
         if (slot >= range.first && slot < range.first + MODEL_BODY_NUM)
-            return std::string(range.symbol) + (slot == range.first ? "" : "+" + std::to_string(slot - range.first));
+            return std::string(range.symbol) +
+                   (slot == range.first ? "" : "+" + GetBodyOffsetSymbol(slot - range.first));
     }
     return {};
 }

@@ -44,7 +44,8 @@
 .tab-btn-darkhorse { left: 0; }
 .tab-btn-darkspirit { left: 56px; }
 
-.pet-tab { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+/* The open tab covers the whole panel and comes after the tab row, so it lets the clicks through to the tabs. */
+.pet-tab { position: absolute; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none; }
 
 .pet-no-pet-msg {
 	display: block;

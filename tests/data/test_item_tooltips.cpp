@@ -231,7 +231,7 @@ TEST_CASE("Every item's tooltip is as recorded [data][items][tooltip]")
                     changedTooltips.emplace_back(key, text);
                 }
             });
-        CHECK(tooltips == 911 * 30 * 16);
+        CHECK(tooltips == 913 * 30 * 16);
     }
     SetItemTooltipTextMeasure(nullptr);
 
@@ -1069,6 +1069,26 @@ TEST_CASE("An item's luck lines are its option texts in the UI's language [data]
         CHECK(HasLine(lines, L"Glück (kritische Schadensrate +5%)", TEXT_COLOR_BLUE));
     }
     CHECK(Engine::Items::TooltipSnapshot::TooltipOfParameters(kris).size() == english.size());
+}
+
+// The skill an item gives is its first option line; a skill with no text there left an empty row, and the tooltip is
+// cut at its first empty row, so the Phoenix Soul Star lost its luck and every option line after the skill.
+TEST_CASE("The Phoenix Soul Star's skill has its line and the option lines after it stay [data][items][tooltip]")
+{
+    ClientDataScope client(ClientDirectory);
+    std::string errorMessage;
+    REQUIRE(g_ItemDataHandler.Load(errorMessage));
+    TooltipDataScope data;
+    ItemCreationParams star = Engine::Items::TooltipSnapshot::FullItemParameters(0, 35);
+    star.WithSkill = true;
+    star.WithLuck = true;
+
+    const std::vector<ItemTooltipLine> lines = Engine::Items::TooltipSnapshot::TooltipOfParameters(star);
+    const auto skill = std::find_if(lines.begin(), lines.end(), [](const ItemTooltipLine& line)
+                                    { return line.text.rfind(L"Phoenix Shot (Mana", 0) == 0; });
+    CHECK(skill != lines.end());
+    CHECK(HasLine(lines, L"Luck (success rate of Jewel of Soul +25%)", TEXT_COLOR_BLUE));
+    CHECK(HasLine(lines, L"Luck (critical damage rate +5%)", TEXT_COLOR_BLUE));
 }
 
 // The tooltip rows are shared by all tooltips, and each tooltip starts with every row empty, white and not bold. The
@@ -2122,4 +2142,66 @@ TEST_CASE("A ground label's background takes its style's alpha [data][items][too
     g_ItemDatabase.SetGroundLabels(seeThrough);
     CHECK(ticketLabel().backgroundColor == 0x80302010u);
     g_ItemDatabase.SetGroundLabels(shipped);
+}
+
+// An item's required level is held against level + master level, in the tooltip, the equip check and the item help
+// table; the hero level the option formulas read stays the plain level.
+TEST_CASE("Item level requirements count master levels at the boundary [data][items][tooltip]")
+{
+    ClientDataScope client(ClientDirectory);
+    std::string errorMessage;
+    REQUIRE(g_ItemDataHandler.Load(errorMessage));
+    TooltipDataScope data;
+    HeroScope hero;
+    MakeBladeMaster(hero.Hero());
+    hero.HeroCharacter().Class = hero.Hero().Class;
+    ITEM item;
+    FillItemFromParameters(item, Engine::Items::TooltipSnapshot::FullItemParameters(0, 0));
+    const MASTER_LEVEL_VALUE savedMasterLevel = Master_Level_Data;
+    struct RequirementCase
+    {
+        int masterLevel;
+        int requiredLevel;
+        int missing;
+        bool equips;
+    };
+    const std::array cases = {RequirementCase{50, 450, 0, true}, RequirementCase{49, 450, 1, false},
+                              RequirementCase{0, 400, 0, true}, RequirementCase{1200, 1600, 0, true},
+                              RequirementCase{1199, 1600, 1, false}};
+    for (const auto& test : cases)
+    {
+        CAPTURE(test.masterLevel);
+        CAPTURE(test.requiredLevel);
+        Master_Level_Data.nMLevel = test.masterLevel;
+        item.RequireLevel = static_cast<WORD>(test.requiredLevel);
+        const auto values = Engine::Items::TooltipValues::ComputeItemTooltipValues(item);
+        CHECK(values.level.missing == test.missing);
+        CHECK(IsRequireEquipItem(&item) == test.equips);
+        CHECK(values.heroLevel == 400);
+        CHECK(GetItemInfoHeroStats().level == 400 + test.masterLevel);
+    }
+    Master_Level_Data = savedMasterLevel;
+}
+
+// Master levels count only from the third class on: a second class hero's leftover master level adds nothing.
+TEST_CASE("A second class hero's master level doesn't count for item level requirements [data][items][tooltip]")
+{
+    ClientDataScope client(ClientDirectory);
+    std::string errorMessage;
+    REQUIRE(g_ItemDataHandler.Load(errorMessage));
+    TooltipDataScope data;
+    HeroScope hero;
+    MakeBladeMaster(hero.Hero());
+    hero.Hero().Class = CLASS_BLADEKNIGHT;
+    hero.HeroCharacter().Class = hero.Hero().Class;
+    ITEM item;
+    FillItemFromParameters(item, Engine::Items::TooltipSnapshot::FullItemParameters(0, 0));
+    item.RequireLevel = 450;
+    const MASTER_LEVEL_VALUE savedMasterLevel = Master_Level_Data;
+    Master_Level_Data.nMLevel = 50;
+
+    CHECK(Engine::Items::TooltipValues::ComputeItemTooltipValues(item).level.missing == 50);
+    CHECK_FALSE(IsRequireEquipItem(&item));
+    CHECK(GetItemInfoHeroStats().level == 400);
+    Master_Level_Data = savedMasterLevel;
 }

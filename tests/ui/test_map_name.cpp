@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include <doctest.h>
 #include "RmlLayoutFixture.h"
+#include "../data/ShippedMapTableScope.h"
 #include "Core/Utilities/StringUtils.h"
 #include "I18N/All.h"
 #include "Network/Server/ServerListManager.h"
@@ -15,6 +16,7 @@
 #include "UI/RmlBridge/RmlTheme.h"
 #include "UI/RmlBridge/ThemeFonts.h"
 #include "UI/RmlBridge/ThemeInheritance.h"
+#include "Data/GameData/MapData/MapRef.h"
 #include "World/MapInfra/MapManager.h"
 
 #include <RmlUi/Core/ComputedValues.h>
@@ -125,6 +127,7 @@ private:
     std::string m_Locale;
     int m_World;
     Data::ServerList::ChannelSettings m_Channel;
+    ShippedMapTableScope m_Maps{std::filesystem::path(MU_BIN_DIR) / "Data"};
 };
 
 void CheckName(int mapId, const wchar_t* expected)
@@ -215,33 +218,32 @@ TEST_CASE("map names use the argument and bounded event aliases [ui][map-name]")
                             WD_11BLOODCASTLE1, WD_18CHAOS_CASTLE, WD_24HELLAS, WD_24HELLAS_7})
     {
         gMapManager.WorldActive = current;
-        CheckName(WD_0LORENCIA, I18N::Game::Lorencia);
-        CheckName(WD_10HEAVEN, I18N::Game::Icarus);
-        CheckName(WD_41CHANGEUP3RD_1ST, I18N::Game::BalgassBarrack);
-        CheckName(WD_42CHANGEUP3RD_2ND, I18N::Game::BalgassRestingPlace);
+        CheckName(WD_0LORENCIA, L"Lorencia");
+        CheckName(WD_10HEAVEN, L"Icarus");
+        CheckName(WD_41CHANGEUP3RD_1ST, L"Balgass' Barrack");
+        CheckName(WD_42CHANGEUP3RD_2ND, L"Balgass' Resting Place");
         for (int id : {9, 32})
-            CheckName(id, I18N::Game::DevilSquare);
+            CheckName(id, L"Devil Square");
         for (int id : {11, 17, 52})
-            CheckName(id, I18N::Game::BloodCastle);
+            CheckName(id, L"Blood Castle");
         for (int id : {18, 23, 53})
-            CheckName(id, I18N::Game::ChaosCastle);
+            CheckName(id, L"Chaos Castle");
         for (int id : {24, 29})
-            CheckName(id, I18N::Game::Kalima);
-        CheckName(36, I18N::Game::LostKalima);
+            CheckName(id, L"Kalima");
+        CheckName(36, L"Lost Kalima");
         for (int id : {34, 35})
-            CheckName(id, I18N::Game::CrywolfFortress);
+            CheckName(id, L"Crywolf Fortress");
         for (int id : {45, 50})
-            CheckName(id, I18N::Game::IllusionTemple);
+            CheckName(id, L"Illusion Temple");
         for (int id : {65, 68})
-            CheckName(id, I18N::Game::Doppelganger);
+            CheckName(id, L"Doppelganger");
         for (int id : {69, 72})
-            CheckName(id, I18N::Game::Varka);
-        CheckName(37, I18N::Game::Kanturu);
-        CheckName(38, I18N::Game::Kanturu3);
+            CheckName(id, L"Varka");
+        CheckName(37, L"Kanturu");
         CheckName(38, L"Kanturu Relics");
-        CheckName(39, I18N::Game::RefineryTower);
+        CheckName(39, L"Refinery Tower");
         for (int id : {80, 81})
-            CheckName(id, I18N::Game::Karutan);
+            CheckName(id, L"Karutan");
         for (int id : {INT_MIN, -1, 43, 54, 82, INT_MAX})
         {
             CheckName(id, I18N::Game::UnknownMap);
@@ -297,7 +299,7 @@ TEST_CASE("same-map activation resets fade and refreshes Gens without artwork [u
     banner.ShowMapName();
     banner.Render();
     CHECK(banner.Document()->IsVisible());
-    CHECK(banner.Model().mapName == StringUtils::WideToNarrow(I18N::Game::CrywolfFortress));
+    CHECK(banner.Model().mapName == "Crywolf Fortress");
 }
 
 TEST_CASE("map-name live binding survives locale and theme changes as plain text [ui][map-name]")
@@ -310,8 +312,8 @@ TEST_CASE("map-name live binding survives locale and theme changes as plain text
     banner.Render();
     const auto englishName = banner.Model().mapName;
     I18N::SetLocale("ja");
-    REQUIRE(StringUtils::WideToNarrow(I18N::Game::Kanturu3) != englishName);
-    CHECK(banner.Model().mapName == StringUtils::WideToNarrow(I18N::Game::Kanturu3));
+    REQUIRE(englishName == "Kanturu Relics");
+    CHECK(banner.Model().mapName == "カントル遺跡地帯");
     for (const char* theme : {"legacy", "modern"})
     {
         UI::RmlBridge::SetActiveThemeName(theme);
@@ -605,7 +607,7 @@ TEST_CASE("map-name Japanese face covers every Japanese map name [ui][map-name]"
     const auto filename = std::string(MU_FONT_DIR) + "/NotoSansJP-Regular.otf";
     REQUIRE(FT_New_Face(library.get(), filename.c_str(), 0, &rawFace) == 0);
     std::unique_ptr<FT_FaceRec_, decltype(&FT_Done_Face)> face(rawFace, FT_Done_Face);
-    for (int map = 0; map <= WD_81KARUTAN2; ++map)
+    for (int map = 0; map <= Data::Maps::MaxServerMap; ++map)
     {
         const wchar_t* name = gMapManager.FindMapName(map);
         if (!name)

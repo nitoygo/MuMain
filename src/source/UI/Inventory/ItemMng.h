@@ -67,7 +67,6 @@ namespace mu::ui::window
         virtual ~CItemMng();
 
         ITEM* CreateItem(std::span<const BYTE> itemData);
-        ITEM* CreateItemOld(std::span<const BYTE> pbyItemPacket);
         ITEM* CreateItemExtended(std::span<const BYTE> itemData);
         ITEM* CreateItem(BYTE byType, BYTE bySubType, BYTE byLevel = 0, BYTE byDurability = 255, BYTE byOption1 = 0, BYTE ancientByte = 0, BYTE byOption380 = 0, BYTE byOptionHarmony = 0, BYTE* pbySocketOptions = NULL);	//. create instance
         ITEM* CreateItemByParameters(const ItemCreationParams* parameters);
@@ -90,7 +89,6 @@ namespace mu::ui::window
         DWORD GenerateItemKey();
         DWORD FindAvailableKeyIndex(DWORD dwSeed);
 
-        WORD ExtractItemType(std::span<const BYTE> pbyItemPacket);
         void SetItemAttr(ITEM* pItem, BYTE byLevel, BYTE byOption1, BYTE ancientDiscriminator);
     };
 }

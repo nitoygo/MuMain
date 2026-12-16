@@ -78,6 +78,7 @@
 #include "GameLogic/NPCs/npcGateSwitch.h"
 #include "GameLogic/Items/CComGem.h"
 #include "GameLogic/Items/InventoryUtils.h"
+#include "GameLogic/Items/ItemSounds.h"
 #include "GameLogic/Items/PendingItemUses.h"
 #include "UI/Inventory/InventoryContents.h"
 #include "GameLogic/Commands/ChatCommandCatalog.h"
@@ -1893,7 +1894,8 @@ BOOL ReceiveInventoryExtended(std::span<const BYTE> ReceiveBuffer)
     DeleteMount(&Hero->Object);
     giPetManager::DeletePet(Hero);
 
-    ThePetProcess().DeletePet(Hero);
+    // The list equips every worn pet again, and the slots were emptied above without removing any.
+    ThePetProcess().DeletePet(Hero, -1, true);
 
     for (int i = 0; i < Data->Value; i++)
     {
@@ -2272,6 +2274,14 @@ void ReceiveMoveCharacter(std::span<const BYTE> ReceiveBuffer)
     if (IsMonster(c))
     {
         MUHelper::g_MuHelper.AddTarget(Key, false);
+    }
+
+    // The walk comes back to the walking player too. While the hero glides to a tile the server set, the glide keeps
+    // heading there: written into TargetX/TargetY, the echo turned it towards the walk's end, and the hero stood there
+    // ahead of the server, which pulled it back again.
+    if (Key == HeroKey && c->JumpTime > 0)
+    {
+        return;
     }
 
     c->TargetX = Data->TargetX;
@@ -7055,7 +7065,8 @@ void ReceiveRepair(const BYTE* ReceiveBuffer)
     {
         CharacterMachine->Gold = Data->Gold;
         CharacterMachine->CalculateAll();
-        PlayBuffer(SOUND_REPAIR);
+        if (GameLogic::Items::HeroPendingRepair().TakeZenAnswer())
+            PlayBuffer(SOUND_REPAIR);
     }
 
     g_ConsoleDebug->Write(MCD_RECEIVE, L"0x34 [ReceiveRepair(%d)]", Data->Gold);
@@ -7323,21 +7334,29 @@ void ReceiveDurability(const BYTE* ReceiveBuffer)
 {
     auto Data = (LPPHEADER_DEFAULT_VALUE_KEY)ReceiveBuffer;
 
+    ITEM* pItem = nullptr;
     if (Data->Value < MAX_EQUIPMENT)
     {
-        CharacterMachine->Equipment[Data->Value].Durability = Data->KeyH;
+        pItem = &CharacterMachine->Equipment[Data->Value];
     }
     else
     {
-        ITEM* pItem = UI::Inventory::FindMainInventoryItem(Data->Value);
+        pItem = UI::Inventory::FindMainInventoryItem(Data->Value);
         if (pItem == nullptr && IsInventoryExtensionSlot(Data->Value))
         {
             pItem = UI::Inventory::FindPlayerItem(Data->Value);
         }
+    }
 
-        if (pItem)
+    if (pItem)
+    {
+        // OpenMU answers a repair with the new durability alone, without the zen answer (0x34) (#1304).
+        const bool raised = Data->KeyH > pItem->Durability;
+        pItem->Durability = Data->KeyH;
+        if (!Data->KeyL && raised &&
+            GameLogic::Items::HeroPendingRepair().TakeDurabilityRaised(Data->Value, MAX_EQUIPMENT))
         {
-            pItem->Durability = Data->KeyH;
+            PlayBuffer(SOUND_REPAIR);
         }
     }
 
@@ -8392,6 +8411,9 @@ void Receive_Master_LevelUp(const BYTE* ReceiveBuffer, int Size)
         Master_Level_Data.wMaxBP = Data->wMaxBP;
     }
 
+    // Set and excellent options whose level requirement counts the master level may turn on.
+    CharacterMachine->CalculateAll();
+
     wchar_t szText[256] = {};
     DWORD iExp = Master_Level_Data.lNext_MasterLevel_Experince - Master_Level_Data.lMasterLevel_Experince;
     if (iExp > 0)
@@ -8469,6 +8491,9 @@ void Receive_Master_Level_Exp(const BYTE* ReceiveBuffer, int Size)
         Master_Level_Data.wMaxShield = Data->wMaxShield;
         Master_Level_Data.wMaxBP = Data->wMaxSkillMana;
     }
+
+    // Set and excellent options whose level requirement counts the master level may turn on.
+    CharacterMachine->CalculateAll();
 
     g_ConsoleDebug->Write(MCD_RECEIVE, L"0x50 [Receive_Master_Level_Exp]");
 }
@@ -15121,6 +15146,8 @@ void ProcessPacketCallback(const PacketInfo* Packet)
     {
         return;
     }
+
+    MUHelper::g_MuHelper.OnServerPacket(std::chrono::steady_clock::now());
 
     try
     {

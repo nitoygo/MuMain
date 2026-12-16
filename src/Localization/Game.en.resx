@@ -91,33 +91,6 @@
   <data name="Unknown map" xml:space="preserve">
     <value>Unknown map</value>
   </data>
-  <data name="Lorencia" xml:space="preserve">
-    <value>Lorencia</value>
-  </data>
-  <data name="Dungeon" xml:space="preserve">
-    <value>Dungeon</value>
-  </data>
-  <data name="Devias" xml:space="preserve">
-    <value>Devias</value>
-  </data>
-  <data name="Noria" xml:space="preserve">
-    <value>Noria</value>
-  </data>
-  <data name="Lost Tower" xml:space="preserve">
-    <value>Lost Tower</value>
-  </data>
-  <data name="A place of exile" xml:space="preserve">
-    <value>A place of exile</value>
-  </data>
-  <data name="Arena" xml:space="preserve">
-    <value>Arena</value>
-  </data>
-  <data name="Atlans" xml:space="preserve">
-    <value>Atlans</value>
-  </data>
-  <data name="Tarkan" xml:space="preserve">
-    <value>Tarkan</value>
-  </data>
   <data name="Devil Square" xml:space="preserve">
     <value>Devil Square</value>
   </data>
@@ -157,9 +130,6 @@
   <data name="Water" xml:space="preserve">
     <value>Water</value>
   </data>
-  <data name="Icarus" xml:space="preserve">
-    <value>Icarus</value>
-  </data>
   <data name="Blood Castle" xml:space="preserve">
     <value>Blood Castle</value>
   </data>
@@ -168,9 +138,6 @@
   </data>
   <data name="Kalima" xml:space="preserve">
     <value>Kalima</value>
-  </data>
-  <data name="Land of Trials" xml:space="preserve">
-    <value>Land of Trials</value>
   </data>
   <data name="Cannot be equipped by %s" xml:space="preserve">
     <value>Cannot be equipped by %s</value>
@@ -2297,9 +2264,6 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   </data>
   <data name="These items cannot be stored in the inventory." xml:space="preserve">
     <value>These items cannot be stored in the inventory.</value>
-  </data>
-  <data name="Valley of Loren" xml:space="preserve">
-    <value>Valley of Loren</value>
   </data>
   <data name="You've been given a chance to prove your bravery." xml:space="preserve">
     <value>You've been given a chance to prove your bravery.</value>
@@ -4983,12 +4947,6 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="ApostleDevinSThirdMissionRequest" xml:space="preserve">
     <value>Apostle Devin's third mission request enables entrance into the resting place.</value>
   </data>
-  <data name="Balgass' Barrack" xml:space="preserve">
-    <value>Balgass' Barrack</value>
-  </data>
-  <data name="Balgass' Resting Place" xml:space="preserve">
-    <value>Balgass' Resting Place</value>
-  </data>
   <data name="Fenrir's Horn, Scroll of Blood, Condor's Feather" xml:space="preserve">
     <value>Fenrir's Horn, Scroll of Blood, Condor's Feather</value>
   </data>
@@ -5429,27 +5387,6 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   </data>
   <data name="Metal Bowl" xml:space="preserve">
     <value>Metal Bowl</value>
-  </data>
-  <data name="Aida" xml:space="preserve">
-    <value>Aida</value>
-  </data>
-  <data name="Crywolf Fortress" xml:space="preserve">
-    <value>Crywolf Fortress</value>
-  </data>
-  <data name="Lost Kalima" xml:space="preserve">
-    <value>Lost Kalima</value>
-  </data>
-  <data name="Elveland" xml:space="preserve">
-    <value>Elveland</value>
-  </data>
-  <data name="Swamp of Peace" xml:space="preserve">
-    <value>Swamp of Peace</value>
-  </data>
-  <data name="La Cleon" xml:space="preserve">
-    <value>La Cleon</value>
-  </data>
-  <data name="Hatchery" xml:space="preserve">
-    <value>Hatchery</value>
   </data>
   <data name="Increase final damage %d%%" xml:space="preserve">
     <value>Increase final damage %d%%</value>
@@ -6102,15 +6039,6 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="YouCanOnlyWarpRidingA" xml:space="preserve">
     <value>You can only warp riding a Dynorant, Dark Horse, Fenrir or wearing the wings, cloak.</value>
   </data>
-  <data name="Kanturu" xml:space="preserve">
-    <value>Kanturu</value>
-  </data>
-  <data name="Kanturu3" xml:space="preserve">
-    <value>Kanturu Relics</value>
-  </data>
-  <data name="Refinery Tower" xml:space="preserve">
-    <value>Refinery Tower</value>
-  </data>
   <data name="Character: %d" xml:space="preserve">
     <value>Character: %d</value>
   </data>
@@ -6191,6 +6119,9 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   </data>
   <data name="Reinforced item can't be sold." xml:space="preserve">
     <value>Reinforced item can't be sold.</value>
+  </data>
+  <data name="Equipped items can't be sold." xml:space="preserve">
+    <value>Equipped items can't be sold.</value>
   </data>
   <data name="Reinforced item can't be used in personal store." xml:space="preserve">
     <value>Reinforced item can't be used in personal store.</value>
@@ -6437,9 +6368,6 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   </data>
   <data name="You do not have sufficient points." xml:space="preserve">
     <value>You do not have sufficient points.</value>
-  </data>
-  <data name="GM summon zone" xml:space="preserve">
-    <value>GM summon zone</value>
   </data>
   <data name="PC cafe point store" xml:space="preserve">
     <value>PC cafe point store</value>
@@ -6969,9 +6897,6 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="This item cannot be used along with an item that's already in use." xml:space="preserve">
     <value>This item cannot be used along with an item that's already in use.</value>
   </data>
-  <data name="Santa's village" xml:space="preserve">
-    <value>Santa's village</value>
-  </data>
   <data name="Not applicable to Master level." xml:space="preserve">
     <value>Not applicable to Master level.</value>
   </data>
@@ -7107,9 +7032,6 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="water, wind, earth" xml:space="preserve">
     <value>water, wind, earth</value>
   </data>
-  <data name="Vulcanus" xml:space="preserve">
-    <value>Vulcanus</value>
-  </data>
   <data name="%s is now invited to duel." xml:space="preserve">
     <value>%s is now invited to duel.</value>
   </data>
@@ -7151,9 +7073,6 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   </data>
   <data name="Watch" xml:space="preserve">
     <value>Watch</value>
-  </data>
-  <data name="Colosseum" xml:space="preserve">
-    <value>Colosseum</value>
   </data>
   <data name="Open only for level %d or higher." xml:space="preserve">
     <value>Open only for level %d or higher.</value>
@@ -7277,9 +7196,6 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   </data>
   <data name="Round %d (Zone %d)" xml:space="preserve">
     <value>Round %d (Zone %d)</value>
-  </data>
-  <data name="Varka" xml:space="preserve">
-    <value>Varka</value>
   </data>
   <data name="Requirements" xml:space="preserve">
     <value>Requirements</value>
@@ -7770,9 +7686,6 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="Warp3016" xml:space="preserve">
     <value>Warp</value>
   </data>
-  <data name="Loren Market" xml:space="preserve">
-    <value>Loren Market</value>
-  </data>
   <data name="Runedil" xml:space="preserve">
     <value>Runedil</value>
   </data>
@@ -7871,9 +7784,6 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   </data>
   <data name="Because you can only use this item once, you cannot buy it." xml:space="preserve">
     <value>Because you can only use this item once, you cannot buy it.</value>
-  </data>
-  <data name="Doppelganger" xml:space="preserve">
-    <value>Doppelganger</value>
   </data>
   <data name="PC Cafe Bonus" xml:space="preserve">
     <value>PC Cafe Bonus</value>
@@ -8201,9 +8111,6 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   </data>
   <data name="The same type seal is already in use." xml:space="preserve">
     <value>The same type seal is already in use.</value>
-  </data>
-  <data name="Karutan" xml:space="preserve">
-    <value>Karutan</value>
   </data>
   <data name="YouCannotUseTheTalismanOf" xml:space="preserve">
     <value>You cannot use the Talisman of Chaos Assembly and Talisman of Luck together.</value>
@@ -9752,5 +9659,8 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   </data>
   <data name="Buff countdown" xml:space="preserve">
     <value>Buff countdown</value>
+  </data>
+  <data name="DropItemQuestion" xml:space="preserve">
+    <value>Drop %ls?</value>
   </data>
 </root>

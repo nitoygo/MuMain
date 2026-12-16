@@ -10,6 +10,7 @@
 #include "Data/DataHandler/SkillData/SkillStorage.h"
 #include "Data/DataHandler/TextFile.h"
 #include "Data/GameData/SkillData/SkillDatabase.h"
+#include "Data/GameData/SkillData/SkillNumber.h"
 #include "Data/GameData/SkillData/SkillsJson.h"
 #include "Data/GameData/SkillData/SkillReferences.h"
 #include "Data/DataHandler/BuffData/BuffStorage.h"
@@ -110,15 +111,26 @@ TEST_CASE("Skills.json: every shipped master skill and the skill it builds on ar
     std::vector<ItemDataIssue> issues;
     Data::Skills::ValidateMasterSkillNumbers(
         masters.skills, [](int skill) { return g_SkillDatabase.Has(skill); }, "MasterSkills.json", issues);
-    // Nova Cast Strengthener (395) builds on 58, Nova's charge, which the skill data has no entry for; the tree needs
-    // it learned before 395, as the original client did.
+    // Nova Cast Strengthener (395) builds on 58, Nova's charge, which a character learns as Nova (40).
+    CHECK_MESSAGE(issues.empty(), (issues.empty() ? std::string() : issues.front().message));
+}
+
+TEST_CASE("Skills.json: a master skill which builds on Nova's charge waits for Nova")
+{
+    CHECK(Data::Skills::GetLearnedSkill(AT_SKILL_NOVA_BEGIN) == AT_SKILL_NOVA);
+    CHECK(Data::Skills::GetLearnedSkill(AT_SKILL_NOVA) == AT_SKILL_NOVA);
+    Data::Skills::MasterSkillDefinition cast;
+    cast.skill = 395;
+    cast.brand = AT_SKILL_NOVA_BEGIN;
+    const std::vector<Data::Skills::MasterSkillDefinition> skills{cast};
+    std::vector<ItemDataIssue> issues;
+    Data::Skills::ValidateMasterSkillNumbers(
+        skills, [](int skill) { return skill == 395 || skill == AT_SKILL_NOVA; }, "MasterSkills.json", issues);
+    CHECK(issues.empty());
+    Data::Skills::ValidateMasterSkillNumbers(
+        skills, [](int skill) { return skill == 395; }, "MasterSkills.json", issues);
     REQUIRE(issues.size() == 1);
     CHECK(issues.front().message.rfind("58 is no skill", 0) == 0);
-    const auto nova = std::find_if(masters.skills.begin(), masters.skills.end(),
-                                   [](const Data::Skills::MasterSkillDefinition& skill) { return skill.skill == 395; });
-    REQUIRE(nova != masters.skills.end());
-    CHECK(issues.front().field ==
-          Data::Skills::MasterSkillField(static_cast<size_t>(nova - masters.skills.begin()), "brand"));
 }
 
 TEST_CASE("Skills.json: a number used twice or an unknown class stops the game, a long name is cut")

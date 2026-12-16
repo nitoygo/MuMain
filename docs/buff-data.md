@@ -147,6 +147,14 @@ hero as the caster; nothing else reads them yet.
   buff (an item) keeps whole numbers. `maximum` stops a value or a duration;
   the master skills' parts come after it. A caster's duration may have `per`
   terms; an owner's may not.
+- **A master skill's levels.** `perSkillLevel` adds a term once per level of a
+  learned master skill on the way down from the cast skill, as OpenMU's skill
+  actions do: Soul Barrier Strengthener takes 0.1 % of the maximum mana per
+  level (`{"skill": 403, "term": {"attribute": "maximumMana", "times": 0.001}}`).
+- **Total maximum.** `totalMaximum` stops a power-up's total, every part
+  counted, as OpenMU's attribute maximum does (Soul Barrier absorbs up to
+  `0.7`). A server which changes that maximum ships the same change in the
+  players' `Buffs.json`.
 - **Units.** Each attribute in `BuffAttributes.h` is flat (`criticalDamageBonus`
   126) or a fraction OpenMU keeps as one (`soulBarrierReceiveDecrement` 0.30),
   which the tooltip shows in percent. `criticalDamageChance` stays in percent,
