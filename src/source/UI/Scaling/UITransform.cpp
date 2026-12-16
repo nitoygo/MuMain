@@ -355,8 +355,11 @@ float UI::Scaling::NativeTextPixelSizeInBox(FontRole role, int windowWidth, int 
 
 float UI::Scaling::MinimumTextPixelSize(FontRole role)
 {
-    return static_cast<float>(CachedFontPointSize(role)) * static_cast<float>(MinimumFontPointSize(role)) /
-           static_cast<float>(MaximumFontPointSize(role));
+    // A larger text size leaves the minimum where it is at 100 %: a text that shrinks to it there
+    // takes the same width at every larger size, instead of a growing one its box no longer holds.
+    const float textScale = std::min(TextScaleMultiplier(), 1.0f);
+    return static_cast<float>(CachedFontPointSizeAt(role, GetWindowContentScale(), textScale)) *
+           static_cast<float>(MinimumFontPointSize(role)) / static_cast<float>(MaximumFontPointSize(role));
 }
 
 float UI::Scaling::FitTextPixelSizeToWidth(float textPx, float measuredWidth, float boxWidth, float minimumPx)
@@ -436,7 +439,11 @@ float UI::Scaling::FontScaleForBounds(FontRole role, const Transform& transform,
                                       float measuredHeight, float boxWidth, float boxHeight)
 {
     const float maximum = static_cast<float>(MaximumFontPointSize(role));
-    const float minimumScale = static_cast<float>(MinimumFontPointSize(role)) / maximum;
+    // The scale is of the font as opened (CachedFontPointSize()); above 100 % text size that font
+    // is larger, so the minimum (kept at its 100 % size) is a smaller share of it.
+    float minimumScale = static_cast<float>(MinimumFontPointSize(role)) / maximum;
+    if (TextScaleMultiplier() > 1.0f)
+        minimumScale = MinimumTextPixelSize(role) / static_cast<float>(CachedFontPointSize(role));
     float scale = static_cast<float>(FontPointSize(role, transform)) / maximum;
 
     if (boxWidth > 0.0f && measuredWidth > 0.0f)

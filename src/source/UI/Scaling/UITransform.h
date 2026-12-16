@@ -145,7 +145,10 @@ namespace UI::Scaling
     // The same at TypographyScale(), which every layout shares.
     float NativeTextPixelSizeInBox(FontRole role, int windowWidth, int windowHeight, float measuredWidth,
                                    float boxWidth);
-    // Physical pixel size of the renderer's smallest `role` text (MinimumFontPointSize()).
+    // Physical pixel size of the renderer's smallest `role` text (MinimumFontPointSize()): a text
+    // fitted to its box shrinks no further. It follows a text size below 100 % ([UI]
+    // TextScalePercent) and stays at its 100 % size above, so a larger text size never leaves a
+    // fitted text wider than at 100 %.
     float MinimumTextPixelSize(FontRole role);
     // The box rule behind NativeTextPixelSizeInBox() for any text size: `textPx` scaled by
     // boxWidth / measuredWidth when the text is wider than its box, but not below `minimumPx`
@@ -178,6 +181,9 @@ namespace UI::Scaling
     // e.g. the Devil Square rank headers' height of 3): the smaller of the two fits, down to the minimum.
     float NativeTextPixelSizeInBounds(FontRole role, int windowWidth, int windowHeight, float measuredWidth,
                                       float measuredHeight, float boxWidth, float boxHeight);
+    // The renderer's scale of a font as opened (CachedFontPointSize()) for a text measured in it:
+    // its size at `transform`, shrunk to fit a box (a size of 0 = no box), but not below
+    // MinimumTextPixelSize().
     float FontScaleForBounds(FontRole role, const Transform& transform, float measuredWidth, float measuredHeight,
                              float boxWidth, float boxHeight);
     float ContentScaleFromMetrics(float displayScale, float pixelDensity);

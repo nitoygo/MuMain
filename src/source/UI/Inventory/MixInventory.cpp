@@ -47,7 +47,8 @@ namespace
 // 1em element of this window); 1 = fits or no probe. `probeUnitsPerLayoutUnit` converts the
 // probe's measurement to the window's own layout units, in which boxWidth is given (a theme may
 // lay its text out in physical pixels inside a counter-scaled layer). Like native, a line never
-// shrinks below the minimum font size (`minimumFit` of the current one); longer lines overflow.
+// shrinks below the minimum font size (UI::Scaling::MinimumTextPixelSize(), `minimumFit` of the
+// current size); longer lines overflow.
 float TextFitScale(Rml::Element* probe, const wchar_t* text, float boxWidth, float probeUnitsPerLayoutUnit,
                    float minimumFit)
 {

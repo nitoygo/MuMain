@@ -247,6 +247,61 @@ TEST_CASE("text scale resizes the text but not the scene windows [config][ui][sc
     UI::Scaling::SetWindowContentScale(previousContentScale);
 }
 
+TEST_CASE("a larger text size never leaves a fitted text wider than at 100 % [config][ui][scaling]")
+{
+    auto& config = GameConfig::GetInstance();
+    const int previousPercent = config.GetTextScalePercent();
+    const float previousContentScale = UI::Scaling::GetWindowContentScale();
+    for (const float contentScale : {1.0f, 1.5f})
+    {
+        CAPTURE(contentScale);
+        UI::Scaling::SetWindowContentScale(contentScale);
+        const auto dock = UI::Scaling::DockRightTransform(1920, 1080);
+        config.SetTextScalePercent(100);
+        const float fullTextPx = UI::Scaling::NativeTextPixelSize(FontRole::Normal, dock);
+        const float fullPointSize = static_cast<float>(UI::Scaling::CachedFontPointSize(FontRole::Normal));
+        // A line 1000 units wide at 100 %, fitted to a 160-unit box at another text size, where it
+        // measures wider or narrower with the text; the box is far too narrow, so it shrinks to the
+        // minimum size. The width it then takes: by the box rule (native-fit, the mix window) ...
+        const auto fittedWidth = [&](int percent)
+        {
+            config.SetTextScalePercent(percent);
+            const float textPx = UI::Scaling::NativeTextPixelSize(FontRole::Normal, dock);
+            const float measuredWidth = 1000.0f * textPx / fullTextPx;
+            const float fittedPx = UI::Scaling::NativeTextPixelSizeInBox(FontRole::Normal, dock, measuredWidth, 160.0f);
+            return measuredWidth * fittedPx / textPx;
+        };
+        // ... and by the renderer's own rule, a scale of the font as opened, the line measured in it.
+        const auto drawnWidth = [&](int percent)
+        {
+            config.SetTextScalePercent(percent);
+            const float measuredWidth =
+                1000.0f * static_cast<float>(UI::Scaling::CachedFontPointSize(FontRole::Normal)) / fullPointSize;
+            return measuredWidth *
+                   UI::Scaling::FontScaleForBounds(FontRole::Normal, dock, measuredWidth, 0.0f, 160.0f, 0.0f);
+        };
+
+        const float fittedAtFull = fittedWidth(100);
+        const float drawnAtFull = drawnWidth(100);
+        CHECK(fittedAtFull > 160.0f);
+        CHECK(drawnAtFull > 160.0f);
+        // Below 100 % the minimum follows the text down, so the line takes no more room there either.
+        for (const int percent : {CfgDefaults::CfgMinTextScalePercent, 115, CfgDefaults::CfgMaxTextScalePercent})
+        {
+            CAPTURE(percent);
+            CHECK(fittedWidth(percent) <= fittedAtFull + 0.01f);
+            CHECK(drawnWidth(percent) <= drawnAtFull + 0.01f);
+        }
+        config.SetTextScalePercent(75);
+        const float smallMinimum = UI::Scaling::MinimumTextPixelSize(FontRole::Normal);
+        config.SetTextScalePercent(100);
+        CHECK(smallMinimum < UI::Scaling::MinimumTextPixelSize(FontRole::Normal));
+    }
+
+    config.SetTextScalePercent(previousPercent);
+    UI::Scaling::SetWindowContentScale(previousContentScale);
+}
+
 TEST_CASE("UI scale percent grows the UI only as far as the original screen fits [config][ui][scaling]")
 {
     auto& config = GameConfig::GetInstance();
