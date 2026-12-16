@@ -53,7 +53,11 @@ int GetHeroDefenseRatePvm()
     const CSkillTreeInfo& second = g_MasterSkillLevels.Get(AT_SKILL_IncreaseDefenseSuccessRate);
     const float factor =
         second.GetSkillLevel() > first.GetSkillLevel() ? second.GetSkillValue() : first.GetSkillValue();
-    return static_cast<int>(hero.SuccessfulBlocking * std::max(factor, 1.0f));
+    // The value is the percent the tooltip prints (1.20 to 9.02). A server with the old display formula of
+    // Defense Success Rate Increase sends the multiplier itself (1.012 to 1.090).
+    constexpr float HighestSentMultiplier = 1.1f;
+    const float multiplier = factor > HighestSentMultiplier ? 1.0f + factor / 100.0f : std::max(factor, 1.0f);
+    return static_cast<int>(hero.SuccessfulBlocking * multiplier);
 }
 
 BuffCasterStats GetHeroCasterStats()
