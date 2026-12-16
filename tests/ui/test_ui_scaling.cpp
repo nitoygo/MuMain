@@ -189,6 +189,64 @@ TEST_CASE("UI scale percent clamps to the supported range [config][ui]")
     config.SetUIScalePercent(previous);
 }
 
+TEST_CASE("text size options offer an ascending ladder around the default [ui][options]")
+{
+    const auto& choices = UI::Options::TextScalePercentChoices();
+
+    REQUIRE(choices.size() >= 3);
+    CHECK(std::is_sorted(choices.begin(), choices.end()));
+    CHECK(std::adjacent_find(choices.begin(), choices.end()) == choices.end());
+    CHECK(std::find(choices.begin(), choices.end(), CfgDefaults::CfgDefaultTextScalePercent) != choices.end());
+    CHECK(choices.front() >= CfgDefaults::CfgMinTextScalePercent);
+    CHECK(choices.back() == CfgDefaults::CfgMaxTextScalePercent);
+
+    for (size_t i = 0; i < choices.size(); ++i)
+        CHECK(UI::Options::FindClosestTextScaleIndex(choices[i]) == static_cast<int>(i));
+    CHECK(UI::Options::FindClosestTextScaleIndex(choices.front() - 1000) == 0);
+    CHECK(UI::Options::FindClosestTextScaleIndex(choices.back() + 1000) == static_cast<int>(choices.size()) - 1);
+    CHECK(UI::Options::FindClosestTextScaleIndex((choices[0] + choices[1]) / 2) == 0);
+}
+
+TEST_CASE("text scale percent clamps to the supported range [config][ui]")
+{
+    auto& config = GameConfig::GetInstance();
+    const int previous = config.GetTextScalePercent();
+
+    config.SetTextScalePercent(CfgDefaults::CfgMinTextScalePercent - 10);
+    CHECK(config.GetTextScalePercent() == CfgDefaults::CfgMinTextScalePercent);
+    config.SetTextScalePercent(CfgDefaults::CfgMaxTextScalePercent + 100);
+    CHECK(config.GetTextScalePercent() == CfgDefaults::CfgMaxTextScalePercent);
+    config.SetTextScalePercent(85);
+    CHECK(config.GetTextScalePercent() == 85);
+
+    config.SetTextScalePercent(previous);
+}
+
+TEST_CASE("text scale resizes the text but not the scene windows [config][ui][scaling]")
+{
+    auto& config = GameConfig::GetInstance();
+    const int previousPercent = config.GetTextScalePercent();
+    const float previousContentScale = UI::Scaling::GetWindowContentScale();
+    UI::Scaling::SetWindowContentScale(2.0f);
+
+    config.SetTextScalePercent(100);
+    const int fullPointSize = UI::Scaling::CachedFontPointSize(FontRole::Normal);
+    const float fullTextPx = UI::Scaling::NativeTextPixelSize(FontRole::Normal, 1920, 1080);
+    const float windowScale = UI::Scaling::SceneWindowScale(1920, 1080);
+    const float barScale = UI::Scaling::SceneBarScale(1920, 1080);
+
+    // At 75 % the fonts open at three quarters of the size; the windows around them keep theirs.
+    config.SetTextScalePercent(75);
+    CHECK(UI::Scaling::CachedFontPointSize(FontRole::Normal) == 24);
+    CHECK(fullPointSize == 32);
+    CHECK(UI::Scaling::NativeTextPixelSize(FontRole::Normal, 1920, 1080) < fullTextPx);
+    CHECK(UI::Scaling::SceneWindowScale(1920, 1080) == doctest::Approx(windowScale));
+    CHECK(UI::Scaling::SceneBarScale(1920, 1080) == doctest::Approx(barScale));
+
+    config.SetTextScalePercent(previousPercent);
+    UI::Scaling::SetWindowContentScale(previousContentScale);
+}
+
 TEST_CASE("UI scale percent grows the UI only as far as the original screen fits [config][ui][scaling]")
 {
     auto& config = GameConfig::GetInstance();

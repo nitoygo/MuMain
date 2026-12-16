@@ -33,7 +33,7 @@
 	text-align: center;
 	color: token(text-primary);
 	font-weight: 600;
-	font-size: 12px;
+	font-size: calc(12px * var(--text-scale, 1));
 }
 .mix-content {
 	position: absolute;
@@ -49,7 +49,7 @@
 	text-align: center;
 	margin-bottom: 3px;
 	font-weight: 600;
-	font-size: 12px;
+	font-size: calc(12px * var(--text-scale, 1));
 	color: token(text-primary);
 }
 .mix-socket-prompt { color: token(text-secondary); }
@@ -184,7 +184,7 @@
 }
 
 /* Lengths inside counter-scaled layers: reference px times the panel's --root-scale. */
-#socket_list { width: calc(160px * var(--root-scale)); height: calc(65px * var(--root-scale)); font-size: calc(11px * var(--root-scale)); }
+#socket_list { width: calc(160px * var(--root-scale)); height: calc(65px * var(--root-scale)); font-size: calc(11px * var(--root-scale) * var(--text-scale, 1)); }
 .socket-row { width: calc(148px * var(--root-scale)); height: calc(13px * var(--root-scale)); }
 
 /* The grid's clicks are native (CInventoryCtrl), so the placed panel takes no pointer events; its

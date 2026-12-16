@@ -1363,6 +1363,12 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="UI Scale Tooltip" xml:space="preserve">
     <value>Multiplier on top of the automatic fit to the window size</value>
   </data>
+  <data name="Text Size" xml:space="preserve">
+    <value>Text Size</value>
+  </data>
+  <data name="Text Size Tooltip" xml:space="preserve">
+    <value>Size of the game's text; windows keep their size</value>
+  </data>
   <data name="S6 player models" xml:space="preserve">
     <value>S6 player models</value>
   </data>

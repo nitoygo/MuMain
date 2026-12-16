@@ -55,7 +55,7 @@
 	white-space: nowrap;
 	color: token(text-primary);
 	font-family: "token(font-body)";
-	font-size: 12px;
+	font-size: calc(12px * var(--text-scale, 1));
 	text-align: center;
 }
 

@@ -10,7 +10,7 @@
 	height: 54px;
 	pointer-events: none;
 	font-family: "token(font-body)";
-	font-size: 13px;
+	font-size: calc(13px * var(--text-scale, 1));
 }
 .balloon-bg {
 	display: none;

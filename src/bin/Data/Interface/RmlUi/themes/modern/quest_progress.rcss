@@ -16,7 +16,7 @@
 	width: 190px;
 	text-align: center;
 	color: token(accent-steel-hover);
-	font-size: 12px;
+	font-size: calc(12px * var(--text-scale, 1));
 }
 
 .qp-npc-name {
@@ -25,7 +25,7 @@
 	left: 13px;
 	top: 51px;
 	color: token(accent-gold-hover);
-	font-size: 12px;
+	font-size: calc(12px * var(--text-scale, 1));
 }
 
 .qp-npc-lines {
@@ -38,7 +38,7 @@
 .qp-line {
 	display: block;
 	color: token(text-primary);
-	font-size: 12px;
+	font-size: calc(12px * var(--text-scale, 1));
 	white-space: nowrap;
 }
 
@@ -78,7 +78,7 @@
 	left: 13px;
 	top: 207px;
 	color: token(accent-gold-hover);
-	font-size: 12px;
+	font-size: calc(12px * var(--text-scale, 1));
 }
 
 .qp-answers {
@@ -91,13 +91,13 @@
 .qp-player-words {
 	display: block;
 	color: token(text-primary);
-	font-size: 12px;
+	font-size: calc(12px * var(--text-scale, 1));
 	margin-bottom: 15px;
 }
 .qp-answer-row {
 	display: block;
 	color: token(text-primary);
-	font-size: 12px;
+	font-size: calc(12px * var(--text-scale, 1));
 	cursor: pointer;
 	pointer-events: auto;
 	margin-bottom: 2px;
@@ -138,7 +138,7 @@
 	width: 100%;
 	text-align: center;
 	padding: 1px 4px;
-	font-size: 12px;
+	font-size: calc(12px * var(--text-scale, 1));
 	color: token(text-primary);
 }
 .qp-reward-row.row-heading { font-weight: bold; }
@@ -159,7 +159,7 @@
 	width: 108px;
 	height: 29px;
 	line-height: 29px;
-	font-size: 12px;
+	font-size: calc(12px * var(--text-scale, 1));
 }
 
 /* Exit: base.rcss's shared .modern-icon-btn-px/.modern-icon-btn-icon-px family (same primitive as

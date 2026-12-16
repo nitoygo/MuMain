@@ -1263,6 +1263,12 @@ Pełny ekran przełącza monitor na wybraną rozdzielczość.</value>
   <data name="UI Scale Tooltip" xml:space="preserve">
     <value>Mnożnik nakładany na automatyczne dopasowanie do rozmiaru okna</value>
   </data>
+  <data name="Text Size" xml:space="preserve">
+    <value>Rozmiar tekstu</value>
+  </data>
+  <data name="Text Size Tooltip" xml:space="preserve">
+    <value>Rozmiar tekstu w grze; okna zachowują swój rozmiar</value>
+  </data>
   <data name="Legacy" xml:space="preserve">
     <value>Klasyczny</value>
   </data>

@@ -7,7 +7,7 @@ body { pointer-events: none; }
     top: 4dp;
     padding: 3dp 5dp;
     font-family: "token(font-body)";
-    font-size: 9dp;
+    font-size: calc(9dp * var(--text-scale, 1));
     line-height: 13dp;
     white-space: nowrap;
     pointer-events: none;

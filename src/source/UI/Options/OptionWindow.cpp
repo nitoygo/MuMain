@@ -176,6 +176,20 @@ int UI::Options::FindClosestUIScaleIndex(int percent)
     return FindClosestPercentIndex(UIScalePercentChoices(), percent);
 }
 
+const std::vector<int>& UI::Options::TextScalePercentChoices()
+{
+    // Ascending, inside GameConfig's clamp and up to its top (CfgMaxTextScalePercent), with 100 (the
+    // default) among them. Smaller text than 75% is hard to read on a monitor; config.ini still takes
+    // down to CfgMinTextScalePercent for a display whose density makes 75% too large.
+    static const std::vector<int> choices = {75, 85, 100, 115, 130};
+    return choices;
+}
+
+int UI::Options::FindClosestTextScaleIndex(int percent)
+{
+    return FindClosestPercentIndex(TextScalePercentChoices(), percent);
+}
+
 // I18N locale codes paired with each language's display name in that language, held as wide
 // strings so the label vector can be rebuilt without per-frame conversions.
 // clang-format off
@@ -386,6 +400,7 @@ mu::ui::window::COptionWindow::COptionWindow()
     m_iThemeIndex = -1;
     m_iTexturePackIndex = 0;
     m_iUIScaleIndex = FindCurrentUIScaleIndex();
+    m_iTextScaleIndex = FindCurrentTextScaleIndex();
 }
 
 mu::ui::window::COptionWindow::~COptionWindow()
@@ -622,6 +637,11 @@ void mu::ui::window::COptionWindow::BindRmlModel(Rml::DataModelConstructor& c, O
     c.Bind("ui_scale_row_label", &model.uiScaleRowLabel);
     c.Bind("ui_scale_value_label", &model.uiScaleValueLabel);
     c.Bind("ui_scale_tooltip", &model.uiScaleTooltip);
+    c.Bind("text_scale_labels", &model.textScaleLabels);
+    c.Bind("text_scale_index", &model.textScaleIndex);
+    c.Bind("text_scale_row_label", &model.textScaleRowLabel);
+    c.Bind("text_scale_value_label", &model.textScaleValueLabel);
+    c.Bind("text_scale_tooltip", &model.textScaleTooltip);
     c.Bind("texture_pack_labels", &model.texturePackLabels);
     c.Bind("texture_pack_index", &model.texturePackIndex);
     c.Bind("texture_pack_row_label", &model.texturePackRowLabel);
@@ -854,10 +874,11 @@ bool mu::ui::window::COptionWindow::Update()
 {
     // Outside any RmlUi event dispatch -- safe to destroy/rebuild m_RmlView.Document() here if a theme or
     // font switch was requested (see m_bPendingThemeSwitch's own comment), and to resize the window for a new
-    // UI scale (m_bPendingUIScaleApply's own comment).
+    // UI scale (m_bPendingUIScaleApply's own comment) or to reopen the fonts at a new text size.
     ApplyPendingThemeSwitch();
     ApplyPendingFont();
     ApplyPendingUIScale();
+    ApplyPendingTextScale();
     SyncRmlModel();
     ScrollOpenDropdownToSelection();
     return true;
@@ -932,6 +953,7 @@ void mu::ui::window::COptionWindow::OpenningProcess()
 
     RefreshThemeChoices();
     m_iUIScaleIndex = FindCurrentUIScaleIndex();
+    m_iTextScaleIndex = FindCurrentTextScaleIndex();
     RefreshTexturePackChoices();
 }
 
@@ -1009,6 +1031,9 @@ void mu::ui::window::COptionWindow::RmlDropdownOptionClick(int dropdownId, int o
         break;
     case DropdownUIScale:
         RmlUIScaleChanged(optionIndex);
+        break;
+    case DropdownTextScale:
+        RmlTextScaleChanged(optionIndex);
         break;
     case DropdownAntialiasing:
         RmlAntialiasingChanged(optionIndex);
@@ -1710,6 +1735,35 @@ void mu::ui::window::COptionWindow::ApplyPendingUIScale()
     m_iUIScaleIndex = FindCurrentUIScaleIndex();
 }
 
+void mu::ui::window::COptionWindow::RmlTextScaleChanged(int index)
+{
+    // See RmlResolutionChanged's own comment -- same settle-frame guard applies here.
+    if (m_rmlSyncCount < kRmlSelectSettleFrames)
+        return;
+    const auto& choices = UI::Options::TextScalePercentChoices();
+    if (index < 0 || index >= static_cast<int>(choices.size()) || index == m_iTextScaleIndex)
+        return;
+
+    m_iTextScaleIndex = index;
+    // Deferred to Update() -- see m_bPendingTextScaleApply's own comment (OptionWindow.h).
+    m_iPendingTextScalePercent = choices[index];
+    m_bPendingTextScaleApply = true;
+}
+
+void mu::ui::window::COptionWindow::ApplyPendingTextScale()
+{
+    if (!m_bPendingTextScaleApply)
+        return;
+    m_bPendingTextScaleApply = false;
+
+    GameConfig::GetInstance().SetTextScalePercent(m_iPendingTextScalePercent);
+    GameConfig::GetInstance().Save();
+    // The fonts open at the text size, so they are reopened and every window laid out around its
+    // text again, as after a change of the display's content scale.
+    RefreshScaledText();
+    m_iTextScaleIndex = FindCurrentTextScaleIndex();
+}
+
 void mu::ui::window::COptionWindow::RmlClickClose()
 {
     g_pNewUISystem->Hide(mu::ui::window::INTERFACE_OPTION);
@@ -1929,6 +1983,11 @@ void mu::ui::window::COptionWindow::RefreshThemeChoices()
 int mu::ui::window::COptionWindow::FindCurrentUIScaleIndex()
 {
     return UI::Options::FindClosestUIScaleIndex(GameConfig::GetInstance().GetUIScalePercent());
+}
+
+int mu::ui::window::COptionWindow::FindCurrentTextScaleIndex()
+{
+    return UI::Options::FindClosestTextScaleIndex(GameConfig::GetInstance().GetTextScalePercent());
 }
 
 void mu::ui::window::COptionWindow::ApplyResolution()
@@ -2237,6 +2296,8 @@ void mu::ui::window::COptionWindow::SyncRmlModel()
     SyncLabel(model.themeRowLabel, "theme_row_label", I18N::Game::UITheme);
     SyncLabel(model.uiScaleRowLabel, "ui_scale_row_label", I18N::Game::UIScale);
     SyncLabel(model.uiScaleTooltip, "ui_scale_tooltip", I18N::Game::UIScaleTooltip);
+    SyncLabel(model.textScaleRowLabel, "text_scale_row_label", I18N::Game::TextSize);
+    SyncLabel(model.textScaleTooltip, "text_scale_tooltip", I18N::Game::TextSizeTooltip);
 
     // positioned/root_x/root_y stay at their model defaults (false/0/0, see OptionRmlModel's own
     // comment): window_shell's `.center-both` CSS places the window, a drag moves it.
@@ -2410,6 +2471,14 @@ void mu::ui::window::COptionWindow::SyncRmlModel()
         m_RmlView.MarkDirty("ui_scale_index");
     }
     syncDropdownValue(model.uiScaleValueLabel, "ui_scale_value_label", model.uiScaleLabels, model.uiScaleIndex);
+
+    SyncPercentLabels(model.textScaleLabels, "text_scale_labels", UI::Options::TextScalePercentChoices());
+    if (model.textScaleIndex != m_iTextScaleIndex)
+    {
+        model.textScaleIndex = m_iTextScaleIndex;
+        m_RmlView.MarkDirty("text_scale_index");
+    }
+    syncDropdownValue(model.textScaleValueLabel, "text_scale_value_label", model.textScaleLabels, model.textScaleIndex);
 
     SyncLabel(model.s6PlayerModelsLabel, "s6_player_models_label", I18N::Game::S6PlayerModels);
     SyncLabel(model.s6PlayerModelsTooltip, "s6_player_models_tooltip", I18N::Game::S6PlayerModelsTooltip);

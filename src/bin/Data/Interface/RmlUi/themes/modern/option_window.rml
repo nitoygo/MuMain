@@ -100,6 +100,20 @@
 						</div>
 						<span class="opt-row-tip">{{ui_scale_tooltip}}</span>
 					</div>
+					<div class="opt-row opt-row-tipped option-opens-up">
+						<span class="opt-label">{{text_scale_row_label}}</span>
+						<div class="opt-control">
+							<div class="option-dropdown">
+								<div class="option-dropdown-value" data-class-open="open_dropdown == 17" data-event-click="option_toggle_dropdown(17)">{{text_scale_value_label}}<div class="opt-caret"></div></div>
+								<div class="option-dropdown-list" data-class-hidden="open_dropdown != 17">
+									<div class="option-dropdown-option" data-for="label : text_scale_labels"
+									     data-class-selected="it_index == text_scale_index"
+									     data-event-click="option_dropdown_option_click(17, it_index)">{{label}}</div>
+								</div>
+							</div>
+						</div>
+						<span class="opt-row-tip">{{text_scale_tooltip}}</span>
+					</div>
 				</div>
 
 				<div class="opt-page" data-class-hidden="active_tab != 1">

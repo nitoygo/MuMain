@@ -31,7 +31,7 @@
 	position: absolute;
 	left: 15px;
 	top: 30px;
-	font-size: 9px;
+	font-size: calc(9px * var(--text-scale, 1));
 	color: #8a8a82;
 	font-family: "token(font-body)";
 	white-space: nowrap;
@@ -48,8 +48,8 @@
 	font-effect: shadow(0px 1px #000000);
 }
 /* left:34 (not the shared 11px column) clears the guild-mark emblem's x15..31 span. */
-.id-text-your { left: 34px; top: 48px; font-size: 12px; }
-.id-text-my   { left: 11px; top: 253px; font-size: 12px; }
+.id-text-your { left: 34px; top: 48px; font-size: calc(12px * var(--text-scale, 1)); }
+.id-text-my   { left: 11px; top: 253px; font-size: calc(12px * var(--text-scale, 1)); }
 
 /* Right edge at 179px; 69px wide so "Lv.About 400" fits (nowrap text overflows to the right). */
 .level-text {
@@ -59,7 +59,7 @@
 	width: 69px;
 	text-align: right;
 	font-weight: 500;
-	font-size: 11px;
+	font-size: calc(11px * var(--text-scale, 1));
 	white-space: nowrap;
 	pointer-events: none;
 	font-family: "token(font-body)";
@@ -115,7 +115,7 @@
 .confirm-glyph {
 	/* No explicit color -- RmlUi inherits it by default already, and this build's parser doesn't recognize the literal `inherit` keyword. */
 	font-weight: bold;
-	font-size: 11px;
+	font-size: calc(11px * var(--text-scale, 1));
 	font-family: "DejaVu Sans";
 	pointer-events: none;
 }
@@ -165,7 +165,7 @@
 	top: 198px;
 	color: #e35b5b;
 	font-weight: 500;
-	font-size: 7px;
+	font-size: calc(7px * var(--text-scale, 1));
 	white-space: nowrap;
 	pointer-events: none;
 	font-family: "token(font-body)";
@@ -175,7 +175,7 @@
 	left: 11px;
 	color: token(text-secondary);
 	font-weight: 500;
-	font-size: 7px;
+	font-size: calc(7px * var(--text-scale, 1));
 	white-space: nowrap;
 	pointer-events: none;
 	font-family: "token(font-body)";
@@ -194,7 +194,7 @@
 	background-color: token(semantic-danger);
 	color: token(text-primary);
 	font-weight: bold;
-	font-size: 12px;
+	font-size: calc(12px * var(--text-scale, 1));
 	text-align: center;
 	white-space: nowrap;
 	pointer-events: none;

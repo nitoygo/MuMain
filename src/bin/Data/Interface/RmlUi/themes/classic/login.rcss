@@ -155,7 +155,7 @@ body {
 	vertical-align: middle;
 	white-space: normal;
 	text-align: left;
-	font-size: calc(6.5 * var(--px));
+	font-size: calc(6.5 * var(--px) * var(--text-scale, 1));
 	line-height: calc(7.5 * var(--px));
 }
 

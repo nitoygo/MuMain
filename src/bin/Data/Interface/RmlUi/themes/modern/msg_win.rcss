@@ -8,7 +8,7 @@
 	width: 352dp;
 	height: 113dp;
 	font-family: "token(font-body)";
-	font-size: 12dp;
+	font-size: calc(12dp * var(--text-scale, 1));
 	color: token(text-primary);
 	border-width: 1dp;
 	border-radius: token(radius-md)dp;
@@ -78,7 +78,7 @@
 	height: 15dp;
 	padding: 0;
 	color: token(text-primary);
-	font-size: 11dp;
+	font-size: calc(11dp * var(--text-scale, 1));
 	background-color: transparent;
 	border-width: 0;
 	box-shadow: none;

@@ -196,7 +196,7 @@
 	box-sizing: border-box;
 	padding: calc(1px * var(--root-scale, 1)) calc(1px * var(--root-scale, 1)) 0 calc(2px * var(--root-scale, 1));
 	/* The chat field's size (chat_input.rcss): in this unscaled layer dp is screen dp. */
-	font-size: 8.5dp;
+	font-size: calc(8.5dp * var(--text-scale, 1));
 }
 
 /* --- Range: the label over the value, the steppers beside them --------------------------------- */

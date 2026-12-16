@@ -15,7 +15,7 @@
 	align-items: center;
 	padding: 0 2dp 0 8dp;
 	font-family: "token(font-body)";
-	font-size: 10dp;
+	font-size: calc(10dp * var(--text-scale, 1));
 	background-color: rgba(15, 16, 13, 190);
 	border: 1dp token(border-frame);
 	border-radius: token(radius-sm)dp;

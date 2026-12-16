@@ -14,7 +14,7 @@
 	height: 18px;
 	text-align: center;
 	color: token(text-primary);
-	font-size: 12px;
+	font-size: calc(12px * var(--text-scale, 1));
 	line-height: 18px;
 	decorator: image(nd-contribute-img);
 }

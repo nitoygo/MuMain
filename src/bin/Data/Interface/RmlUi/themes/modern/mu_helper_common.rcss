@@ -19,7 +19,7 @@
 	position: absolute;
 	white-space: nowrap;
 	font-family: "token(font-body)";
-	font-size: 11px;
+	font-size: calc(11px * var(--text-scale, 1));
 	color: token(text-primary);
 	pointer-events: none;
 }
@@ -33,7 +33,7 @@
 	left: 0;
 	top: 12px;
 	width: 190px;
-	font-size: 12px;
+	font-size: calc(12px * var(--text-scale, 1));
 	color: token(text-warm);
 	font-effect: shadow(0px 1px #000000);
 }
@@ -115,7 +115,7 @@
 	width: 17px;
 	height: 12px;
 	font-family: "token(font-body)";
-	font-size: 11px;
+	font-size: calc(11px * var(--text-scale, 1));
 	color: token(text-primary);
 	background-color: transparent;
 	border-width: 0;
@@ -175,7 +175,7 @@
 
 /* Range steppers: small px buttons carrying a glyph. */
 .mh-btn-plus, .mh-btn-minus { width: 16px; height: 15px; line-height: 13px; }
-.mh-glyph { font-family: "token(font-body)"; font-size: 12px; font-weight: bold; pointer-events: none; }
+.mh-glyph { font-family: "token(font-body)"; font-size: calc(12px * var(--text-scale, 1)); font-weight: bold; pointer-events: none; }
 
 /* The range as a number, where legacy uses CryWolf's rank-number art. */
 .mh-range-digit {
@@ -183,7 +183,7 @@
 	height: 19px;
 	line-height: 19px;
 	text-align: center;
-	font-size: 16px;
+	font-size: calc(16px * var(--text-scale, 1));
 	font-weight: bold;
 	color: token(text-warm);
 }
@@ -212,7 +212,7 @@
 	height: 13px;
 	padding: 1px 0 0 8px;
 	font-family: "token(font-body)";
-	font-size: 11px;
+	font-size: calc(11px * var(--text-scale, 1));
 	white-space: nowrap;
 	color: token(text-secondary);
 	cursor: pointer;

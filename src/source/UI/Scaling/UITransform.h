@@ -126,6 +126,10 @@ namespace UI::Scaling
     float LogicalY(const Transform& transform, float windowY);
     int MinimumFontPointSize(FontRole role);
     int MaximumFontPointSize(FontRole role);
+    // The text size setting ([UI] TextScalePercent) as a factor, 1 at 100 %. The native fonts open at
+    // it (CachedFontPointSize()); RCSS font sizes that are not native multiply by it through the
+    // --text-scale scale input (RmlScaleInputs.h).
+    float TextScaleMultiplier();
     int CachedFontPointSize(FontRole role);
     int FontPointSize(FontRole role, const Transform& transform);
     // Physical pixel size the native text renderer draws `role` text at under `transform` -- what a

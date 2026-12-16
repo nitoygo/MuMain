@@ -76,6 +76,14 @@ The character scene's button bar keeps the original's own rule (`SceneBarScale()
 layout scaled to the window, between 1 and 2), but never grows less than the scene windows, so on
 such a display it keeps up with its text too. At content scale 1 nothing changes.
 
+The text size setting (Options -> Display -> Text Size, `[UI] TextScalePercent`) multiplies the
+size the native fonts open at (`CachedFontPointSize()`), and with it the RmlUi text that follows
+the native size. A theme's own font sizes in `dp` or `px` multiply by the `--text-scale` scale
+input: write them as `font-size: calc(12dp * var(--text-scale, 1));` (a test rejects a bare `dp` or
+`px` font size). The scene windows leave it out on both sides of their rule: it resizes their
+text, not the windows. Text a theme writes in `rem` of a scene window or dialog (the character
+creation dialog's labels) grows with that window instead and keeps its size.
+
 The character creation dialog stays at the original's 454x406 at content scale 1. On a display
 with content scale it grows like the scene windows (`SceneDialogScale()`), but never past the
 window. A theme opts in with `class="scene-dialog-scale"` on the document's `<body>` and writes the
@@ -138,6 +146,7 @@ on the context root when scale is refreshed:
 | `--hud-scale` | Bottom HUD scale |
 | `--dock-scale` | Dock scale |
 | `--overlay-scale-x`, `--overlay-scale-y` | Independently stretched screen-reference axes |
+| `--text-scale` | Text size setting (`[UI] TextScalePercent`, 1 at 100 %) for font sizes in `dp` or `px` |
 
 Both themes' `base.rcss` provide 640x480 reference-pixel containers:
 

@@ -120,7 +120,7 @@ body {
 	top: 0;
 	white-space: nowrap;
 	font-family: "token(font-body)";
-	font-size: 9dp;
+	font-size: calc(9dp * var(--text-scale, 1));
 	color: token(text-secondary);
 }
 
@@ -139,7 +139,7 @@ body {
 	line-height: 30dp;
 	cursor: pointer;
 	font-family: "token(font-body)";
-	font-size: 9dp;
+	font-size: calc(9dp * var(--text-scale, 1));
 	letter-spacing: 0.18dp;
 	color: #c0b9a4;
 	background-color: #13140f;
@@ -320,7 +320,7 @@ body {
 	width: 72dp;
 	line-height: 12dp;
 	text-align: center;
-	font-size: 9dp;
+	font-size: calc(9dp * var(--text-scale, 1));
 	color: token(text-secondary);
 	font-family: "token(font-body)";
 	white-space: nowrap;
@@ -794,14 +794,14 @@ input, select, textarea, .btn, [data-event-click] { drag: block; }
 /* Available for a future window that wants a small uppercase category label above the title --
    not consumed today. */
 .modern-header-eyebrow {
-	font-size: 7dp;
+	font-size: calc(7dp * var(--text-scale, 1));
 	color: #67675f;
 	font-family: "token(font-body)";
 }
 .modern-header-title {
 	color: token(text-warm);
 	font-family: "token(font-title)";
-	font-size: 13dp;
+	font-size: calc(13dp * var(--text-scale, 1));
 	font-weight: 500;
 	letter-spacing: 0.2dp;
 	font-effect: shadow(0dp 1dp #000000);

@@ -24,7 +24,7 @@
 	width: 169px;
 	height: 26px;
 	padding: 6px 6px 0 38px;
-	font-size: 12px;
+	font-size: calc(12px * var(--text-scale, 1));
 }
 
 /* Buttons: base.rcss's shared .modern-icon-btn-px family at its default 37x26/top:392 geometry --

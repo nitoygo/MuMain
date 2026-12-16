@@ -61,7 +61,7 @@
 	line-height: 30dp;
 	color: token(text-primary);
 	font-weight: bold;
-	font-size: 14dp;
+	font-size: calc(14dp * var(--text-scale, 1));
 }
 .btn-close:hover {
 	background-color: token(accent-steel);
@@ -72,7 +72,7 @@
    breaks property inheritance for this text in this RmlUi build. */
 .btn-close-label {
 	font-family: "token(font-body)";
-	font-size: 14dp;
+	font-size: calc(14dp * var(--text-scale, 1));
 }
 
 .credit-label {
@@ -81,7 +81,7 @@
 	width: 100%;
 	text-align: center;
 	font-family: "token(font-body)";
-	font-size: 14dp;
+	font-size: calc(14dp * var(--text-scale, 1));
 	font-weight: bold;
 	color: token(text-primary);
 	pointer-events: none;
@@ -100,7 +100,7 @@
 }
 .credit-name {
 	font-family: "token(font-body)";
-	font-size: 14dp;
+	font-size: calc(14dp * var(--text-scale, 1));
 	font-weight: bold;
 	color: token(accent-gold-hover);
 	white-space: nowrap;

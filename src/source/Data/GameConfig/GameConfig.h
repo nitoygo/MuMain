@@ -116,6 +116,15 @@ public:
         return m_buffCountdownSeconds;
     }
     void SetBuffCountdownSeconds(int seconds);
+    // Text size as a percentage of what the display's scale gives (100 = unchanged); the windows
+    // keep their size. Clamped to [CfgDefaults::CfgMinTextScalePercent,
+    // CfgDefaults::CfgMaxTextScalePercent] on load and on set. Read when the fonts are opened; the
+    // options window reopens them after a change (RefreshScaledText()).
+    int GetTextScalePercent() const
+    {
+        return m_textScalePercent;
+    }
+    void SetTextScalePercent(int percent);
 
     // Chat commands - the favourites and the named templates of the command
     // window. They belong to the installation, not to a character.
@@ -324,6 +333,7 @@ private:
     std::wstring m_rmlTheme;
     int m_uiScalePercent;
     int m_buffCountdownSeconds = 0;
+    int m_textScalePercent;
     bool m_enableAnimationTaskPool;
 
     int m_zoom;

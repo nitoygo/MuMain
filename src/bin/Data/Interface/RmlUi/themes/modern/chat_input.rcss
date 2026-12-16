@@ -70,7 +70,7 @@
 	width: 50dp;
 	height: 14dp;
 	padding: 2dp 3dp 0;
-	font-size: 8.5dp;
+	font-size: calc(8.5dp * var(--text-scale, 1));
 }
 .cib-chat-field {
 	position: absolute;
@@ -79,7 +79,7 @@
 	width: 176dp;
 	height: 14dp;
 	padding: 2dp 3dp 0;
-	font-size: 8.5dp;
+	font-size: calc(8.5dp * var(--text-scale, 1));
 }
 
 .cib-whisper-field:disabled { color: token(text-disabled); }

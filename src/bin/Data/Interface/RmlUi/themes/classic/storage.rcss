@@ -26,7 +26,7 @@
 	width: 22px;
 	height: 13px;
 	background-color: #282828;
-	font-size: 11px;
+	font-size: calc(11px * var(--text-scale, 1));
 	font-weight: bold;
 	decorator: text("Zen" #ffdc96 center center);
 }

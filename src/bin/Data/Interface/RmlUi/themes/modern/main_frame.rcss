@@ -22,7 +22,7 @@
 	position: absolute;
 	left: 50%;
 	font-family: "token(font-body)";
-	font-size: 9dp;
+	font-size: calc(9dp * var(--text-scale, 1));
 }
 /* HP/SD stack far left, MP/AG stack far right, potions and skills centred between. */
 #hud_strip    { margin-left: -320dp; bottom: 10dp; width: 640dp; height: 41dp; }
@@ -132,7 +132,7 @@
 	white-space: nowrap;
 	pointer-events: none;
 }
-#bar_ag .gauge-num, #bar_sd .gauge-num { font-size: 7dp; }
+#bar_ag .gauge-num, #bar_sd .gauge-num { font-size: calc(7dp * var(--text-scale, 1)); }
 
 /* left = original anchor (bar center) minus half the fixed 160px width, replacing
    translateX(-50%) -- see the comment above for why. */
@@ -163,7 +163,7 @@
 	font-weight: bold;
 	font-effect: outline(1px #000000);
 	font-family: "token(font-body)";
-	font-size: 7dp;
+	font-size: calc(7dp * var(--text-scale, 1));
 	pointer-events: none;
 }
 
@@ -204,7 +204,7 @@
 	font-weight: bold;
 	font-family: "token(font-body)";
 	font-effect: outline(1px #000000);
-	font-size: 8dp;
+	font-size: calc(8dp * var(--text-scale, 1));
 	line-height: 8dp;
 	white-space: nowrap;
 	pointer-events: none;
@@ -220,7 +220,7 @@
 	font-weight: bold;
 	font-family: "token(font-body)";
 	font-effect: outline(1px #000000);
-	font-size: 8dp;
+	font-size: calc(8dp * var(--text-scale, 1));
 	line-height: 8dp;
 	white-space: nowrap;
 	pointer-events: none;
@@ -236,7 +236,7 @@
 	font-weight: bold;
 	font-family: "token(font-body)";
 	font-effect: outline(1px #000000);
-	font-size: 8dp;
+	font-size: calc(8dp * var(--text-scale, 1));
 	line-height: 8dp;
 	white-space: nowrap;
 	pointer-events: none;

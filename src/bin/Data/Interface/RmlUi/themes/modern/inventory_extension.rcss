@@ -63,7 +63,7 @@
 	line-height: 28px;
 	color: token(text-secondary);
 	font-family: "token(font-title)";
-	font-size: 13px;
+	font-size: calc(13px * var(--text-scale, 1));
 	font-weight: 500;
 	background-color: #13140f;
 	border: 1px token(border-frame);

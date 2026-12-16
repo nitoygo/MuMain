@@ -31,7 +31,7 @@
 	width: 118px;
 	text-align: center;
 	white-space: nowrap;
-	font-size: 12px;
+	font-size: calc(12px * var(--text-scale, 1));
 }
 .balloon-name {
 	top: 6px;

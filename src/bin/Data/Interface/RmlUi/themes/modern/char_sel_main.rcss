@@ -19,14 +19,14 @@
 	height: 100%;
 	pointer-events: none;
 	font-family: "token(font-body)";
-	font-size: 14dp;
+	font-size: calc(14dp * var(--text-scale, 1));
 }
 
 .btn-icon {
 	bottom: 25dp;
 }
 
-.btn-icon-item { font-size: 9dp; }
+.btn-icon-item { font-size: calc(9dp * var(--text-scale, 1)); }
 .btn-icon-caption { width: 54dp; font-size: 1em; }
 
 #btn_create { left: 22dp; }
@@ -45,7 +45,7 @@
 /* font-family/size redeclared directly here (not inherited from #panel) -- this document's
    data-model bindings make inheritance silently fail for this text in this RmlUi build. */
 .btn-icon-label {
-	font-size: 14dp;
+	font-size: calc(14dp * var(--text-scale, 1));
 }
 
 .deco {

@@ -11,7 +11,7 @@
 	/* Room for a glyph's overhang, such as a J's hook, inside the clip. */
 	padding: 0 2px;
 	font-family: "token(font-body)";
-	font-size: 12px;
+	font-size: calc(12px * var(--text-scale, 1));
 	line-height: 1.15;
 }
 .notice-line {
@@ -35,7 +35,7 @@
 	flex-direction: column;
 	justify-content: center;
 	font-family: "token(font-body)";
-	font-size: 12px;
+	font-size: calc(12px * var(--text-scale, 1));
 	line-height: 1.15;
 	text-align: center;
 	white-space: normal;

@@ -29,7 +29,7 @@ body {
 	min-height: 1.2em;
 	line-height: 1.2em;
 	font-family: "token(font-body)";
-	font-size: 11dp;
+	font-size: calc(11dp * var(--text-scale, 1));
 }
 .tt-line.bold { font-weight: bold; }
 /* A button's hover text (the top-right bar, the map name bar's buttons, every data-hint) takes the

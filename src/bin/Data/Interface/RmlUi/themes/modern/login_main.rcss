@@ -9,7 +9,7 @@
 #panel {
 	position: absolute;
 	font-family: "token(font-body)";
-	font-size: 14dp;
+	font-size: calc(14dp * var(--text-scale, 1));
 }
 
 #btn_menu {

@@ -240,11 +240,13 @@ int UI::Scaling::MaximumFontPointSize(FontRole role)
 
 namespace
 {
-// The font rules below for a given display content scale, so the scene windows can also measure
-// the text of a display without one.
-int CachedFontPointSizeAt(UI::Scaling::FontRole role, float contentScale)
+// The font rules below for a given display content scale and text scale; the public functions use
+// the window's content scale and [UI] TextScalePercent. The text scale changes only the size fonts
+// open at, so the text shrinks or grows while its growth with the resolution stays the same. The
+// scene windows also measure the text of a display without content scale.
+int CachedFontPointSizeAt(UI::Scaling::FontRole role, float contentScale, float textScale)
 {
-    return std::max(static_cast<int>(std::lround(GetFontPointRange(role).maximum * contentScale)), 1);
+    return std::max(static_cast<int>(std::lround(GetFontPointRange(role).maximum * contentScale * textScale)), 1);
 }
 
 int FontPointSizeAt(UI::Scaling::FontRole role, const UI::Scaling::Transform& transform, float contentScale)
@@ -258,19 +260,25 @@ int FontPointSizeAt(UI::Scaling::FontRole role, const UI::Scaling::Transform& tr
     return static_cast<int>(std::lround(pointSize));
 }
 
-float NativeTextPixelSizeAt(UI::Scaling::FontRole role, const UI::Scaling::Transform& transform, float contentScale)
+float NativeTextPixelSizeAt(UI::Scaling::FontRole role, const UI::Scaling::Transform& transform, float contentScale,
+                            float textScale)
 {
     // CUIRenderTextSDLTtf opens every font at CachedFontPointSize() and draws it at
     // FontPointSize() / MaximumFontPointSize() of that (FontScaleForBounds() without a box).
-    return static_cast<float>(CachedFontPointSizeAt(role, contentScale)) *
+    return static_cast<float>(CachedFontPointSizeAt(role, contentScale, textScale)) *
            static_cast<float>(FontPointSizeAt(role, transform, contentScale)) /
            static_cast<float>(GetFontPointRange(role).maximum);
 }
 } // namespace
 
+float UI::Scaling::TextScaleMultiplier()
+{
+    return static_cast<float>(GameConfig::GetInstance().GetTextScalePercent()) / 100.0f;
+}
+
 int UI::Scaling::CachedFontPointSize(FontRole role)
 {
-    return CachedFontPointSizeAt(role, GetWindowContentScale());
+    return CachedFontPointSizeAt(role, GetWindowContentScale(), TextScaleMultiplier());
 }
 
 int UI::Scaling::FontPointSize(FontRole role, const Transform& transform)
@@ -280,7 +288,7 @@ int UI::Scaling::FontPointSize(FontRole role, const Transform& transform)
 
 float UI::Scaling::NativeTextPixelSize(FontRole role, const Transform& transform)
 {
-    return NativeTextPixelSizeAt(role, transform, GetWindowContentScale());
+    return NativeTextPixelSizeAt(role, transform, GetWindowContentScale(), TextScaleMultiplier());
 }
 
 float UI::Scaling::NativeTextPixelSize(FontRole role, int windowWidth, int windowHeight)
@@ -363,13 +371,17 @@ float UI::Scaling::SceneWindowScale(int windowWidth, int windowHeight)
 {
     // The reference is the original's text at 1024x768 on a display without content scale: measured
     // at the window's own content scale it would grow with it and cancel the display's enlargement out.
+    // The text scale ([UI] TextScalePercent) is left out on both sides: it resizes the text, not
+    // these windows.
     constexpr int kReferenceSceneWidth = 1024;
     constexpr int kReferenceSceneHeight = 768;
     constexpr float kUnscaledContent = 1.0f;
-    const float textPx = NativeTextPixelSize(FontRole::Normal, windowWidth, windowHeight);
+    constexpr float kUnscaledText = 1.0f;
+    const float textPx = NativeTextPixelSizeAt(FontRole::Normal, WindowPixelTransform(windowWidth, windowHeight),
+                                               GetWindowContentScale(), kUnscaledText);
     const float referenceTextPx =
         NativeTextPixelSizeAt(FontRole::Normal, WindowPixelTransform(kReferenceSceneWidth, kReferenceSceneHeight),
-                              kUnscaledContent);
+                              kUnscaledContent, kUnscaledText);
     return TextGrowthScale(textPx, referenceTextPx);
 }
 

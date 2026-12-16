@@ -133,6 +133,8 @@ void GameConfig::Load()
     m_rmlTheme = ReadString(CfgSectionUI, CfgKeyRmlTheme, CfgDefaultRmlTheme);
     m_uiScalePercent = std::clamp(ReadInt(CfgSectionUI, CfgKeyUIScalePercent, CfgDefaultUIScalePercent),
                                   CfgDefaults::CfgMinUIScalePercent, CfgDefaults::CfgMaxUIScalePercent);
+    m_textScalePercent = std::clamp(ReadInt(CfgSectionUI, CfgKeyTextScalePercent, CfgDefaultTextScalePercent),
+                                    CfgDefaults::CfgMinTextScalePercent, CfgDefaults::CfgMaxTextScalePercent);
     m_enableAnimationTaskPool =
         ReadBool(CfgSectionUI, CfgKeyEnableAnimationTaskPool, CfgDefaultEnableAnimationTaskPool);
     SetBuffCountdownSeconds(ReadInt(CfgSectionUI, CfgKeyBuffCountdownSeconds, CfgDefaultBuffCountdownSeconds));
@@ -189,6 +191,7 @@ void GameConfig::Save()
     WriteString(CfgSectionUI, CfgKeyRmlTheme, m_rmlTheme);
     WriteInt(CfgSectionUI, CfgKeyUIScalePercent, m_uiScalePercent);
     WriteInt(CfgSectionUI, CfgKeyBuffCountdownSeconds, m_buffCountdownSeconds);
+    WriteInt(CfgSectionUI, CfgKeyTextScalePercent, m_textScalePercent);
 
     WriteInt(CfgSectionCamera, CfgKeyZoom, m_zoom);
     SaveRenderSettings();
@@ -486,6 +489,11 @@ void GameConfig::SetUIScalePercent(int percent)
     // console command) is a user-facing dial, and silently keeping the previous value would look
     // like the control did nothing. See CfgMinUIScalePercent's own comment for the bounds.
     m_uiScalePercent = std::clamp(percent, CfgDefaults::CfgMinUIScalePercent, CfgDefaults::CfgMaxUIScalePercent);
+}
+
+void GameConfig::SetTextScalePercent(int percent)
+{
+    m_textScalePercent = std::clamp(percent, CfgDefaults::CfgMinTextScalePercent, CfgDefaults::CfgMaxTextScalePercent);
 }
 
 void GameConfig::SetEncryptedUsername(const std::wstring& encryptedUsername)

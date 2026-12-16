@@ -65,7 +65,7 @@ The window has five tabs:
 
 | Tab | Settings |
 |---|---|
-| Display | Resolution, display mode, VSync, FPS limit, UI scale |
+| Display | Resolution, display mode, VSync, FPS limit, UI scale, text size |
 | Graphics | Quality: Enhanced graphics, Enhanced movement, anti-aliasing, anisotropic filtering, render level. Effects: the effect toggles. Shadows: the shadow toggles |
 | Audio | Sound and music volume, whisper sound |
 | Gameplay | Auto attack, slide help |
@@ -84,7 +84,7 @@ so a tab can take more rows.
 - **Modern theme:** a full-screen settings page with the tabs on the left.
   The page scrolls when its rows don't fit.
 
-Rows with a hint (UI Scale, Anti-aliasing, Edge smoothing, Render scale, Sharpness, Anisotropic filtering and the
+Rows with a hint (UI Scale, Text Size, Anti-aliasing, Edge smoothing, Render scale, Sharpness, Anisotropic filtering and the
 Enhanced tuning sliders) show it while the pointer is over the row.
 
 ## What it stores in `config.ini`
@@ -174,6 +174,14 @@ window writes to these sections:
   `BuffCountdownSeconds` (default `10`, `0` to `30`): the Interface tab's
   "Buff countdown" row, applied at once; under that many seconds left a buff
   icon shows its seconds, `0` shows none.
+  `TextScalePercent` (default `100`, `60` to `130`): the Display tab's "Text
+  Size" row (`75` to `130`), applied at once; the size of the game's text
+  against what the display's scale gives it, while windows keep their size (in
+  every theme: the native text and the themes' own font sizes, `--text-scale`
+  in [layout-and-scaling.md](rmlui-ui-system/layout-and-scaling.md)) -- for a
+  dense display where the text outgrows window rows, or a player who wants
+  smaller or larger text. The row offers a fixed set of sizes; a hand-edited
+  value in between shows the nearest one.
   `EnableAnimationTaskPool` (`0`/`1`, set by hand only, like the
   `--enable-taskpool` command-line flag) animates characters on worker
   threads.
