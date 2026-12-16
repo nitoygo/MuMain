@@ -728,6 +728,84 @@ TEST_CASE("scene windows grow like the native dialog text, never below the origi
     CHECK(UI::Scaling::SceneBarScale(2560, 1440) == doctest::Approx(2.0f));
 }
 
+TEST_CASE("scene windows grow with the display's content scale [ui][scaling]")
+{
+    // Against the original's 13 at 1024x768 without content scale: a desktop at 125% draws 17.5 at
+    // 1920x1080 (point size 14 of a 20-point font), a display of density 2.625 draws 28.875 at
+    // 2400x1080 (point size 11 of a 42-point font). Measured against the text at the window's own
+    // content scale, both would stay at the original's size.
+    const float previousContentScale = UI::Scaling::GetWindowContentScale();
+    UI::Scaling::SetWindowContentScale(1.25f);
+    CHECK(UI::Scaling::SceneWindowScale(1920, 1080) == doctest::Approx(17.5f / 13.0f));
+    UI::Scaling::SetWindowContentScale(2.625f);
+    CHECK(UI::Scaling::SceneWindowScale(2400, 1080) == doctest::Approx(28.875f / 13.0f));
+    UI::Scaling::SetWindowContentScale(previousContentScale);
+}
+
+TEST_CASE("character scene bar grows with the display's content scale [ui][scaling]")
+{
+    // Density 2.625 at 2400x1080: the bar keeps up with the login windows, whose text it shares,
+    // instead of the resolution's 1.8. A desktop at 200% at 1920x1080: the same. Without content
+    // scale the original's rule holds.
+    const float previousContentScale = UI::Scaling::GetWindowContentScale();
+    UI::Scaling::SetWindowContentScale(2.625f);
+    CHECK(UI::Scaling::SceneBarScale(2400, 1080) == doctest::Approx(UI::Scaling::SceneWindowScale(2400, 1080)));
+    CHECK(UI::Scaling::SceneBarScale(2400, 1080) > 1.8f);
+    UI::Scaling::SetWindowContentScale(2.0f);
+    CHECK(UI::Scaling::SceneBarScale(1920, 1080) == doctest::Approx(UI::Scaling::SceneWindowScale(1920, 1080)));
+    CHECK(UI::Scaling::SceneBarScale(1920, 1080) > 1.8f);
+    UI::Scaling::SetWindowContentScale(1.0f);
+    CHECK(UI::Scaling::SceneBarScale(2400, 1080) == doctest::Approx(1.8f));
+    CHECK(UI::Scaling::SceneBarScale(1920, 1080) == doctest::Approx(1.8f));
+    UI::Scaling::SetWindowContentScale(previousContentScale);
+}
+
+TEST_CASE("character scene bar keeps the original's rule without content scale [ui][scaling]")
+{
+    // At content scale 1 the scene windows never outgrow the original's bar rule, at any window size
+    // and UI scale, so a desktop at 100% sees the bar as before.
+    auto& config = GameConfig::GetInstance();
+    const int previousUIScale = config.GetUIScalePercent();
+    const float previousContentScale = UI::Scaling::GetWindowContentScale();
+    UI::Scaling::SetWindowContentScale(1.0f);
+    for (const int uiScale : {CfgDefaults::CfgMinUIScalePercent, 100, CfgDefaults::CfgMaxUIScalePercent})
+    {
+        config.SetUIScalePercent(uiScale);
+        for (int width = 640; width <= 3840; width += 64)
+        {
+            for (int height = 480; height <= 2160; height += 48)
+            {
+                const float original = std::clamp(
+                    std::min(static_cast<float>(width) / 800.0f, static_cast<float>(height) / 600.0f), 1.0f, 2.0f);
+                CHECK(UI::Scaling::SceneBarScale(width, height) == doctest::Approx(original));
+            }
+        }
+    }
+    config.SetUIScalePercent(previousUIScale);
+    UI::Scaling::SetWindowContentScale(previousContentScale);
+}
+
+TEST_CASE("character creation dialog grows only on a display with content scale [ui][scaling]")
+{
+    // The 454x406 dialog: on a desktop at 200% (1920x1080) as large as the login windows; without
+    // content scale the original's own size at any resolution.
+    const float previousScale = UI::Scaling::GetWindowContentScale();
+    UI::Scaling::SetWindowContentScale(2.0f);
+    CHECK(UI::Scaling::SceneDialogScale(1920, 1080, 454.0f, 406.0f) ==
+          doctest::Approx(UI::Scaling::SceneWindowScale(1920, 1080)));
+    CHECK(UI::Scaling::SceneDialogScale(1920, 1080, 454.0f, 406.0f) > 1.0f);
+    UI::Scaling::SetWindowContentScale(1.0f);
+    CHECK(UI::Scaling::SceneDialogScale(1920, 1080, 454.0f, 406.0f) == doctest::Approx(1.0f));
+    CHECK(UI::Scaling::SceneDialogScale(3840, 2160, 454.0f, 406.0f) == doctest::Approx(1.0f));
+    UI::Scaling::SetWindowContentScale(previousScale);
+
+    // The window caps the growth (a short window), but never below the original's size.
+    CHECK(UI::Scaling::SceneDialogScaleAt(2.0f, 2.2f, 1600, 720, 454.0f, 406.0f) == doctest::Approx(720.0f / 406.0f));
+    CHECK(UI::Scaling::SceneDialogScaleAt(2.0f, 2.2f, 400, 300, 454.0f, 406.0f) == doctest::Approx(1.0f));
+    CHECK(UI::Scaling::SceneDialogScaleAt(1.25f, 1.35f, 1920, 1080, 454.0f, 406.0f) == doctest::Approx(1.35f));
+    CHECK(UI::Scaling::SceneDialogScaleAt(1.0f, 1.35f, 1920, 1080, 454.0f, 406.0f) == doctest::Approx(1.0f));
+}
+
 TEST_CASE("layout typography grows gradually and fits bounded controls [ui][scaling]")
 {
     const auto reference = UI::Scaling::PanelTransform(640, 480);

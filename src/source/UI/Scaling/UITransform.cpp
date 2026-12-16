@@ -238,15 +238,19 @@ int UI::Scaling::MaximumFontPointSize(FontRole role)
     return GetFontPointRange(role).maximum;
 }
 
-int UI::Scaling::CachedFontPointSize(FontRole role)
+namespace
 {
-    return std::max(static_cast<int>(std::lround(MaximumFontPointSize(role) * GetWindowContentScale())), 1);
+// The font rules below for a given display content scale, so the scene windows can also measure
+// the text of a display without one.
+int CachedFontPointSizeAt(UI::Scaling::FontRole role, float contentScale)
+{
+    return std::max(static_cast<int>(std::lround(GetFontPointRange(role).maximum * contentScale)), 1);
 }
 
-int UI::Scaling::FontPointSize(FontRole role, const Transform& transform)
+int FontPointSizeAt(UI::Scaling::FontRole role, const UI::Scaling::Transform& transform, float contentScale)
 {
     const FontPointRange range = GetFontPointRange(role);
-    const float typographyScale = transform.typographyScale / GetWindowContentScale();
+    const float typographyScale = transform.typographyScale / contentScale;
     const float growth =
         std::clamp((typographyScale - 1.0f) / (kMaximumTypographyScale - 1.0f), 0.0f, 1.0f);
     const float pointSize = static_cast<float>(range.minimum) +
@@ -254,12 +258,29 @@ int UI::Scaling::FontPointSize(FontRole role, const Transform& transform)
     return static_cast<int>(std::lround(pointSize));
 }
 
-float UI::Scaling::NativeTextPixelSize(FontRole role, const Transform& transform)
+float NativeTextPixelSizeAt(UI::Scaling::FontRole role, const UI::Scaling::Transform& transform, float contentScale)
 {
     // CUIRenderTextSDLTtf opens every font at CachedFontPointSize() and draws it at
     // FontPointSize() / MaximumFontPointSize() of that (FontScaleForBounds() without a box).
-    return static_cast<float>(CachedFontPointSize(role)) * static_cast<float>(FontPointSize(role, transform)) /
-           static_cast<float>(MaximumFontPointSize(role));
+    return static_cast<float>(CachedFontPointSizeAt(role, contentScale)) *
+           static_cast<float>(FontPointSizeAt(role, transform, contentScale)) /
+           static_cast<float>(GetFontPointRange(role).maximum);
+}
+} // namespace
+
+int UI::Scaling::CachedFontPointSize(FontRole role)
+{
+    return CachedFontPointSizeAt(role, GetWindowContentScale());
+}
+
+int UI::Scaling::FontPointSize(FontRole role, const Transform& transform)
+{
+    return FontPointSizeAt(role, transform, GetWindowContentScale());
+}
+
+float UI::Scaling::NativeTextPixelSize(FontRole role, const Transform& transform)
+{
+    return NativeTextPixelSizeAt(role, transform, GetWindowContentScale());
 }
 
 float UI::Scaling::NativeTextPixelSize(FontRole role, int windowWidth, int windowHeight)
@@ -340,8 +361,15 @@ float UI::Scaling::FitTextPixelSizeToWidth(float textPx, float measuredWidth, fl
 
 float UI::Scaling::SceneWindowScale(int windowWidth, int windowHeight)
 {
+    // The reference is the original's text at 1024x768 on a display without content scale: measured
+    // at the window's own content scale it would grow with it and cancel the display's enlargement out.
+    constexpr int kReferenceSceneWidth = 1024;
+    constexpr int kReferenceSceneHeight = 768;
+    constexpr float kUnscaledContent = 1.0f;
     const float textPx = NativeTextPixelSize(FontRole::Normal, windowWidth, windowHeight);
-    const float referenceTextPx = NativeTextPixelSize(FontRole::Normal, 1024, 768);
+    const float referenceTextPx =
+        NativeTextPixelSizeAt(FontRole::Normal, WindowPixelTransform(kReferenceSceneWidth, kReferenceSceneHeight),
+                              kUnscaledContent);
     return TextGrowthScale(textPx, referenceTextPx);
 }
 
@@ -355,8 +383,26 @@ float UI::Scaling::TextGrowthScale(float textPx, float referenceTextPx)
 
 float UI::Scaling::SceneBarScale(int windowWidth, int windowHeight)
 {
-    return std::clamp(std::min(static_cast<float>(windowWidth) / 800.0f, static_cast<float>(windowHeight) / 600.0f),
-                      1.0f, 2.0f);
+    const float originalScale = std::clamp(
+        std::min(static_cast<float>(windowWidth) / 800.0f, static_cast<float>(windowHeight) / 600.0f), 1.0f, 2.0f);
+    return std::max(originalScale, SceneWindowScale(windowWidth, windowHeight));
+}
+
+float UI::Scaling::SceneDialogScale(int windowWidth, int windowHeight, float dialogWidth, float dialogHeight)
+{
+    return SceneDialogScaleAt(GetWindowContentScale(), SceneWindowScale(windowWidth, windowHeight), windowWidth,
+                              windowHeight, dialogWidth, dialogHeight);
+}
+
+float UI::Scaling::SceneDialogScaleAt(float contentScale, float growth, int windowWidth, int windowHeight,
+                                      float dialogWidth, float dialogHeight)
+{
+    if (contentScale <= 1.0f || dialogWidth <= 0.0f || dialogHeight <= 0.0f)
+        return 1.0f;
+
+    const float fit =
+        std::min(static_cast<float>(windowWidth) / dialogWidth, static_cast<float>(windowHeight) / dialogHeight);
+    return std::max(std::min(growth, fit), 1.0f);
 }
 
 float UI::Scaling::NativeTextPixelSizeInBounds(FontRole role, int windowWidth, int windowHeight, float measuredWidth,

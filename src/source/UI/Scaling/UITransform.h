@@ -149,14 +149,27 @@ namespace UI::Scaling
     float FitTextPixelSizeToWidth(float textPx, float measuredWidth, float boxWidth, float minimumPx);
     // How much a window the original drew at fixed pixels (login form, server list, system menu,
     // login/character scene buttons) grows in the legacy theme: as much as the native dialog text
-    // (NativeTextPixelSize()) has grown against its size at 1024x768, never
-    // below 1 -- the original's own size up to 1280x720, larger only where the text is larger.
+    // (NativeTextPixelSize()) has grown against its size at 1024x768 on a display without content
+    // scale, never below 1 -- the original's own size up to 1280x720, larger only where the text is
+    // larger, also where the display's content scale enlarges it (a desktop at 200%).
     float SceneWindowScale(int windowWidth, int windowHeight);
     // The rule behind SceneWindowScale() for any text size: textPx / referenceTextPx, not below 1.
     float TextGrowthScale(float textPx, float referenceTextPx);
-    // How the original scaled its character scene button bar (laid out for 800x600): by
-    // min(W/800, H/600), clamped to [1, 2] (UI::CharacterSelection::CalculateLayout()).
+    // How the character scene's button bar grows: the original's own rule, its 800x600 layout
+    // scaled by min(W/800, H/600) clamped to [1, 2] (UI::CharacterSelection::CalculateLayout()),
+    // but never less than SceneWindowScale(), so on a display that enlarges text (a desktop at 200%)
+    // the bar grows with its text like the login windows. At content scale 1 the original's rule is
+    // always the larger.
     float SceneBarScale(int windowWidth, int windowHeight);
+    // How a dialog the original drew at fixed pixels in the middle of a scene (character creation)
+    // grows: as SceneWindowScale() on a display with content scale (a desktop at 200%), so its text
+    // and buttons stay as large as the login windows', and not at all without one (the original's
+    // own size). Never so large that a dialogWidth x dialogHeight dialog leaves the window.
+    float SceneDialogScale(int windowWidth, int windowHeight, float dialogWidth, float dialogHeight);
+    // The rule behind SceneDialogScale(): `growth` with content scale above 1, else 1, capped by the
+    // window, never below 1.
+    float SceneDialogScaleAt(float contentScale, float growth, int windowWidth, int windowHeight, float dialogWidth,
+                             float dialogHeight);
     // The same for a box with a height too (RenderText() with a box height the text is taller than,
     // e.g. the Devil Square rank headers' height of 3): the smaller of the two fits, down to the minimum.
     float NativeTextPixelSizeInBounds(FontRole role, int windowWidth, int windowHeight, float measuredWidth,
