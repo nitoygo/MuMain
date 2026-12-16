@@ -56,7 +56,13 @@
 				<!-- Label text lives in its own element rather than raw text directly in
 				     .gmd-btn -- see generic_menu_dialog.rcss's own .gmd-btn.cols-2 comment
 				     for why (a decorator change, not a markup requirement of its own). -->
-				<div class="gmd-btn-label">{{button.label}}</div>
+				<!-- A fixed-size button keeps its label on one line; .grow-fit lets a label grow with a text size
+				     above 100 % only as far as the button allows, and leaves it as drawn at 100 % and below. A
+				     two-column button wraps its label instead. -->
+				<div class="gmd-btn-label">
+					<div class="gmd-btn-fit grow-fit" data-if="!button.cols2">{{button.label}}</div>
+					<span data-if="button.cols2">{{button.label}}</span>
+				</div>
 			</div>
 		</div>
 	</div>

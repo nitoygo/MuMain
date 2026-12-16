@@ -139,6 +139,13 @@
 	width: 100%;
 }
 .gmd-btn.cols-2 .gmd-btn-label { padding: 4dp 2dp; }
+/* One line across the button (4dp clear of each edge); .text-fit (themes/modern/generic_menu_dialog.rml) shrinks
+   a label wider than that, so a larger text size does not wrap it over the next button. */
+.gmd-btn-fit {
+	display: block;
+	margin: 0 4dp;
+	white-space: nowrap;
+}
 /* .btn.disabled (base.rcss) already gives the exact look a disabled menu button needs --
    data-class-disabled="!button.enabled" just toggles that existing class, no new rule needed. */
 
@@ -266,6 +273,10 @@
 	border-color: rgba(255, 255, 255, 0);
 	border-radius: 0 4dp 4dp 0;
 	box-shadow: none;
+}
+/* The list's labels start at the button's own left padding, as before .gmd-btn-fit existed. */
+#panel.system-menu .gmd-btn-fit {
+	margin: 0;
 }
 #panel.system-menu .gmd-btn:hover {
 	color: token(accent-gold-hover);

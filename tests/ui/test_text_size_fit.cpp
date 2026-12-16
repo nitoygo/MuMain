@@ -142,6 +142,33 @@ TEST_CASE("tab and button labels fit their boxes at the largest text size [ui][t
     }
 }
 
+TEST_CASE("a modern menu button keeps its label on one line inside it at the largest text size [ui][text-fit]")
+{
+    // The seed researcher's menu: "Seed sphere application" wrapped onto a second line over the next button.
+    const TextScaleRestore restore;
+    UI::Tests::RmlLayoutFixture fixture;
+    Configure(fixture, CfgDefaults::CfgMaxTextScalePercent);
+    auto* menu = fixture.Load("modern", "generic_menu_dialog");
+    REQUIRE(menu != nullptr);
+    CheckLabelsFit(fixture, *menu, ".gmd-btn-fit", {"Seed sphere application"});
+    Rml::Element* label = menu->QuerySelector(".gmd-btn-fit");
+    REQUIRE(label != nullptr);
+    Rml::Element* button = label->GetParentNode()->GetParentNode();
+    REQUIRE(button != nullptr);
+    REQUIRE(button->IsClassSet("gmd-btn"));
+    // One line: the label's box ends inside the button's.
+    constexpr float PixelTolerance = 0.5f;
+    Rml::Vector2f labelOffset, labelSize, buttonOffset, buttonSize;
+    REQUIRE(UI::RmlBridge::DrawnBox(*label, Rml::BoxArea::Border, labelOffset, labelSize));
+    REQUIRE(UI::RmlBridge::DrawnBox(*button, Rml::BoxArea::Border, buttonOffset, buttonSize));
+    CHECK(labelOffset.y >= buttonOffset.y - PixelTolerance);
+    CHECK(labelOffset.y + labelSize.y <= buttonOffset.y + buttonSize.y + PixelTolerance);
+    CHECK(labelOffset.x >= buttonOffset.x - PixelTolerance);
+    CHECK(labelOffset.x + labelSize.x <= buttonOffset.x + buttonSize.x + PixelTolerance);
+    menu->Close();
+    fixture.Refresh();
+}
+
 TEST_CASE("a fitted label keeps its box, so it can grow back [ui][text-fit]")
 {
     // .text-fit measures a label against its own box. A box that shrinks with its fitted text stays
@@ -956,4 +983,120 @@ TEST_CASE("the legacy and classic mix lists keep their 100 % rows at every text 
             fixture.Refresh();
         }
     }
+}
+
+namespace
+{
+// A menu label after the fit pass: its drawn width, its box's width and whether the pass gave it a font size.
+struct FittedLabel
+{
+    float width = 0.f;
+    float box = 0.f;
+    bool sized = false;
+};
+
+// Loads `theme`'s generic menu at `percent` text size from the client folder (the game reads its theme
+// settings there), gives the element matching `selector` the text, fits it and measures it.
+FittedLabel MeasureMenuLabel(const char* theme, int percent, const char* selector, const char* text)
+{
+    UI::Tests::RmlLayoutFixture fixture;
+    // Declared after the fixture, so the theme is put back while RmlUi is still running.
+    const ClientFolderTheme folder(theme);
+    Configure(fixture, percent);
+    auto* menu = fixture.Load(theme, "generic_menu_dialog");
+    REQUIRE(menu != nullptr);
+    UI::RmlBridge::ApplyNativeTextSize(menu);
+    fixture.Refresh();
+    Rml::Element* label = menu->QuerySelector(selector);
+    REQUIRE(label != nullptr);
+    label->SetInnerRML(text);
+    fixture.Refresh();
+    UI::RmlBridge::FitNativeTextToBoxes(fixture.context);
+    fixture.Refresh();
+    const FittedLabel fitted{TextWidth(*label), label->GetBox().GetSize(Rml::BoxArea::Content).x,
+                             label->GetLocalProperty(Rml::PropertyId::FontSize) != nullptr};
+    menu->Close();
+    fixture.Refresh();
+    return fitted;
+}
+} // namespace
+
+TEST_CASE("legacy and classic menu labels grow only as far as their buttons allow [ui][text-fit]")
+{
+    // At the largest text size the NPC menus' button labels ran past the buttons' art. At 100 % they must
+    // stay as drawn before: a label the original drew past its button stays so.
+    constexpr float PixelTolerance = 1.f;
+    const TextScaleRestore restore;
+    struct Label
+    {
+        const char* theme;
+        const char* selector;
+        const char* text;
+        bool fitsAtDefault; // short enough for its box at 100 %, so it grows at the largest size
+    };
+    const Label labels[] = {
+        {"legacy", ".gmd-btn-fit", "Golden Cherry Blossoms branches", false},
+        {"legacy", ".gmd-btn-fit", "Seed Extraction", true},
+        {"classic", ".gmd-btn-fit", "Golden Cherry Blossoms branches", false},
+        {"classic", ".gmd-btn-fit", "Seed Extraction", true},
+    };
+    for (const Label& label : labels)
+    {
+        CAPTURE(std::string(label.theme));
+        CAPTURE(std::string(label.text));
+        const FittedLabel atDefault = MeasureMenuLabel(label.theme, 100, label.selector, label.text);
+        const FittedLabel atLargest =
+            MeasureMenuLabel(label.theme, CfgDefaults::CfgMaxTextScalePercent, label.selector, label.text);
+        // At 100 % the pass leaves the text at its size.
+        CHECK_FALSE(atDefault.sized);
+        if (label.fitsAtDefault)
+        {
+            CHECK(atDefault.width <= atDefault.box + PixelTolerance);
+            CHECK(atLargest.width > atDefault.width + PixelTolerance);
+        }
+        // Larger: inside its box, or as wide as at 100 % when it was wider there, and never smaller than at 100 %.
+        CHECK(atLargest.width <= std::max(atLargest.box, atDefault.width) + PixelTolerance);
+        CHECK(atLargest.width >= atDefault.width - PixelTolerance);
+    }
+}
+
+TEST_CASE("classic's Season 2 menu lines stay inside the frame at the largest text size [ui][text-fit]")
+{
+    // At the largest text size the stat reset helper's line ran past both sides of classic's 213-wide frame:
+    // its fit box was legacy's 210 box, which reaches past that frame.
+    constexpr float PixelTolerance = 1.f;
+    constexpr float BorderWidth = 5.f;
+    constexpr float PanelWidth = 213.f;
+    const TextScaleRestore restore;
+    UI::Tests::RmlLayoutFixture fixture;
+    // Declared after the fixture, so the theme is put back while RmlUi is still running.
+    const ClientFolderTheme classic("classic");
+    REQUIRE(UI::RmlBridge::ThemeUsesNativeTextSize());
+    Configure(fixture, CfgDefaults::CfgMaxTextScalePercent);
+    auto* menu = fixture.Load("classic", "generic_menu_dialog");
+    REQUIRE(menu != nullptr);
+    // The fixture drops data bindings: set what the model binds for the stat reset helper.
+    menu->SetClass("native-frame", true);
+    menu->SetAttribute("data-kind", Rml::String("reset-points"));
+    Rml::Element* line = menu->QuerySelector(".gmd-line span");
+    REQUIRE(line != nullptr);
+    line->SetClass("native-fit", true);
+    line->SetInnerRML("Click on the button to reinitialize all stat points.");
+    UI::RmlBridge::ApplyNativeTextSize(menu);
+    fixture.Refresh();
+    UI::RmlBridge::FitNativeTextToBoxes(fixture.context);
+    fixture.Refresh();
+
+    Rml::Vector2f panelOffset, panelSize;
+    DrawnById(*menu, "panel", panelOffset, panelSize);
+    const float border = BorderWidth * panelSize.x / PanelWidth;
+    const float width = TextWidth(*line);
+    Rml::Vector2f offset, size;
+    REQUIRE(UI::RmlBridge::DrawnBox(*line, Rml::BoxArea::Content, offset, size));
+    // The text is centred in its box.
+    const float textLeft = offset.x + (size.x - width) * 0.5f;
+    CHECK(textLeft >= panelOffset.x + border - PixelTolerance);
+    CHECK(textLeft + width <= panelOffset.x + panelSize.x - border + PixelTolerance);
+    menu->Close();
+    fixture.Refresh();
 }
