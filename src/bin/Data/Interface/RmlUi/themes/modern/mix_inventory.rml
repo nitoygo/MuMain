@@ -47,9 +47,10 @@
 			</div>
 		</div>
 
-		<div class="mix-tax-rate" data-class-hidden="!show_tax_rate">{{tax_rate_text}}</div>
+		<div class="mix-tax-rate sharp-text sharp-flow" data-class-hidden="!show_tax_rate"><div class="text-fit">{{tax_rate_text}}</div></div>
 
-		<div class="mix-content" data-class-hidden="!show_recipe">
+		<!-- The recipe, its lists and its description in one block under the item grid. -->
+		<div class="mix-content sharp-text sharp-flow" data-class-hidden="!show_recipe" data-class-socket-list="show_socket_list">
 			<div class="mix-line mix-recipe-line mix-recipe" data-class-ready="recipe_ready">{{recipe_line1}}</div>
 			<div class="mix-line mix-recipe-line mix-recipe" data-class-ready="recipe_ready"
 			     data-class-hidden="!show_recipe_line2">{{recipe_line2}}</div>

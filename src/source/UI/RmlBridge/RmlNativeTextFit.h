@@ -1,8 +1,11 @@
 #pragma once
 
+#include <string>
+
 namespace Rml
 {
 class Context;
+class Element;
 } // namespace Rml
 
 // Shrink-to-fit text for the legacy theme. The original client's RenderText() with a box width
@@ -24,4 +27,15 @@ namespace UI::RmlBridge
 // class must be set in markup or before the element's first frame. native-fit walks the documents
 // of themes declaring NativeTextSize.
 void FitNativeTextToBoxes(Rml::Context* context);
+
+// The font-size factor (em of `line`) that keeps a wrapping line of text on the rows it takes at 100 %
+// text size ([UI] TextScalePercent) at a larger one, so what is laid out below it at fixed places stays
+// clear: a text that fits `boxWidth` at 100 % shrinks to fit it again, no smaller than its 100 % size,
+// and a longer one, which wraps there too, returns to its 100 % size (UI::Scaling::FitTextPixelSizeToWidth()).
+// `line` is the element whose font the text is drawn in; `boxWidth` is in the window's layout units,
+// and `probeUnitsPerLayoutUnit` converts `line`'s measurement to them (a counter-scaled text layer
+// measures in physical pixels). `unenlargedRatio` is UI::Scaling::UnenlargedTextPixelSize() against
+// UI::Scaling::NativeTextPixelSize(), 1 at or below 100 %. Returns 1 to leave the text as it is.
+float RowKeepingFontScale(Rml::Element* line, const std::string& text, float boxWidth, float probeUnitsPerLayoutUnit,
+                          float unenlargedRatio);
 } // namespace UI::RmlBridge

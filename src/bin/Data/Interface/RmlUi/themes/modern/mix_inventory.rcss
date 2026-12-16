@@ -12,45 +12,52 @@
 }
 
 /* Same top/height as MyInventory's own .inv-header-rail -- this window's frame art is the SAME
-   asset (newui_item_back04.tga, see the frame's comment). The grid itself doesn't
-   start until `m_Pos.y + 110` (MixInventory.cpp's CInventoryCtrl::Create() call), well past this
-   rail's 43px bottom edge -- the 44-110px gap is .mix-tax-rate/.mix-content below. */
+   asset (newui_item_back04.tga, see the frame's comment). Under the rail's 43px bottom edge come
+   .mix-tax-rate, the item grid and .mix-content below. */
 .mix-header-rail {
 	top: 7px;
 	height: 36px;
 }
 
-/* Former RenderFrame()/RenderMixDescriptions() native text block -- .mix-content's children stack
-   via normal block flow instead of RenderFrame()'s own hand-accumulated fLine_y stepping. Per-line
-   color still comes from C++ (data-style-color) since it's a live gameplay signal
-   (ready/not-ready, source-satisfied/missing), not a theme choice -- same reasoning as legacy's
-   own copy of this rule block. */
-.mix-tax-rate {
+/* Former RenderFrame()/RenderMixDescriptions() native text: the tax rate under the header rail, the
+   item grid under it (see #item_grid) and the recipe, its lists and its description in one block
+   under the grid, its lines in normal block flow, so a larger text size has the window's whole
+   height below the grid and never runs onto the grid.
+   The tax rate and the block are counter-scaled text layers (.sharp-text.sharp-flow, --flow-w in
+   reference px; the lengths inside them are screen px, reference px * --root-scale) in the game's
+   native text size (--text-px, which follows the text size setting) at the design's 12/11 of the
+   body text, as the header and wallet text (base.rcss): 12px scaled with the panel drew twice the
+   game's text at 1080p. min() keeps it from outgrowing the design scaled with the panel (1024x768
+   at 200%). */
+.mix-tax-rate, .mix-content {
 	position: absolute;
 	left: 15px;
-	top: 48px;
-	width: 160px;
+	--flow-w: 160px;
 	text-align: center;
-	color: token(text-primary);
 	font-weight: 600;
-	font-size: calc(12px * var(--text-scale, 1));
+	font-size: min(calc(var(--text-px, 13px) * 12 / 11), calc(12px * var(--root-scale, 1)));
+	color: token(text-primary);
 }
-.mix-content {
-	position: absolute;
-	left: 15px;
-	top: 70px;
-	width: 160px;
-	bottom: 40px;
-	overflow: hidden auto;
-}
+/* Just under the header rail (bottom 43); one line shrunk to its width (.text-fit, which fits from
+   its parent's font size), as native shrinks it. */
+.mix-tax-rate { top: 45px; }
+.mix-tax-rate .text-fit { display: block; white-space: nowrap; }
+/* From under the item grid's frame (cells from 64, 4 of 20, the frame 2 more) to above the Mix
+   button (bottom 9, 26 tall); in the socket mixes to the socket list box (294). A longer text
+   scrolls with the wheel: the placed panel takes no pointer events, the block takes its own. */
+.mix-content { top: 148px; height: calc(241px * var(--root-scale, 1)); overflow: hidden auto; pointer-events: auto; }
+.mix-content.socket-list { height: calc(142px * var(--root-scale, 1)); }
+/* The layer is already screen-sized, so its scrollbar is too. Without a sized bar the scrollbar
+   took the box's width and left one word per line. */
+.mix-content scrollbarvertical { width: 8dp; margin: 0; }
+.mix-content scrollbarvertical slidertrack { background-color: token(metal-rail-dark); }
+.mix-content scrollbarvertical sliderbar { background-color: token(metal-edge); border-radius: token(radius-sm)px; }
+.mix-content scrollbarvertical sliderarrowdec,
+.mix-content scrollbarvertical sliderarrowinc { width: 0; height: 0; }
 .mix-line {
 	display: block;
 	width: 100%;
-	text-align: center;
-	margin-bottom: 3px;
-	font-weight: 600;
-	font-size: calc(12px * var(--text-scale, 1));
-	color: token(text-primary);
+	margin-bottom: calc(2px * var(--root-scale, 1));
 }
 .mix-socket-prompt { color: token(text-secondary); }
 /* The socket pane counter-scales so scrollbar input uses physical pixels. */
@@ -91,7 +98,8 @@
 
 /* Native item grid: the first cell's top-left, in #panel's units. */
 .native-anchor { position: absolute; pointer-events: none; }
-#item_grid, #item_grid_counts { left: 15px; top: 110px; width: calc(8 * var(--item-cell)); height: calc(4 * var(--item-cell)); }
+/* Under the tax rate rather than at native's 110: the text goes under the grid (.mix-content). */
+#item_grid, #item_grid_counts { left: 15px; top: 64px; width: calc(8 * var(--item-cell)); height: calc(4 * var(--item-cell)); }
 
 /* The frame. */
 .bg-panel {

@@ -9,6 +9,7 @@
 #include <RmlUi/Core/Element.h>
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/ElementText.h>
+#include <RmlUi/Core/ElementUtilities.h>
 #include <RmlUi/Core/FontEngineInterface.h>
 #include <RmlUi/Core/Plugin.h>
 #include <RmlUi/Core/Property.h>
@@ -431,5 +432,22 @@ void FitNativeTextToBoxes(Rml::Context* context)
     for (Rml::ElementDocument* document : changed)
         document->UpdateDocument();
     ForgetRemovedElements();
+}
+
+float RowKeepingFontScale(Rml::Element* line, const std::string& text, float boxWidth, float probeUnitsPerLayoutUnit,
+                          float unenlargedRatio)
+{
+    if (line == nullptr || text.empty() || probeUnitsPerLayoutUnit <= 0.f || unenlargedRatio >= 1.f)
+        return 1.f;
+    const float linePx = line->GetComputedValues().font_size();
+    // RmlUi draws a text at the whole pixels of its font size: the line is measured there, and a
+    // shrunk size whose whole pixels still fit is what it gets.
+    const float drawnPx = std::floor(linePx);
+    if (drawnPx <= 0.f)
+        return 1.f;
+    const float width = static_cast<float>(Rml::ElementUtilities::GetStringWidth(line, text));
+    const float px = UI::Scaling::FitTextPixelSizeToWidth(drawnPx, width, boxWidth * probeUnitsPerLayoutUnit,
+                                                          linePx * unenlargedRatio);
+    return px >= drawnPx ? 1.f : px / linePx;
 }
 } // namespace UI::RmlBridge

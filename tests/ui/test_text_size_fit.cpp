@@ -15,6 +15,7 @@
 #include <RmlUi/Core/FontEngineInterface.h>
 #include <RmlUi/Core/TextShapingContext.h>
 
+#include <algorithm>
 #include <cmath>
 #include <filesystem>
 #include <iterator>
@@ -523,6 +524,153 @@ TEST_CASE("the modern personal shops show their whole notice at every text size 
     }
 }
 
+TEST_CASE("the modern mix window keeps its text off the item grid and whole at every text size [ui][text-fit]")
+{
+    // The recipe lines were 12px in a window scaled as a whole, twice the game's text at 1080p, and ran
+    // from the tax rate down over the item grid: the chaos goblin's tax rate ran onto the recipe, and from
+    // 130 % the cherry blossom recipe outgrew its box, whose unsized scrollbar then took the box's width
+    // and left one word per line. The text now goes in the game's text size under the grid, in the
+    // window's height down to the Mix button (to the socket list in the socket mixes). Where the game's
+    // text is too large for that height (a small window at a high display scale, the larger text sizes),
+    // the block scrolls: its last line can be scrolled into view, and the lines wrap beside the bar.
+    struct Screen
+    {
+        int width;
+        int height;
+        int uiPercent;
+        float contentScale;
+    };
+    constexpr float PixelTolerance = 1.f;
+    constexpr float FlowWidth = 160.f; // the text's reference width (--flow-w)
+    const TextScaleRestore restore;
+    UI::Tests::RmlLayoutFixture fixture;
+    // Full HD, its UI scale at 150 %, 4K, laptops at 125 % and 150 % display scale, and 1024x768 at
+    // 200 % display scale (where the size is capped by the panel's own scale).
+    for (const Screen screen : {Screen{1920, 1080, 100, 1.f}, Screen{1920, 1080, 150, 1.f},
+                                Screen{3840, 2160, 100, 1.f}, Screen{1280, 720, 100, 1.f},
+                                Screen{1366, 768, 100, 1.25f}, Screen{1920, 1080, 100, 1.5f},
+                                Screen{2560, 1440, 100, 1.5f}, Screen{1024, 768, 100, 2.f}})
+    for (bool socketList : {false, true})
+    for (int percent : {75, 85, CfgDefaults::CfgDefaultTextScalePercent, 115, CfgDefaults::CfgMaxTextScalePercent})
+    {
+        CAPTURE(screen.width);
+        CAPTURE(screen.uiPercent);
+        CAPTURE(screen.contentScale);
+        CAPTURE(socketList);
+        CAPTURE(percent);
+        GameConfig::GetInstance().SetTextScalePercent(percent);
+        fixture.Configure({screen.width, screen.height}, screen.uiPercent, screen.contentScale);
+        auto* mix = fixture.Load("modern", "mix_inventory");
+        REQUIRE(mix != nullptr);
+        const float scale = UI::Scaling::DockRightTransform(screen.width, screen.height).scaleX;
+        UI::RmlBridge::SlotPlacement placement;
+        placement.Set(0.f, 0.f, scale);
+        placement.Apply(mix, "panel");
+        const float textPx =
+            UI::Scaling::NativeTextPixelSize(UI::Scaling::FontRole::Normal, screen.width, screen.height);
+        Rml::Element* panel = mix->GetElementById("panel");
+        REQUIRE(panel != nullptr);
+        panel->SetProperty("--text-px", std::to_string(textPx) + "px");
+        // The tax rate's fitted line, or the whole row where the theme does not fit it.
+        Rml::Element* tax = mix->QuerySelector(".mix-tax-rate .text-fit");
+        if (tax == nullptr)
+            tax = mix->QuerySelector(".mix-tax-rate");
+        Rml::Element* content = mix->QuerySelector(".mix-content");
+        REQUIRE(tax != nullptr);
+        REQUIRE(content != nullptr);
+        // Longer than any shipped language's tax line.
+        tax->SetInnerRML("Stawka podatku: 15% (zmiana w czasie rzeczywistym, poza zamkiem)");
+        if (socketList)
+        {
+            // The seed sphere application: its prediction wraps to the most rows of any mix, then the
+            // sources and the prompt above the socket list.
+            content->SetClass("socket-list", true);
+            content->SetInnerRML("<div class='mix-line'>Seed Sphere application</div>"
+                                 "<div class='mix-line'>Combining Success rate: 100%</div>"
+                                 "<div class='mix-line'>Required zen: 1,000,000(1,000,000)</div>"
+                                 "<div class='mix-line'>Combination prediction: Seed Sphere (Fire) "
+                                 "applied to an item with an empty socket: Attack/Wizardry increase "
+                                 "per level</div>"
+                                 "<div class='mix-line'>Item with an empty socket</div>"
+                                 "<div class='mix-line'>Seed Sphere x1</div>"
+                                 "<div class='mix-line'>Select the socket to apply it to.</div>");
+        }
+        else
+        {
+            // The chaos goblin's recipe with both name rows, and the cherry blossom's lists and
+            // description: the most lines of the plain mixes.
+            content->SetInnerRML("<div class='mix-line'>Improper items for combination</div>"
+                                 "<div class='mix-line'>Chaos Weapon, Chaos Dragon Axe</div>"
+                                 "<div class='mix-line'>Combining Success rate: 0%</div>"
+                                 "<div class='mix-line'>Required zen: 0(0)</div>"
+                                 "<div class='mix-line'>Assembly prediction: Cherry Blossoms branches "
+                                 "assembly</div>"
+                                 "<div class='mix-line'>Golden Cherry Blossom Branch x255</div>"
+                                 "<div class='mix-line'>!! Warning !!</div>"
+                                 "<div class='mix-line'>255 Golden Cherry Blossom Branches</div>"
+                                 "<div class='mix-line'>Only the same type of Cherry Blossoms branches can be "
+                                 "uploaded.</div>"
+                                 "<div class='mix-line'>More than 2 X 4 space in inventory is needed.</div>");
+        }
+        fixture.Refresh();
+        UI::RmlBridge::FitNativeTextToBoxes(fixture.context);
+        fixture.Refresh();
+
+        Rml::Element* frame = mix->QuerySelector("#item_grid .item-grid-frame");
+        REQUIRE(frame != nullptr);
+        Rml::Vector2f frameOffset, frameSize, taxOffset, taxSize, contentOffset, contentSize;
+        REQUIRE(UI::RmlBridge::DrawnBox(*frame, Rml::BoxArea::Border, frameOffset, frameSize));
+        REQUIRE(UI::RmlBridge::DrawnBox(*tax, Rml::BoxArea::Border, taxOffset, taxSize));
+        REQUIRE(UI::RmlBridge::DrawnBox(*content, Rml::BoxArea::Border, contentOffset, contentSize));
+        // The tax rate above the grid's frame, the text below it and above the Mix button or the socket list.
+        CHECK(taxOffset.y + taxSize.y <= frameOffset.y + PixelTolerance);
+        CHECK(contentOffset.y >= frameOffset.y + frameSize.y - PixelTolerance);
+        Rml::Vector2f belowOffset, belowSize;
+        if (socketList)
+        {
+            Rml::Element* box = mix->QuerySelector(".socket-list-box");
+            REQUIRE(box != nullptr);
+            REQUIRE(UI::RmlBridge::DrawnBox(*box, Rml::BoxArea::Border, belowOffset, belowSize));
+        }
+        else
+            DrawnById(*mix, "btn_mix", belowOffset, belowSize);
+        CHECK(contentOffset.y + contentSize.y <= belowOffset.y + PixelTolerance);
+        // The tax rate is fitted to its one line.
+        constexpr float RoundingTolerance = 1.f;
+        CHECK(TextWidth(*tax) <= tax->GetBox().GetSize(Rml::BoxArea::Content).x + RoundingTolerance);
+        // The block either holds every line, each on the block's whole width, or scrolls: then the
+        // lines wrap beside the bar (not one word per row), and the last one scrolls fully into view.
+        const bool scrolls = content->GetScrollHeight() > content->GetClientHeight() + PixelTolerance;
+        CAPTURE(scrolls);
+        const float blockWidth = FlowWidth * scale;
+        const float lineWidth = content->GetClientWidth();
+        CHECK(lineWidth >= (scrolls ? blockWidth * 0.9f : blockWidth) - PixelTolerance);
+        if (scrolls)
+        {
+            CHECK(content->GetComputedValues().pointer_events() != Rml::Style::PointerEvents::None);
+            content->SetScrollTop(content->GetScrollHeight());
+            fixture.Refresh();
+            Rml::Element* last = content->GetLastChild();
+            REQUIRE(last != nullptr);
+            Rml::Vector2f lastOffset, lastSize;
+            REQUIRE(UI::RmlBridge::DrawnBox(*last, Rml::BoxArea::Border, lastOffset, lastSize));
+            CHECK(lastOffset.y + lastSize.y <= contentOffset.y + contentSize.y + PixelTolerance);
+            CHECK(lastOffset.y >= contentOffset.y - PixelTolerance);
+        }
+        for (int i = 0; i < content->GetNumChildren(); ++i)
+        {
+            Rml::Element* line = content->GetChild(i);
+            CAPTURE(line->GetInnerRML());
+            // Each line takes the space beside any bar and is drawn unscaled, no larger than the game's
+            // text size at the design's 12/11 of the body text.
+            CHECK(line->GetBox().GetSize(Rml::BoxArea::Content).x >= lineWidth - PixelTolerance);
+            CHECK(line->GetComputedValues().font_size() <= textPx * 12.f / 11.f + PixelTolerance);
+        }
+        mix->Close();
+        fixture.Refresh();
+    }
+}
+
 TEST_CASE("a personal shop's title stays one line on its strip at the largest text size [ui][text-fit]")
 {
     // Modern wrapped a long title onto the item grid; legacy centred it over the whole window, across
@@ -682,4 +830,130 @@ TEST_CASE("legacy's login labels stay inside the dialog's art at the largest tex
     }
     login->Close();
     fixture.Refresh();
+}
+
+TEST_CASE("the legacy and classic mix lists keep their 100 % rows at every text size [ui][text-fit]")
+{
+    // The recipe list (prediction, sources, status, advice) wraps in a fixed box above descriptions the
+    // window draws at fixed rows. From a larger text size a source line that fits one row at 100 %
+    // ("Golden Cherry Blossom Branch x255") wrapped onto a second row and ran into the first
+    // description. A list line now keeps the rows it takes at 100 % (RowKeepingFontScale()): it shrinks
+    // to its row, never below its 100 % size, and a line that wraps at 100 % wraps there alike.
+    struct Screen
+    {
+        int width;
+        int height;
+        float contentScale;
+    };
+    struct Line
+    {
+        const char* text;
+        bool unwrapped; // a status or advice line: one row cut at the frame's inner edge
+    };
+    constexpr float PixelTolerance = 1.f;
+    constexpr float ListWidth = 156.f;          // the wrapped lines' box (mix_inventory.rcss .mix-list)
+    constexpr float UnwrappedListWidth = 167.f; // the status and advice lines' box
+    // A prediction that wraps at 100 %, a source line just under its row at 100 %, a short one, one
+    // longer than any recipe's source line, and a status line.
+    constexpr Line Lines[] = {
+        {"Assembly prediction: Cherry Blossoms branches assembly", false},
+        {"Golden Cherry Blossom Branch x255", false},
+        {"Jewel of Chaos x1", false},
+        {"Excellent Wings of Spirits +9 ~ +15 Option +4 x1 (Rate increase)", false},
+        {"Please upload the assembly items", true},
+    };
+    constexpr int LineCount = static_cast<int>(std::size(Lines));
+    const TextScaleRestore restore;
+    UI::Tests::RmlLayoutFixture fixture;
+    for (const char* theme : {"legacy", "classic"})
+    for (const Screen screen : {Screen{1920, 1080, 1.f}, Screen{1280, 720, 1.f}, Screen{1366, 768, 1.25f},
+                                Screen{1920, 1080, 1.5f}, Screen{3840, 2160, 1.f}})
+    {
+        CAPTURE(std::string(theme));
+        CAPTURE(screen.width);
+        CAPTURE(screen.contentScale);
+        // Each line's height and drawn text width at 100 %, the list's height, and the 100 % text size.
+        float heightsAtFull[LineCount] = {};
+        float widthsAtFull[LineCount] = {};
+        float listAtFull = 0.f;
+        float textPxAtFull = 0.f;
+        for (int percent : {CfgDefaults::CfgDefaultTextScalePercent, 75, 85, 115, CfgDefaults::CfgMaxTextScalePercent})
+        {
+            CAPTURE(percent);
+            GameConfig::GetInstance().SetTextScalePercent(percent);
+            fixture.Configure({screen.width, screen.height}, 100, screen.contentScale);
+            auto* mix = fixture.Load(theme, "mix_inventory");
+            REQUIRE(mix != nullptr);
+            const float scale = UI::Scaling::DockRightTransform(screen.width, screen.height).scaleX;
+            UI::RmlBridge::SlotPlacement placement;
+            placement.Set(0.f, 0.f, scale);
+            placement.Apply(mix, "panel");
+            Rml::Element* panel = mix->GetElementById("panel");
+            Rml::Element* list = mix->QuerySelector(".mix-list");
+            REQUIRE(panel != nullptr);
+            REQUIRE(list != nullptr);
+            // The bindings are dropped: the list takes the game's text size as the window binds it.
+            const float textPx =
+                UI::Scaling::NativeTextPixelSize(UI::Scaling::FontRole::Normal, screen.width, screen.height);
+            const float unenlargedPx =
+                UI::Scaling::UnenlargedTextPixelSize(UI::Scaling::FontRole::Normal, screen.width, screen.height);
+            if (percent == CfgDefaults::CfgDefaultTextScalePercent)
+                textPxAtFull = textPx;
+            CHECK(unenlargedPx == doctest::Approx(std::min(textPx, textPxAtFull)));
+            list->SetClass("hidden", false);
+            list->SetProperty("font-size", std::to_string(textPx) + "px");
+            std::string rml;
+            for (const Line& line : Lines)
+                rml += std::string("<div class='mix-list-line") + (line.unwrapped ? " mix-unwrapped" : "") +
+                       "'><span class='mix-text'>" + line.text + "</span></div>";
+            list->SetInnerRML(rml);
+            fixture.Refresh();
+            // What SyncMixContentModel() binds to each line's text.
+            const float unitsPerLayoutUnit =
+                list->GetComputedValues().has_local_transform() ? UI::RmlBridge::DrawnScale(*panel) : 1.f;
+            for (int i = 0; i < LineCount; ++i)
+            {
+                Rml::Element* row = list->GetChild(i);
+                const float fit = UI::RmlBridge::RowKeepingFontScale(
+                    row, Lines[i].text, Lines[i].unwrapped ? UnwrappedListWidth : ListWidth, unitsPerLayoutUnit,
+                    unenlargedPx / textPx);
+                row->GetFirstChild()->SetProperty("font-size", std::to_string(fit) + "em");
+            }
+            fixture.Refresh();
+
+            for (int i = 0; i < LineCount; ++i)
+            {
+                CAPTURE(std::string(Lines[i].text));
+                Rml::Element* row = list->GetChild(i);
+                Rml::Element* text = row->GetFirstChild();
+                const float height = row->GetBox().GetSize(Rml::BoxArea::Border).y;
+                const float width = TextWidth(*text);
+                const float lineFontPx = row->GetComputedValues().font_size();
+                const float textFontPx = text->GetComputedValues().font_size();
+                if (percent == CfgDefaults::CfgDefaultTextScalePercent)
+                {
+                    heightsAtFull[i] = height;
+                    widthsAtFull[i] = width;
+                    CHECK(textFontPx == doctest::Approx(lineFontPx));
+                    continue;
+                }
+                // No more rows than at 100 %, and no text smaller than at 100 %.
+                CHECK(height <= heightsAtFull[i] + PixelTolerance);
+                CHECK(textFontPx >= lineFontPx * std::min(unenlargedPx / textPx, 1.f) - PixelTolerance);
+                if (Lines[i].unwrapped)
+                    CHECK(width <= std::max(widthsAtFull[i], UnwrappedListWidth * unitsPerLayoutUnit) +
+                                       PixelTolerance);
+                // At or below 100 % a line is the list's own size; above it, one that fits stays at it.
+                if (percent <= CfgDefaults::CfgDefaultTextScalePercent || i == 2)
+                    CHECK(textFontPx == doctest::Approx(lineFontPx));
+            }
+            const float listHeight = list->GetBox().GetSize(Rml::BoxArea::Border).y;
+            if (percent == CfgDefaults::CfgDefaultTextScalePercent)
+                listAtFull = listHeight;
+            else
+                CHECK(listHeight <= listAtFull + PixelTolerance);
+            mix->Close();
+            fixture.Refresh();
+        }
+    }
 }

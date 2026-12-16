@@ -70,6 +70,11 @@
 	line-height: calc(15px * var(--root-scale));
 }
 .mix-list.socket-prompt { line-height: calc(10px * var(--root-scale)); }
+/* At a larger text size a line keeps the rows it takes at 100 %, so the descriptions' fixed rows
+   below stay clear: its text's font-size (s.fit, mix_inventory.rml) shrinks it, no smaller than at 100 %.
+   Top-aligned, a shrunk text keeps the row's height (on the baseline its smaller font sits lower
+   and deepens the row); at its line's own size this is where the baseline puts it. */
+.mix-list .mix-text { vertical-align: top; }
 .mix-list.hidden, .mix-head.hidden, .mix-descriptions.hidden { display: none; }
 .mix-list-line {
 	display: block;

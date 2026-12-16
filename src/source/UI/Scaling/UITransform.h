@@ -150,6 +150,9 @@ namespace UI::Scaling
     // TextScalePercent) and stays at its 100 % size above, so a larger text size never leaves a
     // fitted text wider than at 100 %.
     float MinimumTextPixelSize(FontRole role);
+    // NativeTextPixelSize() with the text size setting ([UI] TextScalePercent) capped at 100 %: the size
+    // a text returns to where a larger text size would wrap it onto more rows than at 100 %.
+    float UnenlargedTextPixelSize(FontRole role, int windowWidth, int windowHeight);
     // The box rule behind NativeTextPixelSizeInBox() for any text size: `textPx` scaled by
     // boxWidth / measuredWidth when the text is wider than its box, but not below `minimumPx`
     // (nor above `textPx`). `measuredWidth` is the text's width at `textPx`, in the box's units.

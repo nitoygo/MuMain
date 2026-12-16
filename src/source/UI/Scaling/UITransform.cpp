@@ -362,6 +362,12 @@ float UI::Scaling::MinimumTextPixelSize(FontRole role)
            static_cast<float>(MinimumFontPointSize(role)) / static_cast<float>(MaximumFontPointSize(role));
 }
 
+float UI::Scaling::UnenlargedTextPixelSize(FontRole role, int windowWidth, int windowHeight)
+{
+    return NativeTextPixelSizeAt(role, WindowPixelTransform(windowWidth, windowHeight), GetWindowContentScale(),
+                                 std::min(TextScaleMultiplier(), 1.0f));
+}
+
 float UI::Scaling::FitTextPixelSizeToWidth(float textPx, float measuredWidth, float boxWidth, float minimumPx)
 {
     if (measuredWidth <= boxWidth || measuredWidth <= 0.0f)
