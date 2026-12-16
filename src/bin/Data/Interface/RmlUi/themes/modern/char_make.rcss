@@ -58,8 +58,8 @@ body.scene-dialog-scale { font-size: 1px; }
 .panel-kicker {
 	position: absolute;
 	color: token(text-muted);
-	font-size: 8rem;
-	letter-spacing: 0.4rem;
+	font-size: 10rem;
+	letter-spacing: 0.3rem;
 	text-transform: uppercase;
 	font-family: "token(font-body)";
 	pointer-events: none;
@@ -225,7 +225,7 @@ body.scene-dialog-scale { font-size: 1px; }
 	text-align: center;
 	color: token(text-secondary);
 	font-family: "token(font-body)";
-	font-size: 10rem;
+	font-size: 12rem;
 }
 
 /* Name field: placement/size only -- appearance comes from base.rcss's shared .text-field, with the
