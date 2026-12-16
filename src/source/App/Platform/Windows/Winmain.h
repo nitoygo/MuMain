@@ -84,6 +84,9 @@ extern int GetMp3PlayPosition();
 extern void DestroyWindow();
 extern void DestroySound();
 extern void ReinitializeFonts();
+// Reopens the fonts and lays RmlUi's text, the windows and the scene UI out around them again: after
+// a change of the display's content scale.
+extern void RefreshScaledText();
 extern void UpdateResolutionDependentSystems();
 extern void MuSetVSyncPreference(bool enabled);
 extern void MuReapplyVSyncPreference();

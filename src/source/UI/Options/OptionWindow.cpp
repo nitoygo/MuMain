@@ -149,9 +149,12 @@ bool UI::Options::ResolutionChoosable(WindowMode mode)
     return mode != WindowMode::Borderless;
 }
 
-int UI::Options::FindClosestUIScaleIndex(int percent)
+namespace
 {
-    const auto& choices = UIScalePercentChoices();
+// The index of the entry of an ascending, non-empty percentage ladder nearest to `percent`; ties
+// resolve to the lower entry.
+int FindClosestPercentIndex(const std::vector<int>& choices, int percent)
+{
     int bestIndex = 0;
     int bestDistance = std::abs(choices.front() - percent);
     for (size_t i = 1; i < choices.size(); ++i)
@@ -165,6 +168,12 @@ int UI::Options::FindClosestUIScaleIndex(int percent)
     }
 
     return bestIndex;
+}
+} // namespace
+
+int UI::Options::FindClosestUIScaleIndex(int percent)
+{
+    return FindClosestPercentIndex(UIScalePercentChoices(), percent);
 }
 
 // I18N locale codes paired with each language's display name in that language, held as wide
@@ -2021,6 +2030,21 @@ void mu::ui::window::COptionWindow::SyncLabel(Rml::String& field, const char* fi
     }
 }
 
+void mu::ui::window::COptionWindow::SyncPercentLabels(std::vector<Rml::String>& labels, const char* labelsName,
+                                                      const std::vector<int>& choices)
+{
+    // Built once -- unlike the font/fps-cap/theme lists, no entry is a localized word, so a live
+    // language switch can't change these labels. The space before the sign is deliberate
+    // ("100 %"), matching the "60 FPS" spacing of the FPS Limit row.
+    if (!labels.empty())
+        return;
+
+    labels.reserve(choices.size());
+    for (const int percent : choices)
+        labels.push_back(StringUtils::WideToNarrow((std::to_wstring(percent) + L" %").c_str()));
+    m_RmlView.MarkDirty(labelsName);
+}
+
 void mu::ui::window::COptionWindow::SyncRenderOptionLabels(OptionRmlModel& model)
 {
     if (model.renderScaleLabels.empty())
@@ -2379,17 +2403,7 @@ void mu::ui::window::COptionWindow::SyncRmlModel()
     if (model.themeIndex != m_iThemeIndex) { model.themeIndex = m_iThemeIndex; m_RmlView.MarkDirty("theme_index"); }
     syncDropdownValue(model.themeValueLabel, "theme_value_label", model.themeLabels, model.themeIndex);
 
-    // Built once -- unlike the font/fps-cap/theme lists, no entry is a localized word, so a live
-    // language switch can't change any of these labels. The space before the sign is deliberate
-    // ("100 %"), matching the "60 FPS" spacing of the FPS Limit row above.
-    if (model.uiScaleLabels.empty())
-    {
-        const auto& choices = UI::Options::UIScalePercentChoices();
-        model.uiScaleLabels.reserve(choices.size());
-        for (const int percent : choices)
-            model.uiScaleLabels.push_back(StringUtils::WideToNarrow((std::to_wstring(percent) + L" %").c_str()));
-        m_RmlView.MarkDirty("ui_scale_labels");
-    }
+    SyncPercentLabels(model.uiScaleLabels, "ui_scale_labels", UI::Options::UIScalePercentChoices());
     if (model.uiScaleIndex != m_iUIScaleIndex)
     {
         model.uiScaleIndex = m_iUIScaleIndex;

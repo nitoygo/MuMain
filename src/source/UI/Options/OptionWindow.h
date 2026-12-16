@@ -517,6 +517,9 @@ namespace mu::ui::window
         void SyncWindowModeRow(OptionRmlModel& model);
         // The model's copy of a UI text, marked dirty when the text changed.
         void SyncLabel(Rml::String& field, const char* fieldName, const wchar_t* text);
+        // Builds a percentage row's labels ("100 %") once, for the UI scale row.
+        void SyncPercentLabels(std::vector<Rml::String>& labels, const char* labelsName,
+                               const std::vector<int>& choices);
         void SyncTuningModel(OptionRmlModel& model);
         void SyncRenderOptionLabels(OptionRmlModel& model);
         void SyncRenderOptionModel(OptionRmlModel& model);

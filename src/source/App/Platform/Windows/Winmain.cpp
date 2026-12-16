@@ -1268,10 +1268,7 @@ void HandleContentScaleChange()
 {
     if (!RefreshWindowContentScale())
         return;
-    ReinitializeFonts();
-    RmlUiRuntime::Instance().RefreshScale();
-    UI::Placement::Invalidate();
-    CSceneUICoordinator::Instance().RepositionSceneUI();
+    RefreshScaledText();
 }
 
 void HandleWindowResize(int width, int height)
@@ -1990,6 +1987,14 @@ void ReinitializeFonts()
     RefreshInventoryEquipmentSlots();
     // Text fields render through g_pRenderText and resolve their font by kind
     // each frame, so they need no per-control rebuild after a resolution change.
+}
+
+void RefreshScaledText()
+{
+    ReinitializeFonts();
+    RmlUiRuntime::Instance().RefreshScale();
+    UI::Placement::Invalidate();
+    CSceneUICoordinator::Instance().RepositionSceneUI();
 }
 
 DWORD GetDesktopBitsPerPel()
