@@ -275,6 +275,7 @@ TEST_CASE("Maps: a map's files folder, one for all rounds of an event (D67) [map
 
 TEST_CASE("Map names: a layer names the maps the game does not know, until removed [maps]")
 {
+    const ShippedMapTableScope maps(MU_TEST_DATA_DIR);
     constexpr int ServerMap = 100;
     REQUIRE(gMapManager.FindMapName(ServerMap) == nullptr);
 
@@ -285,7 +286,7 @@ TEST_CASE("Map names: a layer names the maps the game does not know, until remov
 
     // The first layer wins, and the game's own names come before any layer.
     CHECK(NameOf(ServerMap) == L"First");
-    CHECK(NameOf(WD_0LORENCIA) == I18N::Game::Lorencia);
+    CHECK(NameOf(WD_0LORENCIA) == L"Lorencia");
 
     World::MapInfra::RemoveMapNameLayer(first);
     CHECK(NameOf(ServerMap) == L"Second");
