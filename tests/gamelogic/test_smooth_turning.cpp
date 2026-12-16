@@ -588,3 +588,44 @@ TEST_CASE("A change of map leaves no slope lean or nod's bow behind as a tilt [g
     }
     CHECK(hero.Object.Angle[0] == doctest::Approx(0.f));
 }
+
+namespace
+{
+struct FallState
+{
+    float gravity;
+    float pitch;
+    float height;
+};
+
+// One second of the hero's fall after the Maya battle at `fps`, from upright at height 0.
+FallState FallForOneSecond(int fps)
+{
+    const AnimationFactor factor(25.f / static_cast<float>(fps));
+    static CHARACTER hero;
+    hero.Initialize();
+    const HeroScope heroScope(&hero);
+    CDirection direction;
+    direction.HeroFallingDownInit();
+    direction.m_bDownHero = true;
+    for (int frame = 0; frame < fps; ++frame)
+    {
+        direction.HeroFallingDownDirection();
+    }
+    return {hero.Object.Gravity, hero.Object.Angle[0], hero.Object.Position[2]};
+}
+} // namespace
+
+TEST_CASE("The hero falls after the Maya battle at the same speed at any frame rate [gamelogic][kanturu]")
+{
+    const FallState reference = FallForOneSecond(25);
+    const FallState fast = FallForOneSecond(150);
+
+    // 25 frames of 1.5 and of 2 degrees: still speeding up and tipping over, not at the limits.
+    CHECK(reference.gravity == doctest::Approx(37.5f));
+    CHECK(reference.pitch == doctest::Approx(-50.f));
+    CHECK(fast.gravity == doctest::Approx(reference.gravity));
+    CHECK(fast.pitch == doctest::Approx(reference.pitch));
+    // The drop sums the speed frame by frame, so finer steps fall a little less; within a tenth.
+    CHECK(fast.height == doctest::Approx(reference.height).epsilon(0.1));
+}
