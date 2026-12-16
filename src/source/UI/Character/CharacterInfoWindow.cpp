@@ -18,7 +18,9 @@
 #include "I18N/All.h"
 #include "GameLogic/Items/ItemCategories.h"
 #include "GameLogic/Buffs/BuffServerValues.h"
+#include "GameLogic/Buffs/BuffShownBonuses.h"
 #include "GameLogic/Buffs/BuffValues.h"
+#include "GameLogic/Buffs/PartyBuffs.h"
 #include "Core/Utilities/StringUtils.h"
 #include "UI/Scaling/UITransform.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
@@ -68,16 +70,6 @@ namespace
     int GetMasterSkillValueAsInt(ActionSkillType firstSkill, ActionSkillType secondSkill)
     {
         return static_cast<int>(GetMasterSkillValue(firstSkill, secondSkill));
-    }
-
-    float ClampDefenseSuccessRateMultiplier(float multiplier)
-    {
-        if (multiplier < 1.0f)
-        {
-            return 1.0f;
-        }
-
-        return multiplier;
     }
 
     // Which of the three states RenderAttribute() coloured an attribute's value for. The states
@@ -708,7 +700,6 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
 
     int add_attack_success_rate_pvm = 0;
     int add_attack_success_rate_pvp = 0;
-    float add_defense_success_rate_pvm = 0.0f;
     int add_defense_success_rate_pvp = 0;
     int add_attack_dmg_max = 0;
     int add_attack_dmg_min = 0;
@@ -718,7 +709,6 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
 
     add_attack_success_rate_pvm = GetMasterSkillValueAsInt(AT_SKILL_AttackSuccRateInc, AT_SKILL_IncreaseAttackSuccessRate);
     add_attack_success_rate_pvp = GetMasterSkillValueAsInt(AT_SKILL_PvPAttackRate, AT_SKILL_IncreasePvPAttackRate);
-    add_defense_success_rate_pvm = GetMasterSkillValue(AT_SKILL_DefenseSuccessRateInc, AT_SKILL_IncreaseDefenseSuccessRate);
     add_defense_success_rate_pvp = GetMasterSkillValueAsInt(AT_SKILL_PvPDefenceRateInc, AT_SKILL_IncreasePvPDefenseRate);
     add_defense = GetMasterSkillValueAsInt(AT_SKILL_DefenseIncrease, AT_SKILL_IncreasesDefense);
     add_magic_damage_min = GetMasterSkillValueAsInt(AT_SKILL_MinimumWizardryInc);
@@ -743,21 +733,10 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
             iAttackRatingPK = iPlusRating;
         }
     }
-    if (g_isCharacterBuff((&Hero->Object), eBuff_HelpNpc))
-    {
-        int iTemp = 0;
-        if (CharacterAttribute->Level > 180)
-        {
-            iTemp = (180 / 3) + 45;
-        }
-        else
-        {
-            iTemp = (CharacterAttribute->Level / 3) + 45;
-        }
-
-        iAttackDamageMin += iTemp;
-        iAttackDamageMax += iTemp;
-    }
+    // The hero's owner buffs raise every damage range by greaterDamageBonus and the defense by defenseFinal (today
+    // the Elf Soldier's buff). The damage is flat and added after every percentage (Berserker, pets), as OpenMU adds
+    // GreaterDamageBonus after the damage type's formula.
+    const GameLogic::Buffs::ShownBuffBonuses buffBonuses = GameLogic::Buffs::GetHeroShownBuffBonuses();
 
     if (g_isCharacterBuff((&Hero->Object), eBuff_Berserker))
     {
@@ -966,6 +945,9 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
         }
     }
 
+    iAttackDamageMin += buffBonuses.damage;
+    iAttackDamageMax += buffBonuses.damage;
+
     if (iAttackRating > 0)
     {
         if (iAttackDamageMin + iMinIndex >= iAttackDamageMax + iMaxIndex)
@@ -1113,18 +1095,6 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
 
     int t_adjdef = CharacterAttribute->Defense + add_defense;
 
-    if (g_isCharacterBuff((&Hero->Object), eBuff_HelpNpc))
-    {
-        if (CharacterAttribute->Level > 180)
-        {
-            t_adjdef += 180 / 5 + 50;
-        }
-        else
-        {
-            t_adjdef += (CharacterAttribute->Level / 5 + 50);
-        }
-    }
-
     if (g_isCharacterBuff((&Hero->Object), eBuff_Berserker))
     {
         int nTemp = CharacterAttribute->Dexterity + CharacterAttribute->AddDexterity;
@@ -1166,20 +1136,25 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
     if (Hero->Helper.Type == MODEL_PET_UNICORN)
         iChangeRingAddDefense += 50;
 
+    // Added after the ring's percentage and the full set's, which both read t_adjdef: in OpenMU neither scales the
+    // buffs' final defense.
+    const int setDefenseBonus = (t_adjdef + iChangeRingAddDefense) / 10;
+    t_adjdef += buffBonuses.defense;
+
     wchar_t strBlocking[256];
 
-    const float defenseSuccessRateMultiplier = ClampDefenseSuccessRateMultiplier(add_defense_success_rate_pvm);
-    const int defenseSuccessRate = static_cast<int>(CharacterAttribute->SuccessfulBlocking * defenseSuccessRateMultiplier);
+    const int defenseSuccessRate = GameLogic::Buffs::GetHeroDefenseRatePvm();
 
     int nAdd_FulBlocking = 0;
     // The server's value, which knows the caster, of every buff that raises it (Increase Block and its master skills'
-    // buffs, buffs design B24) is OpenMU's flat defense rate (it adds it to DefenseRatePvm); without it, the hero's own
-    // formula for the base buff raises the defense rate by a percent.
+    // buffs, buffs design B24) is OpenMU's flat defense rate (it adds it to DefenseRatePvm); a master skill's part of
+    // it is a fraction of the defense rate (BuffAttributes.h rawPartTimes). Without it, the hero's own formula for the
+    // base buff raises the defense rate by a percent.
     if (const std::optional<double> sent = GameLogic::Buffs::GetHeroSentTotal("increaseBlockBonus"); sent.has_value())
     {
         nAdd_FulBlocking += GameLogic::Buffs::CutToWhole(*sent);
     }
-    else if (g_isCharacterBuff((&Hero->Object), eBuff_Def_up_Ourforces))
+    else if (GameLogic::Buffs::HasIncreaseBlock(&Hero->Object))
     {
         int _AddStat = static_cast<int>(10 + (float)(CharacterAttribute->Energy - 80) / 10);
         if (_AddStat > 100)
@@ -1207,7 +1182,8 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
         }
         else
         {
-            mu_swprintf(strBlocking, I18N::Game::DefenseDD, t_adjdef + maxdefense + iChangeRingAddDefense, (t_adjdef + iChangeRingAddDefense) / 10);
+            mu_swprintf(strBlocking, I18N::Game::DefenseDD, t_adjdef + maxdefense + iChangeRingAddDefense,
+                        setDefenseBonus);
         }
     }
     else
@@ -1240,7 +1216,7 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
     {
         defenseSource = "buffed";
     }
-    if (g_isCharacterBuff((&Hero->Object), eBuff_Def_up_Ourforces))
+    if (GameLogic::Buffs::HasIncreaseBlock(&Hero->Object))
     {
         defenseSource = "boosted";
     }
@@ -1296,7 +1272,7 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
     {
         vitalitySource = "potion";
     }
-    else if (g_isCharacterBuff((&Hero->Object), eBuff_Hp_up_Ourforces))
+    else if (GameLogic::Buffs::HasIncreaseHealth(&Hero->Object))
     {
         CharacterMachine->CalculateAll();
         wVitality = CharacterAttribute->Vitality + CharacterAttribute->AddVitality;
@@ -1511,6 +1487,10 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
             iMagicDamageMax += nTemp / 4 * fTemp;
         }
 
+        // Flat, after the pets' and Berserker's percentages; the staff's bracket doesn't scale it either.
+        iMagicDamageMin += buffBonuses.damage;
+        iMagicDamageMax += buffBonuses.damage;
+
         if (GameLogic::Items::IsStaffOrBookType(pWeaponRight->Type) ||
             GameLogic::Items::IsMagicSwordType(pWeaponRight->Type))
         {
@@ -1613,9 +1593,11 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
             }
         }
 
-        if (GameLogic::Items::IsSummonerBook(pWeaponLeft))
+        const bool hasBook = GameLogic::Items::IsSummonerBook(pWeaponLeft);
+        float fCursePercent = 0.f;
+        if (hasBook)
         {
-            float fCursePercent = (float)(pWeaponLeft->MagicPower) / 100;
+            fCursePercent = (float)(pWeaponLeft->MagicPower) / 100;
 
             ITEM_ATTRIBUTE* p = &ItemAttribute[pWeaponLeft->Type];
             float fPercent = ::CalcDurabilityPercent(pWeaponLeft->Durability,
@@ -1623,14 +1605,18 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
                 pWeaponLeft->AncientDiscriminator);
 
             fCursePercent -= fCursePercent * fPercent;
-            mu_swprintf(strEnergy, I18N::Game::CurseSpellDDD,
-                iCurseDamageMin, iCurseDamageMax,
-                (int)((iCurseDamageMax)*fCursePercent));
+        }
+
+        // The buffs' damage comes after the pets' percentages, and the book's bracket doesn't scale it.
+        const GameLogic::Buffs::ShownDamageLine curseLine =
+            GameLogic::Buffs::AddShownDamageBonus(iCurseDamageMin, iCurseDamageMax, fCursePercent, buffBonuses);
+        if (hasBook)
+        {
+            mu_swprintf(strEnergy, I18N::Game::CurseSpellDDD, curseLine.min, curseLine.max, curseLine.bracket);
         }
         else
         {
-            mu_swprintf(strEnergy, I18N::Game::CurseSpellDD1694,
-                iCurseDamageMin, iCurseDamageMax);
+            mu_swprintf(strEnergy, I18N::Game::CurseSpellDD1694, curseLine.min, curseLine.max);
         }
 
         model.eneLines.push_back({ StringUtils::WideToNarrow(strEnergy), "base" });

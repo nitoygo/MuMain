@@ -14,7 +14,7 @@
 	     #lines carries base.rcss's .scroll-pane, so RmlUi owns the scroll position, the wheel and
 	     the scrollbar drag. C++ keeps the message vectors and only pins the view to the bottom on
 	     a new message (CChatLogWindow::SyncRmlModel). -->
-	<div id="panel" data-class-framed="show_frame" data-style-height="panel_height + 'dp'">
+	<div id="panel" data-class-framed="show_frame" data-style-height="panel_height + 'dp'" data-style---text-px="text_px + 'px'">
 		<!-- Drag to resize in 3-line steps; only exists with the frame shown, matching native. -->
 		<div id="chat_backdrop" data-style-opacity="back_alpha"></div>
 		<div id="resize_handle" data-class-hidden="!show_frame"

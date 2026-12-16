@@ -74,6 +74,13 @@ mu_add_test(
 )
 
 mu_add_test(
+    NAME trade_change_warning_tests
+    SOURCES
+        test_trade_change_warning.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/GameLogic/Items/TradeChangeWarning.cpp
+)
+
+mu_add_test(
     NAME jewel_unmix_selection_tests
     SOURCES
         test_jewel_unmix_selection.cpp
@@ -177,9 +184,18 @@ mu_add_test(
     SOURCES
         test_rml_stacking_order.cpp
         ${CMAKE_SOURCE_DIR}/src/source/UI/RmlBridge/RmlStackingOrder.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/UI/Core/UiExtension.cpp
 )
 target_compile_definitions(rml_stacking_order_tests PRIVATE
     MU_CLIENT_SOURCE_DIR="${CMAKE_SOURCE_DIR}/src/source"
+)
+
+mu_add_test(
+    NAME ui_extension_tests
+    SOURCES
+        test_ui_extension.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/UI/Core/UiExtension.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/UI/RmlBridge/RmlStackingOrder.cpp
 )
 
 mu_add_test(
@@ -421,6 +437,7 @@ mu_add_test(
     SOURCES
         test_rml_styling_regressions.cpp
         test_rml_in_game_shop_hits.cpp
+        test_rml_pet_info_hits.cpp
         ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
     LINK_LIBS MuClient mu_test_rml_layout_fixture
 )

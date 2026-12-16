@@ -56,6 +56,12 @@ add_test(NAME content_io_check_fixtures
     COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/test_check_content_io.py")
 add_test(NAME model_files_check_fixtures
     COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/test_check_model_files.py")
+# A map's object types are its objectTypes (Data/Maps/Maps.json) under MAX_WORLD_OBJECTS, never a literal 159/160.
+add_test(NAME object_types_not_bounded_by_literals
+    COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/check_object_type_bounds.py" "${MU_REPO_ROOT}")
+# A cell's grass texture comes from MapGrassTexture, so a tile id past the grass range draws no grass.
+add_test(NAME map_grass_texture_in_range
+    COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/check_map_grass_bounds.py" "${MU_REPO_ROOT}")
 
 # The network library's exports are all resolved at startup, and its headers stay free of platform code.
 add_test(NAME network_bridge_exports_listed_and_headers_platform_free
@@ -180,6 +186,20 @@ add_test(
     COMMAND "${CMAKE_COMMAND}"
         "-DMU_RENDERER_SOURCE=${MU_SOURCE}/Render/Renderer/MuRendererSDLGpu.cpp"
         -P "${MU_TESTS}/render/test_pipeline_fail_fast.cmake"
+)
+add_test(
+    NAME noclip_shader_copies_contract
+    COMMAND "${CMAKE_COMMAND}"
+        "-DMU_SHADER_DIR=${MU_REPO_ROOT}/src/shaders"
+        "-DMU_DEVICE_SOURCE=${MU_SOURCE}/Render/Renderer/GpuDeviceFeatures.cpp"
+        "-DMU_BLOB_LIST=${MU_REPO_ROOT}/cmake/ValidateShaderBlobs.cmake"
+        -P "${MU_TESTS}/render/test_noclip_shader_copies.cmake"
+)
+add_test(
+    NAME post_shaders_explicit_level_contract
+    COMMAND "${CMAKE_COMMAND}"
+        "-DMU_SHADER_DIR=${MU_REPO_ROOT}/src/shaders"
+        -P "${MU_TESTS}/render/test_post_shaders_explicit_level.cmake"
 )
 add_test(
     NAME d3d12_culling_diagnostic_contract

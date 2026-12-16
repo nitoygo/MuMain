@@ -1,10 +1,7 @@
 /* Modern theme for CNPCDialogue -- #panel/shell-edge/groove/header-rail fill come from
    docked_panel_frame.rcss, shared with character_info/my_quest_info/pet_info/party_info/
-   quest_progress -- see that file's own header comment. L/R pagination arrows reuse legacy's own
-   sprites (theme-local duplication), same reasoning quest_progress.rcss's modern fork already uses
-   for this exact asset -- dialogue-specific navigation with no generic modern equivalent. */
-@spritesheet nd-btn-l-sheet { src: "../../../Quest_bt_L.tga"; nd-btn-l: 0px 0px 17px 18px; }
-@spritesheet nd-btn-r-sheet { src: "../../../Quest_bt_R.tga"; nd-btn-r: 0px 0px 17px 18px; }
+   quest_progress -- see that file's own header comment. L/R pagination arrows are small modern
+   buttons with this theme's own left/right icons (icons/). */
 @spritesheet nd-contribute-sheet { src: "../../../Gens_point.tga"; nd-contribute-img: 0px 0px 168px 18px; }
 
 /* No explicit display -- see the legacy theme's own .nd-contribute comment for why (base.rcss's
@@ -22,16 +19,26 @@
 	decorator: image(nd-contribute-img);
 }
 
-.nd-npc-lines {
+/* The NPC's lines and the answers cancel the panel's scale, so their text is sharp, and take the
+   native text size (text_px). The font size sits on the container, not on the rows: CNPCDialogue
+   wraps the text to the container's width over the container's font size (NativeWrapWidth), so
+   the rows must use that same size or they run past the window. The width follows the text size,
+   not --root-scale: the dialogue first lays out before the panel's scale is set, and a width tied
+   to the scale wrapped that first page to half the window. 164/11 of the text size is the
+   original's 164-unit line at its 11-unit text; both the width and the font size are capped at
+   the scaled design by the same min(), so their ratio, and the wrap, never changes. */
+.nd-npc-lines, .nd-answers {
 	position: absolute;
 	left: 13px;
-	top: 59px;
-	width: 164px;
+	width: min(calc(var(--text-px, 13px) * 164 / 11), calc(164px * var(--root-scale, 1)));
+	transform-origin: left top;
+	transform: scale(calc(1 / var(--root-scale, 1)));
+	font-size: min(calc(var(--text-px, 13px) * 11 / 11), calc(11px * var(--root-scale, 1)));
 }
+.nd-npc-lines { top: 59px; }
 .nd-line {
 	display: block;
 	color: token(text-primary);
-	font-size: 12px;
 	white-space: nowrap;
 }
 
@@ -46,32 +53,32 @@
 
 .nd-btn-l, .nd-btn-r {
 	position: absolute;
-	width: 17px;
-	height: 18px;
+	/* 17x18 outside, like the original arrows: an 11x12 icon inside 2px of padding and the border. */
+	width: 11px;
+	height: 12px;
+	padding: 2px;
+	background-color: token(surface-raised);
+	border: 1px token(border-frame);
+	border-radius: token(radius-sm)px;
+	image-color: token(text-secondary);
 	cursor: pointer;
 	pointer-events: auto;
 }
-.nd-btn-l { left: 131px; decorator: image(nd-btn-l); }
-.nd-btn-r { left: 153px; decorator: image(nd-btn-r); }
+.nd-btn-l { left: 131px; decorator: image(icons/icon_left.tga contain) content-box; }
+.nd-btn-r { left: 153px; decorator: image(icons/icon_right.tga contain) content-box; }
 .nd-btn-npc { top: 165px; }
 .nd-btn-ans { top: 372px; }
-.nd-btn-l:hover, .nd-btn-r:hover { filter: brightness(1.25); }
+.nd-btn-l:hover, .nd-btn-r:hover { border-color: token(border-hover); image-color: token(accent-gold-hover); }
 .nd-btn-l.locked, .nd-btn-r.locked { filter: brightness(0.6); }
 
-.nd-answers {
-	position: absolute;
-	left: 13px;
-	top: 207px;
-	width: 164px;
-}
+.nd-answers { top: 207px; }
 .nd-answer-row {
 	display: block;
 	color: token(text-primary);
-	font-size: 12px;
 	white-space: pre-line;
 	cursor: pointer;
 	pointer-events: auto;
-	margin-bottom: 2px;
+	margin-bottom: calc(2px * var(--root-scale, 1));
 }
 .nd-answer-row:hover { background-color: token(surface-panel); color: token(accent-gold-hover); }
 

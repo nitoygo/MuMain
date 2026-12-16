@@ -184,13 +184,14 @@ variants or option words. An online keyword need not select the same items offli
 | `attackType` | Which [ancient bonus](#item-options) an item of an ancient set has: 1 strength, 2 agility, 3 energy, 4 vitality, until the item sets link one |
 | `sellValue` | Value factor used by the price calculation of some items |
 | `buyPrice` | Fixed price; when set, it replaces the calculated price |
-| `requirements` | `level`, `strength`, `dexterity`, `energy`, `vitality`, `leadership`. The stat requirements of the orbs, crystals and scrolls (groups 12 and 15, without a slot) are the values the game asks for, as OpenMU stores them: their profiles keep them as they are. The original client's bmd files hold weights for them, which Import from bmd turns into the values and Export as bmd and Export as S6E3 turn back (the smallest weight that gives each value). Which ones convert follows the item's profile: a requirement it keeps as it is while the default grows it (an orb given the default profile holds weights like any item) |
+| `requirements` | `level`, `strength`, `dexterity`, `energy`, `vitality`, `leadership`. `level` is held against the hero's level plus master level, as in OpenMU (a level 400 character with master level 50 may use an item asking for 450); only the Dark Horse's pet info window shows its level requirement against the plain level (the Dark Raven's shows a leadership requirement instead). The stat requirements of the orbs, crystals and scrolls (groups 12 and 15, without a slot) are the values the game asks for, as OpenMU stores them: their profiles keep them as they are. The original client's bmd files hold weights for them, which Import from bmd turns into the values and Export as bmd and Export as S6E3 turn back (the smallest weight that gives each value). Which ones convert follows the item's profile: a requirement it keeps as it is while the default grows it (an orb given the default profile holds weights like any item) |
 | `requirementsByLevel` | A requirement for each item level 0 to 15 (one number for all of them, or 16), instead of the [item stat file's](#item-stats-by-level) formula; above +15 the +15 value counts. The Orb of Summoning has `{"energy": [30, 60, 90, 130, 170, 210, 300, 500, 0, ...]}` and the Transformation Ring `{"level": [20, 20, 20, 50, ...]}`. The base value of that requirement is not used. The bmd import keeps it |
 | `classRequirements` | Per class (`darkWizard`, `darkKnight`, `fairyElf`, `magicGladiator`, `darkLord`, `summoner`, `rageFighter`): 0 = cannot use, otherwise the class level needed, 1 to 3 (first to third class; above 3 is a warning, as no character reaches it) |
 | `resistances` | `ice`, `poison`, `lightning`, `fire`, `earth`, `wind`, `water` |
 | `petStats` | Only for the Dark Lord's pets (`darkLordPet` tag): the formulas of their damage, attack speed and attack success rate, which the pet window shows and the command row's hint counts; see [Pet stats](#pet-stats). A client-only field (OpenMU keeps the Dark Raven's in its `ClassDarkLord` attribute relationships and has no Dark Horse damage); the bmd import keeps it |
 | `tradable`, `droppable`, `storable`, `sellable`, `personalShopSellable`, `repairable` | What a player may do with the item; see [Rules](#rules). Only `false` is written |
 | `droppableWhileRented`, `personalShopSellableWhileRented`, `sellableWhenRentalExpired` | What changes for a rented item; see [Rules](#rules) |
+| `mixStackable` | Several of the item count as one stack in a mix window; see [Rules](#rules). Only `true` is written. A client-only field (OpenMU has none; the server counts stacked items itself); the bmd import keeps it |
 
 ### Tags
 
@@ -728,6 +729,12 @@ Rented items (items with a rental time) can never be stored. For the rest:
 | `personalShopSellableWhileRented` | `true` | `false`: the item cannot be sold in a personal shop while it is rented |
 | `sellableWhenRentalExpired` | `false` | `true`: the item can be sold to an NPC once its rental time ran out, even when `sellable` is `false` |
 
+`mixStackable` (default `false`): in a mix window, the item's durability is
+how many of it there are, and items of another durability count as the same
+item, so a recipe can ask for a number of them. The potions the mixes take
+(Large Healing Potion, Small Complex Potion, Complex Potion), the Talisman of
+Luck, the three Cherry Blossom Branches and the Lucky Coin have it.
+
 An item the client does not know (no definition for its group and number)
 allows no action.
 
@@ -747,6 +754,32 @@ and are in the code (`GameLogic/Items/TradeRestrictions.cpp`,
 
 These checks only decide what the client allows. The server has its own
 checks; the design document lists how the flags map to OpenMU.
+
+### The trade change warning
+
+The trade window remembers some of the items the partner offers. When the
+partner takes one out and puts in a worse copy of the same type, the window
+marks it in red and the confirm button asks first (`CTrade::BackUpYourInven`,
+`CTrade::AlertYourTradeInven`). Which items it remembers is an item rule in
+`GameLogic/Items/TradeChangeWarning.cpp`:
+
+- the pets (13,0) to (13,4), up to the Dark Horse, and the Horn of Fenrir;
+- the Jewels of Bless, Soul, Life, Guardian and Chaos, and every packed
+  jewel or stone;
+- the wings (12,0) to (12,6) and (12,36) to (12,43), the capes (12,49) and
+  (12,50), and the Cape of Lord;
+- weapons and armor from +5;
+- anything with excellent options.
+
+Potions, boxes, tickets and the other items of groups 13 to 15 are not
+remembered. The original client compared with `>=` on two lines meant for
+one item each (the Jewel of Guardian and the Cape of Lord), so it
+remembered every item from (13,30) on and warned about a smaller stack of
+potions (#671).
+
+"Worse" is `CompareItem`: it compares the level, then the skill, the
+excellent options, the special options, the additional option, and last
+the durability.
 
 ## Item stats by level
 

@@ -202,7 +202,8 @@ Every rule in `CSystem::Show()`/`Hide()` is one of three kinds:
 | Checks | `IsImpossible*Interface()` |
 
 Remaining C++ arrangement rules: the MU Helper bar hiding for a fourth column
-(`ShouldHideMuHelperBar()`, only matters to legacy with a reserved header) and the help panels'
+(`ShouldHideMuHelperBar()`, only matters to legacy with a reserved header; a theme that gives the
+bar a place of its own keeps it with `KeepsHelperBar=1` in `theme.ini`) and the help panels'
 mutual exclusion. Unchecked: Chaos Castle's timer closes the chat input — overlap or event rule.
 
 ## 8. Dragging and saved positions
@@ -269,6 +270,11 @@ element geometry; check the remaining integration and validation limits below wh
 | 3. Plus anchors | quest progress, quest log, NPC quest, castle, guard, gatekeeper, duel watch, MU Helper detail, United Marketplace | Done in code (RmlUi click targets, theme-placed). Siege NPC windows not checked in game. |
 | 4. Item grids | inventory, extension, vault, NPC shop, mix, trade, personal shops | Done: each grid's box and its `.item-cell` pitch (`--item-cell`, `CInventoryCtrl::FollowGridPx()`), the equipment slots and their item boxes (`#slot_*_item`) and the option tooltip are the theme's; C++ hit-tests and draws the items in them. Legacy headings centre on `panel_width`. |
 | 5. Shared views | Gold Bowman (both), Doppelganger and Empire Guardian entry, lucky coin exchange | Each registers its document, so slots take the theme's size; native parts still need anchors. |
+
+The login dialog has no slot: the game centres it, two thirds of the way down the free height, on
+its `#panel`'s size, and takes clicks inside that box. Give `#panel` the dialog's real size, with
+no margin. A theme that places its own box instead (classic) leaves `#panel` empty and keeps the
+original's 329x245 box.
 
 ## Validation still needed
 

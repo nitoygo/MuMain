@@ -1,8 +1,5 @@
 ﻿#include "stdafx.h"
-#include "Core/Platform/Quit.h"
 #include "MixMgr.h"
-#include "Data/DataHandler/DataFileIO.h"
-#include "Core/Content/ContentStore.h"
 #include "I18N/All.h"
 #include "Core/Text/WideFormat.h"
 
@@ -12,105 +9,54 @@
 #include "UI/Inventory/UIJewelHarmony.h"
 #include "Network/Server/SocketSystem.h"
 #include "GameLogic/Skills/SkillManager.h"
-#include "GameLogic/Items/ItemCategories.h"
-#include "Data/GameData/ItemData/ItemDatabase.h"
 
 #include <algorithm>
-#include <iterator>
+#include "GameLogic/Items/ItemCategories.h"
+#include "Data/GameData/ItemData/ItemDatabase.h"
+#include <climits>
+#include <cmath>
 
 using namespace SEASON3A;
 
-CMixRecipeMgr g_MixRecipeMgr;
-
 namespace
 {
-struct MixRecipeText
+// A step of the success rate formula: a result too large for a float counts as 0.
+float FiniteOrZero(float value)
 {
-    int textId;
-    const wchar_t* const* text;
-};
-
-// The text numbers mix.bmd stores in its recipes' names, descriptions and advice, sorted by number.
-constexpr MixRecipeText kMixRecipeTexts[] = {
-    {588, &I18N::Game::InCaseYouFailOn},
-    {589, &I18N::Game::PleaseNoteThat},
-    {590, &I18N::Game::TheLevelOfItemsDecreases},
-    {600, &I18N::Game::ItemLevelsMustBeIdenticalToCombineItemsAreOfTheSameLevel},
-    {603, &I18N::Game::CreateATicketOfDevilSquare},
-    {604, &I18N::Game::Create10Item},
-    {605, &I18N::Game::Create11Item},
-    {606, &I18N::Game::DuringCreationOf1015Items},
-    {607, &I18N::Game::NoticeThatThereIsAPossibility},
-    {608, &I18N::Game::ThatYouMayLoseTheItems},
-    {610, &I18N::Game::NoticeThatWhenYouFailToCombineTheItems},
-    {611, &I18N::Game::YouCanLoseTheItems},
-    {612, &I18N::Game::CreateDinorant},
-    {613, &I18N::Game::CreateFruit},
-    {614, &I18N::Game::CreateWings},
-    {615, &I18N::Game::CreateCloakOfInvisibility},
-    {665, &I18N::Game::_12ItemCreation},
-    {666, &I18N::Game::_13ItemCreation},
-    {736, &I18N::Game::ChaosWeaponCombination},
-    {1172, &I18N::Game::CreateCloakItem},
-    {1187, &I18N::Game::DarkHorse},
-    {1212, &I18N::Game::Resurrection},
-    {1214, &I18N::Game::DarkRaven},
-    {1412, &I18N::Game::Create},
-    {1413, &I18N::Game::PotionOfBless},
-    {1414, &I18N::Game::PotionOfSoul},
-    {1415, &I18N::Game::LifeStone},
-    {1550, &I18N::Game::Improve},
-    {1640, &I18N::Game::Store1640},
-    {1666, &I18N::Game::CondorSFeather},
-    {1667, &I18N::Game::_3rdWing},
-    {1863, &I18N::Game::Destroy},
-    {1864, &I18N::Game::Protect},
-    {1921, &I18N::Game::FragmentOfHorn},
-    {1922, &I18N::Game::BrokenHorn},
-    {1923, &I18N::Game::FenrirSHorn},
-    {2038, &I18N::Game::SDPotion},
-    {2061, &I18N::Game::Refine},
-    {2062, &I18N::Game::Restore},
-    {2194, &I18N::Game::Add380ItemOption},
-    {2203, &I18N::Game::RefineGemstone},
-    {2222, &I18N::Game::ItemWillDisappearWhenFailed},
-    {2261, &I18N::Game::YouCanAchieveSpecialItemsWithCombinations},
-    {2263, &I18N::Game::ItemsExceptChaosCard},
-    {2265, &I18N::Game::ChaosCardCombination},
-    {2267, &I18N::Game::CanTExecuteCombination},
-    {2336, &I18N::Game::EquipmentItem},
-    {2396, &I18N::Game::ScrollOfBlood},
-    {2560, &I18N::Game::CherryBlossomsBranchesAssembly},
-    {2664, &I18N::Game::SeedExtraction},
-    {2665, &I18N::Game::SeedSphereAssembly},
-    {2669, &I18N::Game::SeedSphereApplication},
-    {2670, &I18N::Game::SeedSphereDestruction},
-    {2791, &I18N::Game::CompleteSecromicon},
-    {2881, &I18N::Game::GoldenBox},
-    {2882, &I18N::Game::SilverBox},
-    {3086, &I18N::Game::_14ItemCreation},
-    {3087, &I18N::Game::_15ItemCreation},
-};
-// GetMixRecipeText searches the table with std::lower_bound.
-static_assert(std::adjacent_find(std::begin(kMixRecipeTexts), std::end(kMixRecipeTexts),
-                                 [](const MixRecipeText& left, const MixRecipeText& right)
-                                 { return left.textId >= right.textId; }) == std::end(kMixRecipeTexts),
-              "kMixRecipeTexts is sorted by number, each number once");
-} // namespace
-
-const wchar_t* SEASON3A::GetMixRecipeText(int textId)
-{
-    const auto* const end = std::end(kMixRecipeTexts);
-    const auto* const found = std::lower_bound(std::begin(kMixRecipeTexts), end, textId,
-                                               [](const MixRecipeText& entry, int id) { return entry.textId < id; });
-    if (found == end || found->textId != textId)
-        return L"";
-    return *found->text;
+    return std::isfinite(value) ? value : 0.0f;
 }
 
-void CMixRecipeMgr::LoadData()
+// The whole number part of a formula value, held to the int range.
+int ToRate(float value)
 {
-    OpenRecipeFile(L"Data\\Local\\Mix.bmd");
+    if (!std::isfinite(value))
+    {
+        return 0;
+    }
+    if (value >= 2147483648.0f)
+    {
+        return INT_MAX;
+    }
+    if (value <= -2147483648.0f)
+    {
+        return INT_MIN;
+    }
+    return static_cast<int>(value);
+}
+} // namespace
+
+CMixRecipeMgr g_MixRecipeMgr;
+
+void CMixRecipeMgr::SetRecipes(const MixRecipeTable& recipes)
+{
+    for (int type = 0; type < MAX_MIX_TYPES; ++type)
+    {
+        m_MixRecipe[type].Reset();
+        for (const MIX_RECIPE& recipe : recipes[type])
+        {
+            m_MixRecipe[type].AddRecipe(std::make_unique<MIX_RECIPE>(recipe).release());
+        }
+    }
 }
 
 void CMixItem::Reset()
@@ -221,19 +167,7 @@ void CMixItem::SetItem(ITEM* pItem, DWORD dwMixValue)
     }
 
     SetWingFlags(pItem->Type);
-    switch (pItem->Type)
-    {
-    case ITEM_LARGE_HEALING_POTION:
-    case ITEM_SMALL_COMPLEX_POTION:
-    case ITEM_MEDIUM_COMPLEX_POTION:
-    case ITEM_TALISMAN_OF_LUCK:
-    case ITEM_WHITE_CHERRY_BLOSSOM_BRANCH:
-    case ITEM_RED_CHERRY_BLOSSOM_BRANCH:
-    case ITEM_GOLDEN_CHERRY_BLOSSOM_BRANCH:
-    case ITEM_POTION + 100:
-        m_bCanStack = TRUE;
-        break;
-    }
+    m_bCanStack = g_ItemDatabase.IsAllowed(pItem->Type, Data::Items::ItemAction::StackInMix);
     m_dwMixValue = dwMixValue;
 
     if (m_bCanStack == TRUE) m_iCount = m_iDurability;
@@ -633,34 +567,40 @@ int CMixRecipes::GetCurMixID()
     return m_Recipes[m_iCurMixIndex - 1]->m_iMixID;
 }
 
+namespace
+{
+// The name line of a box that matches no mix: one line, worded for the open mix window.
+BOOL GetNoMatchName(wchar_t* pszNameOut, int iNameLine)
+{
+    if (iNameLine != 1)
+        return FALSE;
+
+    switch (g_MixRecipeMgr.GetMixInventoryType())
+    {
+    case MIXTYPE_TRAINER:
+        mu_swprintf(pszNameOut, I18N::Game::ItemInappropriateForS, I18N::Game::OperationResurrecting);
+        break;
+    case MIXTYPE_OSBOURNE:
+        mu_swprintf(pszNameOut, I18N::Game::ItemInappropriateForS, I18N::Game::OperationRefining);
+        break;
+    case MIXTYPE_JERRIDON:
+        mu_swprintf(pszNameOut, I18N::Game::ItemInappropriateForS, I18N::Game::OperationRestoring);
+        break;
+    case MIXTYPE_ELPIS:
+        mu_swprintf(pszNameOut, I18N::Game::ItemInappropriateForS, I18N::Game::OperationRefining);
+        break;
+    default:
+        mu_swprintf(pszNameOut, L"%ls", I18N::Game::ImproperItemsForCombination);
+        break;
+    }
+    return TRUE;
+}
+} // namespace
+
 BOOL CMixRecipes::GetCurRecipeName(wchar_t* pszNameOut, int iNameLine)
 {
     if (!IsReadyToMix())
-    {
-        if (iNameLine == 1)
-        {
-            switch (g_MixRecipeMgr.GetMixInventoryType())
-            {
-            case MIXTYPE_TRAINER:
-                mu_swprintf(pszNameOut, I18N::Game::ItemInappropriateForS, I18N::Game::OperationResurrecting);
-                break;
-            case MIXTYPE_OSBOURNE:
-                mu_swprintf(pszNameOut, I18N::Game::ItemInappropriateForS, I18N::Game::OperationRefining);
-                break;
-            case MIXTYPE_JERRIDON:
-                mu_swprintf(pszNameOut, I18N::Game::ItemInappropriateForS, I18N::Game::OperationRestoring);
-                break;
-            case MIXTYPE_ELPIS:
-                mu_swprintf(pszNameOut, I18N::Game::ItemInappropriateForS, I18N::Game::OperationRefining);
-                break;
-            default:
-                mu_swprintf(pszNameOut, L"%ls", I18N::Game::ImproperItemsForCombination);
-                break;
-            }
-            return TRUE;
-        }
-        else return FALSE;
-    }
+        return GetNoMatchName(pszNameOut, iNameLine);
     return GetRecipeName(GetCurRecipe(), pszNameOut, iNameLine, FALSE);
 }
 
@@ -948,7 +888,7 @@ void CMixRecipes::CalcMixRate(int iNumMixItems, CMixItem* pMixItems)
 
     m_pMixRates = GetCurRecipe()->m_RateToken;
     m_iMixRateIter = 0;
-    m_iSuccessRate = (int)MixrateAddSub();
+    m_iSuccessRate = ToRate(MixrateAddSub());
 
     if (m_iSuccessRate > GetCurRecipe()->m_iSuccessRate)
     {
@@ -977,11 +917,11 @@ float CMixRecipes::MixrateAddSub()
         {
         case MRCP_ADD:
             ++m_iMixRateIter;
-            fLvalue += MixrateMulDiv();
+            fLvalue = FiniteOrZero(fLvalue + MixrateMulDiv());
             break;
         case MRCP_SUB:
             ++m_iMixRateIter;
-            fLvalue -= MixrateMulDiv();
+            fLvalue = FiniteOrZero(fLvalue - MixrateMulDiv());
             break;
         default:
             fLvalue = MixrateMulDiv();
@@ -1006,11 +946,14 @@ float CMixRecipes::MixrateMulDiv()
             return fLvalue;
         case MRCP_MUL:
             ++m_iMixRateIter;
-            fLvalue *= MixrateFactor();
+            fLvalue = FiniteOrZero(fLvalue * MixrateFactor());
             break;
         case MRCP_DIV:
             ++m_iMixRateIter;
-            fLvalue /= MixrateFactor();
+            {
+                const float divisor = MixrateFactor();
+                fLvalue = divisor == 0.0f ? 0.0f : FiniteOrZero(fLvalue / divisor);
+            }
             break;
         default:
             fLvalue = MixrateFactor();
@@ -1032,7 +975,7 @@ float CMixRecipes::MixrateFactor()
         ++m_iMixRateIter;
         if (m_pMixRates[m_iMixRateIter].op != MRCP_LP) assert(!"m_pMixRates error");
         ++m_iMixRateIter;
-        fValue = int(MixrateAddSub());
+        fValue = static_cast<float>(ToRate(MixrateAddSub()));
         break;
     case MRCP_NUMBER:
         fValue = (float)m_pMixRates[m_iMixRateIter].value;
@@ -1077,6 +1020,12 @@ float CMixRecipes::MixrateFactor()
     return fValue;
 }
 
+int SEASON3A::WithChaosTax(DWORD zen, int taxRate)
+{
+    const LONGLONG taxed = zen + (static_cast<LONGLONG>(zen) * taxRate) / 100;
+    return static_cast<int>(std::clamp<LONGLONG>(taxed, 0, INT_MAX));
+}
+
 void CMixRecipes::CalcMixReqZen(int iNumMixItems, CMixItem* pMixItems)
 {
     if (iNumMixItems < 0)	return;
@@ -1091,7 +1040,8 @@ void CMixRecipes::CalcMixReqZen(int iNumMixItems, CMixItem* pMixItems)
         m_dwRequiredZen = GetCurRecipe()->m_dwRequiredZen;
         break;
     case 'B':
-        m_dwRequiredZen = m_iSuccessRate * GetCurRecipe()->m_dwRequiredZen;
+        m_dwRequiredZen = static_cast<DWORD>(std::min<ULONGLONG>(
+            static_cast<ULONGLONG>(std::max(m_iSuccessRate, 0)) * GetCurRecipe()->m_dwRequiredZen, INT_MAX));
         break;
     case 'D':
     {
@@ -1211,55 +1161,6 @@ BOOL CMixRecipes::IsJewelItem(CMixItem& rSource)
     return rSource.m_bIsJewelItem;
 }
 
-void CMixRecipeMgr::OpenRecipeFile(const wchar_t* szFileName)
-{
-    int i, j;
-    for (j = 0; j < MAX_MIX_TYPES; ++j)
-    {
-        m_MixRecipe[j].Reset();
-    }
-
-    const Content::Stream fp = Content::OpenIO(szFileName);
-    if (!fp)
-    {
-        DataFileIO::ReportUnusableFile(szFileName, L"File not exist.");
-        return;
-    }
-
-    int iNumMixRecipes[MAX_MIX_TYPES];
-    int iSize = sizeof(int) * MAX_MIX_TYPES;
-    if (!DataFileIO::ReadExact(fp.get(), iNumMixRecipes, iSize))
-    {
-        DataFileIO::ReportUnusableFile(szFileName, L"File corrupted.");
-        return;
-    }
-    BuxConvert(reinterpret_cast<BYTE*>(iNumMixRecipes), iSize);
-
-    iSize = sizeof(MIX_RECIPE);
-    for (j = 0; j < MAX_MIX_TYPES; ++j)
-    {
-        if (SDL_GetIOStatus(fp.get()) == SDL_IO_STATUS_EOF || iNumMixRecipes[j] > 1000)
-        {
-            wchar_t Text[256];
-            mu_swprintf(Text, L"%ls - Version not matched.", szFileName);
-            g_ErrorReport.Write(Text);
-            Core::Platform::ShowFatalError(L"Error", Text);
-            return;
-        }
-        for (i = 0; i < iNumMixRecipes[j]; ++i)
-        {
-            auto pMixRecipe = std::make_unique<MIX_RECIPE>();
-            if (!DataFileIO::ReadExact(fp.get(), pMixRecipe.get(), iSize))
-            {
-                DataFileIO::ReportUnusableFile(szFileName, L"File corrupted.");
-                return;
-            }
-            BuxConvert(reinterpret_cast<BYTE*>(pMixRecipe.get()), iSize);
-            m_MixRecipe[j].AddRecipe(pMixRecipe.release());
-        }
-    }
-}
-
 int CMixRecipeMgr::GetMixInventoryType()
 {
     assert(m_iMixType >= MIXTYPE_GOBLIN_NORMAL && m_iMixType < MAX_MIX_TYPES && "Undefined combination");
@@ -1319,6 +1220,40 @@ void CMixRecipeMgr::CheckMixInventory()
 
     CheckRecipe(m_MixItemInventory.GetNumMixItems(), m_MixItemInventory.GetMixItems());
     CheckRecipeSimilarity(m_MixItemInventory.GetNumMixItems(), m_MixItemInventory.GetMixItems());
+}
+
+GameLogic::Items::MixOutcome CMixRecipeMgr::GetMixOutcome()
+{
+    CMixRecipes& recipes = m_MixRecipe[GetMixInventoryType()];
+    return m_Preview.Resolve({
+        .ready = recipes.IsReadyToMix() == TRUE,
+        .mixId = recipes.GetCurMixID(),
+        .successRate = recipes.GetSuccessRate(),
+        .price = recipes.GetReqiredZen(),
+    });
+}
+
+MIX_RECIPE* CMixRecipeMgr::GetCurRecipe()
+{
+    MIX_RECIPE* local = m_MixRecipe[GetMixInventoryType()].GetCurRecipe();
+    if (!m_Preview.IsFromServer() || local == nullptr)
+        return local;
+
+    // The server's mix number may stand for several mixes; the client's recipe names it only when both agree.
+    const GameLogic::Items::MixOutcome outcome = GetMixOutcome();
+    return outcome.ready && local->m_iMixID == outcome.mixId ? local : nullptr;
+}
+
+BOOL CMixRecipeMgr::GetCurRecipeName(wchar_t* pszNameOut, int iNameLine)
+{
+    if (!m_Preview.IsFromServer() || GetCurRecipe() != nullptr)
+        return m_MixRecipe[GetMixInventoryType()].GetCurRecipeName(pszNameOut, iNameLine);
+    if (m_Preview.State() == GameLogic::Items::MixPreviewState::NoMatch)
+        return GetNoMatchName(pszNameOut, iNameLine);
+
+    // Waiting for the server, or a mix of the server's the client's recipes do not name.
+    pszNameOut[0] = L'\0';
+    return FALSE;
 }
 
 int CMixRecipeMgr::GetSeedSphereID(int iOrder)

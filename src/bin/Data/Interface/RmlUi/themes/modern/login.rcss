@@ -25,13 +25,16 @@ body {
    recessed well without leaking light inward -- brightening the decorator's top stop doesn't
    work since decorator paints #panel's entire box, not just this ring. The contrast instead comes
    from the inset box-shadow band, which is confined to a fixed 3dp spread (alpha 190/255). */
+/* The window is 70% of its full design, which took a third of a 1080p screen. CLoginWin centres
+   #panel on its own size; every length below is the full design's times 0.7, 1dp lines kept, no
+   text under 7dp. */
 #panel {
     position: absolute;
-    width: 329dp;
-    height: 245dp;
+    width: 230.3dp;
+    height: 171.5dp;
 
     font-family: "token(font-body)";
-    font-size: 12dp;
+    font-size: 8.4dp;
     color: token(text-primary);
 
     border-radius: token(radius-sm)dp;
@@ -44,13 +47,13 @@ body {
     border-color: token(border-frame);
 
     box-shadow:
-        0 11dp 30dp rgba(0, 0, 0, 158),
-        0 2dp 5dp rgba(0, 0, 0, 217),
+        0 7.7dp 21dp rgba(0, 0, 0, 158),
+        0 1.4dp 3.5dp rgba(0, 0, 0, 217),
         inset 0 0 0 1dp #090a08,
-        inset 0 0 0 3dp rgba(90, 87, 69, 46);
+        inset 0 0 0 2.1dp rgba(90, 87, 69, 46);
 }
 
-/* Outer iron edge, -3dp. Transparent fill -- a solid fill here would read as a second opaque
+/* Outer iron edge, -2.1dp. Transparent fill -- a solid fill here would read as a second opaque
    rectangle behind the window surface instead of a thin edge. Per-edge lighting is 4 separate
    inset box-shadows rather than border-*-color. */
 .login-shell-edge {
@@ -65,16 +68,16 @@ body {
         inset 0 -1dp 0 rgba(0, 0, 0, 230);
 }
 
-/* Inner groove, ~4dp inward -- flat border plus a thin warm hairline and a broad 12dp inward
+/* Inner groove, ~2.8dp inward -- flat border plus a thin warm hairline and a broad 8.4dp inward
    darkness; the darkness is what sells the recessed/carved look, the border alone reads too
    thin. */
 .login-groove {
     position: absolute;
 
-    left: 4dp;
-    right: 4dp;
-    top: 4dp;
-    bottom: 4dp;
+    left: 2.8dp;
+    right: 2.8dp;
+    top: 2.8dp;
+    bottom: 2.8dp;
 
     pointer-events: none;
 
@@ -83,27 +86,27 @@ body {
 
     box-shadow:
         inset 0 0 0 1dp rgba(121, 112, 83, 15),
-        inset 0 0 12dp rgba(0, 0, 0, 153);
+        inset 0 0 8.4dp rgba(0, 0, 0, 153);
 }
 
 /* The hero-banner IS Login's header, not nested inside a metal rail -- metal rail and crimson
    hero-banner are alternative header styles, never combined. Depth comes from base.rcss's
    .modern-title-plate box-shadow. */
 .login-hero-banner {
-	left: 8dp;
-	right: 8dp;
-	top: 8dp;
-	height: 37dp;
+	left: 5.6dp;
+	right: 5.6dp;
+	top: 5.6dp;
+	height: 25.9dp;
 }
 
-/* Ornaments are diamonds inside the plate (8dp from its edges) -- an 11x11 square rotated 45deg,
+/* Ornaments are diamonds inside the plate (5.6dp from its edges) -- an 11x11 square rotated 45deg,
    not external end-caps. */
 .login-hero-cap {
 	position: absolute;
 	top: 50%;
-	width: 11dp;
-	height: 11dp;
-	margin-top: -5.5dp;
+	width: 7.7dp;
+	height: 7.7dp;
+	margin-top: -3.8dp;
 	background-color: #24100a;
 	border-width: 1dp;
 	border-color: #6a2a19;
@@ -113,8 +116,8 @@ body {
 		inset 1dp 1dp 0 rgba(255, 208, 145, 9),
 		inset -1dp -1dp 0 rgba(0, 0, 0, 173);
 }
-.login-hero-cap-left { left: 8dp; }
-.login-hero-cap-right { right: 8dp; }
+.login-hero-cap-left { left: 5.6dp; }
+.login-hero-cap-right { right: 5.6dp; }
 
 .label {
 	position: absolute;
@@ -123,16 +126,16 @@ body {
 
 /* Positioned via absolute + text-align rather than flex centering -- this engine's flex layout
    doesn't treat a bare mustache-bound text node as a real flex item, so it didn't render at all
-   inside a flex container. top:11dp eyeballed to vertical-center the line in the 37dp banner. */
+   inside a flex container. top:7.7dp eyeballed to vertical-center the line in the 25.9dp banner. */
 .label-server {
 	position: absolute;
 	left: 0;
 	right: 0;
-	top: 11dp;
+	top: 7.7dp;
 	text-align: center;
 	color: #e1b94e;
 	font-family: "token(font-title)";
-	font-size: 13dp;
+	font-size: 9.1dp;
 	font-weight: 500;
 	letter-spacing: 0.26dp;
 	font-effect: shadow(0dp 1dp #000000);
@@ -144,8 +147,8 @@ body {
    and the text colour matches its SetTextColor(255, 230, 210). */
 .login-field {
 	position: absolute;
-	width: 140dp;
-	height: 16dp;
+	width: 98dp;
+	height: 11.2dp;
 	padding: 0;
 	font-family: "token(font-body)";
 	color: token(text-primary);
@@ -155,34 +158,34 @@ body {
 	decorator: none;
 }
 /* Relative to .login-content, this field's parent -- each .login-input's own left/top (100/16, 49)
-   plus the 6dp inset that puts the caret at the frame's inner edge. NOT the #panel-relative 115/72
+   plus the 4.2dp inset that puts the caret at the frame's inner edge. NOT the #panel-relative 115/72
    the old anchors used: those were #panel children, these are not. */
-.login-field-account  { left: 106dp; top: 22dp; }
-.login-field-password { left: 106dp; top: 55dp; }
+.login-field-account  { left: 74.2dp; top: 15.4dp; }
+.login-field-password { left: 74.2dp; top: 38.5dp; }
 
 /* Body is a real recessed cavity; broad inset shadow comes from base.rcss's .modern-content-well. */
 .login-content {
-	left: 9dp;
-	right: 9dp;
-	top: 50dp;
-	height: 139dp;
+	left: 6.3dp;
+	right: 6.3dp;
+	top: 35dp;
+	height: 97.3dp;
 	pointer-events: none;
 }
 
 /* Coordinates are local to .login-content. color #8d835f is a muted brass tone, distinct from
    the general-purpose token(text-secondary) gray. */
 .label-account {
-	left: 21dp;
-	top: 25dp;
-	font-size: 8dp;
+	left: 14.7dp;
+	top: 17.5dp;
+	font-size: 7dp;
 	font-weight: 600;
 	letter-spacing: 0.64dp;
 	color: #8d835f;
 }
 .label-password {
-	left: 21dp;
-	top: 58dp;
-	font-size: 8dp;
+	left: 14.7dp;
+	top: 40.6dp;
+	font-size: 7dp;
 	font-weight: 600;
 	letter-spacing: 0.64dp;
 	color: #8d835f;
@@ -190,21 +193,24 @@ body {
 
 .login-input {
 	position: absolute;
-	width: 156dp;
-	height: 23dp;
+	width: 109.2dp;
+	height: 16.1dp;
 	pointer-events: none;
 	border-radius: token(radius-sm)dp;
 }
-.login-input-account  { left: 100dp; top: 16dp; }
-.login-input-password { left: 100dp; top: 49dp; }
+.login-input-account  { left: 70dp; top: 11.2dp; }
+.login-input-password { left: 70dp; top: 34.3dp; }
 
 .checkbox-row {
 	position: absolute;
 	cursor: pointer;
 	pointer-events: auto;
 }
-.checkbox-remember-me   { left: 100dp; top: 84dp; }
-.checkbox-save-password { left: 100dp; top: 108dp; }
+.checkbox-remember-me   { left: 70dp; top: 58.8dp; }
+.checkbox-save-password { left: 70dp; top: 75.6dp; }
+/* base.rcss's shared checkbox at this window's 0.7 (12dp box, 9dp label 18dp to its right). */
+.checkbox-row .checkbox-box { width: 8.4dp; height: 8.4dp; }
+.checkbox-row .checkbox-label { left: 12.6dp; top: 0.5dp; font-size: 7dp; }
 
 /* Checkbox look is uniform everywhere (base.rcss's .checkbox-box/.checkbox-box.checked), no
    per-instance override. Checkmark is a single 6x3 box with a left+bottom border rotated -45deg,
@@ -212,12 +218,12 @@ body {
 .checkbox-tick {
 	display: none;
 	position: absolute;
-	left: 2dp;
+	left: 1.4dp;
 	top: 1dp;
-	width: 6dp;
-	height: 3dp;
-	border-left: 2dp #171006;
-	border-bottom: 2dp #171006;
+	width: 4.2dp;
+	height: 2.1dp;
+	border-left: 1.4dp #171006;
+	border-bottom: 1.4dp #171006;
 	transform: rotate(-45deg);
 }
 .checkbox-box.checked .checkbox-tick {
@@ -227,10 +233,10 @@ body {
 /* Footer is a structural container only (base.rcss's .modern-footer-band) -- one plain border-top
    carries the entire body-to-footer separation. */
 .login-footer {
-	left: 9dp;
-	right: 9dp;
-	top: 190dp;
-	height: 46dp;
+	left: 6.3dp;
+	right: 6.3dp;
+	top: 133dp;
+	height: 32.2dp;
 	bottom: auto;
 	pointer-events: none;
 	border-top-width: 1dp;
@@ -240,18 +246,18 @@ body {
 /* Position/size only -- color/box-shadow/font are inherited from base.rcss's shared .btn/.btn-ok,
    so all consumers stay in sync. */
 .login-btn {
-	top: 8dp;
-	width: 76dp;
-	height: 26dp;
-	line-height: 26dp;
+	top: 5.6dp;
+	width: 53.2dp;
+	height: 18.2dp;
+	line-height: 18.2dp;
 }
 
 .login-btn-ok {
-	left: 145dp;
+	left: 101.5dp;
 }
 
 .login-btn-cancel {
-	left: 226dp;
+	left: 158.2dp;
 }
 
 .login-btn-label {
@@ -259,14 +265,14 @@ body {
 	font-family: "token(font-body)";
 }
 
-/* Intentionally external to the forged dialog shell. top:257dp = 245dp window height + 12dp
+/* Intentionally external to the forged dialog shell. top:179.9dp = 171.5dp window height + 8.4dp
    below it. */
 .trust-warning {
 	position: absolute;
-	left: 30dp;
-	top: 257dp;
-	width: 280dp;
-	font-size: 10dp;
+	left: 21dp;
+	top: 179.9dp;
+	width: 196dp;
+	font-size: 7dp;
 	font-effect: shadow(0dp 1dp #000000);
 	color: token(semantic-warning);
 	font-family: "token(font-body)";

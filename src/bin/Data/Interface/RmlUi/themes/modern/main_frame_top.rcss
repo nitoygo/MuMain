@@ -13,7 +13,8 @@
 #buttons_top {
 	position: relative;
 	width: 256dp;
-	height: 24dp;
+	/* The map name bar's height (mu_helper_bar.rcss), so the two top bars match. */
+	height: 19dp;
 	font-family: "token(font-body)";
 	background-color: rgba(15, 16, 13, 190);
 	border: 1dp token(border-frame);
@@ -21,13 +22,13 @@
 }
 .frame-btn-top {
 	position: absolute;
-	top: 4dp;
+	top: 2dp;
 	width: 48dp;
-	height: 16dp;
+	height: 13dp;
 	cursor: pointer;
 	pointer-events: auto;
 	text-align: center;
-	line-height: 16dp;
+	line-height: 13dp;
 	font-family: "token(font-body)";
 	background-color: token(surface-control);
 	border: 1dp token(border-frame);

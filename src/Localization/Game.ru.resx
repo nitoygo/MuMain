@@ -91,33 +91,6 @@
   <data name="Unknown map" xml:space="preserve">
     <value>Неизвестная карта</value>
   </data>
-  <data name="Lorencia" xml:space="preserve">
-    <value>Лоренсия</value>
-  </data>
-  <data name="Dungeon" xml:space="preserve">
-    <value>Подземелье</value>
-  </data>
-  <data name="Devias" xml:space="preserve">
-    <value>Девиас</value>
-  </data>
-  <data name="Noria" xml:space="preserve">
-    <value>Нория</value>
-  </data>
-  <data name="Lost Tower" xml:space="preserve">
-    <value>Потерянная Башня</value>
-  </data>
-  <data name="A place of exile" xml:space="preserve">
-    <value>Место ссылки</value>
-  </data>
-  <data name="Arena" xml:space="preserve">
-    <value>Арена</value>
-  </data>
-  <data name="Atlans" xml:space="preserve">
-    <value>Атланты</value>
-  </data>
-  <data name="Tarkan" xml:space="preserve">
-    <value>Таркан</value>
-  </data>
   <data name="Devil Square" xml:space="preserve">
     <value>Площадь Дьявола</value>
   </data>
@@ -157,9 +130,6 @@
   <data name="Water" xml:space="preserve">
     <value>Вода</value>
   </data>
-  <data name="Icarus" xml:space="preserve">
-    <value>Икар</value>
-  </data>
   <data name="Blood Castle" xml:space="preserve">
     <value>Кровавый Замок</value>
   </data>
@@ -168,9 +138,6 @@
   </data>
   <data name="Kalima" xml:space="preserve">
     <value>Калима</value>
-  </data>
-  <data name="Land of Trials" xml:space="preserve">
-    <value>Земля испытаний</value>
   </data>
   <data name="Cannot be equipped by %s" xml:space="preserve">
     <value>Не может быть экипирован %s.</value>
@@ -1811,9 +1778,6 @@
   </data>
   <data name="These items cannot be stored in the inventory." xml:space="preserve">
     <value>Эти предметы нельзя хранить в инвентаре.</value>
-  </data>
-  <data name="Valley of Loren" xml:space="preserve">
-    <value>Долина Лорен</value>
   </data>
   <data name="You've been given a chance to prove your bravery." xml:space="preserve">
     <value>Вам дали шанс доказать свою храбрость.</value>
@@ -4497,12 +4461,6 @@
   <data name="ApostleDevinSThirdMissionRequest" xml:space="preserve">
     <value>Третья миссия апостола Девина позволяет войти в место упокоения.</value>
   </data>
-  <data name="Balgass' Barrack" xml:space="preserve">
-    <value>Барак Балгаса</value>
-  </data>
-  <data name="Balgass' Resting Place" xml:space="preserve">
-    <value>Место упокоения Балгасса</value>
-  </data>
   <data name="Fenrir's Horn, Scroll of Blood, Condor's Feather" xml:space="preserve">
     <value>Рог Фенрира, Свиток крови, Перо Кондора.</value>
   </data>
@@ -4943,27 +4901,6 @@
   </data>
   <data name="Metal Bowl" xml:space="preserve">
     <value>Металлическая Чаша</value>
-  </data>
-  <data name="Aida" xml:space="preserve">
-    <value>Аида</value>
-  </data>
-  <data name="Crywolf Fortress" xml:space="preserve">
-    <value>Крепость Криволка</value>
-  </data>
-  <data name="Lost Kalima" xml:space="preserve">
-    <value>Потерянная Калима</value>
-  </data>
-  <data name="Elveland" xml:space="preserve">
-    <value>Элвеланд</value>
-  </data>
-  <data name="Swamp of Peace" xml:space="preserve">
-    <value>Болото мира</value>
-  </data>
-  <data name="La Cleon" xml:space="preserve">
-    <value>Ла Клеон</value>
-  </data>
-  <data name="Hatchery" xml:space="preserve">
-    <value>Инкубаторий</value>
   </data>
   <data name="Increase final damage %d%%" xml:space="preserve">
     <value>Увеличение конечного урона %d%%</value>
@@ -5616,15 +5553,6 @@
   <data name="YouCanOnlyWarpRidingA" xml:space="preserve">
     <value>Деформироваться можно только верхом на Диноранте, Темной Лошади, Фенрире или в крыльях и плаще.</value>
   </data>
-  <data name="Kanturu" xml:space="preserve">
-    <value>Кантуру</value>
-  </data>
-  <data name="Kanturu3" xml:space="preserve">
-    <value>Руины Кантуру</value>
-  </data>
-  <data name="Refinery Tower" xml:space="preserve">
-    <value>Башня нефтеперерабатывающего завода</value>
-  </data>
   <data name="Character: %d" xml:space="preserve">
     <value>Персонаж: %d</value>
   </data>
@@ -5705,6 +5633,9 @@
   </data>
   <data name="Reinforced item can't be sold." xml:space="preserve">
     <value>Усиленный предмет нельзя продать.</value>
+  </data>
+  <data name="Equipped items can't be sold." xml:space="preserve">
+    <value>Надетые предметы нельзя продать.</value>
   </data>
   <data name="Reinforced item can't be used in personal store." xml:space="preserve">
     <value>Усиленный предмет нельзя использовать в личном магазине.</value>
@@ -5951,9 +5882,6 @@
   </data>
   <data name="You do not have sufficient points." xml:space="preserve">
     <value>У вас недостаточно очков.</value>
-  </data>
-  <data name="GM summon zone" xml:space="preserve">
-    <value>Зона призыва GM</value>
   </data>
   <data name="PC cafe point store" xml:space="preserve">
     <value>ПК кафе точка магазин</value>
@@ -6483,9 +6411,6 @@
   <data name="This item cannot be used along with an item that's already in use." xml:space="preserve">
     <value>Этот предмет нельзя использовать вместе с уже используемым предметом.</value>
   </data>
-  <data name="Santa's village" xml:space="preserve">
-    <value>Деревня Санты</value>
-  </data>
   <data name="Not applicable to Master level." xml:space="preserve">
     <value>Не применимо к уровню Мастера.</value>
   </data>
@@ -6621,9 +6546,6 @@
   <data name="water, wind, earth" xml:space="preserve">
     <value>вода, ветер, земля</value>
   </data>
-  <data name="Vulcanus" xml:space="preserve">
-    <value>Вулкан</value>
-  </data>
   <data name="%s is now invited to duel." xml:space="preserve">
     <value>%s теперь приглашен на дуэль.</value>
   </data>
@@ -6665,9 +6587,6 @@
   </data>
   <data name="Watch" xml:space="preserve">
     <value>Смотреть</value>
-  </data>
-  <data name="Colosseum" xml:space="preserve">
-    <value>Колизей</value>
   </data>
   <data name="Open only for level %d or higher." xml:space="preserve">
     <value>Открыто только для уровня %d или выше.</value>
@@ -6791,9 +6710,6 @@
   </data>
   <data name="Round %d (Zone %d)" xml:space="preserve">
     <value>Круглый %d (Зона %d)</value>
-  </data>
-  <data name="Varka" xml:space="preserve">
-    <value>Варка</value>
   </data>
   <data name="Requirements" xml:space="preserve">
     <value>Требования</value>
@@ -7284,9 +7200,6 @@
   <data name="Warp3016" xml:space="preserve">
     <value>Деформация</value>
   </data>
-  <data name="Loren Market" xml:space="preserve">
-    <value>Лорен Маркет</value>
-  </data>
   <data name="Runedil" xml:space="preserve">
     <value>Рунедил</value>
   </data>
@@ -7385,9 +7298,6 @@
   </data>
   <data name="Because you can only use this item once, you cannot buy it." xml:space="preserve">
     <value>Поскольку вы можете использовать этот предмет только один раз, вы не можете его купить.</value>
-  </data>
-  <data name="Doppelganger" xml:space="preserve">
-    <value>двойник</value>
   </data>
   <data name="PC Cafe Bonus" xml:space="preserve">
     <value>Бонус ПК-кафе</value>
@@ -7715,9 +7625,6 @@
   </data>
   <data name="The same type seal is already in use." xml:space="preserve">
     <value>Такое же уплотнение уже используется.</value>
-  </data>
-  <data name="Karutan" xml:space="preserve">
-    <value>Карутан</value>
   </data>
   <data name="YouCannotUseTheTalismanOf" xml:space="preserve">
     <value>Вы не можете использовать Талисман Собрания Хаоса и Талисман Удачи вместе.</value>
@@ -9152,5 +9059,14 @@
   </data>
   <data name="Warp resets %d" xml:space="preserve">
     <value>Р %d</value>
+  </data>
+  <data name="Buff countdown" xml:space="preserve">
+    <value>Отсчёт баффов</value>
+  </data>
+  <data name="Off" xml:space="preserve">
+    <value>Выкл.</value>
+  </data>
+  <data name="Tuning Seconds Unit" xml:space="preserve">
+    <value>с</value>
   </data>
 </root>

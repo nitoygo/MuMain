@@ -32,6 +32,10 @@ body {
 	font-size: 11dp;
 }
 .tt-line.bold { font-weight: bold; }
+/* A button's hover text (the top-right bar, the map name bar's buttons, every data-hint) takes the
+   native text size (text_px) at the button's scale, as legacy draws it: 11dp grows faster than the
+   native text and read a size larger than the buttons it names. */
+#tooltip_panel.tt-button-hint .tt-line { font-size: var(--text-px, 11dp); }
 
 /* config.textAlign == Center (RmlTooltip.h) -- matches RenderTipTextList()'s own default
    RT3_SORT_CENTER (item/pet tooltips) and CTooltip::Render()'s own RT3_SORT_CENTER (button

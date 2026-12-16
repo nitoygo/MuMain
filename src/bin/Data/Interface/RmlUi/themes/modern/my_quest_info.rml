@@ -11,7 +11,7 @@
 	     header-rail paint come from docked_panel_frame.rcss, shared with
 	     CCharacterInfoWindow/CPetInfoWindow/CPartyInfoWindow so all four read as one family.
 	     Keep ids/data-model/event-callback names in sync with ../../my_quest_info.rml. -->
-	<div id="panel" data-model="my_quest_info">
+	<div id="panel" data-style---text-px="text_px + 'px'" data-model="my_quest_info">
 		<div class="modern-shell-edge"></div>
 		<div class="modern-groove"></div>
 
@@ -101,10 +101,10 @@
 			<div class="temple-line">{{temple_line1}}</div>
 		</div>
 
-		<!-- Exit uses base.rcss's shared .modern-icon-btn-px/.modern-icon-btn-glyph-px family --
+		<!-- Exit uses base.rcss's shared .modern-icon-btn-px/.modern-icon-btn-icon-px family --
 		     same primitive every other window in this family uses for its corner buttons. -->
 		<div id="btn_exit" class="modern-icon-btn-px quest-btn-exit" data-event-click="myquest_click_exit" data-attr-data-hint="exit_tooltip">
-			<span class="modern-icon-btn-glyph-px">&#215;</span>
+			<span class="modern-icon-btn-icon-px icon-close"></span>
 		</div>
 		<div id="frame_corner_close" data-event-click="myquest_click_exit"></div>
 	</div>

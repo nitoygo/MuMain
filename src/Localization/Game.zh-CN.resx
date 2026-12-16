@@ -1071,6 +1071,9 @@
   <data name="Reinforced item can't be sold." xml:space="preserve">
     <value>强化物品无法出售。</value>
   </data>
+  <data name="Equipped items can't be sold." xml:space="preserve">
+    <value>已装备的物品无法出售。</value>
+  </data>
   <data name="Life: %d/%d" xml:space="preserve">
     <value>生命值：%d/%d</value>
   </data>
@@ -1292,5 +1295,8 @@
   </data>
   <data name="Socket items hint" xml:space="preserve">
     <value>拾取镶嵌孔数量不少于此值的物品 (1-5)。</value>
+  </data>
+  <data name="Buff countdown" xml:space="preserve">
+    <value>增益倒计时</value>
   </data>
 </root>

@@ -10,7 +10,7 @@
      ../quest_progress.rml's own header comment for the header-rail markup split. Keep ids/
      data-model/event-callback names in sync with ../../quest_progress_etc.rml. -->
 <body>
-	<div id="panel" class="qp-etc" data-model="quest_progress_etc">
+	<div id="panel" data-style---text-px="text_px + 'px'" class="qp-etc" data-model="quest_progress_etc">
 		<div class="modern-shell-edge"></div>
 		<div class="modern-groove"></div>
 
@@ -57,7 +57,7 @@
 		</div>
 
 		<div id="btn_exit" class="modern-icon-btn-px qp-btn-exit" data-event-click="questprogressetc_click_close" data-attr-data-hint="exit_tooltip">
-			<span class="modern-icon-btn-glyph-px">&#215;</span>
+			<span class="modern-icon-btn-icon-px icon-close"></span>
 		</div>
 		<div id="frame_corner_close" data-event-click="questprogressetc_click_close"></div>
 	</div>

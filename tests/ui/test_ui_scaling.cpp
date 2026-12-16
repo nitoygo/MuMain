@@ -1147,6 +1147,17 @@ TEST_CASE("a new player's config.ini starts windowed through [Window] Mode [conf
     CHECK(ini.find("\nWindowed=") == std::string::npos);
 }
 
+// #853: OpenMU's chat server listens on 45980, not on the original server's 55980, and the chat room packet doesn't
+// carry the port.
+TEST_CASE("a new player's config.ini names OpenMU's chat server port [config][network]")
+{
+    const std::string ini = ReadText(std::filesystem::path(MU_BIN_DIR) / "config.ini.template");
+    CHECK(ini.find("\nChatServerPort=" + std::to_string(CfgDefaults::CfgDefaultChatServerPort)) != std::string::npos);
+    CHECK(CfgDefaults::CfgDefaultChatServerPort == 45980);
+    CHECK(GameConfigValidation::ValidateServerPort(55980, CfgDefaults::CfgDefaultChatServerPort) == 55980);
+    CHECK(GameConfigValidation::ValidateServerPort(0, CfgDefaults::CfgDefaultChatServerPort) == 45980);
+}
+
 TEST_CASE("the display mode row offers windowed, borderless and fullscreen [ui][options][window]")
 {
     const auto& choices = UI::Options::WindowModeChoices();

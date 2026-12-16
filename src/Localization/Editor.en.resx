@@ -1912,6 +1912,9 @@
   <data name="Sellable when the rental expired" xml:space="preserve">
     <value>Sellable when the rental expired</value>
   </data>
+  <data name="Stacks in a mix window" xml:space="preserve">
+    <value>Stacks in a mix window</value>
+  </data>
   <data name="Share the model" xml:space="preserve">
     <value>Share the model</value>
   </data>
@@ -5619,6 +5622,9 @@
   </data>
   <data name="Buffs" xml:space="preserve">
     <value>Buffs</value>
+  </data>
+  <data name="Mix recipes" xml:space="preserve">
+    <value>Mix recipes</value>
   </data>
   <data name="Monster model items note" xml:space="preserve">
     <value>On a monster model only the weapons take items, on its model's link bones; the other slots take a body (a part model, as the merchants wear) or nothing, as an item there hangs at a random place.</value>

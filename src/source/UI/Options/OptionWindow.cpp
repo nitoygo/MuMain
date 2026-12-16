@@ -16,10 +16,12 @@
 #include "Render/Lighting/DynamicLightsSetting.h"
 #include "Render/Lighting/EnhancedLightingSetting.h"
 #include "Engine/Object/EnhancedMovement.h"
+#include "Engine/Object/WasdMovement.h"
 #include "Engine/Object/ZzzOpenData.h"
 #include "Render/Lighting/LightMoodScales.h"
 #include "Render/PostProcessing/PlayerStyle.h"
 #include "Render/PostProcessing/PostProcessingSetting.h"
+#include "GameLogic/Buffs/BuffStripTime.h"
 #include "UI/Options/TuningRows.h"
 #include "Audio/AudioPlayer.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
@@ -363,6 +365,7 @@ mu::ui::window::COptionWindow::COptionWindow()
 
     m_bVsyncEnabled = GameConfig::GetInstance().GetVSyncEnabled();
     m_iFpsCapIndex = FindCurrentFpsCapIndex();
+    m_iBuffCountdownIndex = FindCurrentBuffCountdownIndex();
 
     m_bDisableEffects = GameConfig::GetInstance().GetDisableEffects();
     m_bDisableParticles = GameConfig::GetInstance().GetDisableParticles();
@@ -523,6 +526,10 @@ void mu::ui::window::COptionWindow::BindRmlModel(Rml::DataModelConstructor& c, O
     c.Bind("fps_cap_index", &model.fpsCapIndex);
     c.Bind("fps_cap_row_label", &model.fpsCapRowLabel);
     c.Bind("fps_cap_value_label", &model.fpsCapValueLabel);
+    c.Bind("buff_countdown_labels", &model.buffCountdownLabels);
+    c.Bind("buff_countdown_index", &model.buffCountdownIndex);
+    c.Bind("buff_countdown_row_label", &model.buffCountdownRowLabel);
+    c.Bind("buff_countdown_value_label", &model.buffCountdownValueLabel);
 
     // Graphics tab -- DXP-23's per-system effect-cost toggles.
     c.Bind("disable_effects", &model.disableEffects);
@@ -558,6 +565,8 @@ void mu::ui::window::COptionWindow::BindRmlModel(Rml::DataModelConstructor& c, O
     c.Bind("enhanced_graphics_label", &model.enhancedGraphicsLabel);
     c.Bind("enhanced_movement", &model.enhancedMovement);
     c.Bind("enhanced_movement_label", &model.enhancedMovementLabel);
+    c.Bind("wasd_movement", &model.wasdMovement);
+    c.Bind("wasd_movement_label", &model.wasdMovementLabel);
     c.Bind("edge_smoothing", &model.edgeSmoothing);
     c.Bind("edge_smoothing_label", &model.edgeSmoothingLabel);
     c.Bind("edge_smoothing_tooltip", &model.edgeSmoothingTooltip);
@@ -683,6 +692,8 @@ void mu::ui::window::COptionWindow::BindRmlModel(Rml::DataModelConstructor& c, O
     c.BindEventCallback("option_toggle_enhanced_movement",
                         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
                         { RmlToggleEnhancedMovement(); });
+    c.BindEventCallback("option_toggle_wasd_movement", [this](Rml::DataModelHandle, Rml::Event&,
+                                                              const Rml::VariantList&) { RmlToggleWasdMovement(); });
     c.BindEventCallback("option_toggle_enhanced_feature",
                         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
                         {
@@ -901,6 +912,7 @@ void mu::ui::window::COptionWindow::OpenningProcess()
 
     m_bVsyncEnabled = GameConfig::GetInstance().GetVSyncEnabled();
     m_iFpsCapIndex = FindCurrentFpsCapIndex();
+    m_iBuffCountdownIndex = FindCurrentBuffCountdownIndex();
 
     m_bDisableEffects = GameConfig::GetInstance().GetDisableEffects();
     m_bDisableParticles = GameConfig::GetInstance().GetDisableParticles();
@@ -973,6 +985,9 @@ void mu::ui::window::COptionWindow::RmlDropdownOptionClick(int dropdownId, int o
         break;
     case DropdownFpsCap:
         RmlFpsCapChanged(optionIndex);
+        break;
+    case DropdownBuffCountdown:
+        RmlBuffCountdownChanged(optionIndex);
         break;
     case DropdownTheme:
         RmlThemeChanged(optionIndex);
@@ -1196,6 +1211,23 @@ void mu::ui::window::COptionWindow::RmlFpsCapChanged(int index)
     GameConfig::GetInstance().Save();
 }
 
+void mu::ui::window::COptionWindow::RmlBuffCountdownChanged(int index)
+{
+    // See RmlResolutionChanged's own comment -- same settle-frame guard applies here.
+    if (m_rmlSyncCount < kRmlSelectSettleFrames)
+        return;
+    if (index < 0 || index >= static_cast<int>(std::size(GameLogic::Buffs::BuffCountdownChoices)))
+        return;
+    m_iBuffCountdownIndex = index;
+    // Compared by its seconds: the row also shows this choice for a hand-edited value it doesn't list (3 or 7 as
+    // "5 s").
+    if (GameLogic::Buffs::BuffCountdownChoices[index] == GameConfig::GetInstance().GetBuffCountdownSeconds())
+        return;
+    // The strip reads it every frame, so the change shows at once.
+    GameConfig::GetInstance().SetBuffCountdownSeconds(GameLogic::Buffs::BuffCountdownChoices[index]);
+    GameConfig::GetInstance().Save();
+}
+
 void mu::ui::window::COptionWindow::RmlToggleDisableEffects()
 {
     m_bDisableEffects = !m_bDisableEffects;
@@ -1282,6 +1314,14 @@ void mu::ui::window::COptionWindow::RmlToggleEnhancedMovement()
     config.SetEnhancedMovement(!config.GetEnhancedMovement());
     config.Save();
     Engine::Characters::SetEnhancedMovementEnabled(config.GetEnhancedMovement());
+}
+
+void mu::ui::window::COptionWindow::RmlToggleWasdMovement()
+{
+    GameConfig& config = GameConfig::GetInstance();
+    config.SetWasdMovement(!config.GetWasdMovement());
+    config.Save();
+    Engine::Characters::SetWasdMovementEnabled(config.GetWasdMovement());
 }
 
 void mu::ui::window::COptionWindow::RmlToggleEdgeSmoothing()
@@ -1806,6 +1846,11 @@ void mu::ui::window::COptionWindow::ApplyFont()
     UI::RmlBridge::ApplySelectedFontFamily(StringUtils::WideToNarrow(s_Fonts[m_iFontIndex].name));
 }
 
+int mu::ui::window::COptionWindow::FindCurrentBuffCountdownIndex()
+{
+    return GameLogic::Buffs::FindBuffCountdownChoice(GameConfig::GetInstance().GetBuffCountdownSeconds());
+}
+
 int mu::ui::window::COptionWindow::FindCurrentFpsCapIndex()
 {
     const int fpsCap = GameConfig::GetInstance().GetFpsCap();
@@ -2121,6 +2166,7 @@ void mu::ui::window::COptionWindow::SyncRmlModel()
     SyncLabel(model.resolutionRowLabel, "resolution_row_label", I18N::Game::Resolution);
     SyncLabel(model.languageRowLabel, "language_row_label", I18N::Game::Language);
     SyncLabel(model.translateItemNamesLabel, "translate_item_names_label", I18N::Game::TranslateItemNames);
+    SyncLabel(model.buffCountdownRowLabel, "buff_countdown_row_label", I18N::Game::BuffCountdown);
     SyncLabel(model.fontRowLabel, "font_row_label", I18N::Game::Font);
     SyncLabel(model.vsyncLabel, "vsync_label", I18N::Game::VSync);
     SyncLabel(model.vsyncLockedReason, "vsync_locked_reason", I18N::Game::VSyncAlwaysOn);
@@ -2139,6 +2185,7 @@ void mu::ui::window::COptionWindow::SyncRmlModel()
     SyncLabel(model.lookLightMoodLabel, "look_light_mood_label", I18N::Game::LightMood);
     SyncLabel(model.lookPostProcessingLabel, "look_post_processing_label", I18N::Game::BloomAndColourGrading);
     SyncLabel(model.enhancedMovementLabel, "enhanced_movement_label", I18N::Game::EnhancedMovement);
+    SyncLabel(model.wasdMovementLabel, "wasd_movement_label", I18N::Game::WASDMovement);
     SyncLabel(model.edgeSmoothingLabel, "edge_smoothing_label", I18N::Game::EdgeSmoothing);
     SyncLabel(model.edgeSmoothingTooltip, "edge_smoothing_tooltip", I18N::Game::EdgeSmoothingTooltip);
     SyncLabel(model.bloomLabel, "bloom_label", I18N::Game::Bloom);
@@ -2257,6 +2304,28 @@ void mu::ui::window::COptionWindow::SyncRmlModel()
     if (model.fpsCapIndex != m_iFpsCapIndex) { model.fpsCapIndex = m_iFpsCapIndex; m_RmlView.MarkDirty("fps_cap_index"); }
     syncDropdownValue(model.fpsCapValueLabel, "fps_cap_value_label", model.fpsCapLabels, model.fpsCapIndex);
 
+    // Rebuilt every sync for the same reason: "Off" and the unit follow a live language switch.
+    std::vector<Rml::String> newBuffCountdownLabels;
+    newBuffCountdownLabels.reserve(std::size(GameLogic::Buffs::BuffCountdownChoices));
+    for (const int seconds : GameLogic::Buffs::BuffCountdownChoices)
+    {
+        newBuffCountdownLabels.push_back(seconds == 0 ? StringUtils::WideToNarrow(I18N::Game::Off)
+                                                      : std::to_string(seconds) + " " +
+                                                            StringUtils::WideToNarrow(I18N::Game::TuningSecondsUnit));
+    }
+    if (newBuffCountdownLabels != model.buffCountdownLabels)
+    {
+        model.buffCountdownLabels = std::move(newBuffCountdownLabels);
+        m_RmlView.MarkDirty("buff_countdown_labels");
+    }
+    if (model.buffCountdownIndex != m_iBuffCountdownIndex)
+    {
+        model.buffCountdownIndex = m_iBuffCountdownIndex;
+        m_RmlView.MarkDirty("buff_countdown_index");
+    }
+    syncDropdownValue(model.buffCountdownValueLabel, "buff_countdown_value_label", model.buffCountdownLabels,
+                      model.buffCountdownIndex);
+
     if (model.disableEffects != m_bDisableEffects) { model.disableEffects = m_bDisableEffects; m_RmlView.MarkDirty("disable_effects"); }
     if (model.disableParticles != m_bDisableParticles) { model.disableParticles = m_bDisableParticles; m_RmlView.MarkDirty("disable_particles"); }
     SyncImpliedEffectRows(model);
@@ -2291,6 +2360,7 @@ void mu::ui::window::COptionWindow::SyncRmlModel()
         syncFlag(model.lookFeaturesLocked, "look_features_locked", !enhancedGraphics);
         syncFlag(model.lookDynamicLightsLocked, "look_dynamic_lights_locked", !enhancedGraphics || !lighting);
         syncFlag(model.enhancedMovement, "enhanced_movement", Engine::Characters::EnhancedMovementEnabled());
+        syncFlag(model.wasdMovement, "wasd_movement", Engine::Characters::WasdMovementEnabled());
         syncFlag(model.edgeSmoothing, "edge_smoothing", GameConfig::GetInstance().GetEdgeSmoothing());
         syncFlag(model.bloom, "bloom", GameConfig::GetInstance().GetBloom());
         syncFlag(model.ambientOcclusion, "ambient_occlusion", GameConfig::GetInstance().GetAmbientOcclusion());

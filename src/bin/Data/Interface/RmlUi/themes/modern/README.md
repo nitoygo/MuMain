@@ -27,6 +27,16 @@ or a flat web app.
   metallic edges and bevels for major panels, small HUD and tooltip elements stay simple.
 - **One vocabulary everywhere**, applied through `base.rcss`'s shared primitives, never a one-off
   restyle per window. Never reuse `legacy`'s sprite art.
+- **Icons are this theme's own**: thin white outlines in `icons/`, tinted with `image-color` from
+  the tokens above, so one file serves a button's resting, hover and on states. Buttons use the
+  `.icon-<name>` classes in `base.rcss` (`.modern-icon-btn-icon-px` inside a
+  `.modern-icon-btn-px`), or an `image(icons/icon_<name>.tga contain) content-box` decorator with
+  padding as the margin. Buttons around 20 px or smaller (chat bar, MU Helper, friend window
+  controls) use `icons/small/`, the same drawings with heavier lines at 32 px: UI textures have no
+  mip levels, so a thin line shrunk to a quarter looks ragged. New icons follow the
+  same style, and each one goes in both folders.
+  The equipment slots' faint outlines (`icon_slot_*`) are game-icons.net pictures (CC BY 3.0,
+  authors under Attribution below) turned into outlines.
 
 ## Tokens
 
@@ -164,3 +174,23 @@ chrome. States change brightness, contrast, background or border — never shape
   before using a new value.
 - States stay consistent across windows through the same tokens.
 - Nothing here changes `legacy`.
+
+## Attribution
+
+The equipment slots' outlines (`icons/icon_slot_*.OZT`) are outlines of these
+[game-icons.net](https://game-icons.net) pictures, licensed under
+[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+
+| Slot | Picture | Author |
+|---|---|---|
+| Helper (pet) | imp | Lorc, http://lorcblog.blogspot.com |
+| Helm | barbute | Lorc |
+| Wings | angel-wings | Lorc |
+| Weapon | broadsword | Lorc |
+| Amulet | gem-pendant | Lorc |
+| Armor | chest-armor | Delapouite, http://delapouite.com |
+| Shield | templar-shield | Delapouite |
+| Gloves | mailed-fist | Lorc |
+| Ring | diamond-ring | Delapouite |
+| Pants | armored-pants | Irongamer, http://ecesisllc.wix.com/home |
+| Boots | boots | Lorc |

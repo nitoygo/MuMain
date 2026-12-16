@@ -32,12 +32,20 @@ set(MU_SHADER_STAGE_NAMES
     post_composite.frag
     post_ao.frag
     post_ao_blur.frag
+    post_ao_upsample.frag
     post_fxaa.frag
     post_fsr_easu.frag
     post_fsr_rcas.frag
     sun_depth.frag
     ui_model_resolve.frag
     ui_model_coverage.frag
+    # Without SV_ClipDistance, for GPUs lacking it (GpuDeviceFeatures.h).
+    basic_textured_noclip.vert
+    skinned_textured_noclip.vert
+    skinned_shadow_noclip.vert
+    skinned_weighted_noclip.vert
+    skinned_weighted_shadow_noclip.vert
+    world_lit_noclip.vert
 )
 # Each "<variant>|<shader>|<variant folder>" (ShaderVariants.cmake).
 include("${CMAKE_CURRENT_LIST_DIR}/ShaderVariants.cmake")

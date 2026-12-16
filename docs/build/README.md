@@ -72,8 +72,13 @@ These apply to every setup; the per-setup guides only cover what differs.
 
 ### Dependencies and first configuration
 
-Use CMake 3.25 or newer, the .NET 10 SDK, and the compiler and system packages listed
-in your platform guide. Windows presets also require vcpkg with `VCPKG_ROOT` set.
+Use CMake 3.25 or newer, the .NET 10 SDK, Python 3, and the compiler and system packages
+listed in your platform guide. Windows presets also require vcpkg with `VCPKG_ROOT` set.
+Configure fails with "Could NOT find Python3" without a Python 3 interpreter: the build
+generates the packet sizes with `tools/gen_wire_sizes.py` and runs a few checks in
+Python. On Windows, install it from [python.org](https://www.python.org/downloads/) or
+with `winget install Python.Python.3.13`; the `python.exe` alias of the Microsoft Store,
+which only opens the Store, doesn't count. Most Linux distributions come with `python3`.
 Initial configuration needs network access unless dependency sources are already cached.
 When a change in `CMakeLists.txt` changes how a library is downloaded (its version, URL
 or archive), the next configure downloads it again, in an existing build folder too.
@@ -611,8 +616,17 @@ The build picks the SDK that can target the current OS:
 - **Windows target (incl. WSL/MinGW):** prefers `dotnet.exe`, falling back to
   native `dotnet`.
 
-If no SDK is found, CMake skips the network-library build with a warning; the
-client still compiles and links.
+The first configure of a clean clone needs the SDK: the wire-size codegen reads
+the packet definitions from the `MUnique.OpenMU.Network.Packets` package, and
+CMake restores it into the NuGet cache with `dotnet restore`. Without an SDK and
+without that package in the cache, configure stops with a fatal error. Install
+the SDK, or copy the cache from a machine which has one (see
+[NuGet cache](#nuget-cache)).
+
+Once the package is in the cache, configure gets past this step without an
+SDK. CMake then warns that `MUnique.Client.Library` won't be built, and it also
+leaves out the other .NET build tools (ConstantsReplacer, ResxGen), so a client
+built this way can't connect to a server.
 
 ### Tests
 

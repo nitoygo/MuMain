@@ -96,7 +96,7 @@
 		</div>
 
 		<div id="btn_exit" class="modern-icon-btn-px ext-btn-exit" data-event-click="inventory_extension_exit_click" data-attr-data-hint="exit_tooltip">
-			<span class="modern-icon-btn-glyph-px">&#215;</span>
+			<span class="modern-icon-btn-icon-px icon-close"></span>
 		</div>
 
 		<!-- Locked (not-yet-purchased) pages -- vector badge instead of legacy's raster lock

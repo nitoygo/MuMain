@@ -45,4 +45,21 @@ private:
     int m_timerInterval = 0;
     int m_selectSeconds = 0;
 };
+// The helper's combo: the three attack skills in their order. A step that is refused, or keeps producing no
+// cast, gives its turn to the next one, as in the rotation above: retried alone, it left the hero standing among
+// the monsters it should be fighting.
+class ComboSequence
+{
+public:
+    void Reset();
+    int Step() const
+    {
+        return m_step;
+    }
+    void Complete(GameLogic::Automation::SkillResult result);
+
+private:
+    int m_step = 0;
+    int m_notReadyAttempts = 0;
+};
 } // namespace GameLogic::Automation

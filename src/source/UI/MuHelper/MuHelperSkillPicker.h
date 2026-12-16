@@ -59,12 +59,14 @@ namespace mu::ui::window
         void FilterByAttackSkills();
         void FilterByBuffSkills();
 
+        // Whether the picker offers the skill for a buff slot.
+        static bool IsBuffSkill(int iSkillType);
+
     private:
         void PrepareSkillsToRender();
         void Pick(int index);
 
         static bool IsAttackSkill(int iSkillType);
-        static bool IsBuffSkill(int iSkillType);
         static bool IsHealingSkill(int iSkillType);
         static bool IsDefenseSkill(int iSkillType);
 

@@ -55,10 +55,12 @@
 #include "Data/DataHandler/BuffData/BuffStorage.h"
 #include "Data/DataHandler/SkillData/MasterSkillStorage.h"
 #include "Data/DataHandler/SkillData/MasterSkillTreeStorage.h"
+#include "Data/DataHandler/MixData/MixRecipeStorage.h"
 #include "Data/DataHandler/MapData/MapObjectSoundStorage.h"
 #include "Data/DataHandler/MapData/WarpStorage.h"
 #include "I18N/All.h"
 #include "Data/GameData/MapData/WarpDatabase.h"
+#include "Data/DataHandler/MapData/MapTableStorage.h"
 #include "Data/DataHandler/SoundData/SoundEventStorage.h"
 #include "Data/DataHandler/SoundData/SoundFileStorage.h"
 #include "Data/GameData/MonsterData/MonsterModelSlots.h"
@@ -368,12 +370,12 @@ static void OpenSoundData()
     }
 }
 
-// Loads the sounds of map objects (Data/Maps/ObjectSounds.json); errors stop
-// the game.
+// Loads the map table (Data/Maps/Maps.json) and the sounds of map objects
+// (Data/Maps/ObjectSounds.json); errors stop the game.
 static void OpenMapData()
 {
     std::string errorMessage;
-    if (!Data::Maps::LoadMapObjectSounds(errorMessage))
+    if (!Data::Maps::LoadMapTable(errorMessage) || !Data::Maps::LoadMapObjectSounds(errorMessage))
     {
         StopOnDataError("Map data error", errorMessage);
     }
@@ -434,6 +436,19 @@ static void OpenMasterSkillData()
     {
         StopOnDataError("Master skill data error", errorMessage);
     }
+}
+
+// Loads the chaos-mix recipes (Data/Mix/MixRecipes.json) into the mix window; errors stop the game.
+static void OpenMixRecipeData()
+{
+    Data::Mix::MixRecipesLoadResult recipes;
+    std::string errorMessage;
+    if (!Data::Mix::LoadMixRecipes(recipes, errorMessage))
+    {
+        StopOnDataError("Chaos-mix recipe data error", errorMessage);
+        return;
+    }
+    g_MixRecipeMgr.SetRecipes(recipes.recipes);
 }
 
 // Loads the master skill tree and its tooltips (Data/Skills/MasterSkillTree.json,
@@ -2304,7 +2319,7 @@ static void OpenBasicDataStep9()
 
     OpenGateScript(L"Data\\Gate.bmd");
 
-    g_MixRecipeMgr.LoadData();
+    OpenMixRecipeData();
 
     OpenFilterFile(L"Data\\Local\\Filter.bmd");
 

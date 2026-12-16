@@ -2,6 +2,8 @@
 
 #include "stdafx.h"
 #include "Render/Terrain/TerrainFileFormat.h"
+#include "Core/Utilities/Log/MuLogger.h"
+#include "Core/Utilities/StringUtils.h"
 #include "Core/Platform/Quit.h"
 #include "Core/Content/ContentStore.h"
 #include "Data/DataHandler/DataFileIO.h"
@@ -3880,7 +3882,8 @@ void CullObjects()
 
                                     MarkDrawn(o);
                                 }
-                                else if (TestFrustrum2D(o->Position[0] * 0.01f, o->Position[1] * 0.01f, -500.f) && fDistance < fDis && o->Type <= MAX_WORLD_OBJECTS)
+                                else if (TestFrustrum2D(o->Position[0] * 0.01f, o->Position[1] * 0.01f, -500.f) &&
+                                         fDistance < fDis && o->Type < MAX_WORLD_OBJECTS)
                                 {
                                     if (o->AlphaTarget < 1.0f)
                                         o->AlphaTarget += 0.03f * FPS_ANIMATION_FACTOR;
@@ -5598,10 +5601,25 @@ int OpenObjectsEnc(wchar_t* FileName)
         return (-1);
     }
 
-    g_iTotalObj = Count;
-    for (int i = 0; i < Count; i++)
+    // A record of a type past the map's object types would make an object of a model that is not the map's.
+    const int objectTypes = gMapManager.GetObjectTypes(gMapManager.WorldActive);
+    std::vector<int> typesPast;
+    const std::vector<std::size_t> records = Render::Terrain::FileFormat::MapObjectRecords(
+        {Data + HeaderSize, static_cast<std::size_t>(Count) * RecordSize}, RecordSize, objectTypes, typesPast);
+    if (!typesPast.empty())
     {
-        CreateObjectFromRecord(Data + HeaderSize + i * RecordSize);
+        std::string types;
+        for (const int type : typesPast)
+            types += (types.empty() ? "" : ", ") + std::to_string(type);
+        MU_LOG_WARN(
+            mu::log::Get("data"),
+            "{}: {} objects of types {} left out: the map has {} object types (objectTypes, Data/Maps/Maps.json)",
+            StringUtils::WideToNarrow(FileName), Count - static_cast<int>(records.size()), types, objectTypes);
+    }
+    g_iTotalObj = static_cast<int>(records.size());
+    for (const std::size_t record : records)
+    {
+        CreateObjectFromRecord(Data + HeaderSize + record);
     }
 
     return iMapNumber;

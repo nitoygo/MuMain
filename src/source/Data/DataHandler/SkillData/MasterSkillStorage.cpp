@@ -9,6 +9,7 @@
 #include "Data/GameData/SkillData/MasterSkillDatabase.h"
 #include "Data/GameData/SkillData/MasterSkillsJson.h"
 #include "Data/GameData/SkillData/SkillDatabase.h"
+#include "Data/GameData/SkillData/SkillNumber.h"
 #include "Engine/Object/ZzzInfomation.h"
 #include "GameLogic/Skills/SkillManager.h"
 
@@ -80,7 +81,7 @@ void ValidateMasterSkillNumbers(std::span<const MasterSkillDefinition> skills,
                               std::to_string(skills[position].skill) +
                                   " is no skill of Data/Skills/Skills.json: the entry does nothing"});
         }
-        if (skills[position].brand != 0 && !isSkill(skills[position].brand))
+        if (skills[position].brand != 0 && !isSkill(GetLearnedSkill(skills[position].brand)))
         {
             issues.push_back(
                 {Items::ItemDataIssueSeverity::Error, source, Items::ItemDataIssue::NoItem,

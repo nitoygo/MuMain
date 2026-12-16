@@ -392,9 +392,10 @@ void ReconnectManager::UpdateJoining()
         // Back in the world exactly where we left off.
         if (m_muHelperWasActive)
         {
-            // Resume the client-side MU Helper so its state matches what the
-            // player left running (and so the stop toggle works again).
-            MUHelper::g_MuHelper.Start();
+            // Ask the server to start the MU Helper the player left running.
+            // The new session does not have it running, so it must not start on
+            // the client alone: the server would never answer a later stop.
+            MUHelper::g_MuHelper.TriggerStart();
             m_muHelperWasActive = false;
         }
 

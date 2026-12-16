@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "Core/Platform/Quit.h"
 #include "Core/Utilities/Random.h"
+#include "GameLogic/Buffs/PartyBuffs.h"
 #include "App/Control/ControlTaps.h"
 #include "Audio/SoundPlaces.h"
 #include "Core/Utilities/Log/MuLogger.h"
@@ -72,10 +73,12 @@
 #include "Network/Server/CSMapServer.h"
 #include "Network/Server/IllusionTempleResult.h"
 #include "Network/Server/MasterSkillList.h"
+#include "Network/Server/MixPreviewPacket.h"
 #include "Network/Server/TransformViewportEntry.h"
 #include "GameLogic/NPCs/npcGateSwitch.h"
 #include "GameLogic/Items/CComGem.h"
 #include "GameLogic/Items/InventoryUtils.h"
+#include "GameLogic/Items/ItemSounds.h"
 #include "GameLogic/Items/PendingItemUses.h"
 #include "UI/Inventory/InventoryContents.h"
 #include "GameLogic/Commands/ChatCommandCatalog.h"
@@ -718,6 +721,7 @@ void ReceiveJoinServer(const BYTE* ReceiveBuffer)
     }
 
     g_GuildCache.Reset();
+    g_MixRecipeMgr.GetPreview().ForgetServer();
 
     // Last, once the join is handled: a login the login screen's reconnect waits to
     // send goes out only to a server that let the client in, and not while the
@@ -1085,6 +1089,7 @@ BOOL ReceiveLogOut(const BYTE* ReceiveBuffer, BOOL bEncrypted)
     {
     case 0:
         g_GuildCache.Reset();
+        g_MixRecipeMgr.GetPreview().ForgetServer();
         memset(GuildMark[MARK_EDIT].Mark, 0, sizeof(GuildMark[MARK_EDIT].Mark));
         memset(GuildMark[MARK_EDIT].GuildName, 0, sizeof(GuildMark[MARK_EDIT].GuildName));
         SelectMarkColor = 0;
@@ -1100,6 +1105,7 @@ BOOL ReceiveLogOut(const BYTE* ReceiveBuffer, BOOL bEncrypted)
         MUHelper::g_MuHelper.EndSession();
         ReleaseMainData();
         CryWolfMVPInit();
+        g_MixRecipeMgr.GetPreview().ForgetServer();
 
         SceneFlag = CHARACTER_SCENE;
         CurrentProtocolState = REQUEST_CHARACTERS_LIST;
@@ -1121,6 +1127,7 @@ BOOL ReceiveLogOut(const BYTE* ReceiveBuffer, BOOL bEncrypted)
         }
 
         g_GuildCache.Reset();
+        g_MixRecipeMgr.GetPreview().ForgetServer();
         memset(GuildMark[MARK_EDIT].Mark, 0, sizeof(GuildMark[MARK_EDIT].Mark));
         memset(GuildMark[MARK_EDIT].GuildName, 0, sizeof(GuildMark[MARK_EDIT].GuildName));
         SelectMarkColor = 0;
@@ -1171,6 +1178,7 @@ void ResetClientToLoginScene()
     ReleaseMainData();
 
     g_GuildCache.Reset();
+    g_MixRecipeMgr.GetPreview().ForgetServer();
     memset(GuildMark[MARK_EDIT].Mark, 0, sizeof(GuildMark[MARK_EDIT].Mark));
     memset(GuildMark[MARK_EDIT].GuildName, 0, sizeof(GuildMark[MARK_EDIT].GuildName));
     SelectMarkColor = 0;
@@ -1886,7 +1894,8 @@ BOOL ReceiveInventoryExtended(std::span<const BYTE> ReceiveBuffer)
     DeleteMount(&Hero->Object);
     giPetManager::DeletePet(Hero);
 
-    ThePetProcess().DeletePet(Hero);
+    // The list equips every worn pet again, and the slots were emptied above without removing any.
+    ThePetProcess().DeletePet(Hero, -1, true);
 
     for (int i = 0; i < Data->Value; i++)
     {
@@ -2265,6 +2274,14 @@ void ReceiveMoveCharacter(std::span<const BYTE> ReceiveBuffer)
     if (IsMonster(c))
     {
         MUHelper::g_MuHelper.AddTarget(Key, false);
+    }
+
+    // The walk comes back to the walking player too. While the hero glides to a tile the server set, the glide keeps
+    // heading there: written into TargetX/TargetY, the echo turned it towards the walk's end, and the hero stood there
+    // ahead of the server, which pulled it back again.
+    if (Key == HeroKey && c->JumpTime > 0)
+    {
+        return;
     }
 
     c->TargetX = Data->TargetX;
@@ -4199,13 +4216,12 @@ void ReceiveMagicFinish(const BYTE* ReceiveBuffer)
     case AT_SKILL_ATT_UP_OURFORCES:
         UnRegisterBuff(eBuff_Att_up_Ourforces, o);
         break;
+    // Only the base skills: their master versions never add the base buff (ReceiveMagic), and the server ends the
+    // master buffs (153, 154, 155) itself.
     case AT_SKILL_HP_UP_OURFORCES:
-    case AT_SKILL_HP_UP_OURFORCES_STR:
         UnRegisterBuff(eBuff_Hp_up_Ourforces, o);
         break;
     case AT_SKILL_DEF_UP_OURFORCES:
-    case AT_SKILL_DEF_UP_OURFORCES_STR:
-    case AT_SKILL_DEF_UP_OURFORCES_MASTERY:
         UnRegisterBuff(eBuff_Def_up_Ourforces, o);
         break;
     case AT_SKILL_ALICE_THORNS:
@@ -5341,18 +5357,18 @@ BOOL ReceiveMagic(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
             CreateEffect(BITMAP_LIGHT_RED, _pObj->Position, _pObj->Angle, _pObj->Light, 1, _pObj, -1, 0, 0, 0, 1.5f);
         }
 
+        // The master skills' versions add no buff here: their buff is one of their own, which the server sends
+        // (Increase Health strengthened 155, Increase Block 153 and 154). The base buff next to it showed a second
+        // icon for one cast until the next map change.
         switch (MagicNumber)
         {
         case AT_SKILL_ATT_UP_OURFORCES:
             g_CharacterRegisterBuff(_pObj, eBuff_Att_up_Ourforces);
             break;
         case AT_SKILL_HP_UP_OURFORCES:
-        case AT_SKILL_HP_UP_OURFORCES_STR:
             g_CharacterRegisterBuff(_pObj, eBuff_Hp_up_Ourforces);
             break;
         case AT_SKILL_DEF_UP_OURFORCES:
-        case AT_SKILL_DEF_UP_OURFORCES_STR:
-        case AT_SKILL_DEF_UP_OURFORCES_MASTERY:
             g_CharacterRegisterBuff(_pObj, eBuff_Def_up_Ourforces);
             break;
         }
@@ -7049,7 +7065,8 @@ void ReceiveRepair(const BYTE* ReceiveBuffer)
     {
         CharacterMachine->Gold = Data->Gold;
         CharacterMachine->CalculateAll();
-        PlayBuffer(SOUND_REPAIR);
+        if (GameLogic::Items::HeroPendingRepair().TakeZenAnswer())
+            PlayBuffer(SOUND_REPAIR);
     }
 
     g_ConsoleDebug->Write(MCD_RECEIVE, L"0x34 [ReceiveRepair(%d)]", Data->Gold);
@@ -7317,21 +7334,29 @@ void ReceiveDurability(const BYTE* ReceiveBuffer)
 {
     auto Data = (LPPHEADER_DEFAULT_VALUE_KEY)ReceiveBuffer;
 
+    ITEM* pItem = nullptr;
     if (Data->Value < MAX_EQUIPMENT)
     {
-        CharacterMachine->Equipment[Data->Value].Durability = Data->KeyH;
+        pItem = &CharacterMachine->Equipment[Data->Value];
     }
     else
     {
-        ITEM* pItem = UI::Inventory::FindMainInventoryItem(Data->Value);
+        pItem = UI::Inventory::FindMainInventoryItem(Data->Value);
         if (pItem == nullptr && IsInventoryExtensionSlot(Data->Value))
         {
             pItem = UI::Inventory::FindPlayerItem(Data->Value);
         }
+    }
 
-        if (pItem)
+    if (pItem)
+    {
+        // OpenMU answers a repair with the new durability alone, without the zen answer (0x34) (#1304).
+        const bool raised = Data->KeyH > pItem->Durability;
+        pItem->Durability = Data->KeyH;
+        if (!Data->KeyL && raised &&
+            GameLogic::Items::HeroPendingRepair().TakeDurabilityRaised(Data->Value, MAX_EQUIPMENT))
         {
-            pItem->Durability = Data->KeyH;
+            PlayBuffer(SOUND_REPAIR);
         }
     }
 
@@ -8386,6 +8411,9 @@ void Receive_Master_LevelUp(const BYTE* ReceiveBuffer, int Size)
         Master_Level_Data.wMaxBP = Data->wMaxBP;
     }
 
+    // Set and excellent options whose level requirement counts the master level may turn on.
+    CharacterMachine->CalculateAll();
+
     wchar_t szText[256] = {};
     DWORD iExp = Master_Level_Data.lNext_MasterLevel_Experince - Master_Level_Data.lMasterLevel_Experince;
     if (iExp > 0)
@@ -8463,6 +8491,9 @@ void Receive_Master_Level_Exp(const BYTE* ReceiveBuffer, int Size)
         Master_Level_Data.wMaxShield = Data->wMaxShield;
         Master_Level_Data.wMaxBP = Data->wMaxSkillMana;
     }
+
+    // Set and excellent options whose level requirement counts the master level may turn on.
+    CharacterMachine->CalculateAll();
 
     g_ConsoleDebug->Write(MCD_RECEIVE, L"0x50 [Receive_Master_Level_Exp]");
 }
@@ -8728,6 +8759,19 @@ void ReceiveServerCommand(const BYTE* ReceiveBuffer)
         g_PortalMgr.ResetPortalPosition();
         break;
     }
+}
+
+void ReceiveMixPreview(std::span<const BYTE> ReceiveBuffer)
+{
+    const auto answer = Network::Packets::ParseMixPreview(ReceiveBuffer);
+    if (!answer)
+    {
+        assert(false);
+        return;
+    }
+    UI::Mix::ReceivePreview(*answer);
+    g_ConsoleDebug->Write(MCD_RECEIVE, L"0x88 [ReceiveMixPreview(%d %d %u)]", answer->mixType, answer->successRate,
+                          answer->price);
 }
 
 void ReceiveMixExit(const BYTE* ReceiveBuffer)
@@ -14143,6 +14187,9 @@ static void ProcessPacket(const BYTE* ReceiveBuffer, int32_t Size)
     case 0x87:
         ReceiveMixExit(ReceiveBuffer);
         break;
+    case 0x88:
+        ReceiveMixPreview(received_span);
+        break;
     case 0x8E:
     {
         auto Data = (LPPHEADER_DEFAULT_SUBCODE)ReceiveBuffer;
@@ -15100,6 +15147,8 @@ void ProcessPacketCallback(const PacketInfo* Packet)
         return;
     }
 
+    MUHelper::g_MuHelper.OnServerPacket(std::chrono::steady_clock::now());
+
     try
     {
         SuppressOptionalPresentation = Packet->SuppressOptionalPresentation;
@@ -15513,9 +15562,23 @@ void ClearBuffLogicalEffect(eBuffState buff, OBJECT* o)
     }
 }
 
+// The light of a version of Increase Health or Increase Block (Buffs.json families) is its base buff's.
+static eBuffState PartyBuffLight(eBuffState buff)
+{
+    if (GameLogic::Buffs::IsIncreaseHealth(buff))
+    {
+        return eBuff_Hp_up_Ourforces;
+    }
+    if (GameLogic::Buffs::IsIncreaseBlock(buff))
+    {
+        return eBuff_Def_up_Ourforces;
+    }
+    return buff;
+}
+
 void InsertBuffPhysicalEffect(eBuffState buff, OBJECT* o)
 {
-    switch (buff)
+    switch (PartyBuffLight(buff))
     {
     case eBuff_CursedTempleProdection:
     {
@@ -15722,7 +15785,7 @@ void InsertBuffPhysicalEffect(eBuffState buff, OBJECT* o)
 
 void ClearBuffPhysicalEffect(eBuffState buff, OBJECT* o)
 {
-    switch (buff)
+    switch (PartyBuffLight(buff))
     {
     case eBuff_CursedTempleProdection:
     {

@@ -4,6 +4,7 @@
 #include "stdafx.h"
 #include "GameLogic/Buffs/BuffValues.h"
 #include "GameLogic/Buffs/BuffServerValues.h"
+#include "GameLogic/Buffs/PartyBuffs.h"
 #include "Core/Utilities/Random.h"
 #include "UI/Core/UIManager.h"
 #include "Engine/Object/ZzzInfomation.h"
@@ -1153,7 +1154,7 @@ bool IsRequireEquipItem(const ITEM* pItem)
     WORD wEnergy = CharacterAttribute->Energy + CharacterAttribute->AddEnergy;
     WORD wVitality = CharacterAttribute->Vitality + CharacterAttribute->AddVitality;
     WORD wCharisma = CharacterAttribute->Charisma + CharacterAttribute->AddCharisma;
-    WORD wLevel = CharacterAttribute->Level;
+    const int level = gCharacterManager.GetHeroTotalLevel();
 
     int iItemLevel = pItem->Level;
 
@@ -1182,7 +1183,7 @@ bool IsRequireEquipItem(const ITEM* pItem)
         return false;
     if (pItem->RequireCharisma > wCharisma)
         return false;
-    if (pItem->RequireLevel > wLevel)
+    if (pItem->RequireLevel > level)
         return false;
 
     if (pItem->Type == ITEM_DARK_RAVEN_ITEM)
@@ -2293,7 +2294,7 @@ void CHARACTER_MACHINE::CalculateBasicState()
     {
         Character.AddVitality += static_cast<WORD>(std::max(0, GameLogic::Buffs::CutToWhole(*sent)));
     }
-    else if (g_isCharacterBuff((&Hero->Object), eBuff_Hp_up_Ourforces))
+    else if (GameLogic::Buffs::HasIncreaseHealth(&Hero->Object))
     {
         WORD _AddStat = 0;
         if (Character.Energy >= 132)

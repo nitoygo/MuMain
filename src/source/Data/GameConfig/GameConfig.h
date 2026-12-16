@@ -66,6 +66,11 @@ public:
     // Connection
     std::wstring GetServerIP() const { return m_serverIP; }
     int GetServerPort() const { return m_serverPort; }
+    // The port of the chat server the friend window's chat rooms connect to.
+    int GetChatServerPort() const
+    {
+        return m_chatServerPort;
+    }
     // The WebSocket relay every connection goes through, or empty for plain TCP.
     std::wstring GetRelay() const
     {
@@ -104,6 +109,13 @@ public:
     // until something writes the setting back.
     int GetUIScalePercent() const { return m_uiScalePercent; }
     void SetUIScalePercent(int percent);
+
+    // Under how many seconds left a buff icon shows its seconds; 0 shows none ([UI] BuffCountdownSeconds).
+    int GetBuffCountdownSeconds() const
+    {
+        return m_buffCountdownSeconds;
+    }
+    void SetBuffCountdownSeconds(int seconds);
 
     // Chat commands - the favourites and the named templates of the command
     // window. They belong to the installation, not to a character.
@@ -211,6 +223,14 @@ public:
     {
         m_enhancedMovement = enabled;
     }
+    bool GetWasdMovement() const
+    {
+        return m_wasdMovement;
+    }
+    void SetWasdMovement(bool enabled)
+    {
+        m_wasdMovement = enabled;
+    }
 
     // DXP-23's per-system effect-cost toggles, promoted from console-only ($effects ...)
     // diagnostics to persisted, in-game-options-exposed settings -- see MainScene.h's
@@ -295,6 +315,7 @@ private:
 
     std::wstring m_serverIP;
     int m_serverPort;
+    int m_chatServerPort;
     std::wstring m_relay;
 
     std::wstring m_uiLocale;
@@ -302,6 +323,7 @@ private:
     std::wstring m_fontSelection;
     std::wstring m_rmlTheme;
     int m_uiScalePercent;
+    int m_buffCountdownSeconds = 0;
     bool m_enableAnimationTaskPool;
 
     int m_zoom;
@@ -322,6 +344,7 @@ private:
     bool m_ambientOcclusion;
     Render::PostProcessing::PlayerStyle m_style;
     bool m_enhancedMovement;
+    bool m_wasdMovement;
     std::wstring m_renderBackend;
     bool m_disableEffects;
     bool m_disableParticles;

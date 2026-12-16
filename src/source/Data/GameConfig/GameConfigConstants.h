@@ -37,6 +37,7 @@ namespace CfgKeys
     inline constexpr wchar_t CfgKeyServerIP[]   = L"ServerIP";
     inline constexpr wchar_t CfgKeyServerPort[] = L"ServerPort";
     inline constexpr wchar_t CfgKeyRelay[] = L"Relay";
+    inline constexpr wchar_t CfgKeyChatServerPort[] = L"ChatServerPort";
 
     // UI
     inline constexpr wchar_t CfgKeyUILocale[] = L"Locale";
@@ -53,6 +54,8 @@ namespace CfgKeys
     // Animates characters on worker threads when many are in view. Off unless set here or
     // started with --enable-taskpool; manual config.ini edit only.
     inline constexpr wchar_t CfgKeyEnableAnimationTaskPool[] = L"EnableAnimationTaskPool";
+    // Under how many seconds left a buff icon shows its seconds (buffs design B6, B14); 0 shows none.
+    inline constexpr wchar_t CfgKeyBuffCountdownSeconds[] = L"BuffCountdownSeconds";
 
     // Camera
     inline constexpr wchar_t CfgKeyZoom[] = L"Zoom";
@@ -92,6 +95,8 @@ namespace CfgKeys
     // The character realism features (smooth turning, look-at, flight feel, mount lean, foot
     // placement and the like); off moves and draws characters as before them. Both looks.
     inline constexpr wchar_t CfgKeyEnhancedMovement[] = L"EnhancedMovement";
+    // W/A/S/D walk the hero relative to the camera; their single-letter hotkeys stay quiet.
+    inline constexpr wchar_t CfgKeyWasdMovement[] = L"WasdMovement";
 
     inline constexpr wchar_t CfgKeyRenderBackend[] = L"Backend";
     // DXP-23's per-system effect-cost toggles (MainScene.h's SetDisableEffects/SetDisableParticles/
@@ -132,6 +137,9 @@ namespace CfgDefaults
     inline constexpr wchar_t CfgDefaultServerIP[] = L"localhost";
     inline constexpr int CfgDefaultServerPort = 44406;
     inline constexpr wchar_t CfgDefaultRelay[] = L"";
+    // OpenMU's chat server port; the original server's is 55980 (#853). The chat room packet (0xCA) carries only
+    // the chat server's address, so the port comes from config.ini.
+    inline constexpr int CfgDefaultChatServerPort = 45980;
 
     inline constexpr int CfgDefaultZoom = 1735;  // OrbitalCamera DEFAULT_RADIUS — matches Default-cam camera-to-Hero distance
 
@@ -160,6 +168,11 @@ namespace CfgDefaults
 
     inline constexpr bool CfgDefaultEnableAnimationTaskPool = false;
 
+    // The buff countdown (B14): 10 s by default, 0 (off) to 30 s, clamped on load and on set.
+    inline constexpr int CfgDefaultBuffCountdownSeconds = 10;
+    inline constexpr int CfgMinBuffCountdownSeconds = 0;
+    inline constexpr int CfgMaxBuffCountdownSeconds = 30;
+
     // Opt-in until real effects have been visually checked on target hardware.
     inline constexpr bool CfgDefaultSortParticleDraws = false;
     inline constexpr bool CfgDefaultVSync = true;
@@ -186,6 +199,12 @@ namespace CfgDefaults
     inline constexpr bool CfgDefaultAmbientOcclusion = true;
     inline constexpr int CfgDefaultStyleStep = 0;
     inline constexpr bool CfgDefaultEnhancedMovement = false;
+    // Off unless the build sets MU_DEFAULT_WASD_MOVEMENT (see src/CMakeLists.txt).
+#ifdef MU_DEFAULT_WASD_MOVEMENT
+    inline constexpr bool CfgDefaultWasdMovement = true;
+#else
+    inline constexpr bool CfgDefaultWasdMovement = false;
+#endif
 
     inline constexpr bool CfgDefaultDisableEffects = false;
     inline constexpr bool CfgDefaultDisableParticles = false;

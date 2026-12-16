@@ -91,33 +91,6 @@
   <data name="Unknown map" xml:space="preserve">
     <value>Peta tidak dikenal</value>
   </data>
-  <data name="Lorencia" xml:space="preserve">
-    <value>Lorencia</value>
-  </data>
-  <data name="Dungeon" xml:space="preserve">
-    <value>penjara bawah tanah</value>
-  </data>
-  <data name="Devias" xml:space="preserve">
-    <value>Devia</value>
-  </data>
-  <data name="Noria" xml:space="preserve">
-    <value>Noria</value>
-  </data>
-  <data name="Lost Tower" xml:space="preserve">
-    <value>Menara Hilang</value>
-  </data>
-  <data name="A place of exile" xml:space="preserve">
-    <value>Tempat pengasingan</value>
-  </data>
-  <data name="Arena" xml:space="preserve">
-    <value>Arena</value>
-  </data>
-  <data name="Atlans" xml:space="preserve">
-    <value>Atlantis</value>
-  </data>
-  <data name="Tarkan" xml:space="preserve">
-    <value>Tarkan</value>
-  </data>
   <data name="Devil Square" xml:space="preserve">
     <value>Lapangan Setan</value>
   </data>
@@ -157,9 +130,6 @@
   <data name="Water" xml:space="preserve">
     <value>Air</value>
   </data>
-  <data name="Icarus" xml:space="preserve">
-    <value>Ikarus</value>
-  </data>
   <data name="Blood Castle" xml:space="preserve">
     <value>Kastil Darah</value>
   </data>
@@ -168,9 +138,6 @@
   </data>
   <data name="Kalima" xml:space="preserve">
     <value>kalima</value>
-  </data>
-  <data name="Land of Trials" xml:space="preserve">
-    <value>Tanah Cobaan</value>
   </data>
   <data name="Cannot be equipped by %s" xml:space="preserve">
     <value>Tidak dapat dilengkapi oleh %s</value>
@@ -1794,9 +1761,6 @@
   </data>
   <data name="These items cannot be stored in the inventory." xml:space="preserve">
     <value>Barang-barang ini tidak dapat disimpan dalam inventaris.</value>
-  </data>
-  <data name="Valley of Loren" xml:space="preserve">
-    <value>Lembah Loren</value>
   </data>
   <data name="You've been given a chance to prove your bravery." xml:space="preserve">
     <value>Anda telah diberi kesempatan untuk membuktikan keberanian Anda.</value>
@@ -4480,12 +4444,6 @@
   <data name="ApostleDevinSThirdMissionRequest" xml:space="preserve">
     <value>Permintaan misi ketiga Rasul Devin memungkinkan masuk ke tempat peristirahatan.</value>
   </data>
-  <data name="Balgass' Barrack" xml:space="preserve">
-    <value>Barak Balgass</value>
-  </data>
-  <data name="Balgass' Resting Place" xml:space="preserve">
-    <value>Tempat Peristirahatan Balgass</value>
-  </data>
   <data name="Fenrir's Horn, Scroll of Blood, Condor's Feather" xml:space="preserve">
     <value>Tanduk Fenrir, Gulungan Darah, Bulu Condor</value>
   </data>
@@ -4926,27 +4884,6 @@
   </data>
   <data name="Metal Bowl" xml:space="preserve">
     <value>Mangkuk Logam</value>
-  </data>
-  <data name="Aida" xml:space="preserve">
-    <value>Aida</value>
-  </data>
-  <data name="Crywolf Fortress" xml:space="preserve">
-    <value>Benteng Serigala Menangis</value>
-  </data>
-  <data name="Lost Kalima" xml:space="preserve">
-    <value>Kalima yang Hilang</value>
-  </data>
-  <data name="Elveland" xml:space="preserve">
-    <value>negeri peri</value>
-  </data>
-  <data name="Swamp of Peace" xml:space="preserve">
-    <value>Rawa Perdamaian</value>
-  </data>
-  <data name="La Cleon" xml:space="preserve">
-    <value>La Cleon</value>
-  </data>
-  <data name="Hatchery" xml:space="preserve">
-    <value>tempat penetasan</value>
   </data>
   <data name="Increase final damage %d%%" xml:space="preserve">
     <value>Meningkatkan kerusakan akhir %d%%</value>
@@ -5599,15 +5536,6 @@
   <data name="YouCanOnlyWarpRidingA" xml:space="preserve">
     <value>Anda hanya bisa melakukan warp dengan mengendarai Dynorant, Dark Horse, Fenrir atau memakai sayap, jubah.</value>
   </data>
-  <data name="Kanturu" xml:space="preserve">
-    <value>Kanturu</value>
-  </data>
-  <data name="Kanturu3" xml:space="preserve">
-    <value>Reruntuhan Kanturu</value>
-  </data>
-  <data name="Refinery Tower" xml:space="preserve">
-    <value>Menara Kilang</value>
-  </data>
   <data name="Character: %d" xml:space="preserve">
     <value>Karakter: %d</value>
   </data>
@@ -5688,6 +5616,9 @@
   </data>
   <data name="Reinforced item can't be sold." xml:space="preserve">
     <value>Item yang diperkuat tidak bisa dijual.</value>
+  </data>
+  <data name="Equipped items can't be sold." xml:space="preserve">
+    <value>Item yang sedang dipakai tidak bisa dijual.</value>
   </data>
   <data name="Reinforced item can't be used in personal store." xml:space="preserve">
     <value>Item yang diperkuat tidak dapat digunakan di toko pribadi.</value>
@@ -5934,9 +5865,6 @@
   </data>
   <data name="You do not have sufficient points." xml:space="preserve">
     <value>Anda tidak memiliki poin yang cukup.</value>
-  </data>
-  <data name="GM summon zone" xml:space="preserve">
-    <value>Zona pemanggilan GM</value>
   </data>
   <data name="PC cafe point store" xml:space="preserve">
     <value>Toko titik kafe PC</value>
@@ -6466,9 +6394,6 @@
   <data name="This item cannot be used along with an item that's already in use." xml:space="preserve">
     <value>Item ini tidak dapat digunakan bersama dengan item yang sudah digunakan.</value>
   </data>
-  <data name="Santa's village" xml:space="preserve">
-    <value>desa Santa</value>
-  </data>
   <data name="Not applicable to Master level." xml:space="preserve">
     <value>Tidak berlaku untuk tingkat Master.</value>
   </data>
@@ -6604,9 +6529,6 @@
   <data name="water, wind, earth" xml:space="preserve">
     <value>air, angin, tanah</value>
   </data>
-  <data name="Vulcanus" xml:space="preserve">
-    <value>gunung berapi</value>
-  </data>
   <data name="%s is now invited to duel." xml:space="preserve">
     <value>%s kini diundang untuk berduel.</value>
   </data>
@@ -6648,9 +6570,6 @@
   </data>
   <data name="Watch" xml:space="preserve">
     <value>Jam tangan</value>
-  </data>
-  <data name="Colosseum" xml:space="preserve">
-    <value>Colosseum</value>
   </data>
   <data name="Open only for level %d or higher." xml:space="preserve">
     <value>Terbuka hanya untuk level %d atau lebih tinggi.</value>
@@ -6774,9 +6693,6 @@
   </data>
   <data name="Round %d (Zone %d)" xml:space="preserve">
     <value>Bulat %d (Zona %d)</value>
-  </data>
-  <data name="Varka" xml:space="preserve">
-    <value>Varka</value>
   </data>
   <data name="Requirements" xml:space="preserve">
     <value>Persyaratan</value>
@@ -7267,9 +7183,6 @@
   <data name="Warp3016" xml:space="preserve">
     <value>Melengkung</value>
   </data>
-  <data name="Loren Market" xml:space="preserve">
-    <value>Pasar Loren</value>
-  </data>
   <data name="Runedil" xml:space="preserve">
     <value>Rundil</value>
   </data>
@@ -7368,9 +7281,6 @@
   </data>
   <data name="Because you can only use this item once, you cannot buy it." xml:space="preserve">
     <value>Karena item ini hanya bisa digunakan satu kali saja, tidak bisa dibeli.</value>
-  </data>
-  <data name="Doppelganger" xml:space="preserve">
-    <value>kembaran</value>
   </data>
   <data name="PC Cafe Bonus" xml:space="preserve">
     <value>Bonus Kafe PC</value>
@@ -7698,9 +7608,6 @@
   </data>
   <data name="The same type seal is already in use." xml:space="preserve">
     <value>Segel jenis yang sama sudah digunakan.</value>
-  </data>
-  <data name="Karutan" xml:space="preserve">
-    <value>Karutan</value>
   </data>
   <data name="YouCannotUseTheTalismanOf" xml:space="preserve">
     <value>Anda tidak dapat menggunakan Talisman of Chaos Assembly dan Talisman of Luck secara bersamaan.</value>
@@ -9135,5 +9042,14 @@
   </data>
   <data name="Warp resets %d" xml:space="preserve">
     <value>R %d</value>
+  </data>
+  <data name="Buff countdown" xml:space="preserve">
+    <value>Hitung mundur buff</value>
+  </data>
+  <data name="Off" xml:space="preserve">
+    <value>Nonaktif</value>
+  </data>
+  <data name="Tuning Seconds Unit" xml:space="preserve">
+    <value>dtk</value>
   </data>
 </root>

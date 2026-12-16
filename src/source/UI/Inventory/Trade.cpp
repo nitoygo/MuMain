@@ -3,6 +3,7 @@
 #include "I18N/All.h"
 
 #include "UI/Inventory/Trade.h"
+#include "GameLogic/Items/TradeChangeWarning.h"
 #include "UI/Inventory/HeldItemPlacement.h"
 #include "UI/Inventory/TradeWorseOffers.h"
 #include "Engine/Object/CompareItemResult.h"
@@ -13,7 +14,6 @@
 #include "UI/Dialogs/CustomMessageBox.h"
 #include "UI/Dialogs/GenericConfirmDialog.h"
 
-#include "GameLogic/Items/CComGem.h"
 #include "Audio/DSPlaySound.h"
 #include "GameLogic/Items/TradeRestrictions.h"
 
@@ -37,9 +37,9 @@ using namespace mu::ui::window;
 
 namespace
 {
-// Frames the confirm button waits after my offer changed, so the partner can
-// see the change before I confirm.
-constexpr int MyTradeWaitAfterChange = 150;
+// Reference frames (1.5 seconds) the confirm button waits after an offer
+// changed, so the change can be seen before confirming.
+constexpr int MyTradeWaitAfterChange = 38;
 
 // The warning before confirming a trade whose items changed, in line order.
 const wchar_t* const* const kTradeAlertLines[] = {
@@ -781,16 +781,12 @@ void CTrade::ProcessToReceiveYourItemDelete(BYTE byYourInvenIndex)
 
 void CTrade::BackUpYourInven(ITEM* pYourItemObj)
 {
-    if ((pYourItemObj->Type >= ITEM_HELPER && pYourItemObj->Type <= ITEM_DARK_HORSE_ITEM)
-        || (pYourItemObj->Type == ITEM_JEWEL_OF_BLESS || pYourItemObj->Type == ITEM_JEWEL_OF_SOUL || pYourItemObj->Type == ITEM_JEWEL_OF_LIFE)
-        || (pYourItemObj->Type >= ITEM_JEWEL_OF_GUARDIAN)
-        || (COMGEM::isCompiledGem(pYourItemObj))
-        || (pYourItemObj->Type >= ITEM_WING && pYourItemObj->Type <= ITEM_WINGS_OF_DARKNESS)
-        || (pYourItemObj->Type >= ITEM_CAPE_OF_LORD)
-        || (pYourItemObj->Type >= ITEM_WING_OF_STORM && pYourItemObj->Type <= ITEM_WING_OF_DIMENSION)
-        || (pYourItemObj->Type == ITEM_JEWEL_OF_CHAOS)
-        || (pYourItemObj->Type >= ITEM_CAPE_OF_FIGHTER && pYourItemObj->Type <= ITEM_CAPE_OF_OVERRULE)
-        || ((pYourItemObj->Level > 4 && pYourItemObj->Type < ITEM_WING) || pYourItemObj->ExcellentFlags > 0))
+    // FindItem gives nullptr for an empty slot or an index outside the trade grid.
+    if (pYourItemObj == nullptr)
+        return;
+
+    if (GameLogic::Items::IsTrackedForTradeChangeWarning(
+            {.type = pYourItemObj->Type, .level = pYourItemObj->Level, .excellentFlags = pYourItemObj->ExcellentFlags}))
     {
         int nCompareValue;
         bool bSameItem = false;

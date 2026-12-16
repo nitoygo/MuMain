@@ -16,6 +16,7 @@
 #include "GameLogic/Skills/SkillManager.h"
 #include "Core/Utilities/Random.h"
 #include "Data/GameData/ItemData/ItemModelSlots.h"
+#include "Render/Effects/TripleShotFan.h"
 
 #include <cmath>
 #include "Render/Renderer/MuRenderer.h"
@@ -306,6 +307,32 @@ void CreateArrow(CHARACTER* c, OBJECT* o, OBJECT* to, WORD SkillIndex, WORD Skil
     }
 }
 
+namespace
+{
+// The best bows and crossbows shoot four arrows with Triple Shot instead of three.
+bool HoldsFourArrowBow(const CHARACTER* c)
+{
+    return c->Weapon[0].Type == MODEL_DIVINE_CB_OF_ARCHANGEL || c->Weapon[0].Type == MODEL_GREAT_REIGN_CROSSBOW ||
+           c->Weapon[1].Type == MODEL_ALBATROSS_BOW || c->Weapon[1].Type == MODEL_STINGER_BOW ||
+           c->Weapon[1].Type == MODEL_AIR_LYN_BOW;
+}
+
+// Draws a Triple Shot's fan of arrows, turning the caster for each one and back afterwards. Triple Shot Mastery adds
+// the fourth arrow the best bows already have (#779).
+void CreateTripleShotArrows(CHARACTER* c, OBJECT* o, OBJECT* to, WORD SkillIndex, WORD Skill, WORD SKKey)
+{
+    const float facing = o->Angle[2];
+    const bool mastery = SKKey == AT_SKILL_TRIPLE_SHOT_MASTERY;
+    for (const float turn : Render::Effects::TripleShotFan::Arrows(HoldsFourArrowBow(c), mastery))
+    {
+        o->Angle[2] = facing + turn;
+        CreateArrow(c, o, to, SkillIndex, Skill, SKKey);
+    }
+    o->Angle[2] = facing;
+    CharacterMachine->PacketSerial++;
+}
+} // namespace
+
 void CreateArrows(CHARACTER* c, OBJECT* o, OBJECT* to, WORD SkillIndex, WORD Skill, WORD SKKey)
 {
     if (SKKey == AT_SKILL_PENETRATION || SKKey == AT_SKILL_PENETRATION_STR || SKKey == AT_SKILL_ICE_ARROW ||
@@ -318,31 +345,7 @@ void CreateArrows(CHARACTER* c, OBJECT* o, OBJECT* to, WORD SkillIndex, WORD Ski
     {
         if (Skill == 1)
         {
-            if (c->Weapon[0].Type == MODEL_DIVINE_CB_OF_ARCHANGEL || c->Weapon[0].Type == MODEL_GREAT_REIGN_CROSSBOW ||
-                c->Weapon[1].Type == MODEL_ALBATROSS_BOW || c->Weapon[1].Type == MODEL_STINGER_BOW ||
-                c->Weapon[1].Type == MODEL_AIR_LYN_BOW)
-            {
-                o->Angle[2] += 5.f; // 15.f;//7.5f;
-                CreateArrow(c, o, to, SkillIndex, Skill, SKKey);
-                o->Angle[2] += 10.f; // 15.f;//7.5f;
-                CreateArrow(c, o, to, SkillIndex, Skill, SKKey);
-                o->Angle[2] -= 20.f; // 45.f;//22.5f;
-                CreateArrow(c, o, to, SkillIndex, Skill, SKKey);
-                o->Angle[2] -= 10.f; // 15.f;//7.5f;
-                CreateArrow(c, o, to, SkillIndex, Skill, SKKey);
-                o->Angle[2] += 30.f; // 30.f;//15.f;
-                CharacterMachine->PacketSerial++;
-            }
-            else
-            {
-                CreateArrow(c, o, to, SkillIndex, Skill, SKKey);
-                o->Angle[2] += 15.f;
-                CreateArrow(c, o, to, SkillIndex, Skill, SKKey);
-                o->Angle[2] -= 30.f;
-                CreateArrow(c, o, to, SkillIndex, Skill, SKKey);
-                o->Angle[2] += 15.f;
-                CharacterMachine->PacketSerial++;
-            }
+            CreateTripleShotArrows(c, o, to, SkillIndex, Skill, SKKey);
         }
         else
         {

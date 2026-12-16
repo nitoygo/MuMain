@@ -18,6 +18,7 @@
 #include "Engine/Object/ZzzObject.h"
 #include "Engine/Object/ZzzCharacter.h"
 #include "Engine/Object/PlayerActionState.h"
+#include "Engine/Object/TeleportState.h"
 #include "Render/Textures/ZzzTexture.h"
 #include "Engine/AI/ZzzAI.h"
 #include "Engine/Object/ZzzInterface.h"
@@ -78,6 +79,7 @@
 #include "Scenes/SceneCommon.h"
 #include "Render/Text/CUIRenderText.h"
 #include "Engine/Object/EnhancedMovement.h"
+#include "Engine/Object/Movement/WasdWalk.h"
 #include "Engine/Object/Movement/FrameTime.h"
 #include "Engine/Object/Movement/FlightFeel.h"
 #include "Engine/Object/Movement/HeroLook.h"
@@ -3175,6 +3177,8 @@ void MoveHero()
 
     CheckGate();
 
+    const bool wasdSteering = Engine::Characters::UpdateWasdWalk(c, o);
+
     // Core::Input::IsMouseOverUI() added as a 4th gate here too -- same rationale as the duplicate
     // check in Attack() above and Input/Selection.cpp's SelectObjects(): MouseOnWindow/
     // CheckMouseUse() alone don't reliably know about RmlUi-rendered content (an RmlUi-migrated
@@ -3182,7 +3186,7 @@ void MoveHero()
     // click landing on one -- COptionWindow being the concrete case that surfaced this -- fell
     // through and moved the character instead of being consumed by the window. IsMouseOverUI()
     // queries RmlUi's own hover chain directly, sidestepping that per-window bookkeeping.
-    if (!MouseOnWindow && false == g_pNewUISystem->CheckMouseUse() && !Core::Input::IsMouseOverUI())
+    if (!wasdSteering && !MouseOnWindow && false == g_pNewUISystem->CheckMouseUse() && !Core::Input::IsMouseOverUI())
     {
         bool Success = false;
         if (MouseUpdateTime >= MouseUpdateTimeMax && !s_bIgnoreHeldClickAfterNpcTalk)
@@ -3246,17 +3250,19 @@ void MoveHero()
                     SendMove(c, o);
             }
         }
-        else if (Success &&
-            ((o->CurrentAction != PLAYER_SHOCK && (o->Teleport != TELEPORT_BEGIN && o->Teleport != TELEPORT && o->Alpha >= 0.7f) &&
-                !Engine::Object::IsAttackAction(o->CurrentAction)
-                && (o->CurrentAction<PLAYER_SKILL_SLEEP || o->CurrentAction>PLAYER_SKILL_LIGHTNING_SHOCK)
-                && o->CurrentAction != PLAYER_RECOVER_SKILL
-                && (o->CurrentAction<PLAYER_SKILL_THRUST || o->CurrentAction>PLAYER_SKILL_HP_UP_OURFORCES))
-                || (o->CurrentAction >= PLAYER_STOP_TWO_HAND_SWORD_TWO && o->CurrentAction <= PLAYER_RUN_TWO_HAND_SWORD_TWO)
-                || (o->CurrentAction >= PLAYER_DARKLORD_STAND && o->CurrentAction <= PLAYER_RUN_RIDE_HORSE)
-                || (o->CurrentAction >= PLAYER_FENRIR_RUN && o->CurrentAction <= PLAYER_FENRIR_WALK_ONE_LEFT)
-                || (o->CurrentAction >= PLAYER_RAGE_FENRIR_WALK && o->CurrentAction <= PLAYER_RAGE_FENRIR_STAND_ONE_LEFT)
-                ))
+        // The teleport check covers the mounted stances too: a mounted hero is back in
+        // its stand pose while still invisible mid-teleport, and must not walk then.
+        else if (Success && !Engine::Object::IsMidTeleport(o->Teleport, o->Alpha) &&
+                 ((o->CurrentAction != PLAYER_SHOCK && !Engine::Object::IsAttackAction(o->CurrentAction) &&
+                   (o->CurrentAction < PLAYER_SKILL_SLEEP || o->CurrentAction > PLAYER_SKILL_LIGHTNING_SHOCK) &&
+                   o->CurrentAction != PLAYER_RECOVER_SKILL &&
+                   (o->CurrentAction < PLAYER_SKILL_THRUST || o->CurrentAction > PLAYER_SKILL_HP_UP_OURFORCES)) ||
+                  (o->CurrentAction >= PLAYER_STOP_TWO_HAND_SWORD_TWO &&
+                   o->CurrentAction <= PLAYER_RUN_TWO_HAND_SWORD_TWO) ||
+                  (o->CurrentAction >= PLAYER_DARKLORD_STAND && o->CurrentAction <= PLAYER_RUN_RIDE_HORSE) ||
+                  (o->CurrentAction >= PLAYER_FENRIR_RUN && o->CurrentAction <= PLAYER_FENRIR_WALK_ONE_LEFT) ||
+                  (o->CurrentAction >= PLAYER_RAGE_FENRIR_WALK &&
+                   o->CurrentAction <= PLAYER_RAGE_FENRIR_STAND_ONE_LEFT)))
         {
             int RightType = CharacterMachine->Equipment[EQUIPMENT_WEAPON_RIGHT].Type;
             int LeftType = CharacterMachine->Equipment[EQUIPMENT_WEAPON_LEFT].Type;

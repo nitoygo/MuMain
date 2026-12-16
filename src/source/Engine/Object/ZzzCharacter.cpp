@@ -50,6 +50,7 @@
 #include "Engine/Object/ZzzInterface.h"
 #include "Engine/Object/ZzzInventory.h"
 #include "Render/Effects/StatDownDebuffLights.h"
+#include "GameLogic/Buffs/PartyBuffs.h"
 #include "Render/Effects/ZzzEffect.h"
 #include "Engine/Object/ZzzOpenData.h"
 #include "GameLogic/Monsters/MonsterSetupApply.h"
@@ -5591,8 +5592,7 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
     // The head moves below only while the character is drawn and free to; a nod goes on (and ends) either way.
     const bool headMoves = o->Visible && !g_isCharacterBuff(o, eDeBuff_Harden) && !g_isCharacterBuff(o, eDeBuff_Stun) &&
                            !g_isCharacterBuff(o, eDeBuff_Sleep) && !g_isCharacterBuff(o, eBuff_Att_up_Ourforces) &&
-                           !g_isCharacterBuff(o, eBuff_Hp_up_Ourforces) &&
-                           !g_isCharacterBuff(o, eBuff_Def_up_Ourforces);
+                           !GameLogic::Buffs::HasIncreaseHealth(o) && !GameLogic::Buffs::HasIncreaseBlock(o);
     if (!headMoves)
     {
         Engine::Characters::RemoveNod(c);
@@ -7057,7 +7057,8 @@ unsigned short LinkedPartAction(const CHARACTER* c, const PART_t* f)
     return f->CurrentAction;
 }
 
-// Parts no draw shows: Cursed Temple players' wings and capes, summoner books, and anything on a cloaked character.
+} // namespace
+
 bool HidesLinkedPart(const CHARACTER* c, int Type)
 {
     const OBJECT* o = &c->Object;
@@ -7067,7 +7068,7 @@ bool HidesLinkedPart(const CHARACTER* c, int Type)
             return true;                                                         // 1st and 2nd Wings
         else if (Type >= MODEL_WING_OF_STORM && Type <= MODEL_WING_OF_DIMENSION) // 3rd Wings
             return true;
-        else if (MODEL_SMALL_CAPE_OF_LORD >= Type && Type <= MODEL_LITTLE_WARRIORS_CLOAK)
+        else if (Type >= MODEL_SMALL_CAPE_OF_LORD && Type <= MODEL_LITTLE_WARRIORS_CLOAK)
             return true; // Small Wings and Capes
         else if (Type >= MODEL_CAPE_OF_FIGHTER && Type <= MODEL_CAPE_OF_OVERRULE)
             return true; // Capes
@@ -7077,6 +7078,8 @@ bool HidesLinkedPart(const CHARACTER* c, int Type)
     return g_isCharacterBuff(o, eBuff_Cloaking);
 }
 
+namespace
+{
 // A linked part's animation step at an attachment's speed: the frame overrides, then PlayAnimation.
 void AdvanceLinkedPart(CHARACTER* c, PART_t* f, int Type, bool Link, float playSpeed)
 {
@@ -12711,6 +12714,9 @@ CHARACTER* CreateCharacter(int Key, int Type, unsigned char PositionX, unsigned 
             ResetSlotLeftovers(*c);
             CreateCharacterPointer(c, Type, PositionX, PositionY, Rotation);
             g_CharacterClearBuff(o);
+            // Its buffs are gone, so their stat-down lights go too; the packet that made it again registers the
+            // debuffs it still has, which creates their lights again (#1112).
+            Render::Effects::StatDownDebuffLights::Update(o);
             return c;
         }
     }

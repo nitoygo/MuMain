@@ -42,6 +42,7 @@ struct LearnedMaster
 {
     const MasterSkillDefinition* definition = nullptr;
     double value = 0;
+    int level = 0;
 };
 
 // The value of one power-up with its master parts, the power-up it adds or is multiplied by first.
@@ -89,6 +90,12 @@ public:
         {
             total *= Total(static_cast<size_t>(value.multipliedBy), depth + 1);
         }
+        const std::optional<double>& maximum = m_buff.powerUps[index].totalMaximum;
+        value.stoppedAtTotalMaximum = maximum && total > *maximum;
+        if (value.stoppedAtTotalMaximum)
+        {
+            total = *maximum;
+        }
         value.total = total;
         m_done[index] = true;
         return total;
@@ -114,6 +121,32 @@ void ComputeBase(const Data::Buffs::BuffValue& data, const BuffCasterStats& stat
     }
     value.stoppedAtMaximum = data.maximum && value.reached > *data.maximum;
     value.base = value.stoppedAtMaximum ? *data.maximum : value.reached;
+}
+
+// A master skill's percent of the hero attribute OpenMU's class rules multiply the attribute's AddRaw part by
+// (BuffAttribute::rawPartTimes): Increase Block's 569 adds 44 % of the defense rate, 264 at 600. In float, as OpenMU's
+// attributes compute. Else the master skill as it is.
+LearnedMaster OfHeroAttribute(const LearnedMaster& master, int attribute, const BuffCasterStats& stats)
+{
+    const Data::Buffs::BuffTermAttribute times = Data::Buffs::BuffAttributes[attribute].rawPartTimes;
+    if (master.definition->how != MasterSkillHow::Add || times == Data::Buffs::BuffTermAttribute::Unread)
+    {
+        return master;
+    }
+    const float fraction = static_cast<float>(master.value / PercentPerFraction);
+    return {master.definition, fraction * static_cast<float>(stats[static_cast<size_t>(times)])};
+}
+
+// The power-up's part for the level of a learned master skill, as a master skill's value: a fraction's as a percent.
+LearnedMaster OfSkillLevel(const LearnedMaster& master, const Data::Buffs::BuffPowerUp& powerUp,
+                           const BuffCasterStats& stats)
+{
+    double amount = ComputeTerm(powerUp.perSkillLevel->perLevel, stats) * master.level;
+    if (Data::Buffs::BuffAttributeUnitAt(powerUp.attributeIndex) == Data::Buffs::BuffAttributeUnit::Fraction)
+    {
+        amount *= PercentPerFraction;
+    }
+    return {master.definition, amount, master.level};
 }
 
 void AddMasterPart(SkillBuffValue& value, const LearnedMaster& master, MasterSkillHow how)
@@ -153,7 +186,7 @@ bool ComputeSkillBuff(int skill, const MasterSkillLevels& masters, const BuffCas
         const MasterSkillDefinition* master = g_MasterSkillDatabase.Find(at);
         if (master != nullptr && masters.Get(at).GetSkillLevel() > 0)
         {
-            learned[learnedCount++] = {master, masters.Get(at).GetSkillValue()};
+            learned[learnedCount++] = {master, masters.Get(at).GetSkillValue(), masters.Get(at).GetSkillLevel()};
         }
     }
 
@@ -178,7 +211,11 @@ bool ComputeSkillBuff(int skill, const MasterSkillLevels& masters, const BuffCas
             const int raises = learned[master].definition->raisesIndex;
             if (raises != Data::Buffs::NoBuffAttribute && raises == powerUp.attributeIndex)
             {
-                AddMasterPart(value, learned[master], learned[master].definition->how);
+                AddMasterPart(value, OfHeroAttribute(learned[master], raises, stats), learned[master].definition->how);
+            }
+            if (powerUp.perSkillLevel && powerUp.perSkillLevel->skill == learned[master].definition->skill)
+            {
+                AddMasterPart(value, OfSkillLevel(learned[master], powerUp, stats), MasterSkillHow::Add);
             }
         }
     }

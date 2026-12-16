@@ -11,6 +11,10 @@ See [the build guide](../README.md) for shared concepts.
 - Visual Studio with the **Desktop development with C++** workload (includes
   CMake and Ninja).
 - The **.NET 10 SDK** (for the network library and the build-time codegen).
+- **Python 3** (for the build-time codegen of the packet sizes), from
+  [python.org](https://www.python.org/downloads/) or
+  `winget install Python.Python.3.13`. The Microsoft Store `python.exe` alias
+  isn't enough.
 
 ## Build
 

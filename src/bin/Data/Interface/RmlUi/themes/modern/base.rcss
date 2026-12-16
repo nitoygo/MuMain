@@ -342,11 +342,10 @@ body {
 .modern-frame {
 	background-color: rgba(17, 19, 15, 196); /* surface-panel's rgb @ 196 alpha -- can't use token(surface-panel) directly, it has no alpha channel of its own */
 	decorator: linear-gradient(to bottom, rgba(32, 34, 29, 196) 0%, rgba(17, 19, 15, 196) 45%, rgba(8, 10, 8, 196) 100%);
+	/* One edge colour all round (metal-edge's rgb @ 160 alpha): a light top and left over a black
+	   bottom and right read as a see-through frame on two sides only. */
 	border-width: 2dp;
-	border-top-color: rgba(92, 96, 88, 160); /* metal-edge's rgb @ 160 alpha: bevel-light, brighter than the fill for a real edge-catch */
-	border-left-color: rgba(92, 96, 88, 160);
-	border-bottom-color: rgba(0, 0, 0, 190); /* bevel-dark */
-	border-right-color: rgba(0, 0, 0, 190);
+	border-color: rgba(92, 96, 88, 160);
 }
 .modern-panel {
 	position: absolute;
@@ -540,8 +539,10 @@ body {
 /* Flat rail in the metal-rail palette rather than the gold accent, tying the scrollbar to the
    header hardware -- where legacy uses native's real sprite art, this theme states the same
    affordance in its own language. */
+/* 8dp on screen: a window scaled as a whole (a docked panel's --root-scale) would scale the
+   scrollbar a second time, so the width is divided by that scale; elsewhere it is 1. */
 .scroll-pane scrollbarvertical {
-	width: 8dp;
+	width: calc(8dp / var(--root-scale, 1));
 	margin: 0;
 }
 .scroll-pane scrollbarvertical slidertrack {
@@ -907,24 +908,37 @@ input, select, textarea, .btn, [data-event-click] { drag: block; }
 	height: 38px;
 	pointer-events: none;
 }
+/* The header text cancels the panel's scale and is laid out in screen px (reference * --root-scale,
+   1 outside scaled panels): enlarged with a docked panel, it was blurred. The box keeps its place;
+   its width is the room up to the frame's corner close button (20px short of the rail's end) times
+   the scale, so a long title wraps before it reaches that button.
+   Text in these unscaled layers takes the game's native text size (text_px, bound on the panel as
+   --text-px) at the design's ratio to its 11px body text: --text-px grows more slowly than the
+   panel, like the game's own text, so the text keeps clear of the frames at 1080p. min() keeps it
+   from outgrowing the design scaled with the panel, where the system's display scale makes the
+   native text large in a small window (1024x768 at 200%). */
 .modern-header-text-px {
 	position: absolute;
 	left: 11px;
 	top: 50%;
 	margin-top: -7px;
 	pointer-events: none;
+	transform-origin: left top;
+	transform: scale(calc(1 / var(--root-scale, 1)));
+	width: calc((100% - 31px) * var(--root-scale, 1));
 }
+/* 9 rather than the design's 7: at the native text size a 7/11 line drew about 9px at 1080p. */
 .modern-header-eyebrow-px {
-	font-size: 7px;
+	font-size: min(calc(var(--text-px, 13px) * 9 / 11), calc(9px * var(--root-scale, 1)));
 	color: #67675f;
 	font-family: "token(font-body)";
 }
 .modern-header-title-px {
 	color: token(text-warm);
 	font-family: "token(font-title)";
-	font-size: 13px;
+	font-size: min(calc(var(--text-px, 13px) * 13 / 11), calc(13px * var(--root-scale, 1)));
 	font-weight: 500;
-	letter-spacing: 0.2px;
+	letter-spacing: calc(0.2px * var(--root-scale, 1));
 	font-effect: shadow(0px 1px #000000);
 }
 .modern-joint-px {
@@ -989,14 +1003,42 @@ input, select, textarea, .btn, [data-event-click] { drag: block; }
 }
 .modern-icon-btn-px.hidden { display: none; }
 .modern-icon-btn-px.locked { pointer-events: none; filter: brightness(0.6); }
-.modern-icon-btn-glyph-px {
-	/* No explicit color -- RmlUi inherits it from .modern-icon-btn-px by default already; this
-	   build's CSS parser doesn't recognize the literal `inherit` keyword (logs a syntax-error
-	   warning and drops the declaration, same net effect but noisy). */
-	font-weight: bold;
-	font-family: "DejaVu Sans";
+/* The button's icon: white art from icons/, tinted like the button's text.
+   18px in the 37x26 button leaves the same margin the original sprites had. */
+.modern-icon-btn-icon-px {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: 18px;
+	height: 18px;
+	margin-left: -9px;
+	margin-top: -9px;
 	pointer-events: none;
+	image-color: token(text-secondary);
 }
+.modern-icon-btn-px:hover .modern-icon-btn-icon-px { image-color: token(accent-gold-hover); }
+
+/* One class per picture, for .modern-icon-btn-icon-px and any other element that shows an icon.
+   Paths resolve against this file, so the art sits in icons/ beside it. */
+.icon-close    { decorator: image(icons/icon_close.tga contain); }
+.icon-quest    { decorator: image(icons/icon_quest.tga contain); }
+.icon-pet      { decorator: image(icons/icon_pet.tga contain); }
+.icon-master   { decorator: image(icons/icon_master.tga contain); }
+.icon-repair   { decorator: image(icons/icon_repair.tga contain); }
+.icon-shop     { decorator: image(icons/icon_shop.tga contain); }
+.icon-plus     { decorator: image(icons/icon_plus.tga contain); }
+.icon-minus    { decorator: image(icons/icon_minus.tga contain); }
+.icon-deposit  { decorator: image(icons/icon_deposit.tga contain); }
+.icon-withdraw { decorator: image(icons/icon_withdraw.tga contain); }
+.icon-lock     { decorator: image(icons/icon_lock.tga contain); }
+.icon-unlock   { decorator: image(icons/icon_unlock.tga contain); }
+.icon-mix      { decorator: image(icons/icon_mix.tga contain); }
+.icon-accept   { decorator: image(icons/icon_accept.tga contain); }
+.icon-zen      { decorator: image(icons/icon_zen.tga contain); }
+.icon-left     { decorator: image(icons/icon_left.tga contain); }
+.icon-right    { decorator: image(icons/icon_right.tga contain); }
+.icon-gear     { decorator: image(icons/icon_gear.tga contain); }
+.icon-auto     { decorator: image(icons/icon_auto.tga contain); }
 
 /* px companions of .btn and .checkbox-box, for panels scaled by transform: scale(root_scale),
    where their dp sizes would be scaled twice. Same recipe and values, reference px; no size of
@@ -1044,7 +1086,7 @@ input, select, textarea, .btn, [data-event-click] { drag: block; }
 	border-color: #aa8132;
 }
 
-/* Vector wallet bar (forged-metal strip + coin glyph + label), replacing every legacy money-bar
+/* Vector wallet bar (forged-metal strip + coin icon + label), replacing every legacy money-bar
    sprite in this family. Default geometry matches CMyInventory's own 15/366/160/20 -- override
    left/top/width per-window if that window's layout doesn't share Inventory's 15-175px column. */
 .modern-wallet-px {
@@ -1064,24 +1106,29 @@ input, select, textarea, .btn, [data-event-click] { drag: block; }
 		inset 0 1px 0 rgba(235, 218, 169, 12),
 		inset 0 -1px 0 #000000;
 }
+/* The theme's zen coin (icons/small/), tinted gold. */
 .modern-wallet-coin-px {
 	position: absolute;
 	left: 8px;
 	top: 50%;
 	width: 12px;
-	height: 8px;
-	margin-top: -4px;
-	border: 1px #8f6922;
-	border-radius: 4px;
-	background-color: #8f6922;
-	decorator: linear-gradient(to bottom, #d3aa4e, #8f6922);
+	height: 12px;
+	margin-top: -6px;
+	decorator: image(icons/small/icon_zen.tga contain);
+	image-color: token(accent-gold);
 }
+/* The label and the amount cancel the panel's scale around the corner they are anchored by and
+   size their font in screen px (reference size * --root-scale): text enlarged with the panel was
+   blurred. They stay where they were, at the same apparent size. */
+/* 9/11 like .modern-header-eyebrow-px, for the same reason. */
 .modern-wallet-label-px {
 	position: absolute;
 	left: 26px;
 	top: 50%;
 	margin-top: -4px;
-	font-size: 7px;
+	transform-origin: left top;
+	transform: scale(calc(1 / var(--root-scale, 1)));
+	font-size: min(calc(var(--text-px, 13px) * 9 / 11), calc(9px * var(--root-scale, 1)));
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
 	color: #77766f;
@@ -1094,11 +1141,13 @@ input, select, textarea, .btn, [data-event-click] { drag: block; }
 	position: absolute;
 	right: 18px;
 	top: 371px;
-	width: 110px;
+	width: calc(110px * var(--root-scale, 1));
+	transform-origin: right top;
+	transform: scale(calc(1 / var(--root-scale, 1)));
 	text-align: right;
 	color: token(text-warm);
 	font-weight: 500;
-	font-size: 10px;
+	font-size: min(calc(var(--text-px, 13px) * 10 / 11), calc(10px * var(--root-scale, 1)));
 	white-space: nowrap;
 	pointer-events: none;
 	font-effect: shadow(0px 1px #000000);

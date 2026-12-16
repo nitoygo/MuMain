@@ -20,12 +20,14 @@ enum
     //. World Texture	0x00FF ~ 0x02FE (511개)
     BITMAP_MAPTILE_BEGIN = 30255, // 255
 
+    // A terrain tile id selects BITMAP_MAPTILE + id, and the grass of a cell BITMAP_MAPGRASS + id: 99 ids each
+    // (MAX_MAP_TILES), which keeps the ranges after them below BITMAP_PLAYER_TEXTURE_BEGIN.
     BITMAP_MAPTILE,
-    BITMAP_MAPTILE_END = BITMAP_MAPTILE_BEGIN + 30,
+    BITMAP_MAPTILE_END = BITMAP_MAPTILE_BEGIN + 99,
 
     BITMAP_MAPGRASS_BEGIN,
     BITMAP_MAPGRASS,
-    BITMAP_MAPGRASS_END = BITMAP_MAPGRASS_BEGIN + 30,
+    BITMAP_MAPGRASS_END = BITMAP_MAPGRASS_BEGIN + 99,
 
     BITMAP_WATER_BEGIN,
     BITMAP_WATER,
@@ -638,7 +640,6 @@ enum
     BITMAP_MINI_MAP_BEGIN,
     BITMAP_MINI_MAP_END = BITMAP_MINI_MAP_BEGIN + 10,
 
-
     BITMAP_RGB_MIX,
 
     BITMAP_RAREITEM7,
@@ -688,5 +689,19 @@ enum
     BITMAP_NONAMED_TEXTURES_BEGIN = 33001,
     BITMAP_NONAMED_TEXTURES_END = 0x7FFFFFFF,
 };
+
+// The terrain tile ids that have a tile and a grass texture: 0 to 98. A cell whose tile id is past them has no grass.
+inline constexpr int MAX_MAP_TILES = 99;
+static_assert(BITMAP_MAPTILE + MAX_MAP_TILES - 1 == BITMAP_MAPTILE_END);
+static_assert(BITMAP_MAPGRASS + MAX_MAP_TILES - 1 == BITMAP_MAPGRASS_END);
+static_assert(BITMAP_RAIN < BITMAP_PLAYER_TEXTURE_BEGIN);
+
+// The grass texture of a terrain tile id, or -1 when the id has none.
+constexpr int MapGrassTexture(int tile)
+{
+    return tile >= 0 && tile < MAX_MAP_TILES ? BITMAP_MAPGRASS + tile : -1;
+}
+static_assert(MapGrassTexture(0) == BITMAP_MAPGRASS && MapGrassTexture(98) == BITMAP_MAPGRASS_END);
+static_assert(MapGrassTexture(99) == -1 && MapGrassTexture(255) == -1);
 
 #endif // _TEXTURE_INDEX_H_

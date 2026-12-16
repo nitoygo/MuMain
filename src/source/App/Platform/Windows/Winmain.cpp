@@ -80,6 +80,7 @@
 #include "Core/Platform/BundledFonts.h"
 #include "Engine/Pathing/ZzzPath.h"
 #include "Engine/Object/EnhancedMovement.h"
+#include "Engine/Object/WasdMovement.h"
 #include "App/Platform/Windows/Local.h"
 #include "GameLogic/Items/PersonalShopTitleImp.h"
 
@@ -1533,15 +1534,16 @@ SDL_WindowID ActionWindowId(const SDL_Event& event)
     }
 }
 
-// A right press consumed by the UI still reaches the game when it targets a party card (casting a
-// support skill on that member), and a right release does while the game holds the button, so it can't stick.
-bool PassesRightButtonToGame(const SDL_Event& event)
+// A button press or release the UI consumed that the game still needs. Any release does while the game
+// holds that button, so it can't stick: a left press on the ground released over a window would
+// otherwise keep the hero walking after the cursor. A right press does when it targets a party card
+// (casting a support skill on that member).
+bool PassesButtonToGame(const SDL_Event& event)
 {
-    if (event.button.button != SDL_BUTTON_RIGHT)
-        return false;
     if (event.type == SDL_EVENT_MOUSE_BUTTON_UP)
-        return MouseRButton;
-    return g_pPartyListWindow && g_pPartyListWindow->IsCardHoveredForMemberSkill();
+        return Core::Input::IsReleaseOfHeldButton(event);
+    return event.button.button == SDL_BUTTON_RIGHT && g_pPartyListWindow &&
+           g_pPartyListWindow->IsCardHoveredForMemberSkill();
 }
 
 // Physical and scripted input share UI-first routing. Scripted input owns its
@@ -1563,7 +1565,7 @@ bool RouteActionInput(SDL_Event& event, bool synthetic, bool& propagates)
     case SDL_EVENT_MOUSE_BUTTON_UP:
         if (!synthetic && event.type == SDL_EVENT_MOUSE_BUTTON_DOWN)
             Core::Input::Synthetic::CancelForPhysicalButton(event.button.button);
-        propagates = Core::Input::RouteToUi(event, g_sdlWindow) || PassesRightButtonToGame(event);
+        propagates = Core::Input::RouteToUi(event, g_sdlWindow) || PassesButtonToGame(event);
         if (propagates && !synthetic)
         {
             Core::Input::RecordPressEdge(event);
@@ -2136,6 +2138,19 @@ static std::string InitializeWorkingDirectoryAndLog()
     return contentRoot;
 }
 
+// The renderer error box's text: the advice, then what the log says went wrong (mu::log::RecentErrors()),
+// since a player who sees the box rarely finds MuError.log.
+static std::string RendererErrorMessage()
+{
+    std::string message = mu_wchar_to_utf8(I18N::Game::InstallTheLatestGraphicsCardDriver);
+    const std::vector<std::string> errors = mu::log::RecentErrors();
+    if (!errors.empty())
+        message += "\n";
+    for (const std::string& error : errors)
+        message += "\n" + error;
+    return message;
+}
+
 // Everything up to the first frame, as SDL_AppInit calls it; false when the client can't start. Each step that
 // succeeds pushes how to undo it, so ShutdownClient undoes a failed startup and a normal quit the same way.
 bool StartClient(char* szCmdLine)
@@ -2346,8 +2361,7 @@ bool StartClient(char* szCmdLine)
                                 static_cast<float>(initialFontSizes.fixed)))
     {
         g_ErrorReport.Write(L"SDL_gpu renderer init failed.\r\n");
-        Core::Platform::ErrorDialog::Show("SDL_gpu Renderer Error.",
-                                          mu_wchar_to_utf8(I18N::Game::InstallTheLatestGraphicsCardDriver), false);
+        Core::Platform::ErrorDialog::Show("SDL_gpu Renderer Error.", RendererErrorMessage(), false);
         return false;
     }
 
@@ -2470,6 +2484,7 @@ bool StartClient(char* szCmdLine)
     g_MonsterDataHandler.SetNamesChangedCallback(&GameLogic::Monsters::Names::RefreshShownNames);
     g_MonsterDataHandler.SetMonstersChangedCallback(&World::Monsters::ApplyLiveSetup);
     Engine::Characters::SetEnhancedMovementEnabled(GameConfig::GetInstance().GetEnhancedMovement());
+    Engine::Characters::SetWasdMovementEnabled(GameConfig::GetInstance().GetWasdMovement());
 
 #ifdef _EDITOR
     // Initialize MU Editor with the live SDL GPU window.

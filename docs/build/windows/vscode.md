@@ -7,7 +7,8 @@ as [windows/visual-studio.md](visual-studio.md).
 ## Setup
 
 1. Install the **CMake Tools** and **C/C++** extensions, plus the Visual Studio
-   C++ build tools and the **.NET 10 SDK**.
+   C++ build tools, the **.NET 10 SDK** and **Python 3** (see
+   [the build guide](../README.md#dependencies-and-first-configuration)).
 2. Open the repository folder. CMake Tools picks up `CMakePresets.json`.
 3. Select a configure preset from the status bar (e.g. `windows-x64-mueditor`),
    then **CMake: Build**.

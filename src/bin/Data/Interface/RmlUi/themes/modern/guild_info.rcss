@@ -48,14 +48,18 @@
 	position: absolute;
 	left: 13px;
 	top: 392px;
-	width: 36px;
-	height: 28px;
+	width: 18px;
+	height: 18px;
+	/* The 36x28 button, its icon in the middle 18x18. */
+	padding: 5px 9px;
 	background-color: token(surface-raised);
 	border: 1px token(border-frame);
 	border-radius: token(radius-sm)px;
 	pointer-events: auto;
+	decorator: image(icons/icon_close.tga contain) content-box;
+	image-color: token(text-secondary);
 }
-#btn_exit:hover { border-color: token(accent-steel-hover); }
+#btn_exit:hover { border-color: token(accent-steel-hover); image-color: token(text-primary); }
 
 /* Every piece below came out of a style attribute in the shared RML, which the inline-property
    rule made un-overridable. The geometry is the original's own Render_*() walk. */
@@ -88,53 +92,57 @@
 #gi_hdr_union_name { left: 34px; top: 115px; }
 #gi_hdr_union_members { left: 140px; top: 115px; }
 
+/* Each table's four lines meet at its corners: the horizontal lines run from the left line to the
+   right one, the vertical lines from the top line to the bottom one (6px into their boxes, as the
+   .t-edge margins place them), and a fill stays inside them. Sized from legacy's sprite rects, the
+   lines overshot each other and crossed at every corner. */
 /* The guild mark's own table. */
-.mark-edge-top { left: 73px; top: 104px; width: 42px; }
-.mark-edge-bottom { left: 73px; top: 138px; width: 42px; }
-.mark-edge-left { left: 70px; top: 104px; height: 42px; }
-.mark-edge-right { left: 105px; top: 104px; height: 42px; }
+.mark-edge-top { left: 76px; top: 104px; width: 36px; }
+.mark-edge-bottom { left: 76px; top: 138px; width: 36px; }
+.mark-edge-left { left: 70px; top: 110px; height: 35px; }
+.mark-edge-right { left: 105px; top: 110px; height: 35px; }
 .mark-corner-tl { left: 70px; top: 104px; }
 .mark-corner-tr { left: 105px; top: 104px; }
 .mark-corner-bl { left: 70px; top: 138px; }
 .mark-corner-br { left: 105px; top: 138px; }
 
 /* The figures table, and the announcement box under it. */
-.figures-edge-top { left: 12px; top: 159px; width: 166px; }
-.figures-edge-bottom { left: 12px; top: 215px; width: 166px; }
-.figures-edge-left { left: 10px; top: 159px; height: 65px; }
-.figures-edge-right { left: 167px; top: 159px; height: 65px; }
+.figures-edge-top { left: 16px; top: 159px; width: 158px; }
+.figures-edge-bottom { left: 16px; top: 215px; width: 158px; }
+.figures-edge-left { left: 10px; top: 165px; height: 57px; }
+.figures-edge-right { left: 167px; top: 165px; height: 57px; }
 .figures-corner-tl { left: 10px; top: 159px; }
 .figures-corner-tr { left: 167px; top: 159px; }
 .figures-corner-bl { left: 10px; top: 215px; }
 .figures-corner-br { left: 167px; top: 215px; }
-.notice-fill { left: 11px; top: 260px; width: 165px; height: 84px; }
-.notice-edge-top { left: 12px; top: 260px; width: 165px; }
-.notice-edge-bottom { left: 12px; top: 334px; width: 165px; }
-.notice-edge-left { left: 10px; top: 260px; height: 82px; }
-.notice-edge-right { left: 167px; top: 260px; height: 82px; }
+.notice-fill { left: 16px; top: 266px; width: 158px; height: 75px; }
+.notice-edge-top { left: 16px; top: 260px; width: 158px; }
+.notice-edge-bottom { left: 16px; top: 334px; width: 158px; }
+.notice-edge-left { left: 10px; top: 266px; height: 75px; }
+.notice-edge-right { left: 167px; top: 266px; height: 75px; }
 .notice-corner-tr { left: 167px; top: 260px; }
 .notice-corner-bl { left: 10px; top: 334px; }
 .notice-corner-br { left: 167px; top: 334px; }
 
 /* The member list's table. */
-.members-fill { left: 12px; top: 125px; width: 165px; height: 232px; }
-.members-head-fill { left: 12px; top: 105px; width: 165px; height: 20px; }
-.members-edge-top { left: 12px; top: 105px; width: 165px; }
-.members-edge-bottom { left: 12px; top: 347px; width: 165px; }
-.members-edge-left { left: 8px; top: 105px; height: 251px; }
-.members-edge-right { left: 168px; top: 105px; height: 251px; }
+.members-fill { left: 14px; top: 125px; width: 161px; height: 229px; }
+.members-head-fill { left: 14px; top: 111px; width: 161px; height: 14px; }
+.members-edge-top { left: 14px; top: 105px; width: 161px; }
+.members-edge-bottom { left: 14px; top: 347px; width: 161px; }
+.members-edge-left { left: 8px; top: 111px; height: 243px; }
+.members-edge-right { left: 168px; top: 111px; height: 243px; }
 .members-corner-tl { left: 8px; top: 105px; }
 .members-corner-tr { left: 168px; top: 105px; }
 .members-corner-bl { left: 8px; top: 347px; }
 .members-corner-br { left: 168px; top: 347px; }
 
 /* The alliance list's table. */
-.union-fill { left: 12px; top: 125px; width: 165px; height: 85px; }
-.union-head-fill { left: 12px; top: 110px; width: 165px; height: 15px; }
-.union-edge-top { left: 12px; top: 109px; width: 166px; }
-.union-edge-bottom { left: 12px; top: 201px; width: 166px; }
-.union-edge-left { left: 10px; top: 109px; height: 100px; }
-.union-edge-right { left: 167px; top: 109px; height: 100px; }
+.union-fill { left: 16px; top: 125px; width: 158px; height: 83px; }
+.union-head-fill { left: 16px; top: 115px; width: 158px; height: 10px; }
+.union-edge-top { left: 16px; top: 109px; width: 158px; }
+.union-edge-bottom { left: 16px; top: 201px; width: 158px; }
+.union-edge-left { left: 10px; top: 115px; height: 93px; }
+.union-edge-right { left: 167px; top: 115px; height: 93px; }
 .union-corner-tl { left: 10px; top: 109px; }
 .union-corner-tr { left: 167px; top: 109px; }
 .union-corner-bl { left: 10px; top: 201px; }

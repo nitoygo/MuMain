@@ -77,7 +77,9 @@
 
 /* Shared base styles supply selectable-button chrome and states. Geometry stays
    local so this theme can keep its wider rows and population bars. */
+/* Border inside the 140px: #group_col is exactly as wide and clips what sticks out (its right edge). */
 .group-btn {
+	box-sizing: border-box;
 	width: 140px;
 	height: 30px;
 	text-align: center;

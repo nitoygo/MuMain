@@ -11,6 +11,7 @@
 #include "I18N/All.h"
 
 #include "Audio/DSPlaySound.h"
+#include "Engine/Object/WasdMovement.h"
 #include "UI/Dialogs/CommonMessageBox.h"
 #include "GameLogic/Skills/SkillManager.h"
 #include "Engine/Object/ZzzInventory.h"
@@ -26,6 +27,7 @@
 #include "UI/Tooltip/LegacyTextListTooltip.h"
 #include "Data/GameData/SkillData/MasterSkillDatabase.h"
 #include "Data/GameData/SkillData/SkillDatabase.h"
+#include "Data/GameData/SkillData/SkillNumber.h"
 #include "GameLogic/Skills/MasterSkillLevels.h"
 #include <RmlUi/Core/ElementDocument.h>
 
@@ -392,7 +394,9 @@ bool mu::ui::window::CMasterLevel::UpdateMouseEvent()
 
 bool mu::ui::window::CMasterLevel::UpdateKeyEvent()
 {
-    if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MASTER_LEVEL) == false || mu::ui::window::IsPress(VK_ESCAPE) == false && mu::ui::window::IsPress('A') == false)
+    if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MASTER_LEVEL) == false ||
+        mu::ui::window::IsPress(VK_ESCAPE) == false &&
+            (!Engine::Characters::WasdLetterHotkeyAllowedNow() || mu::ui::window::IsPress('A') == false))
     {
         return true;
     }
@@ -804,8 +808,7 @@ int mu::ui::window::CMasterLevel::BuildNodeHintLines(const _MASTER_SKILLTREE_DAT
 
             if (RequireSkill >= AT_SKILL_MASTER_BEGIN)
             {
-                auto requiredSkill = g_MasterSkillLevels.Get(RequireSkill);
-                iTextColor = requiredSkill.GetSkillValue() < 10 ? 2 : 0;
+                iTextColor = g_MasterSkillLevels.UnlocksNextRank(RequireSkill) ? 0 : 2;
                 FormatTooltipText(buffer, i == 0 ? tooltip.Info6 : tooltip.Info7);
                 lineCount = this->SetDivideString(buffer, 0, lineCount, iTextColor, 0, true);
             }
@@ -937,8 +940,7 @@ bool mu::ui::window::CMasterLevel::CheckParentSkill(const _MASTER_SKILLTREE_DATA
             return true;
         }
 
-        const auto reqSkillLevel = g_MasterSkillLevels.Get(requiredSkill).GetSkillLevel();
-        if (reqSkillLevel < MASTER_SKILL_LEVEL_REQ_FOR_NEXT_RANK)
+        if (!g_MasterSkillLevels.UnlocksNextRank(requiredSkill))
         {
             return false;
         }
@@ -969,7 +971,9 @@ bool mu::ui::window::CMasterLevel::CheckBeforeSkill(ActionSkillType skill, BYTE 
         return true;
     }
 
-    const auto Index = g_MasterSkillDatabase.Get(skill).brand;
+    // The tree asks for the skill the character learned, e.g. Nova for Nova Cast Strengthener's Nova's charge.
+    const auto Index =
+        static_cast<ActionSkillType>(Data::Skills::GetLearnedSkill(g_MasterSkillDatabase.Get(skill).brand));
 
     if (Index == 0)
     {

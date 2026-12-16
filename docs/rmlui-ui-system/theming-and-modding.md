@@ -263,9 +263,9 @@ themes/<your-theme-name>/
 `CGlobalBitmap::LoadImage` only recognizes two extensions, `.jpg`/`.tga` — and **both internally
 swap the extension to `.OZJ`/`.OZT` before opening.** Concretely: if your RCSS references
 `panel_bg.tga`, the file that actually needs to exist on disk is `panel_bg.OZT`, not a real
-`.tga`. There is no PNG/JPG→OZT/OZJ converter in this repository — producing one needs an
-external tool from the wider MU private-server modding community (the format predates this
-project).
+`.tga`. `tools/MapNameFont/ozt.py` writes an RGBA image as `.OZT` (`write_ozt`),
+so a theme can bring its own art: the `modern` theme's icons are white outlines tinted per
+state with `image-color`.
 
 **RmlUi file images load at their original dimensions**, including non-power-of-two images.
 Use `@spritesheet` when selecting a rectangle from an atlas, or when a named sprite makes the
@@ -483,10 +483,12 @@ their element's drawn size; choose their scaling deliberately.
 - **Every themed document belongs to a `ThemedView`**, so `$theme` covers all of them; a new
   window declares one.
 - **Theme identity must never drive C++ branching** — `architecture-principles.md` §30. Where a
-  theme must change C++ behaviour, it declares a capability in `theme.ini` (`NativeTextSize` is the
-  one in use). Prefer removing the need: the main frame's `ProvidesOwnIconChrome` existed only so
-  C++ could skip drawing legacy chrome for the modern theme, and went away once that chrome was
-  RCSS in the legacy theme's own stylesheet.
+  theme must change C++ behaviour, it declares a capability in `theme.ini`: `NativeTextSize` sizes
+  opted-in documents' text like the original client's, and `KeepsHelperBar` keeps the MU Helper bar
+  shown beside the wide window layouts the original hides it for, in a theme whose layout gives the
+  bar a place of its own. Prefer removing the need: the main frame's `ProvidesOwnIconChrome`
+  existed only so C++ could skip drawing legacy chrome for the modern theme, and went away once that
+  chrome was RCSS in the legacy theme's own stylesheet.
 - **RmlUi renders last in the frame**, so native content that must sit *in* a window's stacking
   goes into a `UI::RmlBridge::RenderTarget` the document shows: live 3D and a window's remaining
   native 2D alike, so every document is in the one RmlUi context.

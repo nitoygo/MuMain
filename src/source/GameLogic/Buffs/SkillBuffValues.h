@@ -43,6 +43,8 @@ struct SkillBuffValue
     size_t valueOfCount = 0;
     int multipliedBy = Data::Buffs::NoPowerUp;
     double total = 0;
+    // The parts reach above the power-up's totalMaximum, which `total` is then.
+    bool stoppedAtTotalMaximum = false;
 };
 
 struct SkillBuffValues

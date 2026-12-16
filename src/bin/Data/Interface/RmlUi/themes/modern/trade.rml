@@ -110,11 +110,11 @@
 		</div>
 
 		<div id="btn_exit" class="modern-icon-btn-px trade-btn-exit" data-event-click="trade_exit_click" data-attr-data-hint="close_tooltip">
-			<span class="modern-icon-btn-glyph-px">&#215;</span>
+			<span class="modern-icon-btn-icon-px icon-close"></span>
 		</div>
 
 		<div id="btn_zen" class="modern-icon-btn-px trade-btn-zen" data-event-click="trade_zen_click" data-attr-data-hint="zen_tooltip">
-			<span class="modern-icon-btn-glyph-px">$</span>
+			<span class="modern-icon-btn-icon-px icon-zen"></span>
 		</div>
 
 		<span id="warning_label" class="warning-label" data-style-opacity="warning_opacity">{{warning_label}}</span>

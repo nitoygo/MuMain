@@ -46,7 +46,7 @@
 		</div>
 
 		<div id="btn_exit" class="modern-icon-btn-px party-btn-exit" data-event-click="window_close" data-attr-data-hint="exit_tooltip">
-			<span class="modern-icon-btn-glyph-px">&#215;</span>
+			<span class="modern-icon-btn-icon-px icon-close"></span>
 		</div>
 		<div id="frame_corner_close" data-event-click="window_close"></div>
 	</div>

@@ -72,7 +72,7 @@
 		</div>
 
 		<div id="btn_exit" class="modern-icon-btn-px pshop-btn-exit" data-event-click="purchase_shop_exit_click">
-			<span class="modern-icon-btn-glyph-px">&#215;</span>
+			<span class="modern-icon-btn-icon-px icon-close"></span>
 		</div>
 	</div>
 </body>
