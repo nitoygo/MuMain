@@ -100,13 +100,15 @@
 
 /* Set/Socket option header labels -- one centred line at the native y + 25, gray by default,
    yellow when that set/socket bonus is active (RenderSetOption()/RenderSocketOption()'s colors). */
+/* The box is the panel's width in screen pixels, scaled back from the panel's left edge, so the
+   line stays centred on the panel and does not run past its right edge at a larger text size. */
 .option-labels {
 	position: absolute;
 	left: 0;
 	top: 25px;
-	width: 190px;
+	width: calc(190px * var(--root-scale));
 	text-align: center;
-	transform-origin: center top;
+	transform-origin: left top;
 	font-weight: bold;
 }
 .option-label { color: #646464; }

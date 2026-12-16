@@ -113,4 +113,7 @@
 @spritesheet classic-pshop-money-sheet { src: ../../../Classic/Item_money.jpg; classic-pshop-money: 0px 0px 113px 18px; }
 #title { left: 0; top: 12px; width: calc(190px * var(--root-scale)); color: #dcdcdc; font-weight: bold; }
 .shop-title-strip { left: 20px; top: 50px; width: 150px; height: 24px; decorator: image(classic-pshop-money fill); }
-#shop_owner_text { top: 56px; }
+/* Inside the strip (2px from each end), centred where it was; .text-fit (purchase_shop.rml) shrinks a
+   name the text size makes wider than the strip. */
+#shop_owner_text { left: 22px; top: 56px; width: calc(146px * var(--root-scale)); }
+#shop_owner_text .text-fit { display: block; white-space: nowrap; }

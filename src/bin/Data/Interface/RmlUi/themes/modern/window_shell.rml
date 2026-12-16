@@ -77,8 +77,10 @@
 	<div id="window_shell_header" class="window-shell-header-rail modern-header-rail" data-class-hidden="!has_title">
 		<div class="modern-joint"></div>
 		<div class="modern-header-accent"></div>
-		<div class="modern-header-text">
-			<div class="modern-header-title">{{title}}</div>
+		<!-- The title is one line as wide as the rail; .text-fit shrinks a title that the text size or a
+		     language makes wider than the rail instead of wrapping it over the content. -->
+		<div class="modern-header-text window-shell-header-text">
+			<div class="modern-header-title window-shell-title text-fit">{{title}}</div>
 		</div>
 	</div>
 	<!-- A footer anchor for a consumer that needs an element outside #content (the template's only

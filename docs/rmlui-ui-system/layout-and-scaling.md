@@ -88,6 +88,11 @@ A box that keeps its size while its text grows needs room for the largest text s
 fixed-width tab, button or column is `.text-fit` ([component catalog](component-catalog.md)), a
 box that must hold its text (the character balloons) is sized in `em` of that text, and a
 one-line field sets its `line-height` to its height, so the typed line stays centred in it.
+Lines that share a fixed band (the trade window's notice) stack in flow in one block centred in the
+band, not at fixed tops, so a larger size spreads them instead of overlapping them. Text in a
+column with room to spare (the personal shops' notice) is a flex column whose spacing gives way
+first (`flex-shrink` with `min-height: 0`): the default size keeps its gaps, a larger one uses them
+before the text scrolls.
 
 The character creation dialog stays at the original's 454x406 at content scale 1. On a display
 with content scale it grows like the scene windows (`SceneDialogScale()`), but never past the

@@ -51,23 +51,28 @@
 		<!-- Vector nameplate strip standing in for IMAGE_MYSHOPINVENTORY_EDIT's sprite (legacy
 		     theme reproduces that art losslessly instead; see purchase_shop.rcss there). -->
 		<div class="pshop-title-strip">
-			<span id="shop_owner_text" class="pshop-title-strip-text">{{shop_owner_text}}</span>
+			<span id="shop_owner_text" class="pshop-title-strip-text"><span class="text-fit">{{shop_owner_text}}</span></span>
 		</div>
 
-		<div id="shop_notice" class="scroll-pane shop-notice">
-			<div class="notice-group">
-				<div class="notice-line notice-warning warning-label">{{warning_label}}</div>
-			</div>
-			<div class="notice-group warning-line">
-				<div class="notice-line">{{selling_price_line}}</div>
-				<div class="notice-line">{{verify_line}}</div>
-				<div class="notice-line">{{already_in_store_line}}</div>
-				<div class="notice-line">{{cancel_purchased_line}}</div>
-				<div class="notice-line">{{cant_be_returned_line}}</div>
-			</div>
-			<div class="notice-group notice-warning warning-label">
-				<div class="notice-line">{{all_item_trading_line}}</div>
-				<div class="notice-line">{{zen_only_line}}</div>
+		<div class="shop-notice-room">
+			<div class="shop-notice-gap"></div>
+			<div id="shop_notice" class="scroll-pane shop-notice">
+				<div class="notice-group">
+					<div class="notice-line notice-warning warning-label">{{warning_label}}</div>
+				</div>
+				<div class="notice-gap"></div>
+				<div class="notice-group warning-line">
+					<div class="notice-line">{{selling_price_line}}</div>
+					<div class="notice-line">{{verify_line}}</div>
+					<div class="notice-line">{{already_in_store_line}}</div>
+					<div class="notice-line">{{cancel_purchased_line}}</div>
+					<div class="notice-line">{{cant_be_returned_line}}</div>
+				</div>
+				<div class="notice-gap"></div>
+				<div class="notice-group notice-warning warning-label">
+					<div class="notice-line">{{all_item_trading_line}}</div>
+					<div class="notice-line">{{zen_only_line}}</div>
+				</div>
 			</div>
 		</div>
 

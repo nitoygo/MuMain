@@ -63,15 +63,18 @@
 	pointer-events: none;
 }
 
+/* Up to the frame's right border (184); .text-fit (legacy trade.rml) draws a wider level smaller. */
 .level-text {
 	position: absolute;
 	left: 140px;
 	top: 45px;
+	width: calc(44px * var(--root-scale));
 	font-weight: bold;
 	font-size: 1em;
 	white-space: nowrap;
 	pointer-events: none;
 }
+.level-text .text-fit { display: block; white-space: nowrap; }
 .level-text.level-bucket-10  { color: #ff0000; }
 .level-text.level-bucket-50  { color: #ff9600; }
 .level-text.level-bucket-100 { color: #00c918; }
