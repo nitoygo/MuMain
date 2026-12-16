@@ -4,8 +4,10 @@
 #include "Data/GameConfig/GameConfig.h"
 #include "Data/GameConfig/GameConfigConstants.h"
 #include "UI/RmlBridge/RmlElementBox.h"
+#include "UI/RmlBridge/RmlNativeText.h"
 #include "UI/RmlBridge/RmlNativeTextFit.h"
 #include "UI/RmlBridge/RmlPanelGeometry.h"
+#include "UI/RmlBridge/RmlTheme.h"
 #include "UI/Scaling/UITransform.h"
 
 #include <RmlUi/Core.h>
@@ -14,6 +16,7 @@
 #include <RmlUi/Core/TextShapingContext.h>
 
 #include <cmath>
+#include <filesystem>
 #include <iterator>
 #include <string>
 #include <utility>
@@ -569,4 +572,114 @@ TEST_CASE("a personal shop's title stays one line on its strip at the largest te
         shop->Close();
         fixture.Refresh();
     }
+}
+
+TEST_CASE("classic's window menu centres its labels on their plates at every text size [ui][text-fit]")
+{
+    // A label at its plate's top sat high on the plate at a smaller text size and low at a larger one; a
+    // label as tall as the plate, its line too, keeps the text on the plate's middle.
+    constexpr float PixelTolerance = 0.5f;
+    const TextScaleRestore restore;
+    UI::Tests::RmlLayoutFixture fixture;
+    for (int percent : {75, CfgDefaults::CfgDefaultTextScalePercent, CfgDefaults::CfgMaxTextScalePercent})
+    {
+        CAPTURE(percent);
+        Configure(fixture, percent);
+        auto* menu = fixture.Load("classic", "window_menu");
+        REQUIRE(menu != nullptr);
+        PlaceInGameWindow(*menu);
+        Rml::Element* row = menu->QuerySelector(".menu-row");
+        Rml::Element* label = menu->QuerySelector(".menu-label");
+        REQUIRE(row != nullptr);
+        REQUIRE(label != nullptr);
+        label->SetInnerRML("Gens Info (B)");
+        label->SetProperty("font-size",
+                           std::to_string(UI::Scaling::NativeTextPixelSize(UI::Scaling::FontRole::Normal, 1920, 1080)) +
+                               "px");
+        fixture.Refresh();
+        Rml::Vector2f rowOffset, rowSize, labelOffset, labelSize;
+        REQUIRE(UI::RmlBridge::DrawnBox(*row, Rml::BoxArea::Border, rowOffset, rowSize));
+        REQUIRE(UI::RmlBridge::DrawnBox(*label, Rml::BoxArea::Content, labelOffset, labelSize));
+        CHECK(std::abs(labelOffset.y - rowOffset.y) <= PixelTolerance);
+        CHECK(std::abs(labelSize.y - rowSize.y) <= PixelTolerance);
+        CHECK(std::abs(label->GetLineHeight() - label->GetBox().GetSize(Rml::BoxArea::Content).y) <= PixelTolerance);
+        menu->Close();
+        fixture.Refresh();
+    }
+}
+
+namespace
+{
+// Runs a test from the client's folder with `theme` active, as the game does, so the theme's settings
+// (theme.ini, e.g. NativeTextSize) are found; puts the folder and the theme back afterwards.
+class ClientFolderTheme
+{
+public:
+    explicit ClientFolderTheme(const char* theme)
+        : m_WorkingDirectory(std::filesystem::current_path()), m_Theme(UI::RmlBridge::GetActiveThemeName())
+    {
+        std::filesystem::current_path(MU_BIN_DIR);
+        UI::RmlBridge::SetActiveThemeName(theme);
+    }
+    ~ClientFolderTheme()
+    {
+        UI::RmlBridge::SetActiveThemeName(m_Theme);
+        std::filesystem::current_path(m_WorkingDirectory);
+    }
+    ClientFolderTheme(const ClientFolderTheme&) = delete;
+    ClientFolderTheme& operator=(const ClientFolderTheme&) = delete;
+
+private:
+    std::filesystem::path m_WorkingDirectory;
+    std::string m_Theme;
+};
+} // namespace
+
+TEST_CASE("legacy's login labels stay inside the dialog's art at the largest text size [ui][text-fit]")
+{
+    // At the largest text size the server name ran past the dialog frame's right border, the checkbox
+    // labels up to it, and the field labels ran into the input frames.
+    constexpr float PixelTolerance = 1.f;
+    constexpr float DialogWidth = 329.f;
+    constexpr float FrameRight = 315.f;
+    const TextScaleRestore restore;
+    UI::Tests::RmlLayoutFixture fixture;
+    // Declared after the fixture, so the theme is put back while RmlUi is still running.
+    const ClientFolderTheme legacy("legacy");
+    // Without the theme's NativeTextSize the dialog's units and text keep RmlUi's defaults, and nothing is tested.
+    REQUIRE(UI::RmlBridge::ThemeUsesNativeTextSize());
+    Configure(fixture, CfgDefaults::CfgMaxTextScalePercent);
+    auto* login = fixture.Load("legacy", "login");
+    REQUIRE(login != nullptr);
+    UI::RmlBridge::ApplyNativeTextSize(login);
+    fixture.Refresh();
+    CheckLabelsFit(fixture, *login, ".label", {"[Valhalla-1 (Gold Non-PvP)]", "Account", "Password"});
+    CheckLabelsFit(fixture, *login, ".checkbox-label", {"Remember Username", "Remember Password"});
+
+    Rml::Vector2f panelOffset, panelSize, offset, size, fieldOffset, fieldSize;
+    DrawnById(*login, "panel", panelOffset, panelSize);
+    // The dialog's art is 329 units wide at any content scale.
+    const float frameRight = panelOffset.x + FrameRight * panelSize.x / DialogWidth;
+    Rml::ElementList rightLabels;
+    login->QuerySelectorAll(rightLabels, ".label-server, .checkbox-label");
+    REQUIRE(rightLabels.size() == 3);
+    for (auto* label : rightLabels)
+    {
+        CAPTURE(label->GetInnerRML());
+        REQUIRE(UI::RmlBridge::DrawnBox(*label, Rml::BoxArea::Border, offset, size));
+        CHECK(offset.x + size.x <= frameRight + PixelTolerance);
+    }
+    Rml::Element* field = login->QuerySelector(".input-account");
+    REQUIRE(field != nullptr);
+    REQUIRE(UI::RmlBridge::DrawnBox(*field, Rml::BoxArea::Border, fieldOffset, fieldSize));
+    for (const char* selector : {".label-account", ".label-password"})
+    {
+        CAPTURE(std::string(selector));
+        Rml::Element* label = login->QuerySelector(selector);
+        REQUIRE(label != nullptr);
+        REQUIRE(UI::RmlBridge::DrawnBox(*label, Rml::BoxArea::Border, offset, size));
+        CHECK(offset.x + size.x <= fieldOffset.x + PixelTolerance);
+    }
+    login->Close();
+    fixture.Refresh();
 }
