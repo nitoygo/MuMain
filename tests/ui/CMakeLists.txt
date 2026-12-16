@@ -281,6 +281,14 @@ mu_add_test(
         mu_test_master_skill_tree_layout
 )
 
+# Which damage line a skill's tooltip shows (UI/HUD/Skills/SkillDamageLine.cpp).
+mu_add_test(
+    NAME skill_damage_line_tests
+    SOURCES
+        test_skill_damage_line.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/UI/HUD/Skills/SkillDamageLine.cpp
+)
+
 mu_add_test(
     NAME rml_draggable_tests
     SOURCES test_rml_draggable.cpp

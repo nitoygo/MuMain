@@ -303,6 +303,7 @@ mu_add_test(
     SOURCES
         test_master_skill_tree_json.cpp
         test_skill_buffs.cpp
+        test_skill_damage_types.cpp
         test_skill_database.cpp
         test_skill_rows.cpp
         test_skills_json.cpp

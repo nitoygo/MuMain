@@ -25,6 +25,17 @@ enum class SkillIconAtlas : BYTE
     Master,
 };
 
+// The kind of damage a skill does, by the names of OpenMU's DamageType (Skills.json "damageType").
+enum class SkillDamageType : BYTE
+{
+    // Not named in the data: the tooltip shows the damage by the hero's class.
+    None,
+    Physical,
+    Wizardry,
+    Curse,
+    Fenrir,
+};
+
 // Runtime structure with wide-character name
 // Used in-memory during gameplay/editor
 typedef struct
@@ -35,4 +46,6 @@ typedef struct
     SkillIconAtlas IconAtlas;
     BYTE IconColumn;
     BYTE IconRow;
+    // A SkillDamageType, kept as a byte like the other named fields of the data.
+    BYTE DamageType;
 } SKILL_ATTRIBUTE;

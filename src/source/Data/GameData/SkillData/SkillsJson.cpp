@@ -69,6 +69,9 @@ constexpr std::array<const char*, 7> MasteryTypeNames = {"ice",   "poison", "lig
                                                          "earth", "wind",   "water"};
 // The mastery type of a skill of no element.
 constexpr int NoMasteryType = 255;
+// By SkillDamageType: OpenMU's names of the kinds of damage (DamageType).
+constexpr std::array<const char*, 5> DamageTypeNames = {"none", "physical", "wizardry", "curse", "fenrir"};
+static_assert(DamageTypeNames.size() == static_cast<size_t>(SkillDamageType::Fenrir) + 1);
 
 // The named fields of a row, in the file's order. TAttribute is SKILL_ATTRIBUTE or const SKILL_ATTRIBUTE.
 template <typename TAttribute, typename TVisit> void VisitNamedFields(TAttribute& skill, TVisit&& visit)
@@ -76,6 +79,7 @@ template <typename TAttribute, typename TVisit> void VisitNamedFields(TAttribute
     visit(NamedField{"type", TypeNames, 0}, skill.TypeSkill);
     visit(NamedField{"useType", UseTypeNames, 0}, skill.SkillUseType);
     visit(NamedField{"masteryType", MasteryTypeNames, NoMasteryType}, skill.MasteryType);
+    visit(NamedField{"damageType", DamageTypeNames, static_cast<int>(SkillDamageType::None)}, skill.DamageType);
 }
 
 // The requirements of a row as the items name them, in the file's order; the energy is the one of a skill without a

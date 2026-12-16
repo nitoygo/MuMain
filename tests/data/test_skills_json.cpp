@@ -230,3 +230,32 @@ TEST_CASE("Skills.json: a type, use type or element without a name in the file i
     CHECK(issues.front().field == "skills[0].masteryType");
     CHECK(issues.front().severity == ItemDataIssueSeverity::Fatal);
 }
+
+TEST_CASE("Skills.json: a damage type is one of OpenMU's names and saves as it loads")
+{
+    const ReadResult read = Read(R"({"number": 237, "displayName": "Gigantic Storm", "damageType": "wizardry"})");
+    REQUIRE(read.skills.size() == 1);
+    CHECK(read.skills.front().attribute.DamageType == static_cast<BYTE>(SkillDamageType::Wizardry));
+    CHECK(Data::Skills::WriteSkillsJson(read.skills).find(R"("damageType": "wizardry")") != std::string::npos);
+
+    // Left out, or "none", is no damage type, and isn't written.
+    const ReadResult none = Read(R"({"number": 1, "displayName": "A"}, {"number": 2, "displayName": "B",
+                                    "damageType": "none"})");
+    REQUIRE(none.skills.size() == 2);
+    for (const SkillDefinition& skill : none.skills)
+    {
+        CHECK(skill.attribute.DamageType == static_cast<BYTE>(SkillDamageType::None));
+    }
+    CHECK(Data::Skills::WriteSkillsJson(none.skills).find("damageType") == std::string::npos);
+
+    CHECK(FatalField(Read(R"({"number": 1, "displayName": "A", "damageType": "magic"})")) == "skills[0].damageType");
+    CHECK(FatalField(Read(R"({"number": 1, "displayName": "A", "damageType": 1})")) == "skills[0].damageType");
+
+    ReadResult outOfRange = Read(R"({"number": 1, "displayName": "A"})");
+    REQUIRE(outOfRange.skills.size() == 1);
+    outOfRange.skills.front().attribute.DamageType = 5;
+    std::vector<ItemDataIssue> issues;
+    Data::Skills::ValidateSkills(outOfRange.skills, {}, "Skills.json", issues);
+    REQUIRE(issues.size() == 1);
+    CHECK(issues.front().field == "skills[0].damageType");
+}
