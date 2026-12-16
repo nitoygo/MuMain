@@ -36,6 +36,8 @@
 .tab-btn-quest { left: 0; width: 48px; }
 .tab-btn-jobchange { left: 48px; width: 48px; }
 .tab-btn-castletemple { left: 96px; width: 72px; }
+/* The label fills its tab, so .text-fit (my_quest_info.rml) fits it to the tab's width. */
+.tab-label { display: block; white-space: nowrap; }
 
 .quest-tab, .jobchange-tab, .castletemple-tab {
 	position: absolute;

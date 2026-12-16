@@ -72,12 +72,15 @@
    implements (engine-findings.md). */
 .cib-btn:active { filter: brightness(0.75); }
 
+/* Both fields fill the art's input frame (28dp to 45dp, as #whisper_block's), and their line is as
+   tall as the field, so the typed text stays centred in the frame at every text size. */
 .cib-whisper-field {
 	position: absolute;
 	left: 5dp;
-	top: 32dp;
+	top: 28dp;
 	width: 50dp;
-	height: 14dp;
+	height: 17dp;
+	line-height: 17dp;
 	font-size: 1rem;
 	color: rgb(200, 200, 200);
 	background-color: rgba(0, 0, 0, 25);
@@ -86,9 +89,10 @@
 .cib-chat-field {
 	position: absolute;
 	left: 72dp;
-	top: 32dp;
+	top: 28dp;
 	width: 176dp;
-	height: 14dp;
+	height: 17dp;
+	line-height: 17dp;
 	font-size: 1rem;
 	color: rgb(255, 230, 210);
 	background-color: rgba(0, 0, 0, 25);

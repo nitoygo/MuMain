@@ -36,12 +36,15 @@
 #btn_type_0 { left: 0; decorator: image(classic-chat-left); }
 #btn_type_1 { left: 134dp; decorator: image(classic-chat-right); }
 
+/* Both fields fill the art's input frame (5dp to 23dp, as #whisper_block's), and their line is as
+   tall as the field, so the typed text stays centred in the frame at every text size. */
 .cib-chat-field {
 	position: absolute;
 	left: 5dp;
-	top: 7dp;
+	top: 5dp;
 	width: 180dp;
-	height: 14dp;
+	height: 18dp;
+	line-height: 18dp;
 	font-size: calc(11dp * var(--text-scale, 1));
 	color: rgb(255, 230, 210);
 	background-color: transparent;
@@ -50,9 +53,10 @@
 .cib-whisper-field {
 	position: absolute;
 	left: 190dp;
-	top: 7dp;
+	top: 5dp;
 	width: 50dp;
-	height: 14dp;
+	height: 18dp;
+	line-height: 18dp;
 	font-size: calc(11dp * var(--text-scale, 1));
 	color: rgb(200, 200, 200);
 	background-color: transparent;

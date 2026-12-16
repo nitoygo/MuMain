@@ -84,6 +84,11 @@ input: write them as `font-size: calc(12dp * var(--text-scale, 1));` (a test rej
 text, not the windows. Text a theme writes in `rem` of a scene window or dialog (the character
 creation dialog's labels) grows with that window instead and keeps its size.
 
+A box that keeps its size while its text grows needs room for the largest text size: a label in a
+fixed-width tab, button or column is `.text-fit` ([component catalog](component-catalog.md)), a
+box that must hold its text (the character balloons) is sized in `em` of that text, and a
+one-line field sets its `line-height` to its height, so the typed line stays centred in it.
+
 The character creation dialog stays at the original's 454x406 at content scale 1. On a display
 with content scale it grows like the scene windows (`SceneDialogScale()`), but never past the
 window. A theme opts in with `class="scene-dialog-scale"` on the document's `<body>` and writes the

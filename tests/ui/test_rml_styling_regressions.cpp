@@ -788,18 +788,8 @@ std::string LoadTextMarkup(const std::string& text, const char* classes)
 
 ChannelList LoadChannelList(UI::Tests::RmlLayoutFixture& fixture, const char* theme, const ChannelListTexts& texts)
 {
-    std::string markup = UI::Tests::AssetMarkup(theme, "server_select");
-    if (std::string(theme) == "classic")
-    {
-        // Classic builds on legacy (its theme.ini's Base): the game gives it legacy's base.rcss.
-        const std::string root = std::filesystem::path(MU_RMLUI_DIR).generic_string();
-        const std::string shared = "href=\"" + root + "/base.rcss\"";
-        const size_t link = markup.find(shared);
-        REQUIRE(link != std::string::npos);
-        markup.replace(link, shared.size(), "href=\"" + root + "/themes/legacy/base.rcss\"");
-    }
     ChannelList list;
-    list.document = fixture.LoadMarkup(markup);
+    list.document = fixture.Load(theme, "server_select");
     REQUIRE(list.document);
     // The root size the game gives a "scene-window-scale" document in a theme with native text sizes
     // (RmlNativeText.h): 1rem is one original pixel. Classic builds on legacy.

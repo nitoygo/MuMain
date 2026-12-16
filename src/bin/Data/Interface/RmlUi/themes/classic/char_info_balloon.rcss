@@ -4,10 +4,14 @@
    half-transparent box the size of its text. 0.97 has no guild line; MuMain's is kept above the
    name, its text shadowed instead of boxed (a character without a guild has an empty line). */
 
+/* Sized in em of its 13px text, so the lines keep their spacing at every text size; the margins
+   keep the box's bottom centre where C++ places the original 118x54 box, and are 0 at 100 %. */
 .balloon {
 	position: absolute;
-	width: 118px;
-	height: 54px;
+	width: 9.0769em;
+	height: 4.1538em;
+	margin-left: calc(59px - 4.5385em);
+	margin-top: calc(54px - 4.1538em);
 	pointer-events: none;
 	font-family: "token(font-body)";
 	font-size: calc(13px * var(--text-scale, 1));
@@ -17,25 +21,25 @@
 }
 .balloon-name, .balloon-guild, .balloon-class {
 	position: absolute;
-	left: 59px;
+	left: 50%;
 	transform: translateX(-50%);
 	white-space: nowrap;
 	padding: 0 2px;
 }
 .balloon-guild {
-	top: 18px;
+	top: 1.3846em;
 	color: #ffffff;
 	font-effect: shadow(1px 1px black);
 }
 .balloon-class {
-	top: 54px;
+	top: 4.1538em;
 	color: #ffffff;
 	background-color: rgba(0, 0, 0, 128);
 }
 /* Name colour by control status, as the 0.97 client: normal light blue on black; blocked
    character on yellow, blocked items on cyan, operator on blue (black text). */
 .balloon-name {
-	top: 35px;
+	top: 2.6923em;
 	font-weight: bold;
 	color: #b4c8ff;
 	background-color: rgba(0, 0, 0, 128);

@@ -8,26 +8,10 @@
 
 #include <RmlUi/Core.h>
 
-#include <filesystem>
 #include <string>
 
 namespace
 {
-// Classic builds on legacy (its theme.ini's Base): the game gives it legacy's base.rcss.
-std::string ShopMarkup(const std::string& theme)
-{
-    std::string markup = UI::Tests::AssetMarkup(theme, "in_game_shop");
-    if (theme == "classic")
-    {
-        const std::string root = std::filesystem::path(MU_RMLUI_DIR).generic_string();
-        const std::string shared = "href=\"" + root + "/base.rcss\"";
-        const size_t link = markup.find(shared);
-        REQUIRE(link != std::string::npos);
-        markup.replace(link, shared.size(), "href=\"" + root + "/themes/legacy/base.rcss\"");
-    }
-    return markup;
-}
-
 // The test markup has one of each data-for row; the shop shows several.
 void Repeat(Rml::ElementDocument* document, const char* selector, int count)
 {
@@ -80,7 +64,7 @@ TEST_CASE("every cash shop button takes the clicks over its whole box once the s
     for (const std::string theme : {"legacy", "classic", "modern"})
     {
         CAPTURE(theme);
-        Rml::ElementDocument* document = fixture.LoadMarkup(ShopMarkup(theme));
+        Rml::ElementDocument* document = fixture.Load(theme, "in_game_shop");
         Repeat(document, ".igs-zone", 4);
         Repeat(document, ".igs-category", 8);
         Repeat(document, ".igs-package", 9);
