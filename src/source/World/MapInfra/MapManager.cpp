@@ -2,6 +2,7 @@
 #include "stdafx.h"
 #include "Core/Platform/Quit.h"
 #include "World/MapInfra/MapManager.h"
+#include "World/MapInfra/MapNameLayers.h"
 #include "World/MapInfra/MapObjectSounds.h"
 #include "Data/GameData/MapData/MapTable.h"
 #include "Audio/SoundLoads.h"
@@ -1541,5 +1542,5 @@ const wchar_t* CMapManager::FindMapName(int iMap)
     if (const wchar_t* name = Data::Maps::g_MapTable.FindName(iMap, I18N::GetCurrentLocale()))
         return name;
     // A map the table doesn't name.
-    return nullptr;
+    return World::MapInfra::FindLayerMapName(iMap);
 }
