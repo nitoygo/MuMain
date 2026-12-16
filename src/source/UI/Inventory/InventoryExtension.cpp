@@ -200,7 +200,13 @@ CInventoryCtrl* CInventoryExtension::TargetExtension() const
 
 bool CInventoryExtension::UpdateKeyEvent()
 {
-    return true;
+    // Ctrl+Q/W/E/R over a page's item binds it, as over the main grid: the hotkeys take items from the pages too.
+    if (!IsVisible() || !IsPointerOverPanel())
+    {
+        return true;
+    }
+
+    return CMyInventory::UpdateItemHotKeyBinding(TargetExtension());
 }
 
 bool CInventoryExtension::Update()

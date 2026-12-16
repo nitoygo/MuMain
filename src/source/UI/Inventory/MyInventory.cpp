@@ -2,6 +2,7 @@
 #include "stdafx.h"
 #include "UI/Inventory/MyInventory.h"
 #include "UI/Core/WindowSystem.h"
+#include "UI/Inventory/CarriedItems.h"
 #include "I18N/All.h"
 extern bool SelectFlag;
 #ifdef _EDITOR
@@ -802,6 +803,16 @@ bool CMyInventory::UpdateKeyEvent()
         return true;
     }
 
+    return UpdateItemHotKeyBinding(m_pNewInventoryCtrl);
+}
+
+bool CMyInventory::UpdateItemHotKeyBinding(CInventoryCtrl* grid)
+{
+    if (grid == nullptr)
+    {
+        return true;
+    }
+
     if (IsRepeat(VK_CONTROL))
     {
         int iHotKey = -1;
@@ -824,7 +835,7 @@ bool CMyInventory::UpdateKeyEvent()
 
         if (iHotKey != -1)
         {
-            const ITEM* pItem = m_pNewInventoryCtrl->FindItemAtPointer();
+            const ITEM* pItem = grid->FindItemAtPointer();
             if (pItem == nullptr)
             {
                 return false;
@@ -1872,7 +1883,7 @@ int CMyInventory::FindItemIndexWithTagInUseOrder(Data::Items::ItemTag tag) const
 {
     for (const int itemType : g_ItemDatabase.GetItemTypesWithTagInUseOrder(tag))
     {
-        const int iIndex = FindItemReverseIndex(itemType);
+        const int iIndex = UI::Inventory::FindCarriedItemReverseIndex(static_cast<short>(itemType));
         if (iIndex != -1)
         {
             return iIndex;

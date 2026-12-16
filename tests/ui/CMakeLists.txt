@@ -24,6 +24,15 @@ target_compile_definitions(map_name_tests PRIVATE
 # GCC 13 reports a -Wstringop-overflow false positive in it with the precompiled header.
 mu_allow_gcc13_stringop_overflow(map_name_tests test_map_name.cpp)
 
+# Where the potions and other carried items are looked for: the main grid, then the unlocked extension pages.
+mu_add_test(
+    NAME carried_items_tests
+    SOURCES
+        test_carried_items.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
+    LINK_LIBS MuClient
+)
+
 mu_add_test(
     NAME held_item_update_tests
     SOURCES

@@ -218,6 +218,9 @@ namespace mu::ui::window
         void CreateEquippingEffect(ITEM* pItem);
 
         static bool CanRegisterItemHotKey(int iType);
+        // Ctrl+Q/W/E/R over an item of `grid` (the main grid or an extension page) binds that hotkey to the item.
+        // False when the keys were taken, as UpdateKeyEvent answers.
+        static bool UpdateItemHotKeyBinding(CInventoryCtrl* grid);
         static bool HandleInventoryActions(CInventoryCtrl* targetControl);
 
         // Public to allow refresh when resolution changes
@@ -234,7 +237,8 @@ namespace mu::ui::window
         void UnloadImages();
 
         // The inventory index of an item with the tag, in the order the game takes them
-        // (ItemDatabase::GetItemTypesWithTagInUseOrder); -1 if there is none.
+        // (ItemDatabase::GetItemTypesWithTagInUseOrder), from the main grid or an unlocked extension page
+        // (UI/Inventory/CarriedItems.h); -1 if there is none.
         int FindItemIndexWithTagInUseOrder(Data::Items::ItemTag tag) const;
 
         bool EquipmentWindowProcess();
