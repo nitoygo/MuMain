@@ -902,6 +902,9 @@ TEST_CASE("An option value adds its terms on the hero's attributes, each rounded
     CHECK(ComputeResolved(value, 1) == 4);
     value.per = {{"totalLevel", 0, 20}};
     CHECK(ComputeResolved(value, 1) == 5);
+    // Times and divisor together: 115 * 150 / 2000 = 8.625, rounded down.
+    value.per = {{"totalLevel", 150, 2000}};
+    CHECK(ComputeResolved(value, 1) == 8);
     value.per = {{"masterLevel", 2, 0}, {"level", 0, 20}};
     CHECK(ComputeResolved(value, 1) == 64);
     // A list's entry plus the terms; an attribute the client doesn't read adds nothing.

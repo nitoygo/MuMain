@@ -854,18 +854,18 @@ void CMuItemOptionsUI::RenderTerms(ItemOptionValue& value)
             ImGui::EndCombo();
         }
         ImGui::SameLine();
-        int divides = term.divisor > 0 ? 1 : 0;
-        const std::array<const char*, 2> kinds = {I18N::Editor::Times, I18N::Editor::DividedBy};
-        ImGui::SetNextItemWidth(Fields::ScaledWidth(Fields::NumberWidth * 0.8f));
-        if (ImGui::Combo("##Kind", &divides, kinds.data(), static_cast<int>(kinds.size())))
-        {
-            const int number = std::max(term.times, term.divisor);
-            term.times = divides == 0 ? number : 0;
-            term.divisor = divides == 1 ? number : 0;
-        }
+        // Times and divided by, 0 leaving one out; a term keeps one of them.
+        ImGui::TextUnformatted(I18N::Editor::Times);
         ImGui::SameLine();
-        int& number = term.divisor > 0 ? term.divisor : term.times;
-        InputNumber("##Number", number, 1, MaxValue, Fields::NumberWidth * 0.6f);
+        InputNumber("##Times", term.times, 0, MaxValue, Fields::NumberWidth * 0.6f);
+        ImGui::SameLine();
+        ImGui::TextUnformatted(I18N::Editor::DividedBy);
+        ImGui::SameLine();
+        InputNumber("##Divisor", term.divisor, 0, MaxValue, Fields::NumberWidth * 0.6f);
+        if (term.times == 0 && term.divisor == 0)
+        {
+            term.divisor = 1;
+        }
         ImGui::SameLine();
         if (ImGui::SmallButton(I18N::Editor::Remove))
         {

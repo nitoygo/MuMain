@@ -97,9 +97,9 @@ enum class ItemOptionTermAttribute : BYTE
     MasterLevel,
 };
 
-// A term an option's value adds on an attribute of the hero ("level" / 20): the attribute times `times`, or divided by
-// `divisor`, rounded down on its own. Exactly one of the two is above 0. The attributes the client reads are
-// ItemOptionTermAttributes (ItemOptionEffects.h).
+// A term an option's value adds on an attribute of the hero ("level" / 20): the attribute times `times`, divided by
+// `divisor`, rounded down on its own ("totalLevel" * 150 / 2000). At least one of the two is above 0; 0 leaves it out.
+// The attributes the client reads are ItemOptionTermAttributes (ItemOptionEffects.h).
 struct ItemOptionTerm
 {
     std::string attribute;
