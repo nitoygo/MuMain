@@ -1,10 +1,13 @@
 #include <doctest.h>
 
+#include "UI/Placement/SlotCovering.h"
+
 #include <RmlUi/Core.h>
 
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <vector>
 
 namespace
 {
@@ -318,6 +321,160 @@ TEST_CASE("Both themes' workspaces place docked windows on the original columns 
     }
 
     Rml::RemoveContext("window-placement");
+    Rml::Shutdown();
+    Rml::SetRenderInterface(nullptr);
+}
+
+namespace
+{
+// A dock's left edge of `window`'s slot after the workspace is laid out again, the way the service
+// does it: the slots sized first, then space sharing applied.
+float LeftAfterCovering(Rml::ElementDocument* document, const char* window)
+{
+    Rml::ElementList slots;
+    document->QuerySelectorAll(slots, ".slot");
+    UI::Placement::Covering::Apply(slots);
+    document->UpdateDocument();
+    return Slot(document, window)->GetAbsoluteOffset(Rml::BoxArea::Border).x;
+}
+} // namespace
+
+// The bundled themes declare no space sharing: with every docked window open, covering moves none
+// of them and marks none.
+TEST_CASE("Space sharing leaves the bundled themes' workspaces as they were [ui][window-placement]")
+{
+    NullRenderer renderer;
+    Rml::SetRenderInterface(&renderer);
+    REQUIRE(Rml::Initialise());
+    auto* context = Rml::CreateContext("covering-bundled", {1920, 1080});
+    REQUIRE(context != nullptr);
+    for (const char* theme : {"legacy", "modern", "classic"})
+    {
+        CAPTURE(theme);
+        auto* document = context->LoadDocumentFromMemory(WorkspaceFor(theme));
+        REQUIRE(document != nullptr);
+        Rml::ElementList slots;
+        document->QuerySelectorAll(slots, ".slot");
+        for (Rml::Element* slot : slots)
+        {
+            CHECK_FALSE(slot->HasAttribute("data-over"));
+            CHECK_FALSE(slot->HasAttribute("data-over-when"));
+        }
+        for (const char* window : {"character", "inventory", "inventory_extension", "storage", "storage_extension"})
+            Open(document, window, 1.f);
+        document->UpdateDocument();
+        std::vector<Rml::Vector2f> before;
+        for (Rml::Element* slot : slots)
+            before.push_back(slot->GetAbsoluteOffset(Rml::BoxArea::Border));
+
+        UI::Placement::Covering::Apply(slots);
+        document->UpdateDocument();
+        for (std::size_t i = 0; i < slots.size(); ++i)
+        {
+            CAPTURE(slots[i]->GetAttribute<Rml::String>("data-window", ""));
+            CHECK_FALSE(UI::Placement::Covering::IsCovered(*slots[i]));
+            CHECK(slots[i]->GetAbsoluteOffset(Rml::BoxArea::Border).x == doctest::Approx(before[i].x));
+            CHECK(slots[i]->GetAbsoluteOffset(Rml::BoxArea::Border).y == doctest::Approx(before[i].y));
+        }
+
+        context->UnloadDocument(document);
+        context->Update();
+    }
+    Rml::RemoveContext("covering-bundled");
+    Rml::Shutdown();
+    Rml::SetRenderInterface(nullptr);
+}
+
+// A theme pages the bag's extension over the bag: while both are open the extension stands where the
+// bag stood and the bag's slot collapses; when the extension closes the bag comes back.
+TEST_CASE("A window opens in place of the one its slot's data-over names [ui][window-placement]")
+{
+    NullRenderer renderer;
+    Rml::SetRenderInterface(&renderer);
+    REQUIRE(Rml::Initialise());
+    auto* context = Rml::CreateContext("covering-over", {1920, 1080});
+    REQUIRE(context != nullptr);
+    for (const char* theme : {"legacy", "modern"})
+    {
+        CAPTURE(theme);
+        auto* document = context->LoadDocumentFromMemory(WorkspaceFor(theme));
+        REQUIRE(document != nullptr);
+        Slot(document, "inventory_extension")->SetAttribute("data-over", "inventory");
+        Open(document, "inventory", 1.f);
+        const float bagLeft = LeftAfterCovering(document, "inventory");
+        CHECK(bagLeft == doctest::Approx(1920.f - 190.f));
+
+        Open(document, "inventory_extension", 1.f);
+        CHECK(LeftAfterCovering(document, "inventory_extension") == doctest::Approx(bagLeft));
+        CHECK(UI::Placement::Covering::IsCovered(*Slot(document, "inventory")));
+        CHECK_FALSE(UI::Placement::Covering::IsCovered(*Slot(document, "inventory_extension")));
+        // The bag stays open: only the workspace hides its slot.
+        CHECK(Slot(document, "inventory")->IsClassSet("open"));
+
+        // A window opened beside them stands next to the extension, not past the bag's old place.
+        Open(document, "storage", 1.f);
+        CHECK(LeftAfterCovering(document, "storage") == doctest::Approx(bagLeft - 190.f));
+
+        Slot(document, "inventory_extension")->SetClass("open", false);
+        CHECK(LeftAfterCovering(document, "inventory") == doctest::Approx(bagLeft));
+        CHECK_FALSE(UI::Placement::Covering::IsCovered(*Slot(document, "inventory")));
+        CHECK(Slot(document, "inventory")->GetBox().GetSize(Rml::BoxArea::Border).x == doctest::Approx(190.f));
+
+        context->UnloadDocument(document);
+        context->Update();
+    }
+    Rml::RemoveContext("covering-over");
+    Rml::Shutdown();
+    Rml::SetRenderInterface(nullptr);
+}
+
+// data-over-when: the extension covers the bag only while a shop or the vault is open too; alone the
+// two stand side by side. A covered window covers nothing: of two slots over each other the first in
+// the document covers, and in a chain the window nothing is over decides, whatever the order.
+TEST_CASE("data-over-when and slots over each other [ui][window-placement]")
+{
+    NullRenderer renderer;
+    Rml::SetRenderInterface(&renderer);
+    REQUIRE(Rml::Initialise());
+    auto* context = Rml::CreateContext("covering-when", {1920, 1080});
+    REQUIRE(context != nullptr);
+    auto* document = context->LoadDocumentFromMemory(WorkspaceFor("legacy"));
+    REQUIRE(document != nullptr);
+    Slot(document, "inventory_extension")->SetAttribute("data-over", "inventory");
+    Slot(document, "inventory_extension")->SetAttribute("data-over-when", "npc_shop storage");
+    Open(document, "inventory", 1.f);
+    Open(document, "inventory_extension", 1.f);
+    CHECK(LeftAfterCovering(document, "inventory_extension") == doctest::Approx(1920.f - 2.f * 190.f));
+    CHECK_FALSE(UI::Placement::Covering::IsCovered(*Slot(document, "inventory")));
+
+    Open(document, "storage", 1.f);
+    CHECK(LeftAfterCovering(document, "inventory_extension") == doctest::Approx(1920.f - 190.f));
+    CHECK(UI::Placement::Covering::IsCovered(*Slot(document, "inventory")));
+
+    // The bag names the extension too: the bag comes first in the document, so the extension is the
+    // one covered.
+    Slot(document, "inventory")->SetAttribute("data-over", "inventory_extension");
+    CHECK(LeftAfterCovering(document, "inventory") == doctest::Approx(1920.f - 190.f));
+    CHECK_FALSE(UI::Placement::Covering::IsCovered(*Slot(document, "inventory")));
+    CHECK(UI::Placement::Covering::IsCovered(*Slot(document, "inventory_extension")));
+
+    // A chain: the storage over the extension, the extension over the bag, the storage later in the
+    // document. The storage, over everything, decides: the extension is covered, so the bag is not.
+    Slot(document, "inventory")->RemoveAttribute("data-over");
+    Slot(document, "inventory_extension")->RemoveAttribute("data-over-when");
+    Slot(document, "storage")->SetAttribute("data-over", "inventory_extension");
+    LeftAfterCovering(document, "storage");
+    CHECK(UI::Placement::Covering::IsCovered(*Slot(document, "inventory_extension")));
+    CHECK_FALSE(UI::Placement::Covering::IsCovered(*Slot(document, "inventory")));
+    CHECK_FALSE(UI::Placement::Covering::IsCovered(*Slot(document, "storage")));
+    CHECK(LeftAfterCovering(document, "storage") == doctest::Approx(1920.f - 2.f * 190.f));
+
+    // A covered window goes past the screen's left edge, clear of a window drawn at the docks' largest scale.
+    CHECK(UI::Placement::Covering::OutOfSight(1920.f).x + 190.f * 2.25f < 0.f);
+
+    context->UnloadDocument(document);
+    context->Update();
+    Rml::RemoveContext("covering-when");
     Rml::Shutdown();
     Rml::SetRenderInterface(nullptr);
 }

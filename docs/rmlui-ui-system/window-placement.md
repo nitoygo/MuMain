@@ -182,7 +182,8 @@ original's did.
 
 ## 7. Arrangement rules
 
-Every rule in `CSystem::Show()`/`Hide()` is one of three kinds:
+Every rule in `CSystem::Show()`/`Hide()` is placement, space exclusion or a game rule; space sharing
+is a fourth kind a theme can add:
 
 - **Placement** — where an open window goes. In the workspace.
 - **Space exclusion** — a window closes only because there is no room. In the theme: a slot's
@@ -191,6 +192,19 @@ Every rule in `CSystem::Show()`/`Hide()` is one of three kinds:
   can be registered by name (Gens ranking, the MU Helper skill picker). The legacy theme declares
   the original's behaviour (column-1 conflicts, inventory/quest log/pet info, the three-column
   limit); other themes may relax them.
+- **Space sharing** — a window opens in place of another one, like a second page of it, instead of
+  beside it or closing it. In the theme: a slot's `data-over` names the window it covers while both
+  are open. The covered window stays open (no closing process runs, so an NPC session and its
+  state stay as they are), but its slot collapses like a closed one, so the window over it stands
+  where it stood; its document waits out of sight and covers no world (section 5). When the window
+  over it closes, it comes back in its place. An optional `data-over-when` lists windows of which
+  one must be open too; without it the rule always applies. A covered slot has the class `covered`
+  and covers nothing itself: in a chain the window nothing is over decides, and of two slots over
+  each other the first in the document covers. Names are checked like `data-closes`. The bundled themes use none:
+  ```html
+  <!-- The bag's extension pages over the bag beside a shop or the vault; alone they stand side by side. -->
+  <div class="slot" data-window="inventory_extension" data-over="inventory" data-over-when="npc_shop storage"></div>
+  ```
 - **Game rule** — stays in C++; the theme still decides where companions go:
 
 | Rule | Where |
