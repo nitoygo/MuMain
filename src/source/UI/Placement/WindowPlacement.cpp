@@ -7,6 +7,8 @@
 #include "Render/Textures/ZzzOpenglUtil.h"
 #include "UI/Core/WindowObject.h"
 #include "UI/Core/WindowSystem.h"
+#include "UI/Placement/RegionWidthFit.h"
+#include "UI/Placement/SlotCovering.h"
 #include "UI/RmlBridge/RmlPanelGeometry.h"
 #include "UI/RmlBridge/RmlThemedView.h"
 #include "UI/Scaling/UITransform.h"
@@ -96,6 +98,10 @@ void CheckNames(const Rml::ElementList& slots)
         std::istringstream closes(slot->GetAttribute<Rml::String>("data-closes", ""));
         for (std::string name; closes >> name;)
             check(name, "data-closes");
+        check(slot->GetAttribute<Rml::String>("data-over", ""), "data-over");
+        std::istringstream overWhen(slot->GetAttribute<Rml::String>("data-over-when", ""));
+        for (std::string name; overWhen >> name;)
+            check(name, "data-over-when");
     }
 }
 
@@ -283,7 +289,8 @@ static void PrepareRegions(Rml::ElementDocument* workspace, const UI::Scaling::T
 }
 
 // A region whose theme caps it (max-height) below its reference height draws its windows at the
-// scale that fits. True when a region changed, so the slots need sizing again.
+// scale that fits; one marked data-fits-width does so for its width too, by the stricter fit. True
+// when a region changed, so the slots need sizing again.
 static bool FitRegions(Rml::ElementDocument* workspace, const UI::Scaling::Transform& dock)
 {
     bool changed = false;
@@ -302,6 +309,8 @@ static bool FitRegions(Rml::ElementDocument* workspace, const UI::Scaling::Trans
             changed = true;
         }
     }
+    if (WidthFit::Apply(regions, g_regionFit))
+        changed = true;
     return changed;
 }
 
@@ -348,6 +357,7 @@ static Rml::ElementList PrepareSlots(Rml::ElementDocument* workspace, const UI::
             SetLength(slot, Rml::PropertyId::Height, size.y * scale);
         }
     }
+    Covering::Apply(slots);
 
     return slots;
 }
@@ -389,7 +399,8 @@ static void UpdateUncoveredArea(Rml::ElementDocument* workspace, const Rml::Elem
     for (Rml::Element* slot : slots)
     {
         Rml::Element* region = slot->GetParentNode();
-        if (!slot->IsClassSet("open") || region == nullptr || !region->HasAttribute("data-covers-world"))
+        if (!slot->IsClassSet("open") || Covering::IsCovered(*slot) || region == nullptr ||
+            !region->HasAttribute("data-covers-world"))
             continue;
         const float left = slot->GetAbsoluteOffset(Rml::BoxArea::Border).x;
         const float right = left + slot->GetBox().GetSize(Rml::BoxArea::Border).x;
@@ -432,8 +443,11 @@ static void PlaceSlots(const Rml::ElementList& slots, const UI::Scaling::Transfo
         }
 
         const float scale = RegionScale(slot->GetParentNode(), dock);
-        const Rml::Vector2f offset = slot->GetAbsoluteOffset(Rml::BoxArea::Border);
-        const Rml::Vector2f size = slot->GetBox().GetSize(Rml::BoxArea::Border);
+        const bool covered = Covering::IsCovered(*slot);
+        const Rml::Vector2f offset = covered ? Covering::OutOfSight(static_cast<float>(WindowWidth))
+                                             : slot->GetAbsoluteOffset(Rml::BoxArea::Border);
+        // A covered slot is not laid out, so its box keeps an old size: a covered component gets its own.
+        const Rml::Vector2f size = covered ? PanelSize(*entry) * scale : slot->GetBox().GetSize(Rml::BoxArea::Border);
         entry->box = {offset.x, offset.y, size.x, size.y, scale};
         entry->hasBox = true;
         if (entry->participant.place)
@@ -446,7 +460,8 @@ static void PlaceSlots(const Rml::ElementList& slots, const UI::Scaling::Transfo
         if (!entry->placed)
             window->ResetSlotDrag();
         window->PlaceInWorkspace(offset.x, offset.y, scale);
-        if (slot->IsClassSet("fill"))
+        // A covered fill slot has no size of its own; the window keeps the one it had.
+        if (slot->IsClassSet("fill") && !covered)
         {
             const Rml::Vector2f size = slot->GetBox().GetSize(Rml::BoxArea::Border);
             window->SetFillPlacementSize(size.x / scale, size.y / scale);
