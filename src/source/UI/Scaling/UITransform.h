@@ -126,6 +126,10 @@ namespace UI::Scaling
     float LogicalY(const Transform& transform, float windowY);
     int MinimumFontPointSize(FontRole role);
     int MaximumFontPointSize(FontRole role);
+    // The text size setting ([UI] TextScalePercent) as a factor, 1 at 100 %. The native fonts open at
+    // it (CachedFontPointSize()); RCSS font sizes that are not native multiply by it through the
+    // --text-scale scale input (RmlScaleInputs.h).
+    float TextScaleMultiplier();
     int CachedFontPointSize(FontRole role);
     int FontPointSize(FontRole role, const Transform& transform);
     // Physical pixel size the native text renderer draws `role` text at under `transform` -- what a
@@ -141,26 +145,48 @@ namespace UI::Scaling
     // The same at TypographyScale(), which every layout shares.
     float NativeTextPixelSizeInBox(FontRole role, int windowWidth, int windowHeight, float measuredWidth,
                                    float boxWidth);
-    // Physical pixel size of the renderer's smallest `role` text (MinimumFontPointSize()).
+    // Physical pixel size of the renderer's smallest `role` text (MinimumFontPointSize()): a text
+    // fitted to its box shrinks no further. It follows a text size below 100 % ([UI]
+    // TextScalePercent) and stays at its 100 % size above, so a larger text size never leaves a
+    // fitted text wider than at 100 %.
     float MinimumTextPixelSize(FontRole role);
+    // NativeTextPixelSize() with the text size setting ([UI] TextScalePercent) capped at 100 %: the size
+    // a text returns to where a larger text size would wrap it onto more rows than at 100 %.
+    float UnenlargedTextPixelSize(FontRole role, int windowWidth, int windowHeight);
     // The box rule behind NativeTextPixelSizeInBox() for any text size: `textPx` scaled by
     // boxWidth / measuredWidth when the text is wider than its box, but not below `minimumPx`
     // (nor above `textPx`). `measuredWidth` is the text's width at `textPx`, in the box's units.
     float FitTextPixelSizeToWidth(float textPx, float measuredWidth, float boxWidth, float minimumPx);
     // How much a window the original drew at fixed pixels (login form, server list, system menu,
     // login/character scene buttons) grows in the legacy theme: as much as the native dialog text
-    // (NativeTextPixelSize()) has grown against its size at 1024x768, never
-    // below 1 -- the original's own size up to 1280x720, larger only where the text is larger.
+    // (NativeTextPixelSize()) has grown against its size at 1024x768 on a display without content
+    // scale, never below 1 -- the original's own size up to 1280x720, larger only where the text is
+    // larger, also where the display's content scale enlarges it (a desktop at 200%).
     float SceneWindowScale(int windowWidth, int windowHeight);
     // The rule behind SceneWindowScale() for any text size: textPx / referenceTextPx, not below 1.
     float TextGrowthScale(float textPx, float referenceTextPx);
-    // How the original scaled its character scene button bar (laid out for 800x600): by
-    // min(W/800, H/600), clamped to [1, 2] (UI::CharacterSelection::CalculateLayout()).
+    // How the character scene's button bar grows: the original's own rule, its 800x600 layout
+    // scaled by min(W/800, H/600) clamped to [1, 2] (UI::CharacterSelection::CalculateLayout()),
+    // but never less than SceneWindowScale(), so on a display that enlarges text (a desktop at 200%)
+    // the bar grows with its text like the login windows. At content scale 1 the original's rule is
+    // always the larger.
     float SceneBarScale(int windowWidth, int windowHeight);
+    // How a dialog the original drew at fixed pixels in the middle of a scene (character creation)
+    // grows: as SceneWindowScale() on a display with content scale (a desktop at 200%), so its text
+    // and buttons stay as large as the login windows', and not at all without one (the original's
+    // own size). Never so large that a dialogWidth x dialogHeight dialog leaves the window.
+    float SceneDialogScale(int windowWidth, int windowHeight, float dialogWidth, float dialogHeight);
+    // The rule behind SceneDialogScale(): `growth` with content scale above 1, else 1, capped by the
+    // window, never below 1.
+    float SceneDialogScaleAt(float contentScale, float growth, int windowWidth, int windowHeight, float dialogWidth,
+                             float dialogHeight);
     // The same for a box with a height too (RenderText() with a box height the text is taller than,
     // e.g. the Devil Square rank headers' height of 3): the smaller of the two fits, down to the minimum.
     float NativeTextPixelSizeInBounds(FontRole role, int windowWidth, int windowHeight, float measuredWidth,
                                       float measuredHeight, float boxWidth, float boxHeight);
+    // The renderer's scale of a font as opened (CachedFontPointSize()) for a text measured in it:
+    // its size at `transform`, shrunk to fit a box (a size of 0 = no box), but not below
+    // MinimumTextPixelSize().
     float FontScaleForBounds(FontRole role, const Transform& transform, float measuredWidth, float measuredHeight,
                              float boxWidth, float boxHeight);
     float ContentScaleFromMetrics(float displayScale, float pixelDensity);

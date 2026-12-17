@@ -15,6 +15,11 @@ inline float NativeTextPx(UI::Scaling::FontRole role)
 {
     return UI::Scaling::NativeTextPixelSize(role, static_cast<int>(WindowWidth), static_cast<int>(WindowHeight));
 }
+// The same with the text size setting capped at 100 % (UI::Scaling::UnenlargedTextPixelSize()).
+inline float UnenlargedTextPx(UI::Scaling::FontRole role)
+{
+    return UI::Scaling::UnenlargedTextPixelSize(role, static_cast<int>(WindowWidth), static_cast<int>(WindowHeight));
+}
 // The same for a text drawn into a box, shrunk to fit it (UI::Scaling::NativeTextPixelSizeInBox()).
 inline float NativeTextPxInBox(UI::Scaling::FontRole role, float measuredWidth, float boxWidth)
 {

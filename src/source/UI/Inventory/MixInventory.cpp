@@ -28,6 +28,7 @@
 #include "Render/RmlUi/RmlUiRuntime.h"
 #include "UI/RmlBridge/RmlTheme.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
+#include "UI/RmlBridge/RmlNativeTextFit.h"
 #include "UI/RmlBridge/RmlNativeTextSize.h"
 #include "Core/Utilities/StringUtils.h"
 #include <RmlUi/Core/ComputedValues.h>
@@ -47,7 +48,8 @@ namespace
 // 1em element of this window); 1 = fits or no probe. `probeUnitsPerLayoutUnit` converts the
 // probe's measurement to the window's own layout units, in which boxWidth is given (a theme may
 // lay its text out in physical pixels inside a counter-scaled layer). Like native, a line never
-// shrinks below the minimum font size (`minimumFit` of the current one); longer lines overflow.
+// shrinks below the minimum font size (UI::Scaling::MinimumTextPixelSize(), `minimumFit` of the
+// current size); longer lines overflow.
 float TextFitScale(Rml::Element* probe, const wchar_t* text, float boxWidth, float probeUnitsPerLayoutUnit,
                    float minimumFit)
 {
@@ -132,6 +134,7 @@ void CMixInventory::BindRmlModel(Rml::DataModelConstructor& c, MixInventoryRmlMo
 
     c.Bind("show_prediction", &model.showPrediction);
     c.Bind("prediction_text", &model.predictionText);
+    c.Bind("prediction_fit", &model.predictionFit);
 
     auto mixLine = c.RegisterStruct<MixLine>();
     mixLine.RegisterMember("text", &MixLine::text);
@@ -700,6 +703,24 @@ void CMixInventory::SyncMixContentModel()
     if (showZen)
         syncWide(&MixInventoryRmlModel::requiredZenText, "required_zen_text", szText);
 
+    // The list lines below keep the rows they take at 100 % (UI::RmlBridge::RowKeepingFontScale()).
+    // Their boxes, in the window's layout units: native CutStr()'s 156 for the wrapped prediction
+    // and sources, the frame's inner edge (167) for the status and advice lines, which run on
+    // unwrapped. A counter-scaled list (legacy .sharp-text) measures in physical pixels.
+    constexpr float kListWidth = 156.f;
+    constexpr float kUnwrappedListWidth = 167.f;
+    const float currentTextPx = UI::RmlBridge::NativeTextPx(UI::Scaling::FontRole::Normal);
+    const float unenlargedRatio =
+        currentTextPx > 0.f ? UI::RmlBridge::UnenlargedTextPx(UI::Scaling::FontRole::Normal) / currentTextPx : 1.f;
+    // This runs every frame: at 100 % and below nothing is kept, so the list is not looked up.
+    Rml::Element* list = unenlargedRatio < 1.f ? m_RmlView.Document()->QuerySelector(".mix-list") : nullptr;
+    Rml::Element* listProbe =
+        list != nullptr ? m_RmlView.Document()->QuerySelector(".mix-list .mix-list-line") : nullptr;
+    const float listUnitsPerLayoutUnit =
+        list != nullptr && list->GetComputedValues().has_local_transform() ? DrawnPanelScale() : 1.f;
+    auto keepRows = [&](const Rml::String& text, float boxWidth)
+    { return UI::RmlBridge::RowKeepingFontScale(listProbe, text, boxWidth, listUnitsPerLayoutUnit, unenlargedRatio); };
+
     // Prediction / source checklist / status message -- former fLine_y=203 block. Long strings are
     // bound whole, for RmlUi's own text layout to wrap (mix_inventory.rcss), rather than
     // pre-splitting them with the native CutStr()/pixel-width measurement RenderFrame() used to --
@@ -743,9 +764,21 @@ void CMixInventory::SyncMixContentModel()
         statusLines.push_back({ StringUtils::WideToNarrow(I18N::Game::ImproperItemsForCombination), "missing" });
     }
 
+    for (MixLine& line : sourceLines)
+        line.fit = keepRows(line.text, kListWidth);
+    for (MixLine& line : statusLines)
+        line.fit = keepRows(line.text, kUnwrappedListWidth);
     syncBool(&MixInventoryRmlModel::showPrediction, "show_prediction", showPrediction);
     if (showPrediction)
+    {
         syncWide(&MixInventoryRmlModel::predictionText, "prediction_text", predictionText);
+        const float fit = keepRows(model.predictionText, kListWidth);
+        if (model.predictionFit != fit)
+        {
+            model.predictionFit = fit;
+            m_RmlView.MarkDirty("prediction_fit");
+        }
+    }
     syncLines(&MixInventoryRmlModel::sourceLines, "source_lines", sourceLines);
     syncLines(&MixInventoryRmlModel::statusLines, "status_lines", statusLines);
 
@@ -765,6 +798,8 @@ void CMixInventory::SyncMixContentModel()
         if (g_MixRecipeMgr.GetRecipeAdvice(szText, 2) == TRUE) adviceLines.push_back({ StringUtils::WideToNarrow(szText), adviceColor });
         if (g_MixRecipeMgr.GetRecipeAdvice(szText, 3) == TRUE) adviceLines.push_back({ StringUtils::WideToNarrow(szText), adviceColor });
     }
+    for (MixLine& line : adviceLines)
+        line.fit = keepRows(line.text, kUnwrappedListWidth);
     syncLines(&MixInventoryRmlModel::adviceLines, "advice_lines", adviceLines);
 
     // Former RenderMixDescriptions() -- static per-mix-type instructional text, with the native

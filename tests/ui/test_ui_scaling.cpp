@@ -189,6 +189,119 @@ TEST_CASE("UI scale percent clamps to the supported range [config][ui]")
     config.SetUIScalePercent(previous);
 }
 
+TEST_CASE("text size options offer an ascending ladder around the default [ui][options]")
+{
+    const auto& choices = UI::Options::TextScalePercentChoices();
+
+    REQUIRE(choices.size() >= 3);
+    CHECK(std::is_sorted(choices.begin(), choices.end()));
+    CHECK(std::adjacent_find(choices.begin(), choices.end()) == choices.end());
+    CHECK(std::find(choices.begin(), choices.end(), CfgDefaults::CfgDefaultTextScalePercent) != choices.end());
+    CHECK(choices.front() >= CfgDefaults::CfgMinTextScalePercent);
+    CHECK(choices.back() == CfgDefaults::CfgMaxTextScalePercent);
+
+    for (size_t i = 0; i < choices.size(); ++i)
+        CHECK(UI::Options::FindClosestTextScaleIndex(choices[i]) == static_cast<int>(i));
+    CHECK(UI::Options::FindClosestTextScaleIndex(choices.front() - 1000) == 0);
+    CHECK(UI::Options::FindClosestTextScaleIndex(choices.back() + 1000) == static_cast<int>(choices.size()) - 1);
+    CHECK(UI::Options::FindClosestTextScaleIndex((choices[0] + choices[1]) / 2) == 0);
+}
+
+TEST_CASE("text scale percent clamps to the supported range [config][ui]")
+{
+    auto& config = GameConfig::GetInstance();
+    const int previous = config.GetTextScalePercent();
+
+    config.SetTextScalePercent(CfgDefaults::CfgMinTextScalePercent - 10);
+    CHECK(config.GetTextScalePercent() == CfgDefaults::CfgMinTextScalePercent);
+    config.SetTextScalePercent(CfgDefaults::CfgMaxTextScalePercent + 100);
+    CHECK(config.GetTextScalePercent() == CfgDefaults::CfgMaxTextScalePercent);
+    config.SetTextScalePercent(85);
+    CHECK(config.GetTextScalePercent() == 85);
+
+    config.SetTextScalePercent(previous);
+}
+
+TEST_CASE("text scale resizes the text but not the scene windows [config][ui][scaling]")
+{
+    auto& config = GameConfig::GetInstance();
+    const int previousPercent = config.GetTextScalePercent();
+    const float previousContentScale = UI::Scaling::GetWindowContentScale();
+    UI::Scaling::SetWindowContentScale(2.0f);
+
+    config.SetTextScalePercent(100);
+    const int fullPointSize = UI::Scaling::CachedFontPointSize(FontRole::Normal);
+    const float fullTextPx = UI::Scaling::NativeTextPixelSize(FontRole::Normal, 1920, 1080);
+    const float windowScale = UI::Scaling::SceneWindowScale(1920, 1080);
+    const float barScale = UI::Scaling::SceneBarScale(1920, 1080);
+
+    // At 75 % the fonts open at three quarters of the size; the windows around them keep theirs.
+    config.SetTextScalePercent(75);
+    CHECK(UI::Scaling::CachedFontPointSize(FontRole::Normal) == 24);
+    CHECK(fullPointSize == 32);
+    CHECK(UI::Scaling::NativeTextPixelSize(FontRole::Normal, 1920, 1080) < fullTextPx);
+    CHECK(UI::Scaling::SceneWindowScale(1920, 1080) == doctest::Approx(windowScale));
+    CHECK(UI::Scaling::SceneBarScale(1920, 1080) == doctest::Approx(barScale));
+
+    config.SetTextScalePercent(previousPercent);
+    UI::Scaling::SetWindowContentScale(previousContentScale);
+}
+
+TEST_CASE("a larger text size never leaves a fitted text wider than at 100 % [config][ui][scaling]")
+{
+    auto& config = GameConfig::GetInstance();
+    const int previousPercent = config.GetTextScalePercent();
+    const float previousContentScale = UI::Scaling::GetWindowContentScale();
+    for (const float contentScale : {1.0f, 1.5f})
+    {
+        CAPTURE(contentScale);
+        UI::Scaling::SetWindowContentScale(contentScale);
+        const auto dock = UI::Scaling::DockRightTransform(1920, 1080);
+        config.SetTextScalePercent(100);
+        const float fullTextPx = UI::Scaling::NativeTextPixelSize(FontRole::Normal, dock);
+        const float fullPointSize = static_cast<float>(UI::Scaling::CachedFontPointSize(FontRole::Normal));
+        // A line 1000 units wide at 100 %, fitted to a 160-unit box at another text size, where it
+        // measures wider or narrower with the text; the box is far too narrow, so it shrinks to the
+        // minimum size. The width it then takes: by the box rule (native-fit, the mix window) ...
+        const auto fittedWidth = [&](int percent)
+        {
+            config.SetTextScalePercent(percent);
+            const float textPx = UI::Scaling::NativeTextPixelSize(FontRole::Normal, dock);
+            const float measuredWidth = 1000.0f * textPx / fullTextPx;
+            const float fittedPx = UI::Scaling::NativeTextPixelSizeInBox(FontRole::Normal, dock, measuredWidth, 160.0f);
+            return measuredWidth * fittedPx / textPx;
+        };
+        // ... and by the renderer's own rule, a scale of the font as opened, the line measured in it.
+        const auto drawnWidth = [&](int percent)
+        {
+            config.SetTextScalePercent(percent);
+            const float measuredWidth =
+                1000.0f * static_cast<float>(UI::Scaling::CachedFontPointSize(FontRole::Normal)) / fullPointSize;
+            return measuredWidth *
+                   UI::Scaling::FontScaleForBounds(FontRole::Normal, dock, measuredWidth, 0.0f, 160.0f, 0.0f);
+        };
+
+        const float fittedAtFull = fittedWidth(100);
+        const float drawnAtFull = drawnWidth(100);
+        CHECK(fittedAtFull > 160.0f);
+        CHECK(drawnAtFull > 160.0f);
+        // Below 100 % the minimum follows the text down, so the line takes no more room there either.
+        for (const int percent : {CfgDefaults::CfgMinTextScalePercent, 115, CfgDefaults::CfgMaxTextScalePercent})
+        {
+            CAPTURE(percent);
+            CHECK(fittedWidth(percent) <= fittedAtFull + 0.01f);
+            CHECK(drawnWidth(percent) <= drawnAtFull + 0.01f);
+        }
+        config.SetTextScalePercent(75);
+        const float smallMinimum = UI::Scaling::MinimumTextPixelSize(FontRole::Normal);
+        config.SetTextScalePercent(100);
+        CHECK(smallMinimum < UI::Scaling::MinimumTextPixelSize(FontRole::Normal));
+    }
+
+    config.SetTextScalePercent(previousPercent);
+    UI::Scaling::SetWindowContentScale(previousContentScale);
+}
+
 TEST_CASE("UI scale percent grows the UI only as far as the original screen fits [config][ui][scaling]")
 {
     auto& config = GameConfig::GetInstance();
@@ -726,6 +839,84 @@ TEST_CASE("scene windows grow like the native dialog text, never below the origi
     CHECK(UI::Scaling::SceneBarScale(1024, 768) == doctest::Approx(1.28f));
     CHECK(UI::Scaling::SceneBarScale(1280, 720) == doctest::Approx(1.2f));
     CHECK(UI::Scaling::SceneBarScale(2560, 1440) == doctest::Approx(2.0f));
+}
+
+TEST_CASE("scene windows grow with the display's content scale [ui][scaling]")
+{
+    // Against the original's 13 at 1024x768 without content scale: a desktop at 125% draws 17.5 at
+    // 1920x1080 (point size 14 of a 20-point font), a display of density 2.625 draws 28.875 at
+    // 2400x1080 (point size 11 of a 42-point font). Measured against the text at the window's own
+    // content scale, both would stay at the original's size.
+    const float previousContentScale = UI::Scaling::GetWindowContentScale();
+    UI::Scaling::SetWindowContentScale(1.25f);
+    CHECK(UI::Scaling::SceneWindowScale(1920, 1080) == doctest::Approx(17.5f / 13.0f));
+    UI::Scaling::SetWindowContentScale(2.625f);
+    CHECK(UI::Scaling::SceneWindowScale(2400, 1080) == doctest::Approx(28.875f / 13.0f));
+    UI::Scaling::SetWindowContentScale(previousContentScale);
+}
+
+TEST_CASE("character scene bar grows with the display's content scale [ui][scaling]")
+{
+    // Density 2.625 at 2400x1080: the bar keeps up with the login windows, whose text it shares,
+    // instead of the resolution's 1.8. A desktop at 200% at 1920x1080: the same. Without content
+    // scale the original's rule holds.
+    const float previousContentScale = UI::Scaling::GetWindowContentScale();
+    UI::Scaling::SetWindowContentScale(2.625f);
+    CHECK(UI::Scaling::SceneBarScale(2400, 1080) == doctest::Approx(UI::Scaling::SceneWindowScale(2400, 1080)));
+    CHECK(UI::Scaling::SceneBarScale(2400, 1080) > 1.8f);
+    UI::Scaling::SetWindowContentScale(2.0f);
+    CHECK(UI::Scaling::SceneBarScale(1920, 1080) == doctest::Approx(UI::Scaling::SceneWindowScale(1920, 1080)));
+    CHECK(UI::Scaling::SceneBarScale(1920, 1080) > 1.8f);
+    UI::Scaling::SetWindowContentScale(1.0f);
+    CHECK(UI::Scaling::SceneBarScale(2400, 1080) == doctest::Approx(1.8f));
+    CHECK(UI::Scaling::SceneBarScale(1920, 1080) == doctest::Approx(1.8f));
+    UI::Scaling::SetWindowContentScale(previousContentScale);
+}
+
+TEST_CASE("character scene bar keeps the original's rule without content scale [ui][scaling]")
+{
+    // At content scale 1 the scene windows never outgrow the original's bar rule, at any window size
+    // and UI scale, so a desktop at 100% sees the bar as before.
+    auto& config = GameConfig::GetInstance();
+    const int previousUIScale = config.GetUIScalePercent();
+    const float previousContentScale = UI::Scaling::GetWindowContentScale();
+    UI::Scaling::SetWindowContentScale(1.0f);
+    for (const int uiScale : {CfgDefaults::CfgMinUIScalePercent, 100, CfgDefaults::CfgMaxUIScalePercent})
+    {
+        config.SetUIScalePercent(uiScale);
+        for (int width = 640; width <= 3840; width += 64)
+        {
+            for (int height = 480; height <= 2160; height += 48)
+            {
+                const float original = std::clamp(
+                    std::min(static_cast<float>(width) / 800.0f, static_cast<float>(height) / 600.0f), 1.0f, 2.0f);
+                CHECK(UI::Scaling::SceneBarScale(width, height) == doctest::Approx(original));
+            }
+        }
+    }
+    config.SetUIScalePercent(previousUIScale);
+    UI::Scaling::SetWindowContentScale(previousContentScale);
+}
+
+TEST_CASE("character creation dialog grows only on a display with content scale [ui][scaling]")
+{
+    // The 454x406 dialog: on a desktop at 200% (1920x1080) as large as the login windows; without
+    // content scale the original's own size at any resolution.
+    const float previousScale = UI::Scaling::GetWindowContentScale();
+    UI::Scaling::SetWindowContentScale(2.0f);
+    CHECK(UI::Scaling::SceneDialogScale(1920, 1080, 454.0f, 406.0f) ==
+          doctest::Approx(UI::Scaling::SceneWindowScale(1920, 1080)));
+    CHECK(UI::Scaling::SceneDialogScale(1920, 1080, 454.0f, 406.0f) > 1.0f);
+    UI::Scaling::SetWindowContentScale(1.0f);
+    CHECK(UI::Scaling::SceneDialogScale(1920, 1080, 454.0f, 406.0f) == doctest::Approx(1.0f));
+    CHECK(UI::Scaling::SceneDialogScale(3840, 2160, 454.0f, 406.0f) == doctest::Approx(1.0f));
+    UI::Scaling::SetWindowContentScale(previousScale);
+
+    // The window caps the growth (a short window), but never below the original's size.
+    CHECK(UI::Scaling::SceneDialogScaleAt(2.0f, 2.2f, 1600, 720, 454.0f, 406.0f) == doctest::Approx(720.0f / 406.0f));
+    CHECK(UI::Scaling::SceneDialogScaleAt(2.0f, 2.2f, 400, 300, 454.0f, 406.0f) == doctest::Approx(1.0f));
+    CHECK(UI::Scaling::SceneDialogScaleAt(1.25f, 1.35f, 1920, 1080, 454.0f, 406.0f) == doctest::Approx(1.35f));
+    CHECK(UI::Scaling::SceneDialogScaleAt(1.0f, 1.35f, 1920, 1080, 454.0f, 406.0f) == doctest::Approx(1.0f));
 }
 
 TEST_CASE("layout typography grows gradually and fits bounded controls [ui][scaling]")

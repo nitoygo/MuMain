@@ -67,14 +67,15 @@
 		</div>
 
 		<span id="your_guild_name" class="guild-name" data-class-hidden="!your_guild_visible">{{your_guild_name}}</span>
-		<span id="your_id_text" class="id-text id-text-your">{{your_id_text}}</span>
+		<!-- The partner's name and level keep their boxes; .text-fit shrinks one the text size makes wider. -->
+		<span id="your_id_text" class="id-text id-text-your"><span class="text-fit">{{your_id_text}}</span></span>
 		<span id="your_level_text" class="level-text"
 		      data-class-level-bucket-10="your_level_bucket == 10"
 		      data-class-level-bucket-50="your_level_bucket == 50"
 		      data-class-level-bucket-100="your_level_bucket == 100"
 		      data-class-level-bucket-200="your_level_bucket == 200"
 		      data-class-level-bucket-300="your_level_bucket == 300"
-		      data-class-level-bucket-400="your_level_bucket == 400">{{your_level_text}}</span>
+		      data-class-level-bucket-400="your_level_bucket == 400"><span class="text-fit">{{your_level_text}}</span></span>
 
 		<div id="your_gold_bg" class="modern-wallet-px trade-gold-your">
 			<div class="modern-wallet-coin-px"></div>
@@ -117,10 +118,15 @@
 			<span class="modern-icon-btn-icon-px icon-zen"></span>
 		</div>
 
-		<span id="warning_label" class="warning-label" data-style-opacity="warning_opacity">{{warning_label}}</span>
-		<span id="notice_line1" class="notice-line notice-line1">{{notice_line1}}</span>
-		<span id="notice_line2" class="notice-line notice-line2">{{notice_line2}}</span>
-		<span id="notice_line3" class="notice-line notice-line3">{{notice_line3}}</span>
+		<!-- The notice's lines stack in one block centred in the band, so a larger text size spreads
+		     them instead of overlapping them; .text-fit draws a line wider than the band smaller, so it
+		     stops short of the confirm button. The no-break space after the label parts "Warning!" from
+		     the notice and is measured with it. -->
+		<div class="trade-notice">
+			<div class="notice-line text-fit"><span id="warning_label" class="warning-label" data-style-opacity="warning_opacity">{{warning_label}}&nbsp;</span><span id="notice_line1">{{notice_line1}}</span></div>
+			<span id="notice_line2" class="notice-line text-fit">{{notice_line2}}</span>
+			<span id="notice_line3" class="notice-line text-fit">{{notice_line3}}</span>
+		</div>
 
 		<!-- Former RenderWarningArrow()'s "Warning" text badge, one per flagged item. -->
 		<div class="item-warning-badge" data-for="w : item_warning_badges"

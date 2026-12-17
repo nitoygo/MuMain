@@ -4,27 +4,30 @@
 
    Two always-visible columns laid out by real flexbox (#columns/#group_col/#server_col), not an
    absolutely-positioned flyout. #panel/#pvp_notice/#desc_panel are plain normal-flow block
-   content, sized to their real children. */
+   content, sized to their real children. Lengths are in dp, like the theme's other scene windows
+   (login.rcss, sys_menu.rcss), so the list grows with them. The list was drawn in px for a
+   1024x768 window, where one dp is 1.6 px (768/480), so each length is its old px value times
+   0.625: at 1024x768 it keeps its old size. */
 
 /* No explicit position here -- .center-both (base.rcss) supplies position:absolute plus the
    centering math, same as sys_menu.rcss/msg_win.rcss's #panel. */
 #panel {
-	width: 428px;
+	width: 267.5dp;
 	font-family: "token(font-body)";
-	font-size: 12px;
+	font-size: calc(7.5dp * var(--text-scale, 1));
 	color: token(text-primary);
-	padding: 10px;
+	padding: 6.25dp;
 }
 
-/* height:300px is fixed, not auto -- #panel uses .center-both, which recenters around #panel's
+/* height:187.5dp is fixed, not auto -- #panel uses .center-both, which recenters around #panel's
    current size on every change, so an auto height here would visibly shift the whole panel as
    #columns grows/shrinks. Each column scrolls internally via overflow:auto instead. */
 #columns {
 	display: flex;
 	flex-direction: row;
 	align-items: flex-start;
-	gap: 18px; /* matches the reference's own two-column gap */
-	height: 300px;
+	gap: 11.25dp; /* matches the reference's own two-column gap */
+	height: 187.5dp;
 }
 
 /* height (not max-height) matches #columns' fixed height -- a shorter list centers within this
@@ -34,21 +37,21 @@
 	flex-direction: column;
 	justify-content: center;
 	flex-shrink: 0;
-	gap: 6px; /* matches the reference's own list row gap */
-	width: 140px;
-	height: 300px;
+	gap: 3.75dp; /* matches the reference's own list row gap */
+	width: 87.5dp;
+	height: 187.5dp;
 	overflow: hidden auto;
 }
 /* The channels scroll when they don't fit (.scroll-pane, server_select.rml); the rows never
    shrink. #server_rows' auto margins center a short list and start a long one at the top. The
-   column is as wide as its rows, which are all as wide as the widest (.server-row), and 8px
+   column is as wide as its rows, which are all as wide as the widest (.server-row), and 8dp
    wider for the scrollbar: a long channel text widens it to the right, past #panel's width if it
    must. */
 #server_col {
 	display: flex;
 	flex-direction: column;
 	flex-shrink: 0;
-	height: 300px;
+	height: 187.5dp;
 	padding-right: 8dp;
 }
 /* RmlUi sizes a column to its content without its scrollbar, so a scrollbar taking its width
@@ -60,7 +63,7 @@
 #server_rows {
 	display: flex;
 	flex-direction: column;
-	gap: 6px;
+	gap: 3.75dp;
 	margin: auto 0;
 }
 #server_rows .server-row {
@@ -77,24 +80,24 @@
 
 /* Shared base styles supply selectable-button chrome and states. Geometry stays
    local so this theme can keep its wider rows and population bars. */
-/* Border inside the 140px: #group_col is exactly as wide and clips what sticks out (its right edge). */
+/* Border inside the 87.5dp: #group_col is exactly as wide and clips what sticks out (its right edge). */
 .group-btn {
 	box-sizing: border-box;
-	width: 140px;
-	height: 30px;
+	width: 87.5dp;
+	height: 18.75dp;
 	text-align: center;
-	line-height: 30px;
+	line-height: 18.75dp;
 }
 /* Every row is as wide as the longest name any button can have, or a load text with its bar
    segments (the sizer row, server_select.rml), plus its padding (#server_rows stretches them), at
-   least 218px. */
+   least 136.25dp. */
 .server-row {
 	position: relative;
 	display: block;
-	min-width: 218px;
-	height: 23px;
-	padding: 3px 10px 4px;
-	line-height: 14px;
+	min-width: 136.25dp;
+	height: 14.375dp;
+	padding: 1.875dp 6.25dp 2.5dp;
+	line-height: 8.75dp;
 	white-space: nowrap;
 }
 .button-label {
@@ -103,7 +106,7 @@
 /* The channel's name at the left of the top line. A block: a div is inline in RmlUi. */
 .server-row .button-label {
 	display: block;
-	height: 14px;
+	height: 8.75dp;
 }
 .server-name {
 	display: block;
@@ -115,10 +118,10 @@
    they are. */
 .server-load-line {
 	position: absolute;
-	left: 19px;
-	right: 19px;
-	top: 17px;
-	height: 13px;
+	left: 11.875dp;
+	right: 11.875dp;
+	top: 10.625dp;
+	height: 8.125dp;
 	display: flex;
 	flex-direction: row;
 	justify-content: center;
@@ -128,10 +131,10 @@
 .server-load {
 	display: block;
 	flex: 0 0 auto;
-	padding: 0 6px;
+	padding: 0 3.75dp;
 	font-family: "token(font-body)";
-	font-size: 11px;
-	line-height: 13px;
+	font-size: calc(6.875dp * var(--text-scale, 1));
+	line-height: 8.125dp;
 }
 /* The sizer row (server_select.rml) lays its texts out unseen, one per line, and takes no room: no
    height, and the gap before it taken back. Its sides stay as a row's. */
@@ -141,7 +144,7 @@
 	padding-bottom: 0;
 	border-top-width: 0;
 	border-bottom-width: 0;
-	margin-top: -6px;
+	margin-top: -3.75dp;
 	overflow: hidden;
 	visibility: hidden;
 	pointer-events: none;
@@ -153,10 +156,10 @@
 	display: block;
 	height: 0;
 }
-/* A load text with at least 30px of segments on each side, within the bar's insets. */
+/* A load text with at least 18.75dp of segments on each side, within the bar's insets. */
 .server-load-sizer {
 	display: block;
-	padding: 0 39px;
+	padding: 0 24.375dp;
 }
 
 /* The {load} text of a full or overloaded server, in the server list's look for it. */
@@ -172,36 +175,36 @@
 }
 
 /* Population track of ten recessed segments of 10 % each; the server list colors their lit part.
-   As wide as the row's text area less 9px on each side (200px in a 218px row). */
+   As wide as the row's text area less 5.625dp on each side (125dp in a 136.25dp row). */
 .server-gauge-slot {
 	display: flex;
-	gap: 2px;
-	height: 5px;
-	margin: 4px 9px 0;
+	gap: 1.25dp;
+	height: 3.125dp;
+	margin: 2.5dp 5.625dp 0;
 }
 .server-gauge-segment {
 	flex: 1;
 	height: 100%;
 	background-color: token(server-load-empty);
-	box-shadow: inset 0 1px 2px rgba(0, 0, 0, 199);
+	box-shadow: inset 0 0.625dp 1.25dp rgba(0, 0, 0, 199);
 }
 .server-gauge-fill {
 	display: block;
 	height: 100%;
-	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 23);
+	box-shadow: inset 0 0.625dp 0 rgba(255, 255, 255, 23);
 }
 
 /* Normal block flow below #columns, not position:absolute with a hand-picked top offset. */
 #pvp_notice {
-	margin-top: 16px;
+	margin-top: 10dp;
 	width: 100%;
 	color: token(semantic-warning);
-	font-size: 11px;
+	font-size: calc(6.875dp * var(--text-scale, 1));
 	font-family: "token(font-body)";
 }
 
 #desc_panel {
-	margin-top: 10px;
+	margin-top: 6.25dp;
 	width: 100%;
 	color: token(text-primary);
 	white-space: normal;

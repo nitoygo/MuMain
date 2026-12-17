@@ -73,23 +73,26 @@
 
 		<!-- Former RenderTextInfo(): native's rows, each a block that wraps, in its three
 		     groups inside one bounded pane (shop_notice.rcss). -->
-		<div data-class-hidden="!show_still_opening">
-			<div id="still_opening_line" class="shop-still-opening myshop-line-still-opening"><span class="notice-line">{{still_opening_text}}</span></div>
-		</div>
-		<div id="shop_notice" class="scroll-pane shop-notice">
-			<div class="notice-group">
-				<div id="warning_line" class="notice-line notice-warning myshop-line-warning">{{warning_text}}</div>
-			</div>
-			<div class="notice-group myshop-line-info">
-				<div id="selling_price_line" class="notice-line">{{selling_price_text}}</div>
-				<div id="please_verify_line" class="notice-line">{{please_verify_text}}</div>
-				<div id="already_in_store_line" class="notice-line">{{already_in_store_text}}</div>
-				<div id="cancel_sold_line" class="notice-line">{{cancel_sold_text}}</div>
-				<div id="cant_be_returned_line" class="notice-line">{{cant_be_returned_text}}</div>
-			</div>
-			<div class="notice-group notice-warning myshop-line-warning">
-				<div id="all_item_trading_line" class="notice-line">{{all_item_trading_text}}</div>
-				<div id="can_only_be_done_using_zen_line" class="notice-line">{{can_only_be_done_using_zen_text}}</div>
+		<div class="shop-notice-room">
+			<!-- The row stays when the line is hidden, so the notice does not move when the shop opens. -->
+			<div id="still_opening_line" class="shop-still-opening myshop-line-still-opening"><span class="notice-line text-fit" data-class-hidden="!show_still_opening">{{still_opening_text}}</span></div>
+			<div id="shop_notice" class="scroll-pane shop-notice">
+				<div class="notice-group">
+					<div id="warning_line" class="notice-line notice-warning myshop-line-warning">{{warning_text}}</div>
+				</div>
+				<div class="notice-gap"></div>
+				<div class="notice-group myshop-line-info">
+					<div id="selling_price_line" class="notice-line">{{selling_price_text}}</div>
+					<div id="please_verify_line" class="notice-line">{{please_verify_text}}</div>
+					<div id="already_in_store_line" class="notice-line">{{already_in_store_text}}</div>
+					<div id="cancel_sold_line" class="notice-line">{{cancel_sold_text}}</div>
+					<div id="cant_be_returned_line" class="notice-line">{{cant_be_returned_text}}</div>
+				</div>
+				<div class="notice-gap"></div>
+				<div class="notice-group notice-warning myshop-line-warning">
+					<div id="all_item_trading_line" class="notice-line">{{all_item_trading_text}}</div>
+					<div id="can_only_be_done_using_zen_line" class="notice-line">{{can_only_be_done_using_zen_text}}</div>
+				</div>
 			</div>
 		</div>
 	</div>

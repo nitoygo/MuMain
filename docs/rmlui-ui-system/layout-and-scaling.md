@@ -63,6 +63,45 @@ pixel-for-pixel parity: theme layout, typography and content scale also affect t
 Hardware validation limits are recorded in
 [Engine Findings](engine-findings.md#display-density-validation).
 
+## Scene windows on a display with content scale
+
+The windows the original drew at fixed pixels in the login and character scenes (login form,
+server list, system menu, the scene buttons) grow by `SceneWindowScale()`: as much as the native
+dialog text has grown against the original's text at 1024x768 on a display **without** content
+scale. A display that enlarges text (a desktop at 125% or 200%) therefore enlarges these windows
+with it, so their text keeps fitting them. At content scale 1 they keep the original's size up to
+1280x720 and grow only where the text grows.
+
+The character scene's button bar keeps the original's own rule (`SceneBarScale()`: its 800x600
+layout scaled to the window, between 1 and 2), but never grows less than the scene windows, so on
+such a display it keeps up with its text too. At content scale 1 nothing changes.
+
+The text size setting (Options -> Display -> Text Size, `[UI] TextScalePercent`) multiplies the
+size the native fonts open at (`CachedFontPointSize()`), and with it the RmlUi text that follows
+the native size. A theme's own font sizes in `dp` or `px` multiply by the `--text-scale` scale
+input: write them as `font-size: calc(12dp * var(--text-scale, 1));` (a test rejects a bare `dp` or
+`px` font size). The scene windows leave it out on both sides of their rule: it resizes their
+text, not the windows. Text a theme writes in `rem` of a scene window or dialog (the character
+creation dialog's labels) grows with that window instead and keeps its size.
+
+A box that keeps its size while its text grows needs room for the largest text size: a label in a
+fixed-width tab, button or column is `.text-fit` ([component catalog](component-catalog.md)) or,
+where the 100 % look must stay as it is (a legacy label the original drew past its art), `.grow-fit`,
+a box that must hold its text (the character balloons) is sized in `em` of that text, and a
+one-line field sets its `line-height` to its height, so the typed line stays centred in it.
+Lines that share a fixed band (the trade window's notice) stack in flow in one block centred in the
+band, not at fixed tops, so a larger size spreads them instead of overlapping them. Text in a
+column with room to spare (the personal shops' notice) is a flex column whose spacing gives way
+first (`flex-shrink` with `min-height: 0`): the default size keeps its gaps, a larger one uses them
+before the text scrolls.
+
+The character creation dialog stays at the original's 454x406 at content scale 1. On a display
+with content scale it grows like the scene windows (`SceneDialogScale()`), but never past the
+window. A theme opts in with `class="scene-dialog-scale"` on the document's `<body>` and writes the
+dialog's sizes in `rem` under `body.scene-dialog-scale { font-size: 1px; }`: the game sets the root
+font size to the dialog's scale, so one `rem` is one original pixel. Sprite sheet coordinates stay
+`px`. A theme without the class (classic) sizes the dialog itself.
+
 ## Units and placement
 
 Choose a space before choosing lengths or converting geometry:
@@ -118,6 +157,7 @@ on the context root when scale is refreshed:
 | `--hud-scale` | Bottom HUD scale |
 | `--dock-scale` | Dock scale |
 | `--overlay-scale-x`, `--overlay-scale-y` | Independently stretched screen-reference axes |
+| `--text-scale` | Text size setting (`[UI] TextScalePercent`, 1 at 100 %) for font sizes in `dp` or `px` |
 
 Both themes' `base.rcss` provide 640x480 reference-pixel containers:
 

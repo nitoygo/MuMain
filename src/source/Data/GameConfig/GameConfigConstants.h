@@ -51,6 +51,10 @@ namespace CfgKeys
     // Rml::Context::SetDensityIndependentPixelRatio(). Only RCSS authored in `dp` units responds
     // to this; existing `px`-authored windows are unaffected until retrofitted.
     inline constexpr wchar_t CfgKeyUIScalePercent[] = L"UIScalePercent";
+    // Size of the game's text against what the display's scale gives it, as a percentage; the
+    // windows keep their size. For a dense display, where the text outgrows window rows, or a
+    // player who wants smaller or larger text. The options window's Display tab sets it.
+    inline constexpr wchar_t CfgKeyTextScalePercent[] = L"TextScalePercent";
     // Animates characters on worker threads when many are in view. Off unless set here or
     // started with --enable-taskpool; manual config.ini edit only.
     inline constexpr wchar_t CfgKeyEnableAnimationTaskPool[] = L"EnableAnimationTaskPool";
@@ -165,6 +169,13 @@ namespace CfgDefaults
     // above 150% a docked panel no longer fits a small window.
     inline constexpr int CfgMinUIScalePercent = 75;
     inline constexpr int CfgMaxUIScalePercent = 150;
+
+    // 100% = the text size the display's scale gives. Clamped on load and on set: below 60% the
+    // text is unreadable even on a dense display, above 130% it no longer fits its window rows.
+    // The options row offers a part of this range (UI::Options::TextScalePercentChoices()).
+    inline constexpr int CfgDefaultTextScalePercent = 100;
+    inline constexpr int CfgMinTextScalePercent = 60;
+    inline constexpr int CfgMaxTextScalePercent = 130;
 
     inline constexpr bool CfgDefaultEnableAnimationTaskPool = false;
 

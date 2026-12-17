@@ -40,7 +40,12 @@
 				     exists (bordered elements with children don't paint a complete box in this
 				     engine) and why .gmd-btn-label needs position:relative. -->
 				<div class="gmd-btn-fill"></div>
-				<div class="gmd-btn-label">{{button.label}}</div>
+				<!-- A fixed-size button keeps its label on one line and .text-fit shrinks one that the text size
+				     or a language makes wider; a two-column button wraps its label instead. -->
+				<div class="gmd-btn-label">
+					<div class="gmd-btn-fit text-fit" data-if="!button.cols2">{{button.label}}</div>
+					<span data-if="button.cols2">{{button.label}}</span>
+				</div>
 			</div>
 		</div>
 	</div>

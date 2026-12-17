@@ -16,7 +16,7 @@
 	width: 213dp;
 	height: 218dp;
 	font-family: "token(font-body)";
-	font-size: 12dp;
+	font-size: calc(12dp * var(--text-scale, 1));
 	color: token(text-primary);
 	border-radius: token(radius-sm)dp;
 	background-color: #080a08;

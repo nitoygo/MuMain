@@ -12,6 +12,7 @@ mu_add_test(
         test_map_name.cpp
         test_map_name_ornament.cpp
         test_text_fit.cpp
+        test_text_size_fit.cpp
         ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
     LINK_LIBS MuClient Freetype::Freetype mu_test_rml_layout_fixture
 )

@@ -42,7 +42,7 @@
 		     CMyShopInventory's own subject strip uses -- here purely decorative behind the
 		     shop-owner's (read-only) name, not a live text-input widget. -->
 		<div class="shop-title-strip"></div>
-		<span class="sharp-text" id="shop_owner_text" data-style-font-size="text_px + 'px'">{{shop_owner_text}}</span>
+		<span class="sharp-text" id="shop_owner_text" data-style-font-size="text_px + 'px'"><span class="text-fit">{{shop_owner_text}}</span></span>
 
 		<div id="shop_notice" class="sharp-text sharp-flow scroll-pane shop-notice" data-style-font-size="text_px + 'px'">
 			<div class="notice-group">

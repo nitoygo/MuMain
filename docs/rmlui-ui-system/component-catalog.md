@@ -130,6 +130,11 @@ It uses the inherited font size as its maximum and reduces that size without tra
 Give the element a bounded width, direct text children and `white-space: nowrap`; physical-pixel
 layout keeps the fitted glyphs sharp.
 
+Use `.grow-fit` the same way when the text must keep its size at 100 % text size and below
+(`[UI] TextScalePercent`) and only a larger text size may shrink it, never below its 100 % size:
+the legacy and classic menu buttons' labels. A label wider than its box at
+100 % stays as wide at every larger size.
+
 ## Scrolling pane
 
 **Style contract:** `.scroll-pane` in both themes' `base.rcss`. RmlUi scrolls document content

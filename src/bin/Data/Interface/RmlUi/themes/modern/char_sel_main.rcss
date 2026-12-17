@@ -19,14 +19,14 @@
 	height: 100%;
 	pointer-events: none;
 	font-family: "token(font-body)";
-	font-size: 14dp;
+	font-size: calc(14dp * var(--text-scale, 1));
 }
 
 .btn-icon {
 	bottom: 25dp;
 }
 
-.btn-icon-item { font-size: 9dp; }
+.btn-icon-item { font-size: calc(9dp * var(--text-scale, 1)); }
 .btn-icon-caption { width: 54dp; font-size: 1em; }
 
 #btn_create { left: 22dp; }
@@ -42,10 +42,32 @@
 #btn_connect_item .btn-icon-caption { right: 77dp; bottom: 11dp; }
 #btn_delete_item .btn-icon-caption  { right: 22dp; bottom: 11dp; }
 
+/* Connect lights up in the emphasis gold once a character is chosen, as the legacy art turns
+   orange then; enabled and disabled looked alike apart from the dimming. The id outranks
+   base.rcss's .btn-icon.disabled, so the disabled state puts the frame and label back. */
+#btn_connect {
+	border-color: token(accent-gold-hover);
+	background-color: #241a0d;
+}
+#btn_connect .btn-icon-label,
+#btn_connect_item .btn-icon-caption {
+	color: token(text-warm);
+}
+#btn_connect.disabled {
+	border-color: token(border-frame);
+	background-color: #0a0b09;
+}
+#btn_connect.disabled .btn-icon-label {
+	color: token(text-disabled);
+}
+#btn_connect_item .btn-icon-caption.disabled {
+	color: token(text-secondary);
+}
+
 /* font-family/size redeclared directly here (not inherited from #panel) -- this document's
    data-model bindings make inheritance silently fail for this text in this RmlUi build. */
 .btn-icon-label {
-	font-size: 14dp;
+	font-size: calc(14dp * var(--text-scale, 1));
 }
 
 .deco {

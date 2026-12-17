@@ -31,7 +31,7 @@
 	position: absolute;
 	left: 15px;
 	top: 30px;
-	font-size: 9px;
+	font-size: calc(9px * var(--text-scale, 1));
 	color: #8a8a82;
 	font-family: "token(font-body)";
 	white-space: nowrap;
@@ -47,11 +47,14 @@
 	pointer-events: none;
 	font-effect: shadow(0px 1px #000000);
 }
-/* left:34 (not the shared 11px column) clears the guild-mark emblem's x15..31 span. */
-.id-text-your { left: 34px; top: 48px; font-size: 12px; }
-.id-text-my   { left: 11px; top: 253px; font-size: 12px; }
+/* left:34 (not the shared 11px column) clears the guild-mark emblem's x15..31 span; the box ends 2px
+   short of the level's, so a long name at a larger text size is fitted (.text-fit) instead of
+   running under the level. */
+.id-text-your { left: 34px; top: 48px; width: 74px; font-size: calc(12px * var(--text-scale, 1)); }
+.id-text-my   { left: 11px; top: 253px; font-size: calc(12px * var(--text-scale, 1)); }
 
-/* Right edge at 179px; 69px wide so "Lv.About 400" fits (nowrap text overflows to the right). */
+/* Right edge at 179px; 69px wide so "Lv.About 400" fits at 100 %. A larger text size shrinks it to
+   the box (.text-fit) instead of running it past the frame's right edge. */
 .level-text {
 	position: absolute;
 	left: 110px;
@@ -59,7 +62,7 @@
 	width: 69px;
 	text-align: right;
 	font-weight: 500;
-	font-size: 11px;
+	font-size: calc(11px * var(--text-scale, 1));
 	white-space: nowrap;
 	pointer-events: none;
 	font-family: "token(font-body)";
@@ -115,7 +118,7 @@
 .confirm-glyph {
 	/* No explicit color -- RmlUi inherits it by default already, and this build's parser doesn't recognize the literal `inherit` keyword. */
 	font-weight: bold;
-	font-size: 11px;
+	font-size: calc(11px * var(--text-scale, 1));
 	font-family: "DejaVu Sans";
 	pointer-events: none;
 }
@@ -155,34 +158,33 @@
 .trade-btn-exit .modern-icon-btn-icon-px { image-color: #d59b79; }
 .trade-btn-zen  { left: 104px; }
 
-/* Warning/notice help text -- squeezed into the 22px gap between the your-side confirm checkbox
-   and the divider (198..220), same reasoning as every other px value in this file: the grids around
-   it are fixed, so this band is what's left. "Warning" blinks via warning_opacity (C++ mirrors the
-   old sin(WorldTime)-based alpha pulse); the rest is a fixed warm hint color. */
-.warning-label {
+/* Warning/notice help text -- the band between the partner's wallet (ends at 172) and the divider
+   (220), left of the confirm button, same reasoning as every other px value in this file: the grids
+   around it are fixed, so this band is what's left. The three lines stack in flow, centred in the
+   band, so they spread with the text size instead of overlapping at fixed tops. "Warning" blinks via
+   warning_opacity (C++ mirrors the old sin(WorldTime)-based alpha pulse); the rest is a fixed warm
+   hint color. */
+.trade-notice {
 	position: absolute;
 	left: 11px;
-	top: 198px;
-	color: #e35b5b;
-	font-weight: 500;
-	font-size: 7px;
-	white-space: nowrap;
+	top: 174px;
+	width: 140px;
+	height: 44px;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
 	pointer-events: none;
+	color: token(text-secondary);
+	font-weight: 500;
+	font-size: calc(7px * var(--text-scale, 1));
 	font-family: "token(font-body)";
 }
 .notice-line {
-	position: absolute;
-	left: 11px;
-	color: token(text-secondary);
-	font-weight: 500;
-	font-size: 7px;
+	display: block;
+	line-height: 1.15em;
 	white-space: nowrap;
-	pointer-events: none;
-	font-family: "token(font-body)";
 }
-.notice-line1 { left: 40px; top: 198px; } /* clear of the "Warning" label (11..37px) */
-.notice-line2 { top: 206px; }
-.notice-line3 { top: 213px; }
+.warning-label { color: #e35b5b; }
 
 /* Former RenderWarningArrow()'s "Warning" text badge -- left/top/width come live from C++ per
    entry (item_warning_badges), since they track a live, variable-length set of flagged item grid
@@ -194,7 +196,7 @@
 	background-color: token(semantic-danger);
 	color: token(text-primary);
 	font-weight: bold;
-	font-size: 12px;
+	font-size: calc(12px * var(--text-scale, 1));
 	text-align: center;
 	white-space: nowrap;
 	pointer-events: none;
@@ -203,6 +205,8 @@
 
 /* Trade partner's level by bucket (CTrade::ConvertYourLevel(); the RML toggles
    .level-bucket-<N>). The original client's colors. */
+/* The name and the level fill their boxes, so .text-fit (trade.rml) has a width to fit them to. */
+.id-text-your .text-fit, .level-text .text-fit { display: block; white-space: nowrap; }
 .level-text.level-bucket-10  { color: #ff0000; }
 .level-text.level-bucket-50  { color: #ff9600; }
 .level-text.level-bucket-100 { color: #00c918; }

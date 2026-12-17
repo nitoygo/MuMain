@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "RmlNativeTextFit.h"
+#include "RmlNativeTextSize.h"
 #include "RmlTheme.h"
 #include "UI/Scaling/UITransform.h"
 
@@ -9,12 +10,14 @@
 #include <RmlUi/Core/Element.h>
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/ElementText.h>
+#include <RmlUi/Core/ElementUtilities.h>
 #include <RmlUi/Core/FontEngineInterface.h>
 #include <RmlUi/Core/Plugin.h>
 #include <RmlUi/Core/Property.h>
 #include <RmlUi/Core/TextShapingContext.h>
 #include <RmlUi/Core/Utilities.h>
 
+#include <algorithm>
 #include <cmath>
 #include <functional>
 #include <optional>
@@ -29,10 +32,29 @@ namespace
 {
 const Rml::String kNativeFitClass = "native-fit";
 const Rml::String kTextFitClass = "text-fit";
+const Rml::String kGrowFitClass = "grow-fit";
 // How far a fitted text may still overrun its box: glyph advances round to whole pixels.
 constexpr float kOverflowTolerancePx = 1.f;
 // The smallest raster size `text-fit` searches down to (`native-fit` keeps the role's minimum).
 constexpr float kSmallestTextFitPx = 1.f;
+// RmlUi opens a font at the whole pixels of its size ((int)font_size), so a `grow-fit` floor that float
+// error leaves a hair under its 100 % size would draw a pixel smaller; the floor keeps this margin.
+constexpr float kGrowFitFloorSlackPx = 0.01f;
+
+// Whether the tracker follows the element: text-fit and grow-fit are fitted by the same search.
+bool IsTrackedFit(const Rml::Element* element)
+{
+    return element->IsClassSet(kTextFitClass) || element->IsClassSet(kGrowFitClass);
+}
+
+// The share of the current text size that is its 100 % size: below 1 above 100 % ([UI] TextScalePercent).
+float UnenlargedTextRatio()
+{
+    const float currentPx = NativeTextPx(UI::Scaling::FontRole::Normal);
+    if (currentPx <= 0.f)
+        return 1.f;
+    return std::min(1.f, UnenlargedTextPx(UI::Scaling::FontRole::Normal) / currentPx);
+}
 
 // What an element was last fitted for; unchanged inputs skip the measurement.
 struct FitState
@@ -249,8 +271,9 @@ bool FitNativeElement(Rml::Element* element)
 }
 
 // text-fit: the largest whole raster size whose text fits, found by search, since fixed spacing and
-// hinting do not scale with the glyph width.
-bool FitTextElement(Rml::Element* element)
+// hinting do not scale with the glyph width. grow-fit searches no lower than the text's 100 % size,
+// so at 100 % and below it keeps its size and above it grows only as far as its box allows.
+bool FitTextElement(Rml::Element* element, bool growFit)
 {
     const auto inputs = ChangedFitInputs(element, true);
     if (!inputs)
@@ -258,13 +281,16 @@ bool FitTextElement(Rml::Element* element)
 
     const float nativePx = inputs->nativePx;
     const float boxWidth = inputs->boxWidth;
+    const float smallestPx = growFit
+                                 ? std::max(kSmallestTextFitPx, nativePx * UnenlargedTextRatio() + kGrowFitFloorSlackPx)
+                                 : kSmallestTextFitPx;
     const LetterSpacingModel spacing = ReadLetterSpacing(element);
     const auto widthAt = [&](float fontPx) { return TextWidthAt(element, fontPx, spacing.At(fontPx)); };
     const float measuredWidth = widthAt(nativePx);
-    float fittedPx = UI::Scaling::FitTextPixelSizeToWidth(nativePx, measuredWidth, boxWidth, kSmallestTextFitPx);
+    float fittedPx = UI::Scaling::FitTextPixelSizeToWidth(nativePx, measuredWidth, boxWidth, smallestPx);
     if (measuredWidth > boxWidth + kOverflowTolerancePx)
     {
-        float lowerPx = kSmallestTextFitPx;
+        float lowerPx = smallestPx;
         float upperPx = std::ceil(nativePx);
         while (lowerPx + 1.f < upperPx)
         {
@@ -286,10 +312,10 @@ bool FitTextElement(Rml::Element* element)
     };
     applySize(fittedPx);
     // The model's spacing can round differently from RmlUi's own; check the size RmlUi laid out.
-    while (fittedPx > kSmallestTextFitPx &&
+    while (fittedPx > smallestPx &&
            MeasureTextWidth(element, element->GetComputedValues().font_size()) > boxWidth + kOverflowTolerancePx)
     {
-        fittedPx = std::max(kSmallestTextFitPx, std::floor(fittedPx) - 1.f);
+        fittedPx = std::max(smallestPx, std::floor(fittedPx) - 1.f);
         applySize(fittedPx);
     }
     const float scale = nativePx > 0.f ? fittedPx / nativePx : 1.f;
@@ -305,8 +331,7 @@ bool FitNativeSubtree(Rml::Element* element)
     if (element->GetComputedValues().display() == Rml::Style::Display::None)
         return false;
 
-    bool changed =
-        element->IsClassSet(kNativeFitClass) && !element->IsClassSet(kTextFitClass) && FitNativeElement(element);
+    bool changed = element->IsClassSet(kNativeFitClass) && !IsTrackedFit(element) && FitNativeElement(element);
     for (int i = 0; i < element->GetNumChildren(); ++i)
         changed |= FitNativeSubtree(element->GetChild(i));
     return changed;
@@ -314,7 +339,7 @@ bool FitNativeSubtree(Rml::Element* element)
 
 void CollectTextFit(Rml::Element* element, std::unordered_set<Rml::Element*>& found)
 {
-    if (element->IsClassSet(kTextFitClass))
+    if (IsTrackedFit(element))
         found.insert(element);
     for (int i = 0; i < element->GetNumChildren(); ++i)
         CollectTextFit(element->GetChild(i), found);
@@ -334,7 +359,7 @@ public:
             Follow();
         for (const auto& created : m_Created)
         {
-            if (created && created->IsClassSet(kTextFitClass))
+            if (created && IsTrackedFit(created.get()))
                 m_TextFit.insert(created.get());
         }
         m_Created.clear();
@@ -413,9 +438,9 @@ void FitNativeTextToBoxes(Rml::Context* context)
     {
         Rml::ElementDocument* document = element->GetOwnerDocument();
         if (element->GetContext() != context || document == nullptr || !document->IsVisible() ||
-            !element->IsClassSet(kTextFitClass) || !IsDisplayed(element))
+            !IsTrackedFit(element) || !IsDisplayed(element))
             continue;
-        if (FitTextElement(element))
+        if (FitTextElement(element, !element->IsClassSet(kTextFitClass)))
             changed.insert(document);
     }
 
@@ -431,5 +456,22 @@ void FitNativeTextToBoxes(Rml::Context* context)
     for (Rml::ElementDocument* document : changed)
         document->UpdateDocument();
     ForgetRemovedElements();
+}
+
+float RowKeepingFontScale(Rml::Element* line, const std::string& text, float boxWidth, float probeUnitsPerLayoutUnit,
+                          float unenlargedRatio)
+{
+    if (line == nullptr || text.empty() || probeUnitsPerLayoutUnit <= 0.f || unenlargedRatio >= 1.f)
+        return 1.f;
+    const float linePx = line->GetComputedValues().font_size();
+    // RmlUi draws a text at the whole pixels of its font size: the line is measured there, and a
+    // shrunk size whose whole pixels still fit is what it gets.
+    const float drawnPx = std::floor(linePx);
+    if (drawnPx <= 0.f)
+        return 1.f;
+    const float width = static_cast<float>(Rml::ElementUtilities::GetStringWidth(line, text));
+    const float px = UI::Scaling::FitTextPixelSizeToWidth(drawnPx, width, boxWidth * probeUnitsPerLayoutUnit,
+                                                          linePx * unenlargedRatio);
+    return px >= drawnPx ? 1.f : px / linePx;
 }
 } // namespace UI::RmlBridge

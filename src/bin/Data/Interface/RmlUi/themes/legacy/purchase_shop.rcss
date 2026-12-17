@@ -35,17 +35,23 @@
 	pointer-events: none;
 	decorator: image(pshop-title-strip);
 }
+/* The strip's text area, right of the label baked into the sprite's left end -- the same box as
+   my_shop's title field (my_shop.rcss .my-shop-title-field: left 12 + padding 38, width 169 - 38 - 6).
+   .text-fit (purchase_shop.rml) shrinks a name the text size makes wider than it instead of running
+   it over that label. */
 #shop_owner_text {
 	position: absolute;
-	left: 0;
+	left: 50px;
 	top: 58px;
-	width: calc(100% * var(--root-scale));
+	width: calc(125px * var(--root-scale));
 	text-align: center;
 	color: #00ff00;
 	font-weight: bold;
 	font-size: 1em;
 	pointer-events: none;
 }
+
+#shop_owner_text .text-fit { display: block; white-space: nowrap; }
 
 /* The old RenderTextInfo()'s colours; shop_notice.rcss lays the notice out. */
 .warning-label { color: #ff2d2f; }

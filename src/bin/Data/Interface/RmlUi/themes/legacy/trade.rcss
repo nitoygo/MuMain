@@ -69,6 +69,7 @@
 	position: absolute;
 	left: 134px;
 	top: 48px;
+	width: calc(48px * var(--root-scale)); /* up to the frame's right border (182) */
 	font-weight: bold;
 	font-size: 1em;
 	white-space: nowrap;
@@ -180,6 +181,9 @@
 
 /* Trade partner's level by bucket (CTrade::ConvertYourLevel(); the RML toggles
    .level-bucket-<N>). The original client's colors. */
+/* The level fills its box, so .text-fit (trade.rml) shrinks a level the text size makes wider than
+   the room left of the frame's border. */
+.level-text .text-fit { display: block; white-space: nowrap; }
 .level-text.level-bucket-10  { color: #ff0000; }
 .level-text.level-bucket-50  { color: #ff9600; }
 .level-text.level-bucket-100 { color: #00c918; }

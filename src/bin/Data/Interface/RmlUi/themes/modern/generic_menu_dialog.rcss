@@ -13,7 +13,7 @@
 	width: 230dp;
 	height: 260dp;
 	font-family: "token(font-body)";
-	font-size: 12dp;
+	font-size: calc(12dp * var(--text-scale, 1));
 	color: token(text-primary);
 }
 
@@ -23,7 +23,7 @@
 	text-align: center;
 	white-space: normal;
 	color: token(text-secondary);
-	font-size: 10dp;
+	font-size: calc(10dp * var(--text-scale, 1));
 	line-height: 15dp;
 	margin-bottom: 4dp;
 }
@@ -139,6 +139,13 @@
 	width: 100%;
 }
 .gmd-btn.cols-2 .gmd-btn-label { padding: 4dp 2dp; }
+/* One line across the button (4dp clear of each edge); .text-fit (themes/modern/generic_menu_dialog.rml) shrinks
+   a label wider than that, so a larger text size does not wrap it over the next button. */
+.gmd-btn-fit {
+	display: block;
+	margin: 0 4dp;
+	white-space: nowrap;
+}
 /* .btn.disabled (base.rcss) already gives the exact look a disabled menu button needs --
    data-class-disabled="!button.enabled" just toggles that existing class, no new rule needed. */
 
@@ -197,7 +204,7 @@
 	flex: 1 1 auto;
 	padding-left: 14dp;
 	border-left: 3dp token(accent-gold);
-	font-size: 24dp;
+	font-size: calc(24dp * var(--text-scale, 1));
 	font-weight: bold;
 	letter-spacing: 4dp;
 	text-transform: uppercase;
@@ -256,7 +263,7 @@
 	line-height: 48dp;
 	padding-left: 20dp;
 	text-align: left;
-	font-size: 15dp;
+	font-size: calc(15dp * var(--text-scale, 1));
 	letter-spacing: 2dp;
 	text-transform: uppercase;
 	color: token(text-secondary);
@@ -266,6 +273,10 @@
 	border-color: rgba(255, 255, 255, 0);
 	border-radius: 0 4dp 4dp 0;
 	box-shadow: none;
+}
+/* The list's labels start at the button's own left padding, as before .gmd-btn-fit existed. */
+#panel.system-menu .gmd-btn-fit {
+	margin: 0;
 }
 #panel.system-menu .gmd-btn:hover {
 	color: token(accent-gold-hover);
@@ -303,7 +314,7 @@
 	line-height: 21dp;
 	padding: 0 8dp;
 	margin-right: 10dp;
-	font-size: 11dp;
+	font-size: calc(11dp * var(--text-scale, 1));
 	font-weight: bold;
 	color: token(text-primary);
 	background-color: rgba(255, 255, 255, 22);
@@ -314,7 +325,7 @@
 .gmd-sys-footer-label {
 	height: 24dp;
 	line-height: 25dp;
-	font-size: 13dp;
+	font-size: calc(13dp * var(--text-scale, 1));
 	letter-spacing: 1.5dp;
 	text-transform: uppercase;
 	color: token(text-primary);
@@ -332,8 +343,8 @@
 @media (max-height: 560dp) {
 	#panel.system-menu .window-shell-content { left: 4%; right: 4%; top: 3%; bottom: 3%; }
 	.gmd-sys-header { height: 40dp; }
-	.gmd-sys-title { font-size: 18dp; letter-spacing: 3dp; }
+	.gmd-sys-title { font-size: calc(18dp * var(--text-scale, 1)); letter-spacing: 3dp; }
 	#panel.system-menu .gmd-button-cell { width: 260dp; margin-bottom: 4dp; }
-	#panel.system-menu .gmd-btn { height: 36dp; line-height: 36dp; font-size: 13dp; }
+	#panel.system-menu .gmd-btn { height: 36dp; line-height: 36dp; font-size: calc(13dp * var(--text-scale, 1)); }
 	.gmd-sys-footer { height: 36dp; }
 }

@@ -62,15 +62,18 @@
 .cib-btn-size    { decorator: image(icons/small/icon_resize.tga contain) content-box; }
 .cib-btn-alpha   { decorator: image(icons/small/icon_transparency.tga contain) content-box; }
 
-/* The typed text fills about two thirds of the 14dp field, centred by the top padding. */
+/* The line is as tall as the field inside base.rcss's 1px .text-field border, so the typed text sits
+   centred in it at every text size (a top padding centred only the 100 % size; a larger text ran out
+   of the field's bottom). */
 .cib-whisper-field {
 	position: absolute;
 	left: 5dp;
 	top: 30dp;
 	width: 50dp;
 	height: 14dp;
-	padding: 2dp 3dp 0;
-	font-size: 8.5dp;
+	padding: 0 3dp;
+	line-height: calc(14dp - 2px);
+	font-size: calc(8.5dp * var(--text-scale, 1));
 }
 .cib-chat-field {
 	position: absolute;
@@ -78,8 +81,9 @@
 	top: 30dp;
 	width: 176dp;
 	height: 14dp;
-	padding: 2dp 3dp 0;
-	font-size: 8.5dp;
+	padding: 0 3dp;
+	line-height: calc(14dp - 2px);
+	font-size: calc(8.5dp * var(--text-scale, 1));
 }
 
 .cib-whisper-field:disabled { color: token(text-disabled); }

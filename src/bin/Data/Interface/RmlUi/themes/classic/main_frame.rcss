@@ -45,7 +45,7 @@
 .hud-part {
 	position: absolute;
 	font-family: "token(font-body)";
-	font-size: 9dp;
+	font-size: calc(9dp * var(--text-scale, 1));
 }
 
 /* The bar and its dragons (0.97: bar at y 432, dragons 108x45 at x 0 and 532, y 387). The bar
@@ -98,7 +98,7 @@
 	z-index: 1;
 	top: 35dp;
 	width: 60dp;
-	font-size: 10dp;
+	font-size: calc(10dp * var(--text-scale, 1));
 	line-height: 10dp;
 	text-align: center;
 	color: #ffffff;
@@ -116,13 +116,15 @@
 #bar_ag .gauge-num { left: -10dp; top: 30dp; }
 
 /* The hero's coordinates in the box at the left end (x 8 to 57), at y 462: centred in it at x 21 and
-   44 (0.97's 24 and 48 leave the pair right of the box's middle). */
+   44 (0.97's 24 and 48 leave the pair right of the box's middle). The boxes are 20 wide, 3 apart,
+   and .text-fit (main_frame.rml) shrinks a number wider than its box, so a larger text size does
+   not run the two numbers together. */
 #coords { left: 0dp; top: 30dp; width: 72dp; height: 9dp; }
+/* No font-size of its own: .text-fit sets it relative to #coords' (.hud-part's). */
 .coord {
 	position: absolute;
 	top: 0dp;
-	width: 30dp;
-	font-size: 9dp;
+	width: 20dp;
 	line-height: 9dp;
 	text-align: center;
 	color: #ffffff;
@@ -131,8 +133,8 @@
 	white-space: nowrap;
 	pointer-events: none;
 }
-#coord_x { left: 6dp; }
-#coord_y { left: 29dp; }
+#coord_x { left: 11dp; }
+#coord_y { left: 34dp; }
 
 /* Party, Character and Inventory (24x24 at x 348, 379 and 410, y 452) and Guild (52x18 at 582,
    459). The buttons are part of the bar's art; an open window shows the button pressed. */
@@ -173,7 +175,7 @@
 	left: 196dp;
 	top: -5dp;
 	width: 20dp;
-	font-size: 10dp;
+	font-size: calc(10dp * var(--text-scale, 1));
 	line-height: 10dp;
 	text-align: center;
 	color: #e8cf99;
@@ -200,7 +202,7 @@
 	color: #ffffff;
 	font-weight: bold;
 	font-effect: outline(1px #000000);
-	font-size: 11dp;
+	font-size: calc(11dp * var(--text-scale, 1));
 	line-height: 10dp;
 	white-space: nowrap;
 	pointer-events: none;
@@ -245,7 +247,7 @@
 	color: #ffffff;
 	font-weight: bold;
 	font-effect: outline(1px #000000);
-	font-size: 10dp;
+	font-size: calc(10dp * var(--text-scale, 1));
 	line-height: 10dp;
 	white-space: nowrap;
 	pointer-events: none;

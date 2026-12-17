@@ -235,6 +235,10 @@
 	white-space: nowrap; /* native draws a label on one line, even past the art's edge */
 }
 .gmd-btn.cols-2 .gmd-btn-label { padding: 0 2dp; line-height: 1.0; white-space: normal; }
+/* The label across the button's art, one line; .grow-fit (generic_menu_dialog.rml) keeps it from growing
+   past the art at a text size above 100 %. The box is the whole label box, so a label wider than the art
+   at 100 % starts where it did. */
+.gmd-btn-fit { display: block; white-space: nowrap; }
 /* .btn.disabled (base.rcss) already gives the exact look a disabled menu button needs --
    data-class-disabled="!button.enabled" just toggles that existing class, no new rule needed. */
 
@@ -523,6 +527,12 @@
 #panel[data-kind="reset-points"].native-frame .window-shell-content,
 #panel[data-kind="delgardo"].native-frame .window-shell-content,
 #panel[data-kind="cherry-blossom"].native-frame .window-shell-content { top: 0; bottom: 0; left: 0; right: 0; }
+/* A native-fit line's box inside the 5-wide border (5 clear of it, for the hinting a fitted size keeps),
+   not legacy's 210 box past the 213 frame, so a larger text size shrinks a line before the border. */
+#panel[data-kind="npc-menu"].native-frame .gmd-line .native-fit,
+#panel[data-kind="trainer-recover"].native-frame .gmd-line .native-fit,
+#panel[data-kind="reset-points"].native-frame .gmd-line .native-fit,
+#panel[data-kind="delgardo"].native-frame .gmd-line .native-fit { margin: 0 10dp; }
 
 /* The title: a 13 line box at 10. */
 #panel[data-kind="npc-menu"] .window-shell-header-title, #panel[data-kind="trainer-recover"] .window-shell-header-title, #panel[data-kind="reset-points"] .window-shell-header-title, #panel[data-kind="delgardo"] .window-shell-header-title, #panel[data-kind="cherry-blossom"] .window-shell-header-title {

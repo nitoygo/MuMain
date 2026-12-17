@@ -36,7 +36,7 @@
 	color: #ffffff;
 	font-weight: bold;
 	font-effect: outline(1dp #000000);
-	font-size: 8dp;
+	font-size: calc(8dp * var(--text-scale, 1));
 }
 .frame-btn-top:hover,
 .frame-btn-top.open {

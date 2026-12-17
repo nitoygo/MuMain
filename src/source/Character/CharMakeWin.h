@@ -62,6 +62,9 @@ public:
     void Release(); // was CWin::PreRelease() (an override hook CWin::Release() called
                      // automatically) -- called explicitly now, same as CCreditWin's own Release().
     void SetPosition(int nXCoord, int nYCoord);
+    // Sizes the dialog for the window (UI::Scaling::SceneDialogScale() when the document asks for it,
+    // the original's 454x406 otherwise) and centres it in the window.
+    void RefreshLayout();
     void Show(bool bShow) override;
     void UpdateDisplay();
 

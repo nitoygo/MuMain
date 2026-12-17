@@ -2,6 +2,7 @@
 
 #include <doctest.h>
 
+#include "Data/GameConfig/GameConfig.h"
 #include "UI/RmlBridge/RmlElementBox.h"
 #include "UI/RmlBridge/RmlScaleInputs.h"
 #include "UI/Scaling/UITransform.h"
@@ -146,4 +147,39 @@ body { width: 100%; height: 100%; }
     root->SetProperty("--world-right", "1920px");
     fixture.context->Update();
     CHECK(strip->GetAbsoluteLeft() == doctest::Approx(1160.f - 100.f * hud));
+}
+
+TEST_CASE("the text scale resizes a theme's dp text but not its box [ui][scale-inputs]")
+{
+    // A theme's own font sizes (not native ones) multiply by --text-scale, so the Text Size setting
+    // reaches them; the box around the text keeps its dp size.
+    // Puts the setting back when the test ends, also when a REQUIRE stops it.
+    struct Restore
+    {
+        int percent = GameConfig::GetInstance().GetTextScalePercent();
+        ~Restore() { GameConfig::GetInstance().SetTextScalePercent(percent); }
+    } const restore;
+    Fixture fixture({1280, 720});
+    Rml::ElementDocument* document = fixture.context->LoadDocumentFromMemory(R"(<rml><head><style>
+body { width: 100%; height: 100%; }
+#label { position: absolute; width: 100dp; height: 20dp; font-size: calc(16dp * var(--text-scale, 1)); }
+</style></head><body><div id="label">Text</div></body></rml>)");
+    REQUIRE(document != nullptr);
+    document->Show();
+    Rml::Element* label = document->GetElementById("label");
+    const auto layOut = [&fixture](int percent)
+    {
+        GameConfig::GetInstance().SetTextScalePercent(percent);
+        UI::RmlBridge::ApplyScaleInputs(fixture.context);
+        fixture.context->Update();
+    };
+
+    layOut(100);
+    const float dp = fixture.context->GetDensityIndependentPixelRatio();
+    CHECK(label->GetComputedValues().font_size() == doctest::Approx(16.f * dp));
+    layOut(75);
+    CHECK(label->GetComputedValues().font_size() == doctest::Approx(12.f * dp));
+    CHECK(label->GetBox().GetSize().x == doctest::Approx(100.f * dp));
+    layOut(130);
+    CHECK(label->GetComputedValues().font_size() == doctest::Approx(16.f * 1.3f * dp));
 }

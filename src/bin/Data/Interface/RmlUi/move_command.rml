@@ -24,7 +24,7 @@
 
 		<div class="counter-scaled" id="head"
 		     data-style-font-size="text_px + 'px'">
-			<span class="col col-strife">{{head_strife}}</span>
+			<span class="col col-strife text-fit">{{head_strife}}</span>
 			<span class="col col-map">{{head_map}}</span>
 			<span class="col col-level">{{head_level}}</span>
 			<span class="col col-zen">{{head_zen}}</span>
@@ -44,7 +44,7 @@
 				     data-class-can-move="row.can_move"
 				     data-event-click="movecommand_warp(row.index)">
 					<span class="mc-strut">&#160;</span>
-					<span class="col col-strife">{{row.strife_text}}</span>
+					<span class="col col-strife text-fit">{{row.strife_text}}</span>
 					<span class="col col-map">{{row.map_name}}</span>
 					<span class="col col-level" data-class-unmet="row.level_unmet">{{row.req_level}}</span>
 					<span class="col col-zen" data-class-unmet="row.zen_unmet">{{row.req_zen}}</span>

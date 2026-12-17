@@ -68,7 +68,9 @@ namespace mu::ui::window
             bool alignLeft = false;
             // Native RenderText() shrinks a line to its box (FontScaleForBounds); this is that
             // factor for description lines, against a box kept inside the window (measured in the
-            // window's own RmlUi font). 1 = fits.
+            // window's own RmlUi font). 1 = fits. For the prediction, source, status and advice
+            // lines it is the font-size factor that keeps them on the rows they take at 100 %
+            // text size (UI::RmlBridge::RowKeepingFontScale()).
             float fit = 1.f;
             bool operator==(const MixLine&) const = default;
         };
@@ -101,6 +103,7 @@ namespace mu::ui::window
 
             bool showPrediction = false;
             Rml::String predictionText;
+            float predictionFit = 1.f; // MixLine::fit for the prediction line
 
             std::vector<MixLine> sourceLines;
             std::vector<MixLine> statusLines;

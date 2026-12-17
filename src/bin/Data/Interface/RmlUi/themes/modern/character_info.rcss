@@ -136,7 +136,7 @@
 	text-align: center;
 	line-height: 13px;
 	font-weight: bold;
-	font-size: 11px;
+	font-size: calc(11px * var(--text-scale, 1));
 	color: token(text-warm);
 	cursor: pointer;
 	pointer-events: auto;

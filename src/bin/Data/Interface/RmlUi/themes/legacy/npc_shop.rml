@@ -36,7 +36,9 @@
 			     data-style-font-size="text_px + 'px'">{{c.count}}</span></div>
 		</div>
 		<span class="sharp-text" id="title" data-style-font-size="text_px + 'px'"><span class="native-fit">{{title}}</span></span>
-		<span class="sharp-text" id="tax_rate" data-style-font-size="text_px + 'px'"><span class="native-fit">{{tax_rate_text}}</span></span>
+		<!-- text-fit as well: the largest text size needs a step below native-fit's minimum to keep the tax line
+		     inside the frame's side art. -->
+		<span class="sharp-text" id="tax_rate" data-style-font-size="text_px + 'px'"><span class="native-fit text-fit">{{tax_rate_text}}</span></span>
 
 		<div id="btn_repair" class="shop-btn shop-btn-repair" data-class-hidden="!repair_visible"
 		     data-event-click="npc_shop_repair_click" data-attr-data-hint="repair_tooltip"></div>

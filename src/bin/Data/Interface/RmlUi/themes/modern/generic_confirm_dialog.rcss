@@ -11,7 +11,7 @@
 	width: 230dp;
 	height: 178dp;
 	font-family: "token(font-body)";
-	font-size: 12dp;
+	font-size: calc(12dp * var(--text-scale, 1));
 	color: token(text-primary);
 	border-radius: token(radius-sm)dp;
 	background-color: #080a08;
@@ -204,7 +204,7 @@
 .gcd-header-title {
 	color: token(text-warm);
 	font-family: "token(font-title)";
-	font-size: 13dp;
+	font-size: calc(13dp * var(--text-scale, 1));
 	font-weight: 500;
 	letter-spacing: 0.2dp;
 	font-effect: shadow(0dp 1dp #000000);
@@ -266,7 +266,7 @@
 	text-align: center;
 	white-space: normal;
 	color: token(text-secondary);
-	font-size: 10dp;
+	font-size: calc(10dp * var(--text-scale, 1));
 	line-height: 15dp;
 	font-effect: shadow(0dp 1dp #000000);
 }
@@ -319,7 +319,7 @@
 	bottom: 2dp;
 	text-align: center;
 	font-weight: bold;
-	font-size: 9dp;
+	font-size: calc(9dp * var(--text-scale, 1));
 	color: #ffff00;
 	font-effect: shadow(0dp 1dp #000000);
 }
@@ -353,7 +353,7 @@
 	width: 26dp;
 	height: 18dp;
 	margin: 1dp;
-	font-size: 9dp;
+	font-size: calc(9dp * var(--text-scale, 1));
 }
 /* Text-mode field: takes the same flow slot the old native-widget position reference occupied, so
    the column layout is unchanged. Sizing only -- fill/border/focus/selection come from base.rcss's
@@ -363,7 +363,7 @@
 	width: 150dp;
 	height: 18dp;
 	padding: 0 3dp;
-	font-size: 10dp;
+	font-size: calc(10dp * var(--text-scale, 1));
 }
 
 /* Optional progress bar -- same `x_fraction * 100 + '%'` fill technique main_frame.rml's own

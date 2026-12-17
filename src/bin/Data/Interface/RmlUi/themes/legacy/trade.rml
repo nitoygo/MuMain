@@ -67,7 +67,7 @@
 		      data-class-level-bucket-100="your_level_bucket == 100"
 		      data-class-level-bucket-200="your_level_bucket == 200"
 		      data-class-level-bucket-300="your_level_bucket == 300"
-		      data-class-level-bucket-400="your_level_bucket == 400">{{your_level_text}}</span>
+		      data-class-level-bucket-400="your_level_bucket == 400"><span class="text-fit">{{your_level_text}}</span></span>
 
 		<div id="your_gold_bg" class="gold-bg gold-bg-your"></div>
 		<span id="your_gold_text" class="sharp-text gold-text gold-text-your gold-amount" data-style-font-size="text_px + 'px'"

@@ -47,12 +47,16 @@ body {
 	display: none;
 }
 
+/* Each label is a box that ends inside the art -- the server name and the checkbox labels short of the
+   frame's right border (x 315), the field labels short of the input frames (x 109) -- and .text-fit
+   (login.rml) shrinks a line wider than its box: a larger text size, a long server name or translation. */
 .label {
 	position: absolute;
+	white-space: nowrap;
 }
-.label-server  { left: 111rem; top: 80rem; }
-.label-account { left: 30rem; top: 113rem; }
-.label-password{ left: 30rem; top: 139rem; }
+.label-server  { left: 111rem; top: 80rem; width: 204rem; }
+.label-account { left: 30rem; top: 113rem; width: 76rem; }
+.label-password{ left: 30rem; top: 139rem; width: 76rem; }
 
 /* Username/password fields. Placement/size only -- appearance comes from base.rcss's shared
    .text-field, minus the fill/border, since .input-frame's sprite art already draws each field's visual. Box sits
@@ -110,6 +114,7 @@ body {
 	position: absolute;
 	left: 21rem;
 	top: 1rem;
+	width: 185rem; /* from the row's left (109) + 21 to the frame's right border (315) */
 	white-space: nowrap;
 }
 

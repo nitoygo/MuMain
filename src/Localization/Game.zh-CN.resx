@@ -430,6 +430,12 @@
   <data name="UI Scale Tooltip" xml:space="preserve">
     <value>在自动适应窗口大小的基础上应用的缩放倍率</value>
   </data>
+  <data name="Text Size" xml:space="preserve">
+    <value>文字大小</value>
+  </data>
+  <data name="Text Size Tooltip" xml:space="preserve">
+    <value>游戏文字的大小；窗口保持原有尺寸</value>
+  </data>
   <data name="Texture Pack" xml:space="preserve">
     <value>纹理包</value>
   </data>

@@ -20,8 +20,8 @@
    captions ("Number of Rena you have", ...) are far wider than the 75-unit boxes and run into
    each other, so they are hidden and the short ones drawn on the plates instead. */
 .entry-text:nth-child(5) .sharp-text, .entry-text:nth-child(7) .sharp-text { visibility: hidden; }
-.entry-text:nth-child(5) { font-size: 8px; decorator: text("Collected Renas" #ffe6d2 center center), image(gb-classic-box); }
-.entry-text:nth-child(7) { font-size: 8px; decorator: text("Registered Renas" #ffe6d2 center center), image(gb-classic-box flip-horizontal); }
+.entry-text:nth-child(5) { font-size: calc(8px * var(--text-scale, 1)); decorator: text("Collected Renas" #ffe6d2 center center), image(gb-classic-box); }
+.entry-text:nth-child(7) { font-size: calc(8px * var(--text-scale, 1)); decorator: text("Registered Renas" #ffe6d2 center center), image(gb-classic-box flip-horizontal); }
 
 /* Where C++ draws the live 3D Rena (legacy's .entry-item-box, which this copy predated): 20x20,
    just left of each count's "X". */

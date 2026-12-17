@@ -34,7 +34,7 @@ body {
     height: 171.5dp;
 
     font-family: "token(font-body)";
-    font-size: 8.4dp;
+    font-size: calc(8.4dp * var(--text-scale, 1));
     color: token(text-primary);
 
     border-radius: token(radius-sm)dp;
@@ -135,7 +135,7 @@ body {
 	text-align: center;
 	color: #e1b94e;
 	font-family: "token(font-title)";
-	font-size: 9.1dp;
+	font-size: calc(9.1dp * var(--text-scale, 1));
 	font-weight: 500;
 	letter-spacing: 0.26dp;
 	font-effect: shadow(0dp 1dp #000000);
@@ -177,7 +177,7 @@ body {
 .label-account {
 	left: 14.7dp;
 	top: 17.5dp;
-	font-size: 7dp;
+	font-size: calc(7dp * var(--text-scale, 1));
 	font-weight: 600;
 	letter-spacing: 0.64dp;
 	color: #8d835f;
@@ -185,7 +185,7 @@ body {
 .label-password {
 	left: 14.7dp;
 	top: 40.6dp;
-	font-size: 7dp;
+	font-size: calc(7dp * var(--text-scale, 1));
 	font-weight: 600;
 	letter-spacing: 0.64dp;
 	color: #8d835f;
@@ -210,7 +210,7 @@ body {
 .checkbox-save-password { left: 70dp; top: 75.6dp; }
 /* base.rcss's shared checkbox at this window's 0.7 (12dp box, 9dp label 18dp to its right). */
 .checkbox-row .checkbox-box { width: 8.4dp; height: 8.4dp; }
-.checkbox-row .checkbox-label { left: 12.6dp; top: 0.5dp; font-size: 7dp; }
+.checkbox-row .checkbox-label { left: 12.6dp; top: 0.5dp; font-size: calc(7dp * var(--text-scale, 1)); }
 
 /* Checkbox look is uniform everywhere (base.rcss's .checkbox-box/.checkbox-box.checked), no
    per-instance override. Checkmark is a single 6x3 box with a left+bottom border rotated -45deg,
@@ -272,7 +272,7 @@ body {
 	left: 21dp;
 	top: 179.9dp;
 	width: 196dp;
-	font-size: 7dp;
+	font-size: calc(7dp * var(--text-scale, 1));
 	font-effect: shadow(0dp 1dp #000000);
 	color: token(semantic-warning);
 	font-family: "token(font-body)";

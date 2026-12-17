@@ -20,7 +20,7 @@
 	position: absolute;
 	left: 50%;
 	font-family: "token(font-body)";
-	font-size: 9dp;
+	font-size: calc(9dp * var(--text-scale, 1));
 }
 #hud_strip    { margin-left: -320dp; bottom: 10dp; width: 489dp; height: 41dp; }
 #gauges_left  { margin-left: -162dp; bottom: 9dp;  width: 62dp;  height: 40dp; }
@@ -88,7 +88,7 @@
 	/* Native RenderNumber() sprite digits are 12 px tall and step 10 px at 1024x768; bold DejaVu
 	   at 12px stood 13 tall and stepped 11, so HP ran into SD (and the mana pair). 11px gives
 	   the height, the horizontal squeeze the pitch of the original bitmap digits. */
-	font-size: 11dp;
+	font-size: calc(11dp * var(--text-scale, 1));
 	transform: scaleX(0.91);
 	transform-origin: center top;
 	line-height: 12dp;
@@ -145,7 +145,7 @@
 	color: token(text-primary);
 	font-weight: bold;
 	font-effect: outline(1px #000000);
-	font-size: 12dp;
+	font-size: calc(12dp * var(--text-scale, 1));
 	line-height: 12dp;
 	white-space: nowrap;
 	pointer-events: none;
@@ -238,7 +238,7 @@
 	font-family: "token(font-body)";
 	font-weight: bold;
 	font-effect: outline(1px #000000);
-	font-size: 12dp;
+	font-size: calc(12dp * var(--text-scale, 1));
 	line-height: 12dp;
 	white-space: nowrap;
 	pointer-events: none;
@@ -302,7 +302,7 @@
 	font-weight: bold;
 	font-effect: outline(1px #000000);
 	font-family: "token(font-body)";
-	font-size: 12dp;
+	font-size: calc(12dp * var(--text-scale, 1));
 	line-height: 12dp;
 	pointer-events: none;
 }

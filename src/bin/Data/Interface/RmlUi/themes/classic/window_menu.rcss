@@ -51,8 +51,11 @@
 	display: block;
 	position: absolute;
 	left: 0;
-	top: 1px;
+	top: 0;
 	width: calc(96px * var(--root-scale));
+	/* As tall as the plate, its line too, so the label stays centred on the plate at every text size. */
+	height: calc(18px * var(--root-scale));
+	line-height: calc(18px * var(--root-scale));
 	transform-origin: left top;
 	text-align: center;
 	white-space: nowrap;

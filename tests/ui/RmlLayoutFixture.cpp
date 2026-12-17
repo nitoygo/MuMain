@@ -20,13 +20,38 @@ std::string ReadFile(const std::filesystem::path& path)
     return contents.str();
 }
 
-std::string AssetMarkup(const std::string& theme, const std::string& name, bool keepBindings)
+// The theme's folder, then its base theme's (theme.ini's Base=, as classic builds on legacy), then the
+// shared folder: the first that has `file`, as the game's theme file lookup.
+std::filesystem::path ThemedPath(const std::string& theme, const std::string& file)
 {
     const std::filesystem::path root = MU_RMLUI_DIR;
-    const auto themed = root / "themes" / theme;
-    auto path = themed / (name + ".rml");
-    if (!std::filesystem::exists(path))
-        path = root / (name + ".rml");
+    // A theme builds on a few others at most; the cap stops a Base= cycle.
+    constexpr int MaxThemeDepth = 8;
+    std::string current = theme;
+    for (int depth = 0; depth < MaxThemeDepth && !current.empty(); ++depth)
+    {
+        const auto folder = root / "themes" / current;
+        if (std::filesystem::exists(folder / file))
+            return folder / file;
+        std::ifstream ini(folder / "theme.ini");
+        std::string line;
+        current.clear();
+        while (std::getline(ini, line))
+        {
+            if (line.rfind("Base=", 0) == 0)
+            {
+                current = line.substr(5);
+                current.erase(current.find_last_not_of(" \t\r") + 1);
+                break;
+            }
+        }
+    }
+    return root / file;
+}
+
+std::string AssetMarkup(const std::string& theme, const std::string& name, bool keepBindings)
+{
+    const auto path = ThemedPath(theme, name + ".rml");
     // Supply state directly to the real DOM without registering the game's networked models.
     const std::regex bindings(R"(\sdata-(?:model|for|if|class-[\w-]+|style-[\w-]+|attr-[\w-]+|event-[\w-]+)="[^"]*")");
     std::string markup = ReadFile(path);
@@ -35,16 +60,15 @@ std::string AssetMarkup(const std::string& theme, const std::string& name, bool 
         markup = std::regex_replace(markup, bindings, "");
         markup = std::regex_replace(markup, std::regex(R"(\{\{[^}]*\}\})"), "");
     }
-    const std::regex links(R"rcss(href="([^"]+\.rcss)")rcss");
+    // Stylesheets and templates (window_shell.rml) resolve by absolute path.
+    const std::regex links(R"rcss(href="([^"]+\.(?:rcss|rml))")rcss");
     std::string resolved;
     size_t end = 0;
     for (auto it = std::sregex_iterator(markup.begin(), markup.end(), links); it != std::sregex_iterator(); ++it)
     {
-        auto stylesheet = themed / (*it)[1].str();
-        if (!std::filesystem::exists(stylesheet))
-            stylesheet = root / (*it)[1].str();
+        const auto linked = ThemedPath(theme, (*it)[1].str());
         resolved.append(markup, end, static_cast<size_t>(it->position()) - end);
-        resolved += "href=\"" + stylesheet.generic_string() + "\"";
+        resolved += "href=\"" + linked.generic_string() + "\"";
         end = static_cast<size_t>(it->position() + it->length());
     }
     resolved.append(markup, end, std::string::npos);

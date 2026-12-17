@@ -109,7 +109,10 @@
 	white-space: nowrap;
 	transform: translateX(-50%);
 }
-.col-strife { left: 8.654%; }
+/* The first column is centred so close to the row's left edge that a wider text ran out of the
+   window: it is a box from the edge, twice as wide as its centre is far (the same centre), and
+   .text-fit (move_command.rml) fits its text to that box. */
+.col-strife { left: 0; width: 17.308%; transform: none; text-align: center; }
 .col-map    { left: 28.846%; }
 .col-level  { left: 56.250%; }
 .col-zen    { left: 75.481%; }

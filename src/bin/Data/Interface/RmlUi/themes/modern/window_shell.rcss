@@ -42,6 +42,12 @@
    The window-shell- class exists only so this element has a name that isn't tied to any one
    consumer, for anything a future variant might need to target specifically. */
 
+/* The title's box spans the rail between its side insets, so .text-fit (window_shell.rml) has a
+   width to fit a long title to. .text-fit sizes the title in em of its parent, so the parent carries
+   base.rcss's title size and the title inherits it. */
+.window-shell-header-text { right: 11dp; font-size: calc(13dp * var(--text-scale, 1)); }
+.window-shell-header-text .window-shell-title { display: block; white-space: nowrap; font-size: 1em; }
+
 /* Footer anchor, sibling of #content -- see window_shell.rml's own comment. Matches #content's own
    16dp bottom inset so a consumer moving its close button here (via
    UI::RmlBridge::PromoteToWindowShellFooter()) sees no visual shift. pointer-events:none on the

@@ -21,11 +21,12 @@
 	font-weight: bold;
 	font-size: 1em;
 }
+/* Inside the frame's side art (12 each side), so the fit (npc_shop.rml) shrinks a line that would reach it. */
 #tax_rate {
 	position: absolute;
-	left: 0;
+	left: 12px;
 	top: 26px; /* native y+27 */
-	width: calc(100% * var(--root-scale));
+	width: calc(166px * var(--root-scale));
 	text-align: center;
 	color: token(text-label);
 	font-weight: bold;

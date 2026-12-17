@@ -7,42 +7,47 @@
 	charballoon-bg-image: 0px 0px 118px 54px;
 }
 
+/* The balloon is sized in em of its 12px text, so it grows with the text size setting and the
+   class line still fits the art. C++ places the 118x54 box the original drew (its top-left corner);
+   the margins grow the box from that box's bottom centre, over the character's head, and are 0 at
+   the 100 % text size. */
 .balloon {
 	position: absolute;
-	width: 118px;
-	height: 54px;
+	width: 9.8333em;
+	height: 4.5em;
+	margin-left: calc(59px - 4.9167em);
+	margin-top: calc(54px - 4.5em);
 	pointer-events: none;
 	/* The original drew the three lines in the fixed font (g_hFixFont). */
 	font-family: Cousine;
+	font-size: calc(12px * var(--text-scale, 1));
 	color: token(text-primary);
 }
 .balloon-bg {
 	position: absolute;
 	left: 0;
 	top: 0;
-	width: 118px;
-	height: 54px;
+	width: 100%;
+	height: 100%;
 	decorator: image(charballoon-bg-image);
 }
-
 .balloon-name, .balloon-guild, .balloon-class {
 	position: absolute;
 	left: 0;
-	width: 118px;
+	width: 100%;
 	text-align: center;
 	white-space: nowrap;
-	font-size: 12px;
 }
 .balloon-name {
-	top: 6px;
+	top: 0.5em;
 	color: token(text-primary);
 }
 .balloon-guild {
-	top: 22px;
+	top: 1.8333em;
 	color: token(text-primary);
 }
 .balloon-class {
-	top: 38px;
+	top: 3.1667em;
 	color: #ffd927;
 }
 

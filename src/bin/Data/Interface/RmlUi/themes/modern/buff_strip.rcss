@@ -15,7 +15,7 @@
 	column-gap: 5dp;
 	row-gap: 5dp;
 	font-family: "token(font-body)";
-	font-size: 11dp;
+	font-size: calc(11dp * var(--text-scale, 1));
 	pointer-events: none;
 }
 

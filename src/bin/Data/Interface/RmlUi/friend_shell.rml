@@ -20,10 +20,13 @@
         <button id="btn_maximize" data-class-restore="maximized" data-event-click="shell_action('maximize')">{{maximized ? '=' : '+'}}</button>
         <button id="btn_close" data-event-click="shell_action('close')">x</button>
     </div>
+    <!-- Tab and action buttons and the reject toggle keep their widths; .text-fit shrinks a label that
+         the text size or a language makes wider than its box instead of cutting it off or running it
+         over the next one. -->
     <div id="tabs">
-        <button class="btn" data-class-selected="active_tab == 0" data-event-click="shell_action('tab', 0)">{{friends_label}}</button><button class="btn" data-class-selected="active_tab == 1" data-event-click="shell_action('tab', 1)">{{mail_label}}</button><button class="btn" data-class-selected="active_tab == 2" data-event-click="shell_action('tab', 2)">{{windows_label}}</button>
+        <button class="btn" data-class-selected="active_tab == 0" data-event-click="shell_action('tab', 0)"><span class="btn-label text-fit">{{friends_label}}</span></button><button class="btn" data-class-selected="active_tab == 1" data-event-click="shell_action('tab', 1)"><span class="btn-label text-fit">{{mail_label}}</span></button><button class="btn" data-class-selected="active_tab == 2" data-event-click="shell_action('tab', 2)"><span class="btn-label text-fit">{{windows_label}}</span></button>
     </div>
-    <button id="reject" class="toggle" data-class-checked="reject_chat" data-event-click="shell_action('reject')"><span class="check"></span>{{reject_label}}</button>
+    <button id="reject" class="toggle" data-class-checked="reject_chat" data-event-click="shell_action('reject')"><span class="check"></span><span class="reject-label text-fit">{{reject_label}}</span></button>
     <div class="page" data-if="active_tab == 0">
         <div class="headers friend_columns">
             <button class="name" data-class-sorted="friend_sort == 0" data-event-click="shell_action('friend_sort', 0)">{{name_label}}</button><button class="server" data-class-sorted="friend_sort == 1" data-event-click="shell_action('friend_sort', 1)">{{server_label}}</button>
@@ -34,7 +37,7 @@
             </div>
         </div>
         <div class="actions">
-            <button class="btn" data-event-click="shell_action('add')">{{add_label}}</button><button class="btn" data-event-click="shell_action('delete_friend')">{{delete_friend_label}}</button><button class="btn" data-event-click="shell_action('chat')">{{chat_label}}</button><button class="btn" data-event-click="shell_action('write_friend')">{{write_label}}</button>
+            <button class="btn" data-event-click="shell_action('add')"><span class="btn-label text-fit">{{add_label}}</span></button><button class="btn" data-event-click="shell_action('delete_friend')"><span class="btn-label text-fit">{{delete_friend_label}}</span></button><button class="btn" data-event-click="shell_action('chat')"><span class="btn-label text-fit">{{chat_label}}</span></button><button class="btn" data-event-click="shell_action('write_friend')"><span class="btn-label text-fit">{{write_label}}</span></button>
         </div>
     </div>
     <div class="page" data-if="active_tab == 1">
@@ -47,7 +50,7 @@
             </div>
         </div>
         <div class="actions">
-            <button class="btn" data-event-click="shell_action('write')">{{write_label}}</button><button class="btn" data-event-click="shell_action('read')">{{read_label}}</button><button class="btn" data-event-click="shell_action('reply')">{{reply_label}}</button><button class="btn" data-event-click="shell_action('delete_mail')">{{delete_label}}</button>
+            <button class="btn" data-event-click="shell_action('write')"><span class="btn-label text-fit">{{write_label}}</span></button><button class="btn" data-event-click="shell_action('read')"><span class="btn-label text-fit">{{read_label}}</span></button><button class="btn" data-event-click="shell_action('reply')"><span class="btn-label text-fit">{{reply_label}}</span></button><button class="btn" data-event-click="shell_action('delete_mail')"><span class="btn-label text-fit">{{delete_label}}</span></button>
         </div>
     </div>
     <div class="page" data-if="active_tab == 2">
@@ -55,7 +58,7 @@
         <div id="windows_pane" class="scroll-pane" tabindex="0">
             <div class="row" data-for="window : windows" data-class-selected="window.id == selected_window" data-event-click="shell_action('window_select', window.id)" data-event-dblclick="shell_action('window_open', window.id)">{{window.title}}</div>
         </div>
-        <div class="actions"><button class="btn wide" data-event-click="shell_action('hide_all')">{{hide_all_label}}</button></div>
+        <div class="actions"><button class="btn wide" data-event-click="shell_action('hide_all')"><span class="btn-label text-fit">{{hide_all_label}}</span></button></div>
     </div>
     <handle id="resize" size_target="#document" edge_margin="0px"/>
 </body>

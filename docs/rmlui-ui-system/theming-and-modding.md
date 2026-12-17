@@ -440,7 +440,8 @@ in `dp` uses the context's ratio, which combines viewport fit, OS content scale 
 setting. A `px` length bypasses that ratio but still follows any ancestor transform. Use `dp`
 for directly laid-out scalable content, reference `px` inside transformed panels, and
 counter-scaled physical text where the native typography policy applies. Raster assets follow
-their element's drawn size; choose their scaling deliberately.
+their element's drawn size; choose their scaling deliberately. A font size in `dp` or `px` multiplies
+by `var(--text-scale, 1)`, so the text size setting (`[UI] TextScalePercent`) reaches it.
 
 ### Panel position vs. element layout vs. draggability — three different owners
 

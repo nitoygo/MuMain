@@ -8,7 +8,7 @@ body { pointer-events: none; }
 #swirl_right { left: 109dp; top: 46dp; width: 55dp; height: 27dp; }
 #name_room {
     position: absolute; left: 0; right: 0; top: -2dp; height: 50dp;
-    font-family: token(font-map-name); font-size: 50dp; font-weight: normal; font-style: token(font-map-name-style);
+    font-family: token(font-map-name); font-size: calc(50dp * var(--text-scale, 1)); font-weight: normal; font-style: token(font-map-name-style);
 }
 /* The layer's own line, at the room's full font size, holds the baseline: a name text-fit shrinks
    sits on the same baseline as the others instead of dropping toward the swirls. */

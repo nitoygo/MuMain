@@ -8,26 +8,10 @@
 
 #include <RmlUi/Core.h>
 
-#include <filesystem>
 #include <string>
 
 namespace
 {
-// Classic builds on legacy (its theme.ini's Base): the game gives it legacy's base.rcss.
-std::string PetInfoMarkup(const std::string& theme)
-{
-    std::string markup = UI::Tests::AssetMarkup(theme, "pet_info");
-    if (theme == "classic")
-    {
-        const std::string root = std::filesystem::path(MU_RMLUI_DIR).generic_string();
-        const std::string shared = "href=\"" + root + "/base.rcss\"";
-        const size_t link = markup.find(shared);
-        REQUIRE(link != std::string::npos);
-        markup.replace(link, shared.size(), "href=\"" + root + "/themes/legacy/base.rcss\"");
-    }
-    return markup;
-}
-
 bool IsWithin(Rml::Element* hit, Rml::Element* button)
 {
     for (; hit != nullptr; hit = hit->GetParentNode())
@@ -68,7 +52,7 @@ TEST_CASE("both pet window tabs take the clicks over their whole box [ui][stylin
     for (const std::string theme : {"legacy", "classic", "modern"})
     {
         CAPTURE(theme);
-        Rml::ElementDocument* document = fixture.LoadMarkup(PetInfoMarkup(theme));
+        Rml::ElementDocument* document = fixture.LoadMarkup(UI::Tests::AssetMarkup(theme, "pet_info"));
         // The Dark Horse tab is open, as when the window opens.
         Rml::ElementList tabs;
         document->QuerySelectorAll(tabs, ".pet-tab");

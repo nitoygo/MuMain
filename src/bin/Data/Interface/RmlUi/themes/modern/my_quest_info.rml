@@ -31,13 +31,15 @@
 			<div class="docked-rail-accent"></div>
 		</div>
 
+		<!-- Each tab keeps its width; .text-fit shrinks a label that the text size or a language makes
+		     wider than its tab instead of letting it run under the next tab. -->
 		<div class="tab-row">
 			<div id="tab_quest" class="tab-btn tab-btn-quest" data-class-active="active_tab == 0"
-			     data-event-click="myquest_select_tab(0)">{{tab_quest_label}}</div>
+			     data-event-click="myquest_select_tab(0)"><span class="tab-label text-fit">{{tab_quest_label}}</span></div>
 			<div id="tab_jobchange" class="tab-btn tab-btn-jobchange" data-class-active="active_tab == 1"
-			     data-event-click="myquest_select_tab(1)">{{tab_jobchange_label}}</div>
+			     data-event-click="myquest_select_tab(1)"><span class="tab-label text-fit">{{tab_jobchange_label}}</span></div>
 			<div id="tab_castletemple" class="tab-btn tab-btn-castletemple" data-class-active="active_tab == 2"
-			     data-event-click="myquest_select_tab(2)">{{tab_castletemple_label}}</div>
+			     data-event-click="myquest_select_tab(2)"><span class="tab-label text-fit">{{tab_castletemple_label}}</span></div>
 		</div>
 
 		<!-- Quest tab -->

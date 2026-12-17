@@ -183,11 +183,17 @@ button { font-family: "token(font-body)"; font-size: 1rem; color: rgb(230, 220, 
 }
 #tabs .btn:hover, #tabs .btn.selected { color: #ffffff; }
 #tabs .btn:active { padding-top: 0; }
-#reject { position: absolute; right: 2dp; top: 0; height: 20dp; line-height: 20dp; padding: 0; background-color: transparent; z-index: 1; }
+#reject { position: absolute; right: 2dp; top: 0; height: 20dp; line-height: 20dp; padding: 0; background-color: transparent; z-index: 1; width: calc(100% - 202dp); white-space: nowrap; }
+/* The toggle fills the room right of the tabs, and its label the rest of the toggle beside the
+   check: a box of its own width, so .text-fit (friend_shell.rml) shrinks a longer label instead of
+   running it over the last tab, and lets it grow back when the text gets smaller. */
+.reject-label { display: inline-block; width: calc(100% - 10dp); text-align: left; vertical-align: top; }
 
 /* win_button stretched whole over the button, pressed one unit in. In-flow inline boxes (base.rcss's
    .btn is the absolute 108x30 hero button). */
 .btn { position: relative; display: inline-block; box-sizing: border-box; width: auto; height: 14dp; padding: 0 2dp; line-height: 14dp; vertical-align: top; text-align: center; overflow: hidden; pointer-events: auto; decorator: image(fs-button fill); }
+/* A button's label fills it, so .text-fit (friend_shell.rml) fits the label to the button's width. */
+.btn-label { display: block; white-space: nowrap; }
 /* base.rcss's .btn:hover / :active swap in legacy's button art; these keep win_button. */
 .btn:hover, .btn:active { decorator: image(fs-button fill); }
 .btn:active { padding-top: 1dp; padding-left: 3dp; }

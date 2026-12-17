@@ -2,16 +2,35 @@
    its own wrapping block, flowed in one pane between the item grid and the buttons. The rows keep
    native's three groups; text that cannot fit scrolls. Colours stay in each window's stylesheet. */
 
-.shop-notice {
+/* The column between the item grid and the buttons. Its first row (.shop-notice-gap, or the "Still
+   opening" line) is 42px, so at the default text size the notice starts at 214px as it always did.
+   A larger text size first takes that row's spare height, so the notice scrolls only when the
+   column is full. */
+.shop-notice-room {
 	position: absolute;
-	left: 14px;
-	top: 214px;
-	width: 158px;
-	height: 170px;
+	left: 6px;
+	top: 172px;
+	width: 178px;
+	/* 2px above the buttons (base.rcss .modern-icon-btn-px: bottom 9, height 26). */
+	bottom: 37px;
+	display: flex;
+	flex-direction: column;
+}
+/* Space above the notice. A flex item shrinks in proportion to its shrink factor times its basis; the
+   large factor makes this row give up almost all of the shortfall, and the notice's own gaps
+   (.notice-gap) take the fraction of a pixel left to it. */
+.shop-notice-gap { flex: 0 1000 42px; }
+/* A column of its own: the gaps between the groups give way before the rows scroll. */
+.shop-notice {
+	flex: 0 1 auto;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	margin: 0 8px;
 	/* Room for a glyph's overhang, such as a J's hook, inside the clip. */
 	padding: 0 2px;
 	font-family: "token(font-body)";
-	font-size: 12px;
+	font-size: calc(12px * var(--text-scale, 1));
 	line-height: 1.15;
 }
 .notice-line {
@@ -20,26 +39,28 @@
 	word-break: break-word;
 	pointer-events: none;
 }
-.notice-group { display: block; }
-.notice-group + .notice-group { margin-top: 7px; }
+.notice-group { display: block; flex-shrink: 0; }
+/* 7px between the groups (the markup's .notice-gap), shrinking to nothing when the text size leaves
+   no room for it. */
+.notice-gap { flex: 0 1 7px; min-height: 0; }
 .notice-warning { font-weight: bold; }
 
-/* "Still opening", centred between the grid and the notice, wrapping when it must. */
+/* "Still opening", centred in its 42px row above the notice. Like .shop-notice-gap it gives up its
+   height first, down to one line, so the line is one line: .text-fit (my_shop.rml) shrinks a
+   translation wider than the row instead of wrapping it onto the notice. */
 .shop-still-opening {
-	position: absolute;
-	left: 6px;
-	top: 172px;
-	width: 178px;
-	height: 42px;
+	flex: 0 1000 42px;
+	min-height: 1.15em;
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
 	font-family: "token(font-body)";
-	font-size: 12px;
+	font-size: calc(12px * var(--text-scale, 1));
 	line-height: 1.15;
 	text-align: center;
-	white-space: normal;
-	word-break: break-word;
+	white-space: nowrap;
 	font-weight: bold;
 	pointer-events: none;
 }
+/* A flex item, stretched to the row's width for .text-fit; no display here, so .hidden still hides it. */
+.shop-still-opening .notice-line { white-space: nowrap; }

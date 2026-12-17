@@ -53,10 +53,14 @@
 	color: token(text-warm);
 	font-family: "token(font-title)";
 	font-weight: 500;
-	font-size: 12px;
+	font-size: calc(12px * var(--text-scale, 1));
 	font-effect: shadow(0px 1px #000000);
+	white-space: nowrap;
 	pointer-events: none;
 }
+/* One line across the strip: .text-fit (purchase_shop.rml) shrinks a name the text size makes wider
+   than the strip instead of wrapping it onto the item grid. */
+.pshop-title-strip-text .text-fit { display: block; white-space: nowrap; }
 
 /* Static warning notice -- semantic red/gold match legacy exactly (meaning, not theme palette),
    same convention as my_inventory.rcss's tt-line colors. shop_notice.rcss lays it out. */
