@@ -7,6 +7,7 @@
 #include "Render/Textures/ZzzOpenglUtil.h"
 #include "UI/Core/WindowObject.h"
 #include "UI/Core/WindowSystem.h"
+#include "UI/Placement/RegionWidthFit.h"
 #include "UI/Placement/SlotCovering.h"
 #include "UI/RmlBridge/RmlPanelGeometry.h"
 #include "UI/RmlBridge/RmlThemedView.h"
@@ -288,7 +289,8 @@ static void PrepareRegions(Rml::ElementDocument* workspace, const UI::Scaling::T
 }
 
 // A region whose theme caps it (max-height) below its reference height draws its windows at the
-// scale that fits. True when a region changed, so the slots need sizing again.
+// scale that fits; one marked data-fits-width does so for its width too, by the stricter fit. True
+// when a region changed, so the slots need sizing again.
 static bool FitRegions(Rml::ElementDocument* workspace, const UI::Scaling::Transform& dock)
 {
     bool changed = false;
@@ -307,6 +309,8 @@ static bool FitRegions(Rml::ElementDocument* workspace, const UI::Scaling::Trans
             changed = true;
         }
     }
+    if (WidthFit::Apply(regions, g_regionFit))
+        changed = true;
     return changed;
 }
 

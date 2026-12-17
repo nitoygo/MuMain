@@ -180,6 +180,17 @@ the region's scale), scaled whole — RmlUi, native grids and 3D icons follow th
 Modern caps its docks below the header; legacy doesn't, so its docks reach the screen top as the
 original's did.
 
+A region marked `data-fits-width` is fitted to its width too: when its open windows, side by side,
+are wider than the region, they draw smaller by the share of the width they lack (their border
+boxes against the region's content width; margins keep their size, and a covered window, section
+7, takes no room). When a region is fitted to both, the stricter fit wins. Mark a row of windows (a
+dock, a header or footer whose parts stand side by side), not a column: the chat stack would read
+as its windows in a row. The bundled themes mark none; a theme with larger windows or a wide HUD
+bar can use it so a small window size draws them smaller instead of past the screen's edge:
+```html
+<div class="region dock-right" data-ref-height="432" data-covers-world data-fits-width>…</div>
+```
+
 ## 7. Arrangement rules
 
 Every rule in `CSystem::Show()`/`Hide()` is placement, space exclusion or a game rule; space sharing

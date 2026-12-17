@@ -1,5 +1,6 @@
 #include <doctest.h>
 
+#include "UI/Placement/RegionWidthFit.h"
 #include "UI/Placement/SlotCovering.h"
 
 #include <RmlUi/Core.h>
@@ -7,6 +8,7 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 namespace
@@ -475,6 +477,90 @@ TEST_CASE("data-over-when and slots over each other [ui][window-placement]")
     context->UnloadDocument(document);
     context->Update();
     Rml::RemoveContext("covering-when");
+    Rml::Shutdown();
+    Rml::SetRenderInterface(nullptr);
+}
+
+TEST_CASE("Width fit: the scale that fits windows into a region's width [ui][window-placement]")
+{
+    using UI::Placement::WidthFit::Fit;
+    CHECK(Fit(1024.f, 1216.f) == doctest::Approx(1024.f / 1216.f));
+    CHECK(Fit(1024.f, 1024.f) == doctest::Approx(1.f));
+    CHECK(Fit(1024.f, 1024.4f) == doctest::Approx(1.f));
+    CHECK(Fit(1024.f, 600.f) == doctest::Approx(1.f));
+    // A region not laid out yet has no width to fit to.
+    CHECK(Fit(0.f, 600.f) == doctest::Approx(1.f));
+}
+
+// A row of four docked windows at a small window size runs past the screen's edge; a dock marked
+// data-fits-width draws them by the share of the width they lack, and the stricter of that and its
+// height fit wins. Unmarked regions and the bundled themes keep their scale.
+TEST_CASE("A region marked data-fits-width fits its windows to its width [ui][window-placement]")
+{
+    NullRenderer renderer;
+    Rml::SetRenderInterface(&renderer);
+    REQUIRE(Rml::Initialise());
+    constexpr float Scale = 1.6f;
+    constexpr float Width = 1024.f;
+    auto* context = Rml::CreateContext("width-fit", {1024, 768});
+    REQUIRE(context != nullptr);
+    for (const char* theme : {"legacy", "modern", "classic"})
+    {
+        CAPTURE(theme);
+        auto* document = context->LoadDocumentFromMemory(WorkspaceFor(theme));
+        REQUIRE(document != nullptr);
+        Rml::ElementList regions;
+        document->QuerySelectorAll(regions, ".region");
+        for (Rml::Element* region : regions)
+            CHECK_FALSE(region->HasAttribute("data-fits-width"));
+        for (const char* window : {"character", "inventory", "storage", "npc_shop"})
+            Open(document, window, Scale);
+        document->UpdateDocument();
+        std::unordered_map<Rml::Element*, float> fits;
+        CHECK_FALSE(UI::Placement::WidthFit::Apply(regions, fits));
+        CHECK(fits.empty());
+
+        Rml::ElementList docks;
+        document->QuerySelectorAll(docks, ".dock-right");
+        REQUIRE(docks.size() == 1);
+        Rml::Element* dock = docks[0];
+        dock->SetAttribute("data-fits-width", "");
+        const float wanted = 4.f * 190.f * Scale;
+        CHECK(UI::Placement::WidthFit::OfRegion(*dock) == doctest::Approx(Width / wanted));
+        REQUIRE(UI::Placement::WidthFit::Apply(regions, fits));
+        CHECK(fits.at(dock) == doctest::Approx(Width / wanted));
+
+        // Both fits: a stricter height fit stays, a looser one gives way.
+        fits[dock] = 0.5f;
+        UI::Placement::WidthFit::Apply(regions, fits);
+        CHECK(fits.at(dock) == doctest::Approx(0.5f));
+        fits[dock] = 0.95f;
+        UI::Placement::WidthFit::Apply(regions, fits);
+        CHECK(fits.at(dock) == doctest::Approx(Width / wanted));
+
+        // Margins keep their size: the windows share what is left beside them.
+        Slot(document, "storage")->SetProperty(Rml::PropertyId::MarginLeft, Rml::Property(24.f, Rml::Unit::PX));
+        document->UpdateDocument();
+        CHECK(UI::Placement::WidthFit::OfRegion(*dock) == doctest::Approx((Width - 24.f) / wanted));
+
+        // A covered window takes no room in the row.
+        Slot(document, "inventory_extension")->SetAttribute("data-over", "storage");
+        Open(document, "inventory_extension", Scale);
+        Rml::ElementList slots;
+        document->QuerySelectorAll(slots, ".slot");
+        UI::Placement::Covering::Apply(slots);
+        document->UpdateDocument();
+        CHECK(UI::Placement::WidthFit::OfRegion(*dock) == doctest::Approx(Width / wanted));
+
+        // Three windows fit: no fit.
+        Slot(document, "npc_shop")->SetClass("open", false);
+        document->UpdateDocument();
+        CHECK(UI::Placement::WidthFit::OfRegion(*dock) == doctest::Approx(1.f));
+
+        context->UnloadDocument(document);
+        context->Update();
+    }
+    Rml::RemoveContext("width-fit");
     Rml::Shutdown();
     Rml::SetRenderInterface(nullptr);
 }
