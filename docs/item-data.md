@@ -1027,7 +1027,9 @@ and move into data one group at a time.
   level 0 instead (the wings' HP, mana and command). `per`
   adds terms on the hero's attributes, each rounded down on its own:
   `{"values": 0, "per": [{"attribute": "level", "divisor": 20}]}` is the
-  hero's level / 20 (`times` multiplies instead). The client reads `level`,
+  hero's level / 20 (`times` multiplies instead; with both, the attribute is
+  multiplied first: `{"attribute": "totalLevel", "times": 150, "divisor":
+  2000}` is 1.5 per 20 levels). The client reads `level`,
   `totalLevel` (level plus master level) and `masterLevel`, the master
   level only for a hero whose class has one (0 after a character is picked
   until the server sends the new hero's); a term on another attribute

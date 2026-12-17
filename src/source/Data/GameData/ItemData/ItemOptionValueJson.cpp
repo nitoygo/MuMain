@@ -51,15 +51,15 @@ void ReadTerms(const OrderedJson& json, const std::string& field, std::vector<It
         }
         const auto times = entry.find(ValueKey::Times);
         const auto divisor = entry.find(ValueKey::Divisor);
-        if ((times == entry.end()) == (divisor == entry.end()))
+        if (times == entry.end() && divisor == entry.end())
         {
-            fatal(termField, "needs exactly one of times and divisor");
+            fatal(termField, "needs times, divisor or both");
         }
-        else if (times != entry.end())
+        if (times != entry.end())
         {
             ReadWholeNumberInRange(*times, termField + "." + ValueKey::Times, 1, MaxOptionValue, term.times, fatal);
         }
-        else
+        if (divisor != entry.end())
         {
             ReadWholeNumberInRange(*divisor, termField + "." + ValueKey::Divisor, 1, MaxOptionValue, term.divisor,
                                    fatal);
@@ -163,13 +163,13 @@ OrderedJson WriteOptionValue(const ItemOptionValue& value)
         {
             OrderedJson entry;
             entry[ValueKey::Attribute] = term.attribute;
+            if (term.times > 0)
+            {
+                entry[ValueKey::Times] = term.times;
+            }
             if (term.divisor > 0)
             {
                 entry[ValueKey::Divisor] = term.divisor;
-            }
-            else
-            {
-                entry[ValueKey::Times] = term.times;
             }
             terms.push_back(std::move(entry));
         }

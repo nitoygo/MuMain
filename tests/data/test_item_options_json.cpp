@@ -493,7 +493,8 @@ TEST_CASE("Option definitions of type excellent read their numbered options and 
       },
       "options": [
         {"number": 5, "attribute": "physicalBaseDmg", "add": {"values": 0, "per": [{"attribute": "level", "divisor": 20}]}, "text": "increaseDamageLevel20"},
-        {"number": 6, "attribute": "excellentDamageChance", "percent": {"values": 10, "per": [{"attribute": "masterLevel", "times": 2}]}, "text": "excellentDamageRate"}
+        {"number": 6, "attribute": "excellentDamageChance", "percent": {"values": 10, "per": [{"attribute": "masterLevel", "times": 2}]}, "text": "excellentDamageRate"},
+        {"number": 4, "attribute": "physicalBaseDmg", "add": {"values": 0, "per": [{"attribute": "totalLevel", "times": 150, "divisor": 2000}]}, "text": "increaseDamageLevel20"}
       ]
     }
   ]
@@ -506,7 +507,8 @@ TEST_CASE("Option definitions of type excellent read their numbered options and 
     REQUIRE(definitions.size() == 1);
     const ItemOptionDefinition& excellent = definitions[0];
     CHECK(excellent.type == ItemOptionType::Excellent);
-    REQUIRE(excellent.options.size() == 2);
+    REQUIRE(excellent.options.size() == 3);
+    CHECK(excellent.options[2].value.per[0] == ItemOptionTerm{"totalLevel", 150, 2000});
     CHECK(excellent.options[0].number == 5);
     REQUIRE(excellent.options[0].value.per.size() == 1);
     CHECK(excellent.options[0].value.per[0] == ItemOptionTerm{"level", 0, 20});
@@ -523,7 +525,7 @@ TEST_CASE("Option definitions of type excellent read their numbered options and 
                    ItemDataIssueSeverity::Fatal, "definitions[0].options[0].number"));
     CHECK(HasIssue(ReadDefinition(option(R"({"number": 7, "attribute": "a", "add": {"values": 1}, "text": "t"})")),
                    ItemDataIssueSeverity::Fatal, "definitions[0].options[0].number"));
-    // A term has an attribute and exactly one of times and divisor, each a whole number from 1.
+    // A term has an attribute and times, divisor or both, each a whole number from 1.
     const auto term = [&option](const std::string& per)
     {
         return ReadDefinition(
@@ -534,8 +536,8 @@ TEST_CASE("Option definitions of type excellent read their numbered options and 
                    "definitions[0].options[0].add.per[0].attribute"));
     CHECK(HasIssue(term(R"([{"attribute": "level"}])"), ItemDataIssueSeverity::Fatal,
                    "definitions[0].options[0].add.per[0]"));
-    CHECK(HasIssue(term(R"([{"attribute": "level", "times": 2, "divisor": 20}])"), ItemDataIssueSeverity::Fatal,
-                   "definitions[0].options[0].add.per[0]"));
+    CHECK_FALSE(HasIssue(term(R"([{"attribute": "level", "times": 2, "divisor": 20}])"), ItemDataIssueSeverity::Fatal,
+                         "definitions[0].options[0].add.per[0]"));
     CHECK(HasIssue(term(R"([{"attribute": "level", "divisor": 0}])"), ItemDataIssueSeverity::Fatal,
                    "definitions[0].options[0].add.per[0].divisor"));
     CHECK(HasIssue(term(R"([{"attribute": "level", "divisor": 20, "round": "up"}])"), ItemDataIssueSeverity::Warning,
