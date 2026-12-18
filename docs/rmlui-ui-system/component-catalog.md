@@ -406,6 +406,18 @@ items and remaining effects draw into the window's item-camera target.
 `--item-cell` and grid dimensions. `PickupAnchor` stores a drag's hold point in cells so it works
 between grids with different pitches. `CMyInventory` is the reference, including equipment slots.
 
+The theme's cells say more than the pitch (`ThemeGridLayout.h`, read with the geometry). A cell
+laid out larger than the original's 20 units draws its items that much larger, the held item too
+(`Render::Items::ScopedItemDrawScale`); a window's own scale does not count, since it scales the
+items already. A grid whose later rows the theme moves away from where they would follow (a tall
+shop or vault grid drawn as two blocks side by side) is split there (`SplitGrid.h`): the cells keep
+their numbers, each row is hit and drawn in its block, and an item reaching across the split is
+drawn smaller inside the block holding more of its rows. A grid inside panes that scroll or clip it
+is hit only where they show it (`ShownArea.h`). An equipment slot the theme hides is neither hit
+nor drawn. The item hotkey icons follow the same rule as the cells: an `.item-icon` laid out larger
+than 20 dp draws its item larger. The shipped themes use 20-unit cells and icons in one block that
+nothing clips, which asks for none of this.
+
 A held item lands on the cell under the centre of its first cell (`GridGeometry::ItemCellOf`),
 as in the original client, so a box a few pixels off a cell line still lands on the nearest cell.
 The drop preview and the drop share that lookup (`UI::Items::PlaceHeldItem`, through

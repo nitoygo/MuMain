@@ -4,6 +4,8 @@
 #include "UI/Inventory/InventoryCtrl.h"
 #include "UI/Inventory/InventoryActionController.h"
 #include "UI/Inventory/JewelDropRules.h"
+#include "UI/Inventory/ThemeGridLayout.h"
+#include "Render/Items/ScopedItemDrawScale.h"
 #include "UI/RmlBridge/RmlElementBox.h"
 #include "UI/RmlBridge/RmlPanelGeometry.h"
 #include "UI/Inventory/ItemMng.h"
@@ -279,6 +281,9 @@ void mu::ui::window::CPickedItem::Render3D()
     {
         const POINT pointer = CInventoryCtrl::PointerPos();
         m_Pos = TopLeftIn(SizingGrid(), pointer.x, pointer.y);
+        // The held item has the size of the cells it is over, like the box SizeIn() gives it.
+        const CInventoryCtrl* grid = SizingGrid();
+        const Render::Items::ScopedItemDrawScale drawScale(grid ? grid->Geometry().ItemScale() : 1.f);
         RenderItem3D(m_Pos.x, m_Pos.y, m_Size.cx, m_Size.cy, m_pPickedItem->Type, m_pPickedItem->Level,
                      m_pPickedItem->ExcellentFlags, m_pPickedItem->AncientDiscriminator, true);
     }
@@ -1268,6 +1273,11 @@ bool UI::Items::DrawnGridGeometry(Rml::Element* grid, int columns, int rows, flo
         }
     }
     geometry = {offset.x, offset.y, pitchX, pitchY, columns, rows};
+    // What else the theme's layout asks: larger items, a split, a clipping pane.
+    const ThemeGridLayout layout = ReadThemeGridLayout(grid, columns, rows, pitchX, pitchY);
+    geometry.SetItemScale(layout.itemScale);
+    geometry.SetSplit(layout.split.row, layout.split.dx, layout.split.dy);
+    geometry.SetShown(layout.shown);
     return true;
 }
 
@@ -1624,7 +1634,11 @@ void mu::ui::window::CInventoryCtrl::Render3D()
         const ITEM* pItem = (*li);
         const ITEM_ATTRIBUTE* pItemAttr = &ItemAttribute[pItem->Type];
 
-        const UI::Items::GridRect box = m_Geometry.CellsRect(pItem->x, pItem->y, pItemAttr->Width, pItemAttr->Height);
+        // Drawn as large as the theme's cells; an item across a split grid's blocks smaller, inside one of them.
+        float fit = 1.f;
+        const UI::Items::GridRect box =
+            m_Geometry.ItemRect(pItem->x, pItem->y, pItemAttr->Width, pItemAttr->Height, fit);
+        const Render::Items::ScopedItemDrawScale drawScale(m_Geometry.ItemScale() * fit);
 
         RenderItem3D(box.x, box.y, box.width, box.height, pItem->Type, pItem->Level, pItem->ExcellentFlags, pItem->AncientDiscriminator,
                      false);

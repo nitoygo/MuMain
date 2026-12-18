@@ -7,7 +7,11 @@
 #include "UI/Core/WindowObject.h"
 #include "UI/Inventory/ItemCameraTarget.h"
 
-namespace Rml { class ElementDocument; }
+namespace Rml
+{
+class Element;
+class ElementDocument;
+} // namespace Rml
 
 namespace mu::ui::window
 {
@@ -86,6 +90,12 @@ namespace mu::ui::window
         int m_iHotKeyItemType[HOTKEY_COUNT];
         int m_iHotKeyItemLevel[HOTKEY_COUNT];
         std::unique_ptr<UI::Items::ItemCameraTarget> m_SlotTargets[HOTKEY_COUNT];
+        // The original's icon box, in dp: an icon box a theme lays out larger draws its item that much larger.
+        static constexpr float OriginalIconSize = 20.f;
+        // How much larger than OriginalIconSize each icon box is laid out (Render::Items::ScopedItemDrawScale).
+        float m_SlotDrawScale[HOTKEY_COUNT] = {1.f, 1.f, 1.f, 1.f};
+        // The draw scale of the item in `icon`: its laid-out width over OriginalIconSize, 1 before it is laid out.
+        static float IconDrawScale(Rml::Element& icon);
         bool m_bSlotIconsShown = false;
 
         // -1 = nothing hovered; set by OnHotkeySlotHover(), cleared by OnUnhover().

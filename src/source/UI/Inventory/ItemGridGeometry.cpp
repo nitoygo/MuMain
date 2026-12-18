@@ -1,5 +1,7 @@
 #include "ItemGridGeometry.h"
 
+#include "UI/Inventory/SplitGrid.h"
+
 #include <cmath>
 
 namespace UI::Items
@@ -10,14 +12,50 @@ GridGeometry::GridGeometry(float left, float top, float pitchX, float pitchY, in
 {
 }
 
+void GridGeometry::SetSplit(int row, float dx, float dy)
+{
+    const bool inside = row > 0 && row < m_Rows;
+    m_SplitRow = inside ? row : 0;
+    m_SplitDx = inside ? dx : 0.f;
+    m_SplitDy = inside ? dy : 0.f;
+}
+
+SplitGrid GridGeometry::Split() const
+{
+    return {m_Left, m_Top, m_PitchX, m_PitchY, m_Columns, m_Rows, {m_SplitRow, m_SplitDx, m_SplitDy}};
+}
+
+GridRect GridGeometry::Bounds() const
+{
+    if (m_SplitRow > 0)
+        return Split().Bounds();
+    return {m_Left, m_Top, m_Columns * m_PitchX, m_Rows * m_PitchY};
+}
+
+GridRect GridGeometry::ItemRect(int column, int row, int width, int height, float& scale) const
+{
+    scale = 1.f;
+    if (m_SplitRow > 0)
+        return Split().ItemRect(column, row, width, height, scale);
+    return CellsRect(column, row, width, height);
+}
+
 bool GridGeometry::Contains(float x, float y) const
 {
+    if (m_Shown.Hides(x, y))
+        return false;
+    if (m_SplitRow > 0)
+        return Split().Contains(x, y);
     const GridRect box = Bounds();
     return x >= box.x && x < box.x + box.width && y >= box.y && y < box.y + box.height;
 }
 
 bool GridGeometry::CellAt(float x, float y, int& column, int& row) const
 {
+    if (m_Shown.Hides(x, y))
+        return false;
+    if (m_SplitRow > 0)
+        return Split().CellAt(x, y, column, row);
     if (!Contains(x, y))
         return false;
     column = static_cast<int>((x - m_Left) / m_PitchX);
@@ -31,6 +69,8 @@ bool GridGeometry::CellAt(float x, float y, int& column, int& row) const
 
 void GridGeometry::CellOf(float x, float y, int& column, int& row) const
 {
+    if (m_SplitRow > 0)
+        return Split().CellOf(x, y, column, row);
     if (CellAt(x, y, column, row))
         return;
     const float dx = x - m_Left;
@@ -47,7 +87,8 @@ bool GridGeometry::HasCell(int column, int row) const
 bool GridGeometry::ItemCellAt(float left, float top, int& column, int& row) const
 {
     ItemCellOf(left, top, column, row);
-    return HasCell(column, row);
+    // A cell a pane has scrolled out of sight takes no drop.
+    return HasCell(column, row) && !m_Shown.Hides(left + m_PitchX / 2.f, top + m_PitchY / 2.f);
 }
 
 void GridGeometry::ItemCellOf(float left, float top, int& column, int& row) const
@@ -57,6 +98,8 @@ void GridGeometry::ItemCellOf(float left, float top, int& column, int& row) cons
 
 GridRect GridGeometry::CellsRect(int column, int row, int width, int height) const
 {
+    if (m_SplitRow > 0)
+        return Split().CellsRect(column, row, width, height);
     return {m_Left + column * m_PitchX, m_Top + row * m_PitchY, width * m_PitchX, height * m_PitchY};
 }
 

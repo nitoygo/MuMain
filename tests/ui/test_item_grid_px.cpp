@@ -86,6 +86,30 @@ TEST_CASE("a pixel grid takes its origin and pitch from where the theme draws it
     CHECK_FALSE(geometry.Contains(324.f + 8 * 30.f + 1.f, 240.f));
 }
 
+TEST_CASE("a grid of the original's 20-unit cells draws its items at their size, in one block, hit everywhere [ui][item-grid]")
+{
+    Fixture fixture;
+    // The window's own scale draws the cells larger, not the theme's cells: the items keep their size in them.
+    Rml::ElementDocument* document = fixture.Load(1.5f);
+
+    UI::Items::GridGeometry geometry;
+    REQUIRE(UI::Items::DrawnGridGeometry(document->GetElementById("grid"), 8, 4, 20.f, 20.f, geometry));
+    CHECK(geometry.ItemScale() == doctest::Approx(1.f));
+    CHECK(geometry.SplitRow() == 0);
+    float fit = 0.f;
+    const UI::Items::GridRect item = geometry.ItemRect(6, 2, 2, 2, fit);
+    CHECK(fit == doctest::Approx(1.f));
+    CHECK(item.x == doctest::Approx(324.f + 6 * 30.f));
+    CHECK(item.y == doctest::Approx(235.f + 2 * 30.f));
+    CHECK(item.width == doctest::Approx(60.f));
+    CHECK(item.height == doctest::Approx(60.f));
+    int column = -1;
+    int row = -1;
+    REQUIRE(geometry.CellAt(324.f + 7 * 30.f + 29.f, 235.f + 3 * 30.f + 29.f, column, row));
+    CHECK(column == 7);
+    CHECK(row == 3);
+}
+
 TEST_CASE("a grid not laid out yet gives no pixel geometry [ui][item-grid]")
 {
     Fixture fixture;
