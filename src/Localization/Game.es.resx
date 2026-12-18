@@ -9078,4 +9078,13 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
   <data name="WASD Movement" xml:space="preserve">
     <value>Movimiento WASD</value>
   </data>
+  <data name="SkillListTitle" xml:space="preserve">
+    <value>Habilidades</value>
+  </data>
+  <data name="SkillListHint" xml:space="preserve">
+    <value>clic = elegir · mantener = asignar</value>
+  </data>
+  <data name="SkillAssignTo" xml:space="preserve">
+    <value>Asignar a:</value>
+  </data>
 </root>

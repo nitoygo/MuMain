@@ -9182,4 +9182,13 @@ Vollbild stellt den Monitor auf die gewählte Auflösung um.</value>
   <data name="Tuning Seconds Unit" xml:space="preserve">
     <value>s</value>
   </data>
+  <data name="SkillListTitle" xml:space="preserve">
+    <value>Fähigkeiten</value>
+  </data>
+  <data name="SkillListHint" xml:space="preserve">
+    <value>klicken = wählen · halten = zuweisen</value>
+  </data>
+  <data name="SkillAssignTo" xml:space="preserve">
+    <value>Zuweisen:</value>
+  </data>
 </root>

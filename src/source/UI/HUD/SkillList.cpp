@@ -48,6 +48,7 @@
 #include "UI/Social/FriendWindow.h"
 #include "Engine/Object/ZzzOpenData.h"
 #include "Data/GameData/SkillData/SkillDatabase.h"
+#include "UI/Core/UiExtension.h"
 
 mu::ui::window::CSkillList::CSkillList()
 {
@@ -315,6 +316,11 @@ bool mu::ui::window::CSkillList::Update()
             m_bHotKeySkillListUp = false;
         }
     }
+    // The hotkey set button shows the other set until the current skill changes; held down, it opens the skill list.
+    if (const auto shown = m_HotkeySetFlip.ShownSet(Hero->CurrentSkill))
+        m_bHotKeySkillListUp = *shown;
+    if (!m_bSkillList && m_HotkeySetFlip.HeldToOpenList(GetTickCount64()))
+        OnCurrentSkillClick();
 
     if (Hero->m_pPet == NULL)
     {
@@ -329,6 +335,10 @@ bool mu::ui::window::CSkillList::Update()
     if (m_bSkillList)
     {
         RebuildGridSnapshot();
+        m_HotkeyAssign.Update(GetTickCount64());
+        // The cells' tooltips open above them, over the digit buttons.
+        if (IsHotkeyAssignOpen())
+            HideTooltip();
     }
 
     return true;
@@ -871,17 +881,28 @@ void mu::ui::window::CSkillList::OnHotkeySlotHover(int iSlotIndex, float slotLef
 void mu::ui::window::CSkillList::OnCurrentSkillClick()
 {
     m_bSkillList = !m_bSkillList;
+    m_HotkeyAssign.Disarm();
+    // A pointer without a right button may stay where it was lifted, on the slot: its tooltip would
+    // stay over the list it opens.
+    if (m_bSkillList && !PointerHasSecondaryButton())
+        HideTooltip();
     PlayBuffer(SOUND_CLICK01);
 }
 
 void mu::ui::window::CSkillList::OnCurrentSkillHover(float iconLeft, float iconTop)
 {
+    if (m_bSkillList && !PointerHasSecondaryButton())
+        return;
     QueueTooltip(Hero->CurrentSkill, iconLeft - kCurrentSkillBoxInsetX + kSlotTooltipOffsetX,
                  iconTop - kCurrentSkillBoxInsetY - kTooltipGapAbove);
 }
 
 void mu::ui::window::CSkillList::OnGridCellClick(int iSkillIndex)
 {
+    // The click that ends a press held long enough to arm the skill for the digit buttons picks nothing.
+    if (!m_HotkeyAssign.TakeClick())
+        return;
+    m_HotkeyAssign.Disarm();
     m_wHeroPriorSkill = CharacterAttribute->Skill[Hero->CurrentSkill];
     Hero->CurrentSkill = iSkillIndex;
     m_bSkillList = false;
@@ -891,11 +912,16 @@ void mu::ui::window::CSkillList::OnGridCellClick(int iSkillIndex)
 void mu::ui::window::CSkillList::OnGridCellHover(int iSkillIndex, float cellLeft, float cellTop)
 {
     m_iHoveredGridSkillIndex = iSkillIndex;
-    QueueTooltip(iSkillIndex, cellLeft + kGridTooltipOffsetX, cellTop - kTooltipGapAbove);
+    if (!IsHotkeyAssignOpen())
+        QueueTooltip(iSkillIndex, cellLeft + kGridTooltipOffsetX, cellTop - kTooltipGapAbove);
 }
 
 void mu::ui::window::CSkillList::OnPetCellClick(int iSkillIndex)
 {
+    // The click that ends a press held long enough to arm the skill for the digit buttons picks nothing.
+    if (!m_HotkeyAssign.TakeClick())
+        return;
+    m_HotkeyAssign.Disarm();
     m_wHeroPriorSkill = CharacterAttribute->Skill[Hero->CurrentSkill];
     Hero->CurrentSkill = iSkillIndex;
     m_bSkillList = false;
@@ -906,7 +932,8 @@ void mu::ui::window::CSkillList::OnPetCellHover(int iSkillIndex, float cellLeft,
 {
     // Pet-row entries arm Ctrl+digit assignment the same way grid entries do (legacy behavior, preserved).
     m_iHoveredGridSkillIndex = iSkillIndex;
-    QueueTooltip(iSkillIndex, cellLeft + kGridTooltipOffsetX, cellTop - kTooltipGapAbove);
+    if (!IsHotkeyAssignOpen())
+        QueueTooltip(iSkillIndex, cellLeft + kGridTooltipOffsetX, cellTop - kTooltipGapAbove);
 }
 
 void mu::ui::window::CSkillList::OnUnhover()
@@ -914,6 +941,47 @@ void mu::ui::window::CSkillList::OnUnhover()
     m_bTooltipPending = false;
     m_iTooltipSkillIndex = -1;
     m_iHoveredGridSkillIndex = -1;
+    m_HotkeyAssign.Leave();
+}
+
+void mu::ui::window::CSkillList::OnCellPress(int iSkillIndex)
+{
+    m_HotkeyAssign.Press(iSkillIndex, GetTickCount64());
+}
+
+bool mu::ui::window::CSkillList::IsHotkeyAssignOpen() const
+{
+    return m_bSkillList && m_HotkeyAssign.Armed() != UI::Skills::HotkeyAssign::NoSkill;
+}
+
+void mu::ui::window::CSkillList::OnHotkeyAssignClick(int iHotKey)
+{
+    const int iSkillIndex = m_HotkeyAssign.Armed();
+    if (iSkillIndex == UI::Skills::HotkeyAssign::NoSkill || iHotKey < 0 || iHotKey >= SKILLHOTKEY_COUNT)
+        return;
+    // Saved as it changes, as Ctrl and a digit do.
+    if (SetHotKey(iHotKey, iSkillIndex))
+        SaveOptionsIfInGame();
+    m_HotkeyAssign.Disarm();
+    PlayBuffer(SOUND_CLICK01);
+}
+
+void mu::ui::window::CSkillList::OnHotkeySetFlipEvent(std::string_view phase)
+{
+    const bool ready = Hero != nullptr;
+    m_HotkeySetFlip.OnEvent(phase, GetTickCount64(), ready ? std::optional<int>(Hero->CurrentSkill) : std::nullopt,
+                            m_bHotKeySkillListUp);
+}
+
+void mu::ui::window::CSkillList::HideTooltip()
+{
+    m_bTooltipPending = false;
+    m_iTooltipSkillIndex = -1;
+}
+
+bool mu::ui::window::CSkillList::PointerHasSecondaryButton()
+{
+    return mu::ui::PointerCapabilitiesFor(mu::ui::UiExtensions()).secondaryButton;
 }
 
 bool mu::ui::window::CSkillList::IsSkillListUp()

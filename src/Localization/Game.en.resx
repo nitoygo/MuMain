@@ -9669,4 +9669,13 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="DropItemQuestion" xml:space="preserve">
     <value>Drop %ls?</value>
   </data>
+  <data name="SkillListTitle" xml:space="preserve">
+    <value>Skills</value>
+  </data>
+  <data name="SkillListHint" xml:space="preserve">
+    <value>click = select · hold = assign</value>
+  </data>
+  <data name="SkillAssignTo" xml:space="preserve">
+    <value>Assign to:</value>
+  </data>
 </root>

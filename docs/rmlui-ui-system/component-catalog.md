@@ -451,6 +451,25 @@ resolve normal/master skill atlas sprites and lit/grey states. Link `skill_icons
 The skill HUD, master tree and MU Helper provide references. Skill meaning and availability stay
 in the feature; this helper resolves presentation assets.
 
+## Hotkeys without a right button
+
+A mouse binds a skill to a hotkey with Ctrl and a digit over its cell, an item with Ctrl and
+Q/W/E/R over it, and uses a Q/W/E/R slot's item with the right button. For a pointer without a
+right button (a UI extension's `PointerCapabilities`), a theme can wire the same:
+
+| Need | Markup |
+|---|---|
+| Arm a skill of the list by holding a press on it | `data-event-mousedown="skill_cell_press(cell.skill_index)"` on the grid and pet cells ([`HotkeyAssign`](../../src/source/UI/HUD/Skills/SkillHotkeyAssign.h)) |
+| Bind the armed skill | digit buttons with `skill_assign_click(1)` ... `skill_assign_click(0)`, shown while `skill_assign_open` |
+| Use a slot's item | `data-event-click="item_hotkey_click(N)"` on the Q/W/E/R slots |
+| Put an item on a slot | Q/W/E/R buttons in `#item_hotkey_assign` of `my_inventory.rml` with `my_inventory_item_hotkey_assign(N)`, shown while `item_hotkey_assign_open`; the platform's input arms the item (`CMyInventory::ArmItemHotkeyAtPointer()`) |
+| Show the other five skill hotkeys | a button sending `skill_set_flip('press')`, `skill_set_flip('leave')` and `skill_set_flip('click')` ([`HotkeySetFlip`](../../src/source/UI/HUD/Skills/HotkeySetFlip.h)); held, it opens the skill list |
+| Title, hint and digit label of the list | `skills_label`, `skills_hint`, `assign_label` |
+
+The presses and slot clicks act only without a right button, so the same markup keeps a mouse's
+behaviour. The skill tooltip shows only while hover hints show. No shipped theme wires these;
+their documents carry `rml-contract-optional-callback` markers.
+
 ## Sprite digits
 
 **Domain helper:** [`DigitCells()`](../../src/source/UI/RmlBridge/RmlDigitCells.h) resolves a

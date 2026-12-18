@@ -1,4 +1,6 @@
 <rml>
+<!-- rml-contract-optional-callback: my_inventory_item_hotkey_assign: a mouse puts an item on a slot with Ctrl and the letter; the Q/W/E/R buttons are for a pointer without a right button -->
+<!-- rml-contract-optional-id: item_hotkey_assign: the row of Q/W/E/R buttons, for a pointer without a right button -->
 <head>
 	<title>My Inventory</title>
 	<link type="text/rcss" href="base.rcss"/>

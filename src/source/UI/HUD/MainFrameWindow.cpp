@@ -39,6 +39,7 @@
 #include "UI/RmlBridge/RmlTheme.h"
 #include "UI/RmlBridge/RmlWorkspaceParticipant.h"
 #include "UI/Placement/WindowPlacement.h"
+#include "UI/Core/UiExtension.h"
 #include "UI/RmlBridge/RmlTooltip.h"
 #include "Core/Utilities/StringUtils.h"
 #include <RmlUi/Core/Context.h>
@@ -155,6 +156,10 @@ void mu::ui::window::CMainFrameWindow::BindRmlModel(Rml::DataModelConstructor& c
     c.Bind("myinven_label", &model.myInvenLabel);
     c.Bind("pet_label", &model.petLabel);
     c.Bind("item_names_shown", &model.itemNamesShown);
+    c.Bind("skills_label", &model.skillsLabel);
+    c.Bind("skills_hint", &model.skillsHint);
+    c.Bind("assign_label", &model.assignLabel);
+    c.Bind("skill_assign_open", &model.skillAssignOpen);
     c.Bind("party_open", &model.partyOpen);
     c.Bind("guild_open", &model.guildOpen);
     c.Bind("command_open", &model.commandOpen);
@@ -255,6 +260,25 @@ void mu::ui::window::CMainFrameWindow::BindRmlModel(Rml::DataModelConstructor& c
                         });
     c.BindEventCallback("skill_unhover",
         [](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { g_pSkillList->OnUnhover(); });
+    // The left button held on a grid or pet cell arms its skill for the digit buttons (CSkillList::OnCellPress()),
+    // only without a right button: a mouse has Ctrl and a digit over the hovered cell.
+    c.BindEventCallback("skill_cell_press",
+                        [](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args)
+                        {
+                            if (mu::ui::PointerCapabilitiesFor(mu::ui::UiExtensions()).secondaryButton)
+                                return;
+                            g_pSkillList->OnCellPress(args.empty() ? -1 : args[0].Get<int>());
+                        });
+    c.BindEventCallback("skill_assign_click", [](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args)
+                        { g_pSkillList->OnHotkeyAssignClick(args.empty() ? 0 : args[0].Get<int>()); });
+    // The button that shows the other hotkey set (UI::Skills::HotkeySetFlip): the argument is the event's phase,
+    // "press", "leave" or "click".
+    c.BindEventCallback("skill_set_flip",
+                        [](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args)
+                        {
+                            const Rml::String phase = args.empty() ? Rml::String() : args[0].Get<Rml::String>();
+                            g_pSkillList->OnHotkeySetFlipEvent(phase);
+                        });
 
     // Item hotkey chrome (#item_slots hover/stack-count/right-click). m_ItemHotKey is
     // a member, so these lambdas capture [this] directly.
@@ -279,6 +303,15 @@ void mu::ui::window::CMainFrameWindow::BindRmlModel(Rml::DataModelConstructor& c
             if (event.GetParameter<int>("button", -1) != 1) return;
             m_ItemHotKey.OnHotkeySlotRightClick(args.empty() ? 0 : args[0].Get<int>());
         });
+    // Without a right button a click on a slot uses its item. A click, not mouseup, so an item dragged onto the slot
+    // and dropped there is not used.
+    c.BindEventCallback("item_hotkey_click",
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args)
+                        {
+                            if (mu::ui::PointerCapabilitiesFor(mu::ui::UiExtensions()).secondaryButton)
+                                return;
+                            m_ItemHotKey.OnHotkeySlotRightClick(args.empty() ? 0 : args[0].Get<int>());
+                        });
 
     c.BindEventCallback("mainframe_cshop_click",
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlClickCShop(); });
@@ -681,6 +714,10 @@ void mu::ui::window::CMainFrameWindow::SyncRmlModel()
     syncWide(&MainFrameRmlModel::chaInfoLabel, "chainfo_label", I18N::Game::Character);
     syncWide(&MainFrameRmlModel::myInvenLabel, "myinven_label", I18N::Game::Inventory);
     syncWide(&MainFrameRmlModel::petLabel, "pet_label", I18N::Game::Pet);
+    syncWide(&MainFrameRmlModel::skillsLabel, "skills_label", I18N::Game::SkillListTitle);
+    syncWide(&MainFrameRmlModel::skillsHint, "skills_hint", I18N::Game::SkillListHint);
+    syncWide(&MainFrameRmlModel::assignLabel, "assign_label", I18N::Game::SkillAssignTo);
+    syncBool(&MainFrameRmlModel::skillAssignOpen, "skill_assign_open", g_pSkillList->IsHotkeyAssignOpen());
     if (const CNameWindow* names = g_pNewUISystem->GetUI_NewNameWindow())
         syncBool(&MainFrameRmlModel::itemNamesShown, "item_names_shown", names->ItemNamesShown());
     syncWide(&MainFrameRmlModel::partyTooltip, "party_tooltip", I18N::Game::PartyP);
@@ -803,7 +840,9 @@ void mu::ui::window::CMainFrameWindow::SyncRmlModel()
     // destination is now UI::RmlBridge::Tooltip's own shared document, not a per-window RML block
     // -- consolidated onto it so this window doesn't carry its own separate tooltip styling/z-order
     // (see docs/rmlui-ui-system/component-catalog.md's "Tooltip" entry).
-    if (g_pSkillList->IsTooltipPending())
+    // Shown only while hover hints show (mu::ui::UiExtension::ShowsHoverHints()): a pointer that stays where it was
+    // lifted never ends its hover. The target stays queued, so the next hint frame on the same skill shows it again.
+    if (g_pSkillList->IsTooltipPending() && mu::ui::ShowsHoverHintsFor(mu::ui::UiExtensions()))
     {
         UI::Skills::Tooltip::Model tooltipModel;
         if (UI::Skills::Tooltip::BuildModelForSlot(g_pSkillList->GetTooltipSkillIndex(), tooltipModel))

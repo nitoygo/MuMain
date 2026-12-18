@@ -524,3 +524,13 @@ mu_add_test(
     LINK_LIBS MuClient
 )
 target_compile_definitions(inventory_drop_rules_tests PRIVATE MU_TEST_DATA_DIR="${CMAKE_SOURCE_DIR}/src/bin/Data")
+
+# The skill list's hotkey binding by a held press and the button that shows the other hotkey set.
+mu_add_test(
+    NAME skill_hotkey_tests
+    SOURCES
+        test_skill_hotkey_assign.cpp
+        test_hotkey_set_flip.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/UI/HUD/Skills/SkillHotkeyAssign.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/UI/HUD/Skills/HotkeySetFlip.cpp
+)

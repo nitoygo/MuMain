@@ -9052,4 +9052,13 @@
   <data name="Tuning Seconds Unit" xml:space="preserve">
     <value>s</value>
   </data>
+  <data name="SkillListTitle" xml:space="preserve">
+    <value>Mga Skill</value>
+  </data>
+  <data name="SkillListHint" xml:space="preserve">
+    <value>i-click = piliin · hawakan = italaga</value>
+  </data>
+  <data name="SkillAssignTo" xml:space="preserve">
+    <value>Italaga sa:</value>
+  </data>
 </root>

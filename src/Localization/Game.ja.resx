@@ -7684,4 +7684,13 @@
   <data name="Tuning Seconds Unit" xml:space="preserve">
     <value>秒</value>
   </data>
+  <data name="SkillListTitle" xml:space="preserve">
+    <value>スキル</value>
+  </data>
+  <data name="SkillListHint" xml:space="preserve">
+    <value>クリック = 選択 · 長押し = 割り当て</value>
+  </data>
+  <data name="SkillAssignTo" xml:space="preserve">
+    <value>割り当て:</value>
+  </data>
 </root>

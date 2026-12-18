@@ -9491,4 +9491,13 @@ Pełny ekran przełącza monitor na wybraną rozdzielczość.</value>
   <data name="Buff countdown" xml:space="preserve">
     <value>Odliczanie wzmocnień</value>
   </data>
+  <data name="SkillListTitle" xml:space="preserve">
+    <value>Skille</value>
+  </data>
+  <data name="SkillListHint" xml:space="preserve">
+    <value>kliknij = wybierz · przytrzymaj = przypisz</value>
+  </data>
+  <data name="SkillAssignTo" xml:space="preserve">
+    <value>Przypisz do:</value>
+  </data>
 </root>
