@@ -490,6 +490,10 @@ by `var(--text-scale, 1)`, so the text size setting (`[UI] TextScalePercent`) re
   bar a place of its own. Prefer removing the need: the main frame's `ProvidesOwnIconChrome`
   existed only so C++ could skip drawing legacy chrome for the modern theme, and went away once that
   chrome was RCSS in the legacy theme's own stylesheet.
+- **`FitsWornItems`** draws a worn item that would run out of its equipment slot's item box in the
+  inventory smaller, keeping its shape; every other worn item keeps its own size, so they stay one
+  size among themselves. `modern` sets it: its slots are smaller than the original's, so wings and
+  bows ran out of them. `legacy` and `classic` keep the original's sizes.
 - **RmlUi renders last in the frame**, so native content that must sit *in* a window's stacking
   goes into a `UI::RmlBridge::RenderTarget` the document shows: live 3D and a window's remaining
   native 2D alike, so every document is in the one RmlUi context.

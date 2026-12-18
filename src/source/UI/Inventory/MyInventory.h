@@ -256,6 +256,8 @@ namespace mu::ui::window
         bool WindowProcess();
 
         void RenderItemToolTip(int iSlotIndex) const;
+        // One worn item in its equipment slot, as large as the theme has it (UI/Inventory/WornItemFit.h).
+        void RenderWornItem(int iSlotIndex, const ITEM& item, float scale) const;
         bool CanOpenMyShopInterface();
         void ToggleRepairMode();
 

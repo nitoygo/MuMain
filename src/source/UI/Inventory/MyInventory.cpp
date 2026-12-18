@@ -3,6 +3,8 @@
 #include "UI/Inventory/MyInventory.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/Inventory/CarriedItems.h"
+#include "UI/Inventory/WornItemFit.h"
+#include "Render/Items/ScopedItemDrawScale.h"
 #include "I18N/All.h"
 extern bool SelectFlag;
 #ifdef _EDITOR
@@ -1051,31 +1053,22 @@ void CMyInventory::Render3D()
     const float scale = panel != nullptr ? UI::RmlBridge::DrawnScale(*panel) : 1.f;
     for (int i = 0; i < MAX_EQUIPMENT_INDEX; i++)
     {
-        const ITEM* pEquippedItem = &CharacterMachine->Equipment[i];
-        if (pEquippedItem->Type >= 0)
-        {
-            float y = 0.f;
-            if (i == EQUIPMENT_ARMOR)
-            {
-                y = m_EquipmentSlots[i].itemY - 10.f * scale;
-            }
-            else
-            {
-                y = m_EquipmentSlots[i].itemY;
-            }
-
-            RenderItem3D(
-                m_EquipmentSlots[i].itemX,
-                y,
-                m_EquipmentSlots[i].itemWidth,
-                m_EquipmentSlots[i].itemHeight,
-                pEquippedItem->Type,
-                pEquippedItem->Level,
-                pEquippedItem->ExcellentFlags,
-                pEquippedItem->AncientDiscriminator,
-                false);
-        }
+        const ITEM& equippedItem = CharacterMachine->Equipment[i];
+        if (equippedItem.Type >= 0)
+            RenderWornItem(i, equippedItem, scale);
     }
+}
+
+void CMyInventory::RenderWornItem(int iSlotIndex, const ITEM& item, float scale) const
+{
+    const EQUIPMENT_ITEM& slot = m_EquipmentSlots[iSlotIndex];
+    const ITEM_ATTRIBUTE& attribute = ItemAttribute[item.Type];
+    const UI::Items::WornItemDraw draw =
+        UI::Items::WornItemDrawFor(UI::RmlBridge::ThemeFitsWornItems(), iSlotIndex == EQUIPMENT_ARMOR, slot.itemWidth,
+                                   slot.itemHeight, scale, attribute.Width, attribute.Height);
+    const Render::Items::ScopedItemDrawScale drawScale(draw.drawScale);
+    RenderItem3D(slot.itemX, slot.itemY - draw.lift * scale, slot.itemWidth, slot.itemHeight, item.Type, item.Level,
+                 item.ExcellentFlags, item.AncientDiscriminator, false);
 }
 
 bool CMyInventory::IsVisible() const

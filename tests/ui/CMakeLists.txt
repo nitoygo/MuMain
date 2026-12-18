@@ -133,6 +133,14 @@ mu_add_test(
 )
 
 mu_add_test(
+    NAME worn_item_fit_tests
+    SOURCES
+        test_worn_item_fit.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/UI/Inventory/WornItemFit.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/Render/Items/ScopedItemDrawScale.cpp
+)
+
+mu_add_test(
     NAME tooltip_placement_tests
     SOURCES
         test_tooltip_placement.cpp
@@ -206,6 +214,8 @@ mu_add_test(
         test_ui_extension.cpp
         ${CMAKE_SOURCE_DIR}/src/source/UI/Core/UiExtension.cpp
         ${CMAKE_SOURCE_DIR}/src/source/UI/RmlBridge/RmlStackingOrder.cpp
+    # A real context for the hooks that take one.
+    LINK_LIBS RmlUi::Core
 )
 
 mu_add_test(
