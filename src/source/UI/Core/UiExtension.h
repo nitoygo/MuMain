@@ -44,6 +44,13 @@ public:
     {
         return true;
     }
+    // Whether the login window puts the caret in a field when the login and the password are both filled in (saved),
+    // as a keyboard needs. False from any extension leaves it in none, for a platform whose focused field raises an
+    // on-screen keyboard over the window; a click on a field still focuses it. Asked when the window shows.
+    [[nodiscard]] virtual bool FocusesFilledInLogin() const
+    {
+        return true;
+    }
     // The RmlUi context exists and the UI's own listeners are installed: the extension adds its own. Called once
     // per context.
     virtual void OnContextReady(Rml::Context& /*context*/) {}
@@ -79,6 +86,8 @@ void UnregisterUiExtension(UiExtension* extension);
 [[nodiscard]] bool ShowsHoverHintsFor(std::span<UiExtension* const> extensions);
 // Whether the selected monster's name shows: true unless an extension says no.
 [[nodiscard]] bool ShowsSelectedMonsterNameFor(std::span<UiExtension* const> extensions);
+// Whether a filled-in login window lands on a field: true unless an extension says no.
+[[nodiscard]] bool FocusesFilledInLoginFor(std::span<UiExtension* const> extensions);
 // The first placement named `documentName` among the extensions' own, in order; null when none has it.
 [[nodiscard]] const UI::RmlBridge::DocumentPlacement* ExtensionPlacementFor(std::string_view documentName,
                                                                             std::span<UiExtension* const> extensions);

@@ -80,6 +80,11 @@ bool ShowsSelectedMonsterNameFor(std::span<UiExtension* const> extensions)
     return std::ranges::all_of(extensions, [](const UiExtension* e) { return e->ShowsSelectedMonsterName(); });
 }
 
+bool FocusesFilledInLoginFor(std::span<UiExtension* const> extensions)
+{
+    return std::ranges::all_of(extensions, [](const UiExtension* e) { return e->FocusesFilledInLogin(); });
+}
+
 const UI::RmlBridge::DocumentPlacement* ExtensionPlacementFor(std::string_view documentName,
                                                               std::span<UiExtension* const> extensions)
 {

@@ -37,6 +37,11 @@ public:
     float GetRadius() const { return m_Radius; }
     float GetTotalYaw() const { return m_BaseYaw + m_DeltaYaw; }
     float GetTotalPitch() const { return m_BasePitch + m_DeltaPitch; }
+    // Turns the view by `degrees` of yaw, as a middle-button drag does, for an input without a middle button.
+    void Turn(float degrees)
+    {
+        m_DeltaYaw += degrees;
+    }
 
     // Phase 5: Public accessor for debug display
     void GetTargetPosition(vec3_t outTarget) const;

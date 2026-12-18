@@ -21,6 +21,7 @@ std::bitset<8> g_buttonPressEdges;
 #ifdef _EDITOR
 OtherWindowQuery g_otherWindowQuery = nullptr;
 #endif
+HeldKeyQuery g_heldKeyQuery = nullptr;
 
 } // namespace
 
@@ -148,6 +149,11 @@ bool IsKeyDown(int virtualKey)
         return false;
     }
 #endif
+    // So is one an input source outside the devices holds (SetHeldKeyQuery()).
+    if (g_heldKeyQuery != nullptr && g_heldKeyQuery(virtualKey))
+    {
+        return true;
+    }
 
     // Poll live input from SDL on every platform. The Win32 path used
     // GetAsyncKeyState because the old child EDIT controls stole keyboard
@@ -190,6 +196,11 @@ bool IsKeyDown(int virtualKey)
     if (virtualKey == VK_RETURN)
         return g_keyPressEdges[SDL_SCANCODE_KP_ENTER] || (state != nullptr && state[SDL_SCANCODE_KP_ENTER]);
     return false;
+}
+
+void SetHeldKeyQuery(HeldKeyQuery query)
+{
+    g_heldKeyQuery = query;
 }
 
 #ifdef _EDITOR

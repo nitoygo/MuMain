@@ -22,6 +22,7 @@ public:
     bool secondaryButton = true;
     bool hints = true;
     bool monsterName = true;
+    bool focusesLogin = true;
     std::span<const UI::RmlBridge::DocumentPlacement> placements;
 
     void AdjustPointerCapabilities(mu::ui::PointerCapabilities& capabilities) const override
@@ -35,6 +36,10 @@ public:
     [[nodiscard]] bool ShowsSelectedMonsterName() const override
     {
         return monsterName;
+    }
+    [[nodiscard]] bool FocusesFilledInLogin() const override
+    {
+        return focusesLogin;
     }
     [[nodiscard]] std::span<const UI::RmlBridge::DocumentPlacement> DocumentPlacements() const override
     {
@@ -107,6 +112,7 @@ TEST_CASE("without UI extensions the UI keeps a mouse's behaviour [ui][ui_extens
     CHECK(mu::ui::PointerCapabilitiesFor(mu::ui::UiExtensions()).secondaryButton);
     CHECK(mu::ui::ShowsHoverHintsFor(mu::ui::UiExtensions()));
     CHECK(mu::ui::ShowsSelectedMonsterNameFor(mu::ui::UiExtensions()));
+    CHECK(mu::ui::FocusesFilledInLoginFor(mu::ui::UiExtensions()));
     CHECK(mu::ui::ExtensionPlacementFor("main_frame.rml", mu::ui::UiExtensions()) == nullptr);
     mu::ui::NotifyWindowSystemCreated();
     mu::ui::NotifyHudVisibility(true);
@@ -171,6 +177,19 @@ TEST_CASE("any UI extension can leave the selected monster's name out [ui][ui_ex
     // Asked every frame: saying yes again brings it back.
     drawsItsOwn.monsterName = true;
     CHECK(mu::ui::ShowsSelectedMonsterNameFor(mu::ui::UiExtensions()));
+}
+
+TEST_CASE("any UI extension can keep a filled-in login window off its fields [ui][ui_extension]")
+{
+    std::vector<std::string> log;
+    RecordingExtension keeps("keeps", log);
+    RecordingExtension onScreenKeyboard("onScreenKeyboard", log);
+    Unregister unregister{{&keeps, &onScreenKeyboard}};
+    mu::ui::RegisterUiExtension(&keeps);
+    mu::ui::RegisterUiExtension(&onScreenKeyboard);
+    CHECK(mu::ui::FocusesFilledInLoginFor(mu::ui::UiExtensions()));
+    onScreenKeyboard.focusesLogin = false;
+    CHECK_FALSE(mu::ui::FocusesFilledInLoginFor(mu::ui::UiExtensions()));
 }
 
 TEST_CASE("a UI extension's documents get its placements, the UI's own keep theirs [ui][ui_extension]")
