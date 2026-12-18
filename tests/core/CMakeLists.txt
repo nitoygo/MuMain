@@ -181,6 +181,16 @@ mu_add_test(
         ${CMAKE_SOURCE_DIR}/src/source/GameLogic/Automation/ServerReplyWatch.cpp
 )
 
+# An input source outside the devices holding keys for IsKeyDown.
+mu_add_test(
+    NAME test_held_key_query
+    SOURCES
+        test_held_key_query.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
+    LINK_LIBS
+        MuClient
+)
+
 # The injected input paths in Winmain exist only in builds with the control
 # socket, like the transport above.
 if(ENABLE_CONTROL_SOCKET)

@@ -52,6 +52,7 @@ extern bool SelectFlag;
 #include "UI/RmlBridge/RmlStyleKeys.h"
 #include "UI/RmlBridge/RmlDraggable.h"
 #include "UI/RmlBridge/RmlElementBox.h"
+#include "UI/Core/UiExtension.h"
 #include "UI/RmlBridge/RmlPointer.h"
 #include "UI/RmlBridge/RmlWindowClose.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
@@ -180,7 +181,11 @@ void CMyInventory::BindRmlModel(Rml::DataModelConstructor& c, MyInventoryRmlMode
     c.Bind("tab_bag", &model.tabBag);
     c.Bind("tab_extension", &model.tabExtension);
     c.Bind("extension_open", &model.extensionOpen);
+    c.Bind("item_hotkey_assign_open", &model.itemHotkeyAssignOpen);
 
+    c.BindEventCallback("my_inventory_item_hotkey_assign",
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args)
+                        { OnItemHotkeyAssignClick(args.empty() ? HOTKEY_Q : args[0].Get<int>()); });
     c.BindEventCallback("my_inventory_set_option_hover",
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
         {
@@ -649,8 +654,51 @@ void CMyInventory::SetRepairMode(bool bRepair)
     }
 }
 
+bool CMyInventory::OffersItemHotkeyHold() const
+{
+    if (!IsVisible() || m_pNewInventoryCtrl == nullptr || CInventoryCtrl::GetPickedItem() != nullptr)
+        return false;
+    const ITEM* pItem = m_pNewInventoryCtrl->FindItemAtPointer();
+    return pItem != nullptr && CanRegisterItemHotKey(pItem->Type);
+}
+
+void CMyInventory::ArmItemHotkeyAtPointer()
+{
+    if (!OffersItemHotkeyHold())
+        return;
+    const ITEM* pItem = m_pNewInventoryCtrl->FindItemAtPointer();
+    m_ArmedHotkeyItem = ArmedHotkeyItem{pItem->Type, pItem->Level};
+    PlayBuffer(SOUND_CLICK01);
+}
+
+void CMyInventory::OnItemHotkeyAssignClick(int iHotKey)
+{
+    if (!m_ArmedHotkeyItem || iHotKey < HOTKEY_Q || iHotKey > HOTKEY_R)
+        return;
+    const bool changed = g_pMainFrame->GetItemHotKey(iHotKey) != m_ArmedHotkeyItem->type ||
+                         g_pMainFrame->GetItemHotKeyLevel(iHotKey) != m_ArmedHotkeyItem->level;
+    g_pMainFrame->SetItemHotKey(iHotKey, m_ArmedHotkeyItem->type, m_ArmedHotkeyItem->level);
+    // Saved as it changes, as Ctrl and the letter do.
+    if (changed)
+        SaveOptionsIfInGame();
+    m_ArmedHotkeyItem.reset();
+    PlayBuffer(SOUND_CLICK01);
+}
+
+void CMyInventory::DisarmItemHotkeyOnOtherPress()
+{
+    if (!m_ArmedHotkeyItem || !IsPress(VK_LBUTTON))
+        return;
+    Rml::ElementDocument* document = m_RmlView.Document();
+    if (document != nullptr && UI::RmlBridge::IsPointerWithin(document->GetElementById("item_hotkey_assign")))
+        return;
+    m_ArmedHotkeyItem.reset();
+}
+
 bool CMyInventory::UpdateMouseEvent()
 {
+    DisarmItemHotkeyOnOtherPress();
+
     if (m_pNewInventoryCtrl && !m_pNewInventoryCtrl->UpdateMouseEvent())
         return false;
 
@@ -966,6 +1014,7 @@ void CMyInventory::SyncRmlModel()
     syncWide(&MyInventoryRmlModel::tabBag, "tab_bag", I18N::Game::Inventory);
     syncWide(&MyInventoryRmlModel::tabExtension, "tab_extension", I18N::Game::ExpandedInventory);
     syncBool(&MyInventoryRmlModel::extensionOpen, "extension_open", g_pNewUISystem->IsVisible(INTERFACE_INVENTORY_EXT));
+    syncBool(&MyInventoryRmlModel::itemHotkeyAssignOpen, "item_hotkey_assign_open", m_ArmedHotkeyItem.has_value());
     syncWide(&MyInventoryRmlModel::repairTooltip, "repair_tooltip", I18N::Game::RepairL);
 
     syncBool(&MyInventoryRmlModel::myShopVisible, "myshop_visible", m_bMyShopOpen && !otherWindowOpen);
@@ -1105,6 +1154,7 @@ bool CMyInventory::IsVisible() const
 void CMyInventory::OpenningProcess()
 {
     SetRepairMode(false);
+    m_ArmedHotkeyItem.reset();
 
     m_MyShopMode = MYSHOP_MODE_OPEN;
     ChangeMyShopButtonStateOpen();
@@ -1144,6 +1194,7 @@ void CMyInventory::ClosingProcess()
     m_pNewInventoryCtrl->BackupPickedItem();
     RepairEnable = 0;
     SetRepairMode(false);
+    m_ArmedHotkeyItem.reset();
 }
 
 float CMyInventory::GetLayerDepth()
@@ -1582,10 +1633,12 @@ bool CMyInventory::EquipmentWindowProcess()
 
                 if (g_pNewUISystem->IsVisible(INTERFACE_NPCSHOP) && g_pNPCShop->IsRepairShop())
                 {
+                    mu::ui::NotifyGameFeedback({.kind = mu::ui::GameFeedback::Kind::RepairRequested});
                     GameLogic::Items::RequestRepair(m_iPointedSlot, false);
                 }
                 else if (m_bRepairEnableLevel == true)
                 {
+                    mu::ui::NotifyGameFeedback({.kind = mu::ui::GameFeedback::Kind::RepairRequested});
                     GameLogic::Items::RequestRepair(m_iPointedSlot, true);
                 }
 

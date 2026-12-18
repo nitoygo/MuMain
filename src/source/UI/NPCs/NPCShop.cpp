@@ -5,6 +5,7 @@
 
 #include "Audio/DSPlaySound.h"
 #include "UI/Core/WindowSystem.h"
+#include "UI/Core/UiExtension.h"
 #include "UI/RmlBridge/RmlPointer.h"
 #include "UI/RmlBridge/RmlWindowClose.h"
 #include "UI/Dialogs/CommonMessageBox.h"
@@ -31,6 +32,16 @@ using namespace SEASON3B;
 using namespace mu::ui::window;
 
 extern int BuyCost;
+
+namespace
+{
+// Asks for the repair of everything the hero wears, and tells the UI extensions the player asked for it.
+void RequestRepairAll()
+{
+    mu::ui::NotifyGameFeedback({.kind = mu::ui::GameFeedback::Kind::RepairRequested, .allItems = true});
+    GameLogic::Items::RequestRepair(GameLogic::Items::PendingRepair::AllEquipment, false);
+}
+} // namespace
 
 mu::ui::window::CNPCShop::CNPCShop()
 {
@@ -110,8 +121,8 @@ void mu::ui::window::CNPCShop::BindRmlModel(Rml::DataModelConstructor& c, NPCSho
 
     c.BindEventCallback("npc_shop_repair_click",
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { ToggleState(); });
-    c.BindEventCallback("npc_shop_repair_all_click", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
-                        { GameLogic::Items::RequestRepair(GameLogic::Items::PendingRepair::AllEquipment, false); });
+    c.BindEventCallback("npc_shop_repair_all_click",
+                        [](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RequestRepairAll(); });
 }
 
 void mu::ui::window::CNPCShop::BuildRmlUi()
@@ -224,7 +235,7 @@ bool mu::ui::window::CNPCShop::UpdateKeyEvent()
 
     if (mu::ui::window::IsRepeat(VK_SHIFT) && mu::ui::window::IsPress('L'))
     {
-        GameLogic::Items::RequestRepair(GameLogic::Items::PendingRepair::AllEquipment, false);
+        RequestRepairAll();
         return false;
     }
     if (mu::ui::window::IsPress('L'))

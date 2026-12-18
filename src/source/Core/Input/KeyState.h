@@ -26,6 +26,12 @@ bool IsReleaseOfHeldButton(const SDL_Event& event);
 // or digit, matching what the existing call sites already pass.
 bool IsKeyDown(int virtualKey);
 
+// Whether a key or button (a virtual-key code as IsKeyDown takes) is held by an input source outside the devices SDL
+// reads -- a platform's on-screen controls, say -- so that IsKeyDown counts it as down. Without one (the default),
+// only the devices and scripted presses count. Asked on every IsKeyDown call; nullptr removes it.
+using HeldKeyQuery = bool (*)(int virtualKey);
+void SetHeldKeyQuery(HeldKeyQuery query);
+
 #ifdef _EDITOR
 // Whether a key or button (a virtual-key code as IsKeyDown takes) is with a
 // window that is not the game's, so that IsKeyDown leaves it out. Set by the

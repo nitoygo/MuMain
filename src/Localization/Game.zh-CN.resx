@@ -1305,4 +1305,13 @@
   <data name="Buff countdown" xml:space="preserve">
     <value>增益倒计时</value>
   </data>
+  <data name="SkillListTitle" xml:space="preserve">
+    <value>技能</value>
+  </data>
+  <data name="SkillListHint" xml:space="preserve">
+    <value>单击 = 选择 · 长按 = 分配</value>
+  </data>
+  <data name="SkillAssignTo" xml:space="preserve">
+    <value>分配到:</value>
+  </data>
 </root>

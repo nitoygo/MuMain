@@ -9078,4 +9078,13 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="WASD Movement" xml:space="preserve">
     <value>Movimento no WASD</value>
   </data>
+  <data name="SkillListTitle" xml:space="preserve">
+    <value>Habilidades</value>
+  </data>
+  <data name="SkillListHint" xml:space="preserve">
+    <value>clicar = escolher · segurar = atribuir</value>
+  </data>
+  <data name="SkillAssignTo" xml:space="preserve">
+    <value>Atribuir a:</value>
+  </data>
 </root>

@@ -120,6 +120,13 @@ namespace mu::ui::window
 
 
         bool HaveFocus();
+        // Nothing is typed in the chat line.
+        bool IsChatTextEmpty()
+        {
+            type_string text;
+            GetChatText(text);
+            return text.empty();
+        }
 
         void AddChatHistory(const type_string& strText);
         void RemoveChatHistory(int index);

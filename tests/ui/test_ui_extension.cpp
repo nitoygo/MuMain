@@ -22,6 +22,7 @@ public:
     bool secondaryButton = true;
     bool hints = true;
     bool monsterName = true;
+    bool focusesLogin = true;
     std::span<const UI::RmlBridge::DocumentPlacement> placements;
 
     void AdjustPointerCapabilities(mu::ui::PointerCapabilities& capabilities) const override
@@ -35,6 +36,10 @@ public:
     [[nodiscard]] bool ShowsSelectedMonsterName() const override
     {
         return monsterName;
+    }
+    [[nodiscard]] bool FocusesFilledInLogin() const override
+    {
+        return focusesLogin;
     }
     [[nodiscard]] std::span<const UI::RmlBridge::DocumentPlacement> DocumentPlacements() const override
     {
@@ -55,6 +60,12 @@ public:
     void BeforeUpdate(Rml::Context& context) override
     {
         m_log.push_back(m_name + ":before-update:" + context.GetName());
+    }
+    void OnGameFeedback(const mu::ui::GameFeedback& feedback) override
+    {
+        m_log.push_back(m_name + ":feedback:" + std::to_string(static_cast<int>(feedback.kind)) +
+                        (feedback.allItems ? ":all" : "") + ":" + std::to_string(feedback.previousDurability) + "->" +
+                        std::to_string(feedback.durability) + (feedback.causedByUse ? ":use" : ""));
     }
 
 private:
@@ -107,6 +118,7 @@ TEST_CASE("without UI extensions the UI keeps a mouse's behaviour [ui][ui_extens
     CHECK(mu::ui::PointerCapabilitiesFor(mu::ui::UiExtensions()).secondaryButton);
     CHECK(mu::ui::ShowsHoverHintsFor(mu::ui::UiExtensions()));
     CHECK(mu::ui::ShowsSelectedMonsterNameFor(mu::ui::UiExtensions()));
+    CHECK(mu::ui::FocusesFilledInLoginFor(mu::ui::UiExtensions()));
     CHECK(mu::ui::ExtensionPlacementFor("main_frame.rml", mu::ui::UiExtensions()) == nullptr);
     mu::ui::NotifyWindowSystemCreated();
     mu::ui::NotifyHudVisibility(true);
@@ -171,6 +183,41 @@ TEST_CASE("any UI extension can leave the selected monster's name out [ui][ui_ex
     // Asked every frame: saying yes again brings it back.
     drawsItsOwn.monsterName = true;
     CHECK(mu::ui::ShowsSelectedMonsterNameFor(mu::ui::UiExtensions()));
+}
+
+TEST_CASE("any UI extension can keep a filled-in login window off its fields [ui][ui_extension]")
+{
+    std::vector<std::string> log;
+    RecordingExtension keeps("keeps", log);
+    RecordingExtension onScreenKeyboard("onScreenKeyboard", log);
+    Unregister unregister{{&keeps, &onScreenKeyboard}};
+    mu::ui::RegisterUiExtension(&keeps);
+    mu::ui::RegisterUiExtension(&onScreenKeyboard);
+    CHECK(mu::ui::FocusesFilledInLoginFor(mu::ui::UiExtensions()));
+    onScreenKeyboard.focusesLogin = false;
+    CHECK_FALSE(mu::ui::FocusesFilledInLoginFor(mu::ui::UiExtensions()));
+}
+
+TEST_CASE("UI extensions hear the game's feedback in order, with its fields [ui][ui_extension]")
+{
+    using Kind = mu::ui::GameFeedback::Kind;
+    // Without extensions nothing listens.
+    mu::ui::NotifyGameFeedback({.kind = Kind::SkillAdded});
+
+    std::vector<std::string> log;
+    RecordingExtension early("early", log);
+    RecordingExtension late("late", log);
+    Unregister unregister{{&early, &late}};
+    mu::ui::RegisterUiExtension(&late, 5);
+    mu::ui::RegisterUiExtension(&early);
+    mu::ui::NotifyGameFeedback({.kind = Kind::RepairRequested, .allItems = true});
+    mu::ui::NotifyGameFeedback(
+        {.kind = Kind::DurabilityChanged, .previousDurability = 3, .durability = 40, .causedByUse = true});
+    const std::string repair = std::to_string(static_cast<int>(Kind::RepairRequested));
+    const std::string durability = std::to_string(static_cast<int>(Kind::DurabilityChanged));
+    CHECK(log == std::vector<std::string>{"early:feedback:" + repair + ":all:0->0", "late:feedback:" + repair + ":all:0->0",
+                                          "early:feedback:" + durability + ":3->40:use",
+                                          "late:feedback:" + durability + ":3->40:use"});
 }
 
 TEST_CASE("a UI extension's documents get its placements, the UI's own keep theirs [ui][ui_extension]")

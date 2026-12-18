@@ -9069,4 +9069,13 @@
   <data name="Tuning Seconds Unit" xml:space="preserve">
     <value>с</value>
   </data>
+  <data name="SkillListTitle" xml:space="preserve">
+    <value>Уміння</value>
+  </data>
+  <data name="SkillListHint" xml:space="preserve">
+    <value>клацнути = вибрати · утримувати = призначити</value>
+  </data>
+  <data name="SkillAssignTo" xml:space="preserve">
+    <value>Призначити:</value>
+  </data>
 </root>

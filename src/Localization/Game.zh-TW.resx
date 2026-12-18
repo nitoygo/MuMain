@@ -9052,4 +9052,13 @@
   <data name="Tuning Seconds Unit" xml:space="preserve">
     <value>秒</value>
   </data>
+  <data name="SkillListTitle" xml:space="preserve">
+    <value>技能</value>
+  </data>
+  <data name="SkillListHint" xml:space="preserve">
+    <value>按一下 = 選擇 · 長按 = 指派</value>
+  </data>
+  <data name="SkillAssignTo" xml:space="preserve">
+    <value>指派到:</value>
+  </data>
 </root>

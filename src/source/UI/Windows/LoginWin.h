@@ -46,6 +46,9 @@ public:
     // retry overwrites it in one keystroke.
     void FocusUsername(bool selectAll = false);
     void FocusPassword(bool selectAll = false);
+    // Whether the window puts the caret in a field when it shows: always, unless the login and the password are both
+    // filled in and a UI extension keeps such a window off its fields (mu::ui::UiExtension::FocusesFilledInLogin()).
+    bool LandsOnAField() const;
     int GetWidth() const
     {
         return m_Size.cx;

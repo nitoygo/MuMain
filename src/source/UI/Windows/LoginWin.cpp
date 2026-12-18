@@ -32,6 +32,7 @@
 #include "Data/GameConfig/GameConfigConstants.h"
 
 #include "Render/RmlUi/RmlUiRuntime.h"
+#include "UI/Core/UiExtension.h"
 #include "UI/RmlBridge/RmlClickSounds.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
 #include "UI/RmlBridge/RmlNativeText.h"
@@ -386,6 +387,8 @@ void CLoginWin::RevokeSavedCredentialsIfEdited()
 
 bool CLoginWin::Render()
 {
+    if (FirstLoad && !LandsOnAField())
+        FirstLoad = 0;
     if (FirstLoad)
     {
         // Land on whichever field the player still has to fill in.
@@ -440,6 +443,12 @@ void CLoginWin::FocusCredentialField(const char* elementId, bool selectAll)
         if (auto* input = rmlui_dynamic_cast<Rml::ElementFormControlInput*>(field))
             input->Select();
     }
+}
+
+bool CLoginWin::LandsOnAField() const
+{
+    const bool filledIn = wcslen(m_Username) > 0 && wcslen(m_Password) > 0;
+    return !filledIn || mu::ui::FocusesFilledInLoginFor(mu::ui::UiExtensions());
 }
 
 void CLoginWin::FocusUsername(bool selectAll)

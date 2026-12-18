@@ -1,10 +1,13 @@
 #pragma once
 
+#include <string_view>
 #include <vector>
 
 #include "GameLogic/Skills/SkillHotkeyConfiguration.h"
 #include "UI/Core/WindowManager.h"
 #include "UI/Core/WindowObject.h"
+#include "UI/HUD/Skills/HotkeySetFlip.h"
+#include "UI/HUD/Skills/SkillHotkeyAssign.h"
 #include "Render/Textures/ZzzTexture.h"
 #include <RmlUi/Core/Types.h>
 
@@ -122,6 +125,16 @@ namespace mu::ui::window
         void OnPetCellHover(int iSkillIndex, float cellLeft, float cellTop);
         void OnUnhover();
 
+        // Binding a skill to a hotkey with a pointer that has no right button (UI::Skills::HotkeyAssign): the left
+        // button held on a grid or pet cell arms its skill, and the digit buttons the list then shows bind it, as Ctrl
+        // and a digit do over the hovered cell. MainFrame passes the presses on only without a right button.
+        void OnCellPress(int iSkillIndex);
+        bool IsHotkeyAssignOpen() const;
+        // `iHotKey` is the digit, 0-9.
+        void OnHotkeyAssignClick(int iHotKey);
+        // The hotkey set button's event (UI::Skills::HotkeySetFlip::OnEvent()): "press", "leave" or a click.
+        void OnHotkeySetFlipEvent(std::string_view phase);
+
         // Grid/pet overlay snapshots, rebuilt by Update() while the grid is open; copied into the
         // RmlUi model's skill_grid_cells/pet_skill_cells by SyncRmlModel().
         const std::vector<SkillCellEntry>& GetGridSnapshot() const { return m_GridSnapshot; }
@@ -147,6 +160,10 @@ namespace mu::ui::window
         // Queues a tooltip for the given skill/pet-command index, anchored at (x, y) in #bars's
         // local space. Shared by all 5 hover entry points.
         void QueueTooltip(int iSkillIndex, float x, float y);
+        void HideTooltip();
+        // Whether the pointer has a right button (mu::ui::PointerCapabilities): without one it stays where it was
+        // lifted, so a hover never ends by itself.
+        static bool PointerHasSecondaryButton();
 
         void ResetMouseLButton();
 
@@ -170,5 +187,8 @@ namespace mu::ui::window
         // Arms UpdateKeyEvent()'s Ctrl+digit SetHotKey() path; set by OnGridCellHover(), cleared
         // by OnUnhover(). -1 = nothing hovered.
         int m_iHoveredGridSkillIndex = -1;
+
+        UI::Skills::HotkeyAssign m_HotkeyAssign;
+        UI::Skills::HotkeySetFlip m_HotkeySetFlip;
     };
 }

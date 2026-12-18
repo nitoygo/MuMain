@@ -15,6 +15,7 @@
 #include "UI/RmlBridge/RmlThemedView.h"
 #include "UI/Inventory/ItemCameraTarget.h"
 #include "UI/Inventory/ItemGridModel.h"
+#include <optional>
 #include <span>
 #include <vector>
 #include "Core/Globals/_enum.h"
@@ -140,6 +141,9 @@ namespace mu::ui::window
             Rml::String tabExtension;
             // rml-contract-unused: extension_open: for a theme with tabs between the pages; none shipped
             bool extensionOpen = false;
+            // A held press armed an item (ArmItemHotkeyAtPointer()): the Q/W/E/R buttons that put it on a slot show.
+            // rml-contract-unused: item_hotkey_assign_open: for a theme with the Q/W/E/R buttons; none shipped
+            bool itemHotkeyAssignOpen = false;
         };
         void BindRmlModel(Rml::DataModelConstructor& c, MyInventoryRmlModel& model);
         void OnRmlBuilt();
@@ -152,6 +156,18 @@ namespace mu::ui::window
         void SyncRmlModel();
         // The equipment slots' states and the grid's cells, into the model.
         void SyncSlotStates();
+
+        // The item a held press armed for the Q/W/E/R buttons (ArmItemHotkeyAtPointer()).
+        struct ArmedHotkeyItem
+        {
+            int type = 0;
+            int level = 0;
+        };
+        std::optional<ArmedHotkeyItem> m_ArmedHotkeyItem;
+        // `iHotKey` is HOTKEY_Q..HOTKEY_R.
+        void OnItemHotkeyAssignClick(int iHotKey);
+        // A press anywhere but on the Q/W/E/R buttons gives up the armed item.
+        void DisarmItemHotkeyOnOtherPress();
 
     public:
         CMyInventory();
@@ -233,6 +249,14 @@ namespace mu::ui::window
         void CreateEquippingEffect(ITEM* pItem);
 
         static bool CanRegisterItemHotKey(int iType);
+        // Putting an item on a Q/W/E/R slot with a pointer that has no right button, which a keyboard does with Ctrl
+        // and the letter over the item. The platform's input decides what arms it (a long press, say) and asks
+        // OffersItemHotkeyHold() first; a theme's row of Q/W/E/R buttons (item_hotkey_assign_open,
+        // my_inventory_item_hotkey_assign) then puts the armed item on the slot clicked. Any other press in the
+        // window, or closing it, gives it up. Only items of the grid that a slot takes (CanRegisterItemHotKey())
+        // offer it.
+        bool OffersItemHotkeyHold() const;
+        void ArmItemHotkeyAtPointer();
         // Ctrl+Q/W/E/R over an item of `grid` (the main grid or an extension page) binds that hotkey to the item.
         // False when the keys were taken, as UpdateKeyEvent answers.
         static bool UpdateItemHotKeyBinding(CInventoryCtrl* grid);
