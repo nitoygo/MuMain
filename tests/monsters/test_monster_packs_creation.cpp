@@ -8,6 +8,7 @@
 #include "Core/Content/ContentStore.h"
 #include "Core/Globals/_define.h"
 #include "Core/Globals/_enum.h"
+#include "Core/Utilities/_GlobalFunctions.h"
 #include "Engine/Object/ZzzCharacter.h"
 #include "GameLogic/Monsters/MonsterPacks.h"
 
@@ -124,6 +125,77 @@ TEST_CASE("A transformed player or a summon keeps who it is when its monster's p
         CHECK(remade->PositionX == x);
         remade->Object.Live = false;
     }
+}
+
+TEST_CASE("A monster keeps its facing when its pack arrives [monsters][packs]")
+{
+    MonsterRecorder::CreationScope scope(0);
+    constexpr int number = MONSTER_BULL_FIGHTER + 1;
+    const int ownModel = scope.CreatedModel(number);
+    REQUIRE(ownModel != MODEL_BULL_FIGHTER);
+
+    SUBCASE("from its viewport entry")
+    {
+        FakePacks packs(GameLogic::Monsters::Packs::PackOf(number), State::Pending);
+        constexpr auto path = MonsterRecorder::CreationPath::Viewport;
+        CHARACTER* standIn = scope.Create(number, path);
+        REQUIRE(standIn != nullptr);
+        REQUIRE(standIn->Object.Type == MODEL_BULL_FIGHTER);
+        const float angle = standIn->Object.Angle[2];
+        REQUIRE(angle != 0.0f);
+
+        packs.state = State::Ready;
+        RemakeMonstersWhoseFilesArrived();
+        CHARACTER* remade = FindCharacterByKey(MonsterRecorder::CreationScope::KeyOf(path));
+        REQUIRE(remade != nullptr);
+        CHECK(remade->Object.Type == ownModel);
+        CHECK(remade->Object.Angle[2] == doctest::Approx(angle));
+        remade->Object.Live = false;
+    }
+    SUBCASE("made without an entry")
+    {
+        FakePacks packs(GameLogic::Monsters::Packs::PackOf(number), State::Pending);
+        CHARACTER* standIn = scope.Create(number);
+        REQUIRE(standIn != nullptr);
+        standIn->Object.Angle[2] = 135.0f;
+        const int key = standIn->Key;
+
+        packs.state = State::Ready;
+        RemakeMonstersWhoseFilesArrived();
+        CHARACTER* remade = FindCharacterByKey(key);
+        REQUIRE(remade != nullptr);
+        CHECK(remade->Object.Type == ownModel);
+        CHECK(remade->Object.Angle[2] == doctest::Approx(135.0f));
+    }
+}
+
+TEST_CASE("A viewport monster keeps its entry's buffs and a facing of its own step when its pack arrives "
+          "[monsters][packs]")
+{
+    // The Gateway Machine turns in steps of 90 (Monsters.json facingStep): the entry's direction 3 is 180.
+    MonsterRecorder::CreationScope scope(38);
+    constexpr int number = 367;
+    const int ownModel = scope.CreatedModel(number);
+    REQUIRE(ownModel != MODEL_BULL_FIGHTER);
+
+    FakePacks packs(GameLogic::Monsters::Packs::PackOf(number), State::Pending);
+    scope.SetPacketBuffs({eDeBuff_Poison});
+    constexpr auto path = MonsterRecorder::CreationPath::Viewport;
+    CHARACTER* standIn = scope.Create(number, path);
+    scope.SetPacketBuffs({});
+    REQUIRE(standIn != nullptr);
+    REQUIRE(standIn->Object.Type == MODEL_BULL_FIGHTER);
+    REQUIRE(standIn->Object.Angle[2] == doctest::Approx(180.0f));
+
+    packs.state = State::Ready;
+    RemakeMonstersWhoseFilesArrived();
+    CHARACTER* remade = FindCharacterByKey(MonsterRecorder::CreationScope::KeyOf(path));
+    REQUIRE(remade != nullptr);
+    CHECK(remade->Object.Type == ownModel);
+    CHECK(remade->Object.Angle[2] == doctest::Approx(180.0f));
+    // Only the replayed entry brings the buffs back: a bare CreateMonster starts without them.
+    CHECK(g_isCharacterBuff((&remade->Object), eDeBuff_Poison));
+    remade->Object.Live = false;
 }
 
 TEST_CASE("A stand-in whose slot holds another monster by then is not remade [monsters][packs]")
