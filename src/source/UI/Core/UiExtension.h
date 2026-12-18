@@ -55,6 +55,9 @@ public:
     virtual void OnWindowSystemReleased() {}
     // Once a frame, with whether the scene lets the HUD documents show (CSystem::SyncMainSceneHudVisibility).
     virtual void SyncHudVisibility(bool /*sceneAllowsShow*/) {}
+    // Once a frame, just before the RmlUi context updates: the boxes are still those the last frame drew, so the
+    // extension can place its documents by the windows on screen (UI::RmlBridge::InstallRuntimeHooks).
+    virtual void BeforeUpdate(Rml::Context& /*context*/) {}
 };
 
 // Adds an extension; lower order runs first, equal orders in registration order. Not owned; it must outlive the UI's
@@ -77,4 +80,5 @@ void NotifyContextReleasing(Rml::Context& context);
 void NotifyWindowSystemCreated();
 void NotifyWindowSystemReleased();
 void NotifyHudVisibility(bool sceneAllowsShow);
+void NotifyBeforeUpdate(Rml::Context& context);
 } // namespace mu::ui

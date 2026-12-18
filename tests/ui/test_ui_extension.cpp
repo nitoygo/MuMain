@@ -3,6 +3,8 @@
 #include "UI/Core/UiExtension.h"
 #include "UI/RmlBridge/RmlStackingOrder.h"
 
+#include <RmlUi/Core.h>
+
 #include <array>
 #include <optional>
 #include <string>
@@ -45,6 +47,10 @@ public:
     {
         m_log.push_back(m_name + (sceneAllowsShow ? ":hud-shown" : ":hud-hidden"));
     }
+    void BeforeUpdate(Rml::Context& context) override
+    {
+        m_log.push_back(m_name + ":before-update:" + context.GetName());
+    }
 
 private:
     std::string m_name;
@@ -62,6 +68,28 @@ struct Unregister
             mu::ui::UnregisterUiExtension(extension);
         }
     }
+};
+
+// Draws nothing: the tests only hand a context to the extensions.
+struct NullRenderer final : Rml::RenderInterface
+{
+    Rml::CompiledGeometryHandle CompileGeometry(Rml::Span<const Rml::Vertex>, Rml::Span<const int>) override
+    {
+        return 1;
+    }
+    void RenderGeometry(Rml::CompiledGeometryHandle, Rml::Vector2f, Rml::TextureHandle) override {}
+    void ReleaseGeometry(Rml::CompiledGeometryHandle) override {}
+    Rml::TextureHandle LoadTexture(Rml::Vector2i&, const Rml::String&) override
+    {
+        return 0;
+    }
+    Rml::TextureHandle GenerateTexture(Rml::Span<const Rml::byte>, Rml::Vector2i) override
+    {
+        return 1;
+    }
+    void ReleaseTexture(Rml::TextureHandle) override {}
+    void EnableScissorRegion(bool) override {}
+    void SetScissorRegion(Rml::Rectanglei) override {}
 };
 
 using UI::RmlBridge::DocumentPlacement;
@@ -145,4 +173,34 @@ TEST_CASE("a UI extension's documents get its placements, the UI's own keep thei
         CHECK(UI::RmlBridge::StackingDepthForDocument("main_frame.rml") == mainFrameDepth);
     }
     CHECK_FALSE(UI::RmlBridge::StackingDepthForDocument("extension_panel.rml").has_value());
+}
+
+TEST_CASE("UI extensions get the context before each update, in order [ui][ui_extension]")
+{
+    NullRenderer renderer;
+    REQUIRE(Rml::Initialise());
+    // Shut down however the case ends, so a failed REQUIRE leaves RmlUi as it found it.
+    struct ShutdownRml
+    {
+        ~ShutdownRml()
+        {
+            Rml::Shutdown();
+        }
+    } shutdownRml;
+    Rml::Context* context = Rml::CreateContext("game", {64, 64}, &renderer);
+    REQUIRE(context != nullptr);
+    std::vector<std::string> log;
+    RecordingExtension late("late", log);
+    RecordingExtension first("first", log);
+    {
+        Unregister unregister{{&late, &first}};
+        mu::ui::RegisterUiExtension(&late, 5);
+        mu::ui::RegisterUiExtension(&first);
+        mu::ui::NotifyBeforeUpdate(*context);
+        CHECK(log == std::vector<std::string>{"first:before-update:game", "late:before-update:game"});
+    }
+    // None registered: nothing is called.
+    log.clear();
+    mu::ui::NotifyBeforeUpdate(*context);
+    CHECK(log.empty());
 }

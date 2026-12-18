@@ -214,6 +214,8 @@ mu_add_test(
         test_ui_extension.cpp
         ${CMAKE_SOURCE_DIR}/src/source/UI/Core/UiExtension.cpp
         ${CMAKE_SOURCE_DIR}/src/source/UI/RmlBridge/RmlStackingOrder.cpp
+    # A real context for the hooks that take one.
+    LINK_LIBS RmlUi::Core
 )
 
 mu_add_test(

@@ -130,4 +130,12 @@ void NotifyHudVisibility(bool sceneAllowsShow)
         extension->SyncHudVisibility(sceneAllowsShow);
     }
 }
+
+void NotifyBeforeUpdate(Rml::Context& context)
+{
+    for (UiExtension* extension : UiExtensions())
+    {
+        extension->BeforeUpdate(context);
+    }
+}
 } // namespace mu::ui
