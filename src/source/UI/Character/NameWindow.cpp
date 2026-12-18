@@ -3,6 +3,7 @@
 #include "UI/Scaling/UITransform.h"
 #include "UI/Chat/Chat.h"
 #include "UI/Character/NameWindow.h"
+#include "UI/Core/UiExtension.h"
 #include "Render/Models/ZzzBMD.h"
 #include "Engine/Object/ZzzObject.h"
 #include "Engine/Object/ZzzCharacter.h"
@@ -272,7 +273,7 @@ void mu::ui::window::CNameWindow::RenderName()
     if (SelectedNpc == -1 && SelectedCharacter != -1)
     {
         const CHARACTER* c = &CharactersClient[SelectedCharacter];
-        if (c->Object.Kind == KIND_MONSTER)
+        if (c->Object.Kind == KIND_MONSTER && mu::ui::ShowsSelectedMonsterNameFor(mu::ui::UiExtensions()))
         {
             g_pRenderText->SetTextColor(255, 230, 200, 255);
             g_pRenderText->SetBgColor(100, 0, 0, 255);

@@ -38,6 +38,12 @@ public:
     {
         return true;
     }
+    // Whether the selected monster's name and health bar show at the top of the screen (CNameWindow::RenderName).
+    // False from any extension leaves them out, for an extension that shows the target itself. Asked every frame.
+    [[nodiscard]] virtual bool ShowsSelectedMonsterName() const
+    {
+        return true;
+    }
     // The RmlUi context exists and the UI's own listeners are installed: the extension adds its own. Called once
     // per context.
     virtual void OnContextReady(Rml::Context& /*context*/) {}
@@ -71,6 +77,8 @@ void UnregisterUiExtension(UiExtension* extension);
 [[nodiscard]] PointerCapabilities PointerCapabilitiesFor(std::span<UiExtension* const> extensions);
 // Whether hover hints show: true unless an extension says no.
 [[nodiscard]] bool ShowsHoverHintsFor(std::span<UiExtension* const> extensions);
+// Whether the selected monster's name shows: true unless an extension says no.
+[[nodiscard]] bool ShowsSelectedMonsterNameFor(std::span<UiExtension* const> extensions);
 // The first placement named `documentName` among the extensions' own, in order; null when none has it.
 [[nodiscard]] const UI::RmlBridge::DocumentPlacement* ExtensionPlacementFor(std::string_view documentName,
                                                                             std::span<UiExtension* const> extensions);
