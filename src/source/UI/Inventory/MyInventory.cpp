@@ -52,6 +52,7 @@ extern bool SelectFlag;
 #include "UI/RmlBridge/RmlStyleKeys.h"
 #include "UI/RmlBridge/RmlDraggable.h"
 #include "UI/RmlBridge/RmlElementBox.h"
+#include "UI/Core/UiExtension.h"
 #include "UI/RmlBridge/RmlPointer.h"
 #include "UI/RmlBridge/RmlWindowClose.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
@@ -1632,10 +1633,12 @@ bool CMyInventory::EquipmentWindowProcess()
 
                 if (g_pNewUISystem->IsVisible(INTERFACE_NPCSHOP) && g_pNPCShop->IsRepairShop())
                 {
+                    mu::ui::NotifyGameFeedback({.kind = mu::ui::GameFeedback::Kind::RepairRequested});
                     GameLogic::Items::RequestRepair(m_iPointedSlot, false);
                 }
                 else if (m_bRepairEnableLevel == true)
                 {
+                    mu::ui::NotifyGameFeedback({.kind = mu::ui::GameFeedback::Kind::RepairRequested});
                     GameLogic::Items::RequestRepair(m_iPointedSlot, true);
                 }
 

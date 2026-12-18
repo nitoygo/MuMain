@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <span>
 #include <string_view>
 
@@ -23,6 +24,38 @@ struct PointerCapabilities
 {
     // A right button exists, so right-click actions need no other way in.
     bool secondaryButton = true;
+};
+
+// An answer to something the player did, for an extension that adds feedback of its own (a vibration, say). The game's
+// own sounds and messages stay as they are. Only the fields a kind's comment names are set.
+struct GameFeedback
+{
+    enum class Kind : std::uint8_t
+    {
+        // A player was clicked as the target of a command of the command window (trade, party, duel, ...); the
+        // command itself may still be refused.
+        CommandReachedPlayer,
+        // The player asked for a repair: of one item, or of all with `allItems`. Not sent for the MU Helper's own.
+        RepairRequested,
+        // The server's repair answer with the money left (0x34).
+        RepairAnswered,
+        // The server set an item's durability (0x2A): `previousDurability`, `durability` and `causedByUse`.
+        DurabilityChanged,
+        // The player used an item that teaches a skill, and the client sent the request to learn it.
+        SkillItemSent,
+        // The client finished handling the use of an item that teaches a skill, whether it sent the request or not.
+        SkillItemChecked,
+        // The server added a skill to the hero's list (0xF3 0x11 with 0xFE).
+        SkillAdded,
+        // The server refused the use of an item (0x26 0xFD).
+        ItemUseRefused,
+    };
+
+    Kind kind = Kind::CommandReachedPlayer;
+    bool allItems = false;
+    int previousDurability = 0;
+    int durability = 0;
+    bool causedByUse = false;
 };
 
 class UiExtension
@@ -71,6 +104,8 @@ public:
     // Once a frame, just before the RmlUi context updates: the boxes are still those the last frame drew, so the
     // extension can place its documents by the windows on screen (UI::RmlBridge::InstallRuntimeHooks).
     virtual void BeforeUpdate(Rml::Context& /*context*/) {}
+    // An answer to something the player did (GameFeedback), as it happens.
+    virtual void OnGameFeedback(const GameFeedback& /*feedback*/) {}
 };
 
 // Adds an extension; lower order runs first, equal orders in registration order. Not owned; it must outlive the UI's
@@ -98,4 +133,5 @@ void NotifyWindowSystemCreated();
 void NotifyWindowSystemReleased();
 void NotifyHudVisibility(bool sceneAllowsShow);
 void NotifyBeforeUpdate(Rml::Context& context);
+void NotifyGameFeedback(const GameFeedback& feedback);
 } // namespace mu::ui

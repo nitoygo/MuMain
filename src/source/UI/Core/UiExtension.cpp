@@ -148,4 +148,12 @@ void NotifyBeforeUpdate(Rml::Context& context)
         extension->BeforeUpdate(context);
     }
 }
+
+void NotifyGameFeedback(const GameFeedback& feedback)
+{
+    for (UiExtension* extension : UiExtensions())
+    {
+        extension->OnGameFeedback(feedback);
+    }
+}
 } // namespace mu::ui

@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "Core/Platform/Quit.h"
 #include "Core/Utilities/Random.h"
+#include "UI/Core/UiExtension.h"
 #include "GameLogic/Buffs/PartyBuffs.h"
 #include "App/Control/ControlTaps.h"
 #include "Audio/SoundPlaces.h"
@@ -1646,6 +1647,7 @@ void ReceiveMagicList(const BYTE* ReceiveBuffer)
         auto Data2 = (LPPRECEIVE_MAGIC_LIST)(ReceiveBuffer + Offset);
         CharacterAttribute->Skill[Data2->Index] = (ActionSkillType)Data2->Type;
         CharacterAttribute->SkillLevel[Data2->Index] = Data2->Level;
+        mu::ui::NotifyGameFeedback({.kind = mu::ui::GameFeedback::Kind::SkillAdded});
     }
     else if (Data->ListType == 0x02)
     {
@@ -7067,6 +7069,7 @@ void ReceiveRepair(const BYTE* ReceiveBuffer)
         CharacterMachine->CalculateAll();
         if (GameLogic::Items::HeroPendingRepair().TakeZenAnswer())
             PlayBuffer(SOUND_REPAIR);
+        mu::ui::NotifyGameFeedback({.kind = mu::ui::GameFeedback::Kind::RepairAnswered});
     }
 
     g_ConsoleDebug->Write(MCD_RECEIVE, L"0x34 [ReceiveRepair(%d)]", Data->Gold);
@@ -7257,6 +7260,7 @@ void ReceiveStatsExtended(const BYTE* ReceiveBuffer)
         // The server refused the use of an item (ItemConsumptionFailed). It answers the uses in the order they were
         // sent, so the refusal is the oldest one which waits for an answer.
         EnableUse = 0;
+        mu::ui::NotifyGameFeedback({.kind = mu::ui::GameFeedback::Kind::ItemUseRefused});
         UI::Inventory::RefusePickedItemUse(GameLogic::Items::HeroPendingItemUses().TakeOldest());
         break;
     default:
@@ -7351,6 +7355,10 @@ void ReceiveDurability(const BYTE* ReceiveBuffer)
     if (pItem)
     {
         // OpenMU answers a repair with the new durability alone, without the zen answer (0x34) (#1304).
+        mu::ui::NotifyGameFeedback({.kind = mu::ui::GameFeedback::Kind::DurabilityChanged,
+                                    .previousDurability = pItem->Durability,
+                                    .durability = Data->KeyH,
+                                    .causedByUse = Data->KeyL != 0});
         const bool raised = Data->KeyH > pItem->Durability;
         pItem->Durability = Data->KeyH;
         if (!Data->KeyL && raised &&

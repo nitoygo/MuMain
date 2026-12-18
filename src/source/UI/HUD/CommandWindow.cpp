@@ -3,6 +3,7 @@
 #include "I18N/All.h"
 
 #include "UI/HUD/CommandWindow.h"
+#include "UI/Core/UiExtension.h"
 #include "UI/RmlBridge/RmlPanelGeometry.h"
 #include "UI/RmlBridge/RmlPointer.h"
 
@@ -352,6 +353,7 @@ void mu::ui::window::CCommandWindow::RunCommand()
 
         if (Selectindex >= 0)
         {
+            mu::ui::NotifyGameFeedback({.kind = mu::ui::GameFeedback::Kind::CommandReachedPlayer});
             switch (m_iCurSelectCommand)
             {
             case COMMAND_TRADE:

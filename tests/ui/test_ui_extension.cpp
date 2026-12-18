@@ -61,6 +61,12 @@ public:
     {
         m_log.push_back(m_name + ":before-update:" + context.GetName());
     }
+    void OnGameFeedback(const mu::ui::GameFeedback& feedback) override
+    {
+        m_log.push_back(m_name + ":feedback:" + std::to_string(static_cast<int>(feedback.kind)) +
+                        (feedback.allItems ? ":all" : "") + ":" + std::to_string(feedback.previousDurability) + "->" +
+                        std::to_string(feedback.durability) + (feedback.causedByUse ? ":use" : ""));
+    }
 
 private:
     std::string m_name;
@@ -190,6 +196,28 @@ TEST_CASE("any UI extension can keep a filled-in login window off its fields [ui
     CHECK(mu::ui::FocusesFilledInLoginFor(mu::ui::UiExtensions()));
     onScreenKeyboard.focusesLogin = false;
     CHECK_FALSE(mu::ui::FocusesFilledInLoginFor(mu::ui::UiExtensions()));
+}
+
+TEST_CASE("UI extensions hear the game's feedback in order, with its fields [ui][ui_extension]")
+{
+    using Kind = mu::ui::GameFeedback::Kind;
+    // Without extensions nothing listens.
+    mu::ui::NotifyGameFeedback({.kind = Kind::SkillAdded});
+
+    std::vector<std::string> log;
+    RecordingExtension early("early", log);
+    RecordingExtension late("late", log);
+    Unregister unregister{{&early, &late}};
+    mu::ui::RegisterUiExtension(&late, 5);
+    mu::ui::RegisterUiExtension(&early);
+    mu::ui::NotifyGameFeedback({.kind = Kind::RepairRequested, .allItems = true});
+    mu::ui::NotifyGameFeedback(
+        {.kind = Kind::DurabilityChanged, .previousDurability = 3, .durability = 40, .causedByUse = true});
+    const std::string repair = std::to_string(static_cast<int>(Kind::RepairRequested));
+    const std::string durability = std::to_string(static_cast<int>(Kind::DurabilityChanged));
+    CHECK(log == std::vector<std::string>{"early:feedback:" + repair + ":all:0->0", "late:feedback:" + repair + ":all:0->0",
+                                          "early:feedback:" + durability + ":3->40:use",
+                                          "late:feedback:" + durability + ":3->40:use"});
 }
 
 TEST_CASE("a UI extension's documents get its placements, the UI's own keep theirs [ui][ui_extension]")
