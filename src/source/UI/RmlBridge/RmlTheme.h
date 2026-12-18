@@ -83,6 +83,9 @@ namespace UI::RmlBridge
     // original hides it for (KeepsHelperBar=1; CSystem::Show(), CSystem::ShouldHideMuHelperBar()),
     // because its layout leaves the bar a place of its own.
     bool ThemeKeepsHelperBar();
+    // Whether the active theme draws a worn item that would run past its equipment slot smaller, to fit it, instead
+    // of at the original's size (FitsWornItems=1; UI/Inventory/WornItemFit.h).
+    bool ThemeFitsWornItems();
 
     // Builds the virtual source URL a themed document should be loaded against, e.g.
     // "Data/Interface/RmlUi/themes/modern/login.rml" -- this path need not exist on disk (the RML
