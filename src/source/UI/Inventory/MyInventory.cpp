@@ -1,6 +1,7 @@
 ﻿
 #include "stdafx.h"
 #include "UI/Inventory/MyInventory.h"
+#include "UI/Placement/WindowPlacement.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/Inventory/CarriedItems.h"
 #include "UI/Inventory/WornItemFit.h"
@@ -174,6 +175,11 @@ void CMyInventory::BindRmlModel(Rml::DataModelConstructor& c, MyInventoryRmlMode
     c.Bind("slot_states", &model.slotStates);
     UI::Items::RegisterItemGridCells(c);
     c.Bind("grid_cells", &model.gridCells);
+    c.Bind("companion_open", &model.companionOpen);
+    c.Bind("repair_active", &model.repairActive);
+    c.Bind("tab_bag", &model.tabBag);
+    c.Bind("tab_extension", &model.tabExtension);
+    c.Bind("extension_open", &model.extensionOpen);
 
     c.BindEventCallback("my_inventory_set_option_hover",
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
@@ -947,8 +953,19 @@ void CMyInventory::SyncRmlModel()
         || g_pNewUISystem->IsVisible(INTERFACE_MIXINVENTORY)
         || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_LUCKYITEMWND)
         || g_pNewUISystem->IsVisible(INTERFACE_STORAGE);
+    if (m_RmlView.GetModel().companionOpen != otherWindowOpen)
+    {
+        m_RmlView.GetModel().companionOpen = otherWindowOpen;
+        m_RmlView.MarkDirty("companion_open");
+        // A theme may size the window by it: the windows beside it move.
+        UI::Placement::Invalidate();
+    }
 
     syncBool(&MyInventoryRmlModel::repairVisible, "repair_visible", m_bRepairEnableLevel && !otherWindowOpen);
+    syncBool(&MyInventoryRmlModel::repairActive, "repair_active", m_RepairMode == SEASON3B::REPAIR_MODE_ON);
+    syncWide(&MyInventoryRmlModel::tabBag, "tab_bag", I18N::Game::Inventory);
+    syncWide(&MyInventoryRmlModel::tabExtension, "tab_extension", I18N::Game::ExpandedInventory);
+    syncBool(&MyInventoryRmlModel::extensionOpen, "extension_open", g_pNewUISystem->IsVisible(INTERFACE_INVENTORY_EXT));
     syncWide(&MyInventoryRmlModel::repairTooltip, "repair_tooltip", I18N::Game::RepairL);
 
     syncBool(&MyInventoryRmlModel::myShopVisible, "myshop_visible", m_bMyShopOpen && !otherWindowOpen);

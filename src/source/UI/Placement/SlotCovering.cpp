@@ -85,6 +85,27 @@ bool IsCovered(const Rml::Element& slot)
     return slot.IsClassSet(CoveredClass);
 }
 
+bool IsWindowCovered(Rml::Element& workspace, std::string_view window)
+{
+    // Asked every frame: a walk of the tree, no element list or attribute copies.
+    for (int i = 0; i < workspace.GetNumChildren(); ++i)
+    {
+        Rml::Element* child = workspace.GetChild(i);
+        if (child->IsClassSet("slot"))
+        {
+            const Rml::Variant* name = child->GetAttribute("data-window");
+            if (name != nullptr && name->GetType() == Rml::Variant::STRING &&
+                std::string_view(name->GetReference<Rml::String>()) == window)
+                return IsCovered(*child);
+        }
+        else if (IsWindowCovered(*child, window))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 Rml::Vector2f OutOfSight(float screenWidth)
 {
     // A docked window is drawn at up to a few times its 190-unit width; four screens clear any of them.

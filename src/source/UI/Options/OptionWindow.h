@@ -355,6 +355,12 @@ namespace mu::ui::window
             Rml::String windowModeRowLabel;
             Rml::String windowModeValueLabel;
             Rml::String windowModeTooltip;
+            // The display mode and resolution rows show. A platform whose window always fills the screen
+            // at its resolution sets them false before the model is bound, and a theme hides the rows.
+            // rml-contract-unused: window_mode_shown: the shipped themes show the row on every platform they run on
+            // rml-contract-unused: resolution_shown: the shipped themes show the row on every platform they run on
+            bool windowModeShown = true;
+            bool resolutionShown = true;
             std::vector<Rml::String> languageLabels;
             int languageIndex = 0;
             Rml::String languageRowLabel;

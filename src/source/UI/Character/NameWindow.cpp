@@ -127,11 +127,16 @@ bool mu::ui::window::CNameWindow::UpdateMouseEvent()
     return true;
 }
 
+void mu::ui::window::CNameWindow::ToggleItemNames()
+{
+    m_bShowItemName = !m_bShowItemName;
+}
+
 bool mu::ui::window::CNameWindow::UpdateKeyEvent()
 {
     if (mu::ui::window::IsPress(VK_MENU) == true)
     {
-        m_bShowItemName = !m_bShowItemName;
+        ToggleItemNames();
     }
 
     if (mu::ui::window::IsPress(VK_F8) == true)

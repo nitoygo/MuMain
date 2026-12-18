@@ -410,6 +410,10 @@ TEST_CASE("A window opens in place of the one its slot's data-over names [ui][wi
         CHECK(LeftAfterCovering(document, "inventory_extension") == doctest::Approx(bagLeft));
         CHECK(UI::Placement::Covering::IsCovered(*Slot(document, "inventory")));
         CHECK_FALSE(UI::Placement::Covering::IsCovered(*Slot(document, "inventory_extension")));
+        // Asked by the window's name, as the extension asks whether to show tabs back to the bag.
+        CHECK(UI::Placement::Covering::IsWindowCovered(*document, "inventory"));
+        CHECK_FALSE(UI::Placement::Covering::IsWindowCovered(*document, "inventory_extension"));
+        CHECK_FALSE(UI::Placement::Covering::IsWindowCovered(*document, "no_such_window"));
         // The bag stays open: only the workspace hides its slot.
         CHECK(Slot(document, "inventory")->IsClassSet("open"));
 
@@ -420,6 +424,7 @@ TEST_CASE("A window opens in place of the one its slot's data-over names [ui][wi
         Slot(document, "inventory_extension")->SetClass("open", false);
         CHECK(LeftAfterCovering(document, "inventory") == doctest::Approx(bagLeft));
         CHECK_FALSE(UI::Placement::Covering::IsCovered(*Slot(document, "inventory")));
+        CHECK_FALSE(UI::Placement::Covering::IsWindowCovered(*document, "inventory"));
         CHECK(Slot(document, "inventory")->GetBox().GetSize(Rml::BoxArea::Border).x == doctest::Approx(190.f));
 
         context->UnloadDocument(document);

@@ -530,6 +530,8 @@ void mu::ui::window::COptionWindow::BindRmlModel(Rml::DataModelConstructor& c, O
     c.Bind("window_mode_row_label", &model.windowModeRowLabel);
     c.Bind("window_mode_value_label", &model.windowModeValueLabel);
     c.Bind("window_mode_tooltip", &model.windowModeTooltip);
+    c.Bind("window_mode_shown", &model.windowModeShown);
+    c.Bind("resolution_shown", &model.resolutionShown);
     c.Bind("language_labels", &model.languageLabels);
     c.Bind("language_index", &model.languageIndex);
     c.Bind("language_row_label", &model.languageRowLabel);

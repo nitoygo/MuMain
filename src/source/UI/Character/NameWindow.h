@@ -34,6 +34,14 @@ namespace mu::ui::window
         // original drew them before them; the main scene then leaves them out.
         bool RecordsInterfaceOverlays() const;
 
+        // Shows or hides the names of the items on the ground, as a press of Alt does.
+        void ToggleItemNames();
+        // Whether the names of the items on the ground show (Alt toggles them; holding it shows them too).
+        bool ItemNamesShown() const
+        {
+            return m_bShowItemName;
+        }
+
         float GetLayerDepth() override; // 1.0f
 
     private:

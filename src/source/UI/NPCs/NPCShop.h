@@ -56,6 +56,10 @@ namespace mu::ui::window
             bool repairVisible = false;
             Rml::String repairTooltip;
             Rml::String repairAllTooltip;
+            // Repair mode is on (SHOP_STATE_REPAIR): a click on an item repairs it. The original shows it by
+            // the cursor alone.
+            // rml-contract-unused: repair_active: for a theme that marks repair mode; none shipped
+            bool repairActive = false;
 
             // Repair-money strip: wallet-style like CMyInventory's gold strip, but showing
             // AllRepairGold (the cost to repair everything) instead of the character's own gold.

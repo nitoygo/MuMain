@@ -76,6 +76,8 @@ void CStorageInventoryExt::BindRmlModel(Rml::DataModelConstructor& c, StorageExt
     c.Bind("text_px", &model.textPx);
     c.Bind("title", &model.title);
     c.Bind("exit_tooltip", &model.exitTooltip);
+    c.Bind("tab_vault", &model.tabVault);
+    c.Bind("tab_extension", &model.tabExtension);
 
     c.BindEventCallback("storage_ext_exit_click",
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
@@ -200,6 +202,8 @@ void CStorageInventoryExt::SyncRmlModel()
 
     syncWide(&StorageExtRmlModel::title, "title", I18N::Game::ExpandedVault);
     syncWide(&StorageExtRmlModel::exitTooltip, "exit_tooltip", I18N::Game::Close388);
+    syncWide(&StorageExtRmlModel::tabVault, "tab_vault", I18N::Game::Storage);
+    syncWide(&StorageExtRmlModel::tabExtension, "tab_extension", I18N::Game::ExpandedVault);
 }
 
 float CStorageInventoryExt::GetLayerDepth()

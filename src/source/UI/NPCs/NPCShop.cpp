@@ -102,6 +102,7 @@ void mu::ui::window::CNPCShop::BindRmlModel(Rml::DataModelConstructor& c, NPCSho
 
     c.Bind("repair_visible", &model.repairVisible);
     c.Bind("repair_tooltip", &model.repairTooltip);
+    c.Bind("repair_active", &model.repairActive);
     c.Bind("repair_all_tooltip", &model.repairAllTooltip);
     c.Bind("repair_all_label", &model.repairAllLabel);
     c.Bind("repair_gold_text", &model.repairGoldText);
@@ -313,6 +314,7 @@ void mu::ui::window::CNPCShop::SyncRmlModel()
     syncWide(&NPCShopRmlModel::taxRateText, "tax_rate_text", taxRateBuf);
 
     syncBool(&NPCShopRmlModel::repairVisible, "repair_visible", m_bRepairShop);
+    syncBool(&NPCShopRmlModel::repairActive, "repair_active", m_dwShopState == SHOP_STATE_REPAIR);
     syncWide(&NPCShopRmlModel::repairTooltip, "repair_tooltip", I18N::Game::RepairL);
     syncWide(&NPCShopRmlModel::repairAllTooltip, "repair_all_tooltip", I18N::Game::RepairAllA);
     syncWide(&NPCShopRmlModel::repairAllLabel, "repair_all_label", I18N::Game::RepairAll);

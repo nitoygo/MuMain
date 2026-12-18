@@ -57,6 +57,11 @@ namespace mu::ui::window
 
             bool expandVisible = false;
             Rml::String expandTooltip;
+            // The names of the vault and its extension, for a theme's tabs between them.
+            // rml-contract-unused: tab_vault: for a theme with tabs between the pages; none shipped
+            // rml-contract-unused: tab_extension: for a theme with tabs between the pages; none shipped
+            Rml::String tabVault;
+            Rml::String tabExtension;
 
             bool storageLocked = false; // lock icon open/closed toggle, mirrors my_inventory's close-mode
 

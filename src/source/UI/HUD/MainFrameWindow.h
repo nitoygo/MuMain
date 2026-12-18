@@ -143,6 +143,15 @@ namespace mu::ui::window
             // Corner buttons: "Open" mirrors SetBtnState()'s bStateDown; tooltips are static strings pushed once.
             bool cShopOpen = false, chaInfoOpen = false, myInvenOpen = false, friendOpen = false, windowOpen = false;
             Rml::String cShopTooltip, chaInfoTooltip, myInvenTooltip, friendTooltip, windowTooltip;
+            // Short names of the character, bag and pet command buttons, for a theme that labels them.
+            // rml-contract-unused: chainfo_label: for a theme that labels the button; none shipped
+            // rml-contract-unused: myinven_label: for a theme that labels the button; none shipped
+            // rml-contract-unused: pet_label: for a theme that labels the pet commands; none shipped
+            Rml::String chaInfoLabel, myInvenLabel, petLabel;
+            // CNameWindow::ItemNamesShown(): the names of the items on the ground show (Alt), for a theme
+            // that shows the state.
+            // rml-contract-unused: item_names_shown: for a theme that shows the state; none shipped
+            bool itemNamesShown = false;
 
             // Bar parts the S6 HUD doesn't have, for themes that add them (classic): the Party
             // and Guild buttons (0.97), the command window button (Season 1 / 2) and the hero's

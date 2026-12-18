@@ -619,4 +619,10 @@ void Release()
     g_windows.clear();
     g_dirty = true;
 }
+
+bool IsWindowCovered(std::string_view window)
+{
+    Rml::ElementDocument* workspace = g_workspaceView.Document();
+    return workspace != nullptr && Covering::IsWindowCovered(*workspace, window);
+}
 }
