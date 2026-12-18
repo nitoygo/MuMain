@@ -390,6 +390,10 @@ The [frame lifecycle](README.md#frame-lifecycle-render-seams) describes renderin
 with the UI item camera. Its drawer uses window pixels; `Sync(image, enabled)` reads the drawn
 image box, sizes the target and sets its source. The camera is cropped to that box and restored
 after drawing. `SetFieldOfView()` handles features that use a different item-camera field of view.
+The image box is read through its parent's transform (`ItemViewBox.h`): RmlUi updates an element's
+transform only when it draws it, and the image stays hidden until it has a frame, so a window scaled
+while it was hidden would otherwise size the first frames at the old scale. While the document is still
+hidden under a transform, the target waits a frame.
 
 References: `CItemHotKey`, the confirm dialog's item preview and `EventItemEntryView`.
 Use drawn slot geometry when framing an item; do not copy RCSS dimensions into C++.
