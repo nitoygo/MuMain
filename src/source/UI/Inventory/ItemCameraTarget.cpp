@@ -1,7 +1,7 @@
 #include "stdafx.h"
 #include "UI/Inventory/ItemCameraTarget.h"
 #include "UI/Inventory/ItemCamera.h"
-#include "UI/RmlBridge/RmlElementBox.h"
+#include "UI/Inventory/ItemViewBox.h"
 
 #include <cmath>
 
@@ -20,7 +20,7 @@ void UI::Items::ItemCameraTarget::Sync(Rml::Element* image, bool enabled)
         m_target.SetEnabled(false);
         return;
     }
-    const bool placed = UI::RmlBridge::DrawnContentBox(*image, m_offset, m_size);
+    const bool placed = UI::Items::ShownItemViewBox(*image, m_offset, m_size);
     const bool drawing = enabled && placed && m_size.x >= 1.f && m_size.y >= 1.f;
     m_target.SetEnabled(drawing);
     // Drawn at the size it is shown, never upscaled.

@@ -34,6 +34,14 @@ namespace mu::ui::window
             float textPx = 0.f; // native text size in physical px (RmlNativeTextSize.h)
             Rml::String title;
             Rml::String exitTooltip;
+            // The extension stands in the bag's place (a workspace slot's data-over): a theme may then
+            // show tabs back to the bag, named here.
+            // rml-contract-unused: over_bag: for a theme that opens the extension over the bag; none shipped
+            // rml-contract-unused: tab_bag: for a theme with tabs between the pages; none shipped
+            // rml-contract-unused: tab_extension: for a theme with tabs between the pages; none shipped
+            bool overBag = false;
+            Rml::String tabBag;
+            Rml::String tabExtension;
             std::vector<LockedExtPageEntry> lockedPages;
             // The grids as their documents draw them (CInventoryCtrl::Cells()).
             UI::Items::ItemGridCells gridCells1;

@@ -125,6 +125,21 @@ namespace mu::ui::window
             // "unequipable"), and "refused" while the item on the cursor cannot go in.
             std::vector<Rml::String> slotStates = std::vector<Rml::String>(MAX_EQUIPMENT_INDEX);
             UI::Items::ItemGridCells gridCells;
+            // A window that trades items with this one is open beside it (NPC shop, vault, trade, ...),
+            // so a theme short of room may hide the equipment.
+            // rml-contract-unused: companion_open: for a theme that hides the equipment then; none shipped
+            bool companionOpen = false;
+            // Repair mode is on: a click on an item repairs it. The original shows it by the cursor alone.
+            // rml-contract-unused: repair_active: for a theme that marks repair mode; none shipped
+            bool repairActive = false;
+            // The names of the bag and its extension, for a theme's tabs between them, and whether the
+            // extension is open.
+            // rml-contract-unused: tab_bag: for a theme with tabs between the pages; none shipped
+            // rml-contract-unused: tab_extension: for a theme with tabs between the pages; none shipped
+            Rml::String tabBag;
+            Rml::String tabExtension;
+            // rml-contract-unused: extension_open: for a theme with tabs between the pages; none shipped
+            bool extensionOpen = false;
         };
         void BindRmlModel(Rml::DataModelConstructor& c, MyInventoryRmlModel& model);
         void OnRmlBuilt();

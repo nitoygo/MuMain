@@ -1,6 +1,7 @@
 ﻿
 #include "stdafx.h"
 #include "UI/Inventory/MyInventory.h"
+#include "UI/Placement/WindowPlacement.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/Inventory/CarriedItems.h"
 #include "UI/Inventory/WornItemFit.h"
@@ -174,6 +175,11 @@ void CMyInventory::BindRmlModel(Rml::DataModelConstructor& c, MyInventoryRmlMode
     c.Bind("slot_states", &model.slotStates);
     UI::Items::RegisterItemGridCells(c);
     c.Bind("grid_cells", &model.gridCells);
+    c.Bind("companion_open", &model.companionOpen);
+    c.Bind("repair_active", &model.repairActive);
+    c.Bind("tab_bag", &model.tabBag);
+    c.Bind("tab_extension", &model.tabExtension);
+    c.Bind("extension_open", &model.extensionOpen);
 
     c.BindEventCallback("my_inventory_set_option_hover",
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
@@ -576,7 +582,10 @@ void CMyInventory::SyncNativeLayout()
         Rml::Element* box = document != nullptr ? document->GetElementById(anchor.id) : nullptr;
         Rml::Vector2f offset;
         Rml::Vector2f size;
-        if (box == nullptr || !UI::RmlBridge::DrawnBox(*box, Rml::BoxArea::Border, offset, size))
+        // A slot the theme hides keeps the box it had: it is neither hit nor drawn. Only once the document
+        // itself reads as shown, as it does not yet the frame it opens.
+        const bool hidden = box != nullptr && document->IsVisible() && !box->IsVisible(true);
+        if (box == nullptr || hidden || !UI::RmlBridge::DrawnBox(*box, Rml::BoxArea::Border, offset, size))
             offset = size = Rml::Vector2f(0.f, 0.f);
         slot.x = offset.x;
         slot.y = offset.y;
@@ -585,6 +594,11 @@ void CMyInventory::SyncNativeLayout()
 
         const std::string itemId = std::string(anchor.id) + "_item";
         Rml::Element* item = document != nullptr ? document->GetElementById(itemId) : nullptr;
+        if (hidden)
+        {
+            slot.itemX = slot.itemY = slot.itemWidth = slot.itemHeight = 0.f;
+            continue;
+        }
         if (item == nullptr || !UI::RmlBridge::DrawnBox(*item, Rml::BoxArea::Border, offset, size))
             continue;
         slot.itemX = offset.x;
@@ -939,8 +953,19 @@ void CMyInventory::SyncRmlModel()
         || g_pNewUISystem->IsVisible(INTERFACE_MIXINVENTORY)
         || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_LUCKYITEMWND)
         || g_pNewUISystem->IsVisible(INTERFACE_STORAGE);
+    if (m_RmlView.GetModel().companionOpen != otherWindowOpen)
+    {
+        m_RmlView.GetModel().companionOpen = otherWindowOpen;
+        m_RmlView.MarkDirty("companion_open");
+        // A theme may size the window by it: the windows beside it move.
+        UI::Placement::Invalidate();
+    }
 
     syncBool(&MyInventoryRmlModel::repairVisible, "repair_visible", m_bRepairEnableLevel && !otherWindowOpen);
+    syncBool(&MyInventoryRmlModel::repairActive, "repair_active", m_RepairMode == SEASON3B::REPAIR_MODE_ON);
+    syncWide(&MyInventoryRmlModel::tabBag, "tab_bag", I18N::Game::Inventory);
+    syncWide(&MyInventoryRmlModel::tabExtension, "tab_extension", I18N::Game::ExpandedInventory);
+    syncBool(&MyInventoryRmlModel::extensionOpen, "extension_open", g_pNewUISystem->IsVisible(INTERFACE_INVENTORY_EXT));
     syncWide(&MyInventoryRmlModel::repairTooltip, "repair_tooltip", I18N::Game::RepairL);
 
     syncBool(&MyInventoryRmlModel::myShopVisible, "myshop_visible", m_bMyShopOpen && !otherWindowOpen);
@@ -1054,7 +1079,8 @@ void CMyInventory::Render3D()
     for (int i = 0; i < MAX_EQUIPMENT_INDEX; i++)
     {
         const ITEM& equippedItem = CharacterMachine->Equipment[i];
-        if (equippedItem.Type >= 0)
+        // A slot the theme hides has no item box (SyncNativeLayout()).
+        if (equippedItem.Type >= 0 && m_EquipmentSlots[i].itemWidth > 0.f)
             RenderWornItem(i, equippedItem, scale);
     }
 }

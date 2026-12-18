@@ -130,6 +130,7 @@ mu_add_test(
     SOURCES
         test_item_grid_geometry.cpp
         ${CMAKE_SOURCE_DIR}/src/source/UI/Inventory/ItemGridGeometry.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/UI/Inventory/SplitGrid.cpp
 )
 
 mu_add_test(
@@ -384,6 +385,22 @@ mu_add_test(
     NAME item_grid_px_tests
     SOURCES
         test_item_grid_px.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
+    LINK_LIBS MuClient
+)
+
+mu_add_test(
+    NAME theme_grid_layout_tests
+    SOURCES
+        test_theme_grid_layout.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
+    LINK_LIBS MuClient
+)
+
+mu_add_test(
+    NAME item_view_box_tests
+    SOURCES
+        test_item_view_box.cpp
         ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
     LINK_LIBS MuClient
 )

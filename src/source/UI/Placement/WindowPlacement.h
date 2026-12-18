@@ -63,4 +63,7 @@ float UncoveredWorldRight();
 float UncoveredWorldLeftIn(const UI::Scaling::Transform& transform);
 float UncoveredWorldRightIn(const UI::Scaling::Transform& transform);
 void Release();
+// Whether the slot of `window` (a data-window name) is covered by another window's (data-over), as the
+// last layout left it (Covering::IsWindowCovered()). The window over it may show a way back to it.
+bool IsWindowCovered(std::string_view window);
 }

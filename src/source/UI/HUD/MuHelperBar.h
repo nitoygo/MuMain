@@ -20,6 +20,8 @@ namespace mu::ui::window
     private:
         CManager* m_pNewUIMng;
         POINT m_CurHeroPosition;
+        // The map whose name the model's map_name holds; -1 before the first sync.
+        int m_MapNameWorld = -1;
 
     public:
         CMuHelperBar();
@@ -57,6 +59,11 @@ namespace mu::ui::window
         struct MuHelperBarRmlModel
         {
             Rml::String positionText;   // "MapName (x, y)"
+            // The map's name and the position ("x, y") apart, for a theme that sets them differently.
+            // rml-contract-unused: map_name: for a theme that sets the map apart; none shipped
+            // rml-contract-unused: coords_text: for a theme that sets the position apart; none shipped
+            Rml::String mapName;
+            Rml::String coordsText;
             bool muHelperActive = false; // drives which of Start/Stop is shown
             Rml::String configHint;
             Rml::String startHint;

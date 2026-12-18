@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "UI/HUD/ItemHotKey.h"
+#include "Render/Items/ScopedItemDrawScale.h"
 #include <algorithm>
 #include <vector>
 #include "I18N/All.h"
@@ -318,6 +319,14 @@ ITEM* mu::ui::window::CItemHotKey::GetSlotItem(int iSlotIndex)
     return iIndex != -1 ? UI::Inventory::FindPlayerItem(iIndex) : nullptr;
 }
 
+float mu::ui::window::CItemHotKey::IconDrawScale(Rml::Element& icon)
+{
+    const Rml::Context* context = icon.GetContext();
+    const float dpRatio = context != nullptr ? context->GetDensityIndependentPixelRatio() : 1.f;
+    const float width = icon.GetBox().GetSize().x;
+    return width > 0.f && dpRatio > 0.f ? width / dpRatio / OriginalIconSize : 1.f;
+}
+
 void mu::ui::window::CItemHotKey::SyncSlotIcons(Rml::ElementDocument* document)
 {
     if (document == nullptr)
@@ -329,6 +338,7 @@ void mu::ui::window::CItemHotKey::SyncSlotIcons(Rml::ElementDocument* document)
             continue;
         const bool filled = GetSlotItem(i) != nullptr;
         icon->SetClass("hidden", !filled);
+        m_SlotDrawScale[i] = IconDrawScale(*icon);
         m_SlotTargets[i]->Sync(icon, m_bSlotIconsShown && filled);
     }
 }
@@ -344,6 +354,7 @@ void mu::ui::window::CItemHotKey::SetSlotIconsShown(bool shown)
 
 void mu::ui::window::CItemHotKey::RenderSlot(int iSlotIndex, const Rml::Vector2f& offset, const Rml::Vector2f& size)
 {
+    const Render::Items::ScopedItemDrawScale drawScale(m_SlotDrawScale[iSlotIndex]);
     if (const ITEM* pItem = GetSlotItem(iSlotIndex))
         RenderItem3DWithHover(offset.x, offset.y, size.x, size.y, pItem->Type, pItem->Level, 0, 0, m_iHoveredSlot == iSlotIndex);
 }

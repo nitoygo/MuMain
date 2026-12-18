@@ -390,6 +390,10 @@ The [frame lifecycle](README.md#frame-lifecycle-render-seams) describes renderin
 with the UI item camera. Its drawer uses window pixels; `Sync(image, enabled)` reads the drawn
 image box, sizes the target and sets its source. The camera is cropped to that box and restored
 after drawing. `SetFieldOfView()` handles features that use a different item-camera field of view.
+The image box is read through its parent's transform (`ItemViewBox.h`): RmlUi updates an element's
+transform only when it draws it, and the image stays hidden until it has a frame, so a window scaled
+while it was hidden would otherwise size the first frames at the old scale. While the document is still
+hidden under a transform, the target waits a frame.
 
 References: `CItemHotKey`, the confirm dialog's item preview and `EventItemEntryView`.
 Use drawn slot geometry when framing an item; do not copy RCSS dimensions into C++.
@@ -405,6 +409,18 @@ items and remaining effects draw into the window's item-camera target.
 `GridGeometry`. Rendering, hit tests, drop targets and tooltips use that geometry. RCSS owns
 `--item-cell` and grid dimensions. `PickupAnchor` stores a drag's hold point in cells so it works
 between grids with different pitches. `CMyInventory` is the reference, including equipment slots.
+
+The theme's cells say more than the pitch (`ThemeGridLayout.h`, read with the geometry). A cell
+laid out larger than the original's 20 units draws its items that much larger, the held item too
+(`Render::Items::ScopedItemDrawScale`); a window's own scale does not count, since it scales the
+items already. A grid whose later rows the theme moves away from where they would follow (a tall
+shop or vault grid drawn as two blocks side by side) is split there (`SplitGrid.h`): the cells keep
+their numbers, each row is hit and drawn in its block, and an item reaching across the split is
+drawn smaller inside the block holding more of its rows. A grid inside panes that scroll or clip it
+is hit only where they show it (`ShownArea.h`). An equipment slot the theme hides is neither hit
+nor drawn. The item hotkey icons follow the same rule as the cells: an `.item-icon` laid out larger
+than 20 dp draws its item larger. The shipped themes use 20-unit cells and icons in one block that
+nothing clips, which asks for none of this.
 
 A held item lands on the cell under the centre of its first cell (`GridGeometry::ItemCellOf`),
 as in the original client, so a box a few pixels off a cell line still lands on the nearest cell.

@@ -38,6 +38,11 @@ namespace mu::ui::window
             float textPx = 0.f; // native text size in physical px (RmlNativeTextSize.h)
             Rml::String title;
             Rml::String exitTooltip;
+            // The names of the vault and its extension, for a theme's tabs between them.
+            // rml-contract-unused: tab_vault: for a theme with tabs between the pages; none shipped
+            // rml-contract-unused: tab_extension: for a theme with tabs between the pages; none shipped
+            Rml::String tabVault;
+            Rml::String tabExtension;
             // The grids as their documents draw them (CInventoryCtrl::Cells()).
             UI::Items::ItemGridCells gridCells;
         };
