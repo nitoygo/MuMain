@@ -9756,6 +9756,9 @@ void RenderCharacter(const CHARACTER* c, const OBJECT* o, int Select)
     {
         return;
     }
+    // A stand-in waiting for its monster's files shows only its circle on the ground (MoveCharacterVisual).
+    if (GameLogic::Monsters::Unknown::HidesBody(*c))
+        return;
 
     BMD* b = &Models[o->Type];
     if (Models[o->Type].NumActions == 0)

@@ -47,6 +47,10 @@ constexpr int MarkSpread = 35;
 constexpr int MarkLowest = 60;
 constexpr int MarkHeights = 60;
 constexpr float MarkScale = 0.6f;
+// The circle a monster's stand-in shows on the ground while its files are on
+// the way: the magic circle of a summon's arrival (ReceiveCreateSummonViewport),
+// made again as each one ends (its effect lives 30 frames).
+constexpr std::uint32_t ArrivalCircleEveryMs = 1200;
 
 struct Mark
 {
@@ -66,6 +70,8 @@ struct Shown
     std::uint32_t lastSaid = 0;
     std::uint32_t lastMark = 0;
     std::vector<Mark> marks;
+    // A stand-in for a monster whose files have not arrived: a circle on the ground, no body.
+    bool standIn = false;
 };
 
 std::vector<Shown> g_shown;
@@ -168,6 +174,15 @@ void ShowMarks(Shown& shown, const UnknownMonsterLook& look, std::uint32_t now)
     }
 }
 
+void ShowArrivalCircle(Shown& shown, std::uint32_t now)
+{
+    if (shown.lastMark != 0 && now - shown.lastMark < ArrivalCircleEveryMs)
+        return;
+    shown.lastMark = now;
+    OBJECT& object = shown.character->Object;
+    CreateEffect(MODEL_MAGIC_CIRCLE1, object.Position, object.Angle, object.Light, 0, &object);
+}
+
 void SayInBubble(CHARACTER& character, const wchar_t* text)
 {
     UI::Chat::CreateChat(character.ID, text, &character);
@@ -214,9 +229,23 @@ CHARACTER* Create(int number, UnknownReason reason, int positionX, int positionY
 
 CHARACTER* CreateStandIn(int positionX, int positionY, int key)
 {
+    // The Bull Fighter's model gives the stand-in a skeleton and a size to select; its body is not drawn.
     OpenMonsterModel(MONSTER_MODEL_BULL_FIGHTER);
-    return CreateCharacter(key, MODEL_BULL_FIGHTER, static_cast<unsigned char>(positionX),
-                           static_cast<unsigned char>(positionY));
+    CHARACTER* character = CreateCharacter(key, MODEL_BULL_FIGHTER, static_cast<unsigned char>(positionX),
+                                           static_cast<unsigned char>(positionY));
+    character->HideShadow = true;
+    Shown shown;
+    shown.character = character;
+    shown.key = key;
+    shown.standIn = true;
+    g_shown.push_back(std::move(shown));
+    return character;
+}
+
+bool HidesBody(const CHARACTER& character)
+{
+    const auto found = Find(character);
+    return found != g_shown.end() && found->standIn && found->key == character.Key;
 }
 
 void Forget(const CHARACTER& character)
@@ -233,9 +262,14 @@ void ShowOnScreen(CHARACTER& character)
     if (found == g_shown.end())
         return;
     // The slot holds another monster now.
-    if (found->number != character.MonsterIndex || found->key != character.Key)
+    if (found->key != character.Key || (!found->standIn && found->number != character.MonsterIndex))
     {
         g_shown.erase(found);
+        return;
+    }
+    if (found->standIn)
+    {
+        ShowArrivalCircle(*found, Now());
         return;
     }
     const UnknownMonsterLook& look = g_MonsterDatabase.GetUnknownLook();
