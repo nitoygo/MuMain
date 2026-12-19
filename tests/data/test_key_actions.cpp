@@ -85,3 +85,37 @@ TEST_CASE("A key actions file with a problem keeps the catalog as it was [key_ac
     broken("\"kind\": \"modifier\"", "\"kind\": \"sometimes\"");
     broken("\"context\": \"Inventory\"", "\"context\": \"Nowhere\"");
 }
+
+TEST_CASE("An extra key actions file adds categories and actions, never contexts [key_actions]")
+{
+    const auto text = Data::ReadTextFile(std::filesystem::path(MU_TEST_DATA_DIR) / "Input" / "KeyActions.json");
+    REQUIRE(text);
+    const auto read = [&](const std::string& extra, std::vector<ItemDataIssue>& issues)
+    {
+        const Data::InputData::KeyActionsText files[] = {{"KeyActions.json", *text}, {"KeyActions.Muun.json", extra}};
+        KeyActionCatalog catalog;
+        Data::InputData::ReadKeyActionsJson(files, catalog, issues);
+        return catalog;
+    };
+
+    std::vector<ItemDataIssue> issues;
+    const KeyActionCatalog catalog = read(R"({ "formatVersion": 1, "categories": ["Muun"], "actions": [
+        { "id": "MuunInventory", "category": "Muun", "context": "World", "feature": "Muun", "keys": ["Y"] } ] })",
+                                          issues);
+    REQUIRE_FALSE(HasFatal(issues));
+    const auto muun = catalog.Find("MuunInventory");
+    REQUIRE(muun);
+    CHECK(catalog.Info(*muun).feature == "Muun");
+    CHECK(catalog.Info(*muun).defaults[0] == KeyChord{'Y'});
+    CHECK(catalog.categories.back() == "Muun");
+    CHECK(catalog.Info(KeyAction::InGameShop).feature == "InGameShop");
+
+    std::vector<ItemDataIssue> contexts;
+    read(R"({ "formatVersion": 1, "contexts": ["Muun"], "actions": [] })", contexts);
+    CHECK_FALSE(contexts.empty());
+
+    std::vector<ItemDataIssue> again;
+    read(R"({ "formatVersion": 1, "actions": [ { "id": "Character", "category": "Windows", "context": "World" } ] })",
+         again);
+    CHECK(HasFatal(again));
+}

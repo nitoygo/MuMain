@@ -169,9 +169,9 @@ std::size_t Index(KeyAction action)
     return static_cast<std::size_t>(action);
 }
 
-std::string ActionText(KeyAction action)
+std::string ActionText(const KeyActionInfo& info)
 {
-    return "action \"" + std::string(IdOf(action)) + "\"";
+    return "action \"" + info.id + "\"";
 }
 } // namespace
 
@@ -195,9 +195,19 @@ std::optional<KeyAction> ActionFromId(std::string_view id)
     return std::nullopt;
 }
 
-const KeyActionInfo& KeyActionCatalog::Info(KeyAction action) const
+const KeyActionInfo& KeyActionCatalog::Info(ActionId action) const
 {
-    return actions[static_cast<std::size_t>(m_index[Index(action)])];
+    return actions[static_cast<std::size_t>(m_index[static_cast<std::size_t>(action.value)])];
+}
+
+std::optional<ActionId> KeyActionCatalog::Find(std::string_view id) const
+{
+    for (const KeyActionInfo& info : actions)
+    {
+        if (SameName(std::string_view(info.id), id))
+            return info.action;
+    }
+    return std::nullopt;
 }
 
 int KeyActionCatalog::ContextIndex(std::string_view id) const
@@ -216,45 +226,60 @@ std::vector<std::string> CheckCatalog(KeyActionCatalog& catalog)
     if (catalog.contexts.empty())
         problems.emplace_back("there is no context");
 
-    std::array<int, KeyActionCount> seen{};
-    seen.fill(-1);
+    // A KeyAction keeps its value as its ActionId; the other actions follow in their order.
+    std::vector<int> index(static_cast<std::size_t>(KeyActionCount), -1);
     for (std::size_t i = 0; i < catalog.actions.size(); ++i)
     {
-        const KeyActionInfo& info = catalog.actions[i];
-        if (Index(info.action) >= seen.size())
+        KeyActionInfo& info = catalog.actions[i];
+        if (info.id.empty())
         {
-            problems.emplace_back("an action without a known id");
+            problems.emplace_back("an action without an id");
             continue;
         }
-        if (seen[Index(info.action)] != -1)
-            problems.push_back(ActionText(info.action) + " is listed twice");
-        seen[Index(info.action)] = static_cast<int>(i);
+        if (std::any_of(catalog.actions.begin(), catalog.actions.begin() + static_cast<std::ptrdiff_t>(i),
+                        [&](const KeyActionInfo& before) { return SameName<char>(before.id, info.id); }))
+        {
+            problems.push_back(ActionText(info) + " is listed twice");
+            continue;
+        }
+        if (const std::optional<KeyAction> known = ActionFromId(info.id))
+        {
+            info.action = *known;
+        }
+        else
+        {
+            info.action = ActionId(static_cast<int>(index.size()));
+            index.push_back(-1);
+        }
+        index[static_cast<std::size_t>(info.action.value)] = static_cast<int>(i);
+
         if (std::find(catalog.categories.begin(), catalog.categories.end(), info.category) == catalog.categories.end())
-            problems.push_back(ActionText(info.action) + " has an unknown category \"" + info.category + "\"");
+            problems.push_back(ActionText(info) + " has an unknown category \"" + info.category + "\"");
         if (info.context < 0 || info.context >= static_cast<int>(catalog.contexts.size()))
-            problems.push_back(ActionText(info.action) + " has an unknown context");
+            problems.push_back(ActionText(info) + " has an unknown context");
         for (const KeyChord& chord : info.defaults)
         {
             if (chord.IsSet() && !FitsKind(info.kind, chord))
-                problems.push_back(ActionText(info.action) + " has a default key its kind cannot take");
+                problems.push_back(ActionText(info) + " has a default key its kind cannot take");
         }
     }
-    for (std::size_t i = 0; i < seen.size(); ++i)
+    for (int i = 0; i < KeyActionCount; ++i)
     {
-        if (seen[i] == -1)
-            problems.push_back(ActionText(static_cast<KeyAction>(i)) + " is missing");
+        if (index[static_cast<std::size_t>(i)] == -1)
+            problems.push_back("action \"" + std::string(IdOf(static_cast<KeyAction>(i))) + "\" is missing");
     }
     if (!problems.empty())
         return problems;
 
-    catalog.m_index = seen;
+    catalog.m_index = std::move(index);
     const KeyBindingTable defaults(catalog);
     for (const KeyActionInfo& info : catalog.actions)
     {
-        for (const KeyAction other : defaults.Conflicts(info.action))
+        for (const ActionId other : defaults.Conflicts(info.action))
         {
-            if (Index(other) > Index(info.action))
-                problems.push_back(ActionText(info.action) + " and " + ActionText(other) + " share a default key");
+            if (other.value > info.action.value)
+                problems.push_back(ActionText(info) + " and " + ActionText(catalog.Info(other)) +
+                                   " share a default key");
         }
     }
     return problems;
@@ -429,39 +454,50 @@ bool FitsKind(KeyKind kind, const KeyChord& chord)
     return IsBindableKey(chord.key);
 }
 
-KeyBindingTable::KeyBindingTable(const KeyActionCatalog& catalog) : m_catalog(&catalog)
+KeyBindingTable::KeyBindingTable(const KeyActionCatalog& catalog, Availability available)
+    : m_catalog(&catalog), m_available(available), m_keys(catalog.Size())
 {
     ResetAll();
 }
 
-const ActionKeys& KeyBindingTable::Keys(KeyAction action) const
+std::size_t KeyBindingTable::Slot(ActionId action) const
 {
-    return m_keys[Index(action)];
+    return static_cast<std::size_t>(action.value);
 }
 
-bool KeyBindingTable::Uses(KeyAction action, const KeyChord& chord) const
+bool KeyBindingTable::IsAvailable(ActionId action) const
+{
+    return m_available == nullptr || m_available(m_catalog->Info(action));
+}
+
+const ActionKeys& KeyBindingTable::Keys(ActionId action) const
+{
+    return m_keys[Slot(action)];
+}
+
+bool KeyBindingTable::Uses(ActionId action, const KeyChord& chord) const
 {
     const ActionKeys& keys = Keys(action);
     return chord.IsSet() && std::find(keys.begin(), keys.end(), chord) != keys.end();
 }
 
-bool KeyBindingTable::IsDefault(KeyAction action) const
+bool KeyBindingTable::IsDefault(ActionId action) const
 {
     return Keys(action) == m_catalog->Info(action).defaults;
 }
 
-bool KeyBindingTable::HasKey(KeyAction action) const
+bool KeyBindingTable::HasKey(ActionId action) const
 {
     const ActionKeys& keys = Keys(action);
     return std::any_of(keys.begin(), keys.end(), [](const KeyChord& chord) { return chord.IsSet(); });
 }
 
-std::vector<KeyAction> KeyBindingTable::Bind(KeyAction action, int column, const KeyChord& chord)
+std::vector<ActionId> KeyBindingTable::Bind(ActionId action, int column, const KeyChord& chord)
 {
-    std::vector<KeyAction> losers;
+    std::vector<ActionId> losers;
     if (column < 0 || column >= MaxKeysPerAction)
         return losers;
-    ActionKeys& keys = m_keys[Index(action)];
+    ActionKeys& keys = m_keys[Slot(action)];
     if (!chord.IsSet())
     {
         keys[static_cast<std::size_t>(column)] = {};
@@ -474,7 +510,7 @@ std::vector<KeyAction> KeyBindingTable::Bind(KeyAction action, int column, const
     {
         if (info.action != action && Clashes(action, info.action, chord))
         {
-            for (KeyChord& other : m_keys[Index(info.action)])
+            for (KeyChord& other : m_keys[Slot(info.action)])
             {
                 if (other == chord)
                     other = {};
@@ -492,12 +528,12 @@ std::vector<KeyAction> KeyBindingTable::Bind(KeyAction action, int column, const
     return losers;
 }
 
-void KeyBindingTable::SetKeys(KeyAction action, const ActionKeys& keys)
+void KeyBindingTable::SetKeys(ActionId action, const ActionKeys& keys)
 {
-    m_keys[Index(action)] = keys;
+    m_keys[Slot(action)] = keys;
 }
 
-void KeyBindingTable::Reset(KeyAction action)
+void KeyBindingTable::Reset(ActionId action)
 {
     SetKeys(action, m_catalog->Info(action).defaults);
 }
@@ -508,17 +544,19 @@ void KeyBindingTable::ResetAll()
         Reset(info.action);
 }
 
-bool KeyBindingTable::Clashes(KeyAction a, KeyAction b, const KeyChord& chord) const
+bool KeyBindingTable::Clashes(ActionId a, ActionId b, const KeyChord& chord) const
 {
     const KeyActionInfo& infoA = m_catalog->Info(a);
     const KeyActionInfo& infoB = m_catalog->Info(b);
     return infoA.context == infoB.context && infoA.kind != KeyKind::Modifier && infoB.kind != KeyKind::Modifier &&
-           Uses(b, chord);
+           IsAvailable(b) && Uses(b, chord);
 }
 
-std::vector<KeyAction> KeyBindingTable::Conflicts(KeyAction action) const
+std::vector<ActionId> KeyBindingTable::Conflicts(ActionId action) const
 {
-    std::vector<KeyAction> others;
+    std::vector<ActionId> others;
+    if (!IsAvailable(action))
+        return others;
     for (const KeyActionInfo& info : m_catalog->actions)
     {
         if (info.action == action)

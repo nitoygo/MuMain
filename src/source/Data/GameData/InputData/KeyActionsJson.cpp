@@ -25,6 +25,7 @@ constexpr const char* CategoryKey = "category";
 constexpr const char* ContextKey = "context";
 constexpr const char* KindKey = "kind";
 constexpr const char* KeysKey = "keys";
+constexpr const char* FeatureKey = "feature";
 
 void AddFatal(std::vector<ItemDataIssue>& issues, const std::string& source, const std::string& field,
               const std::string& message)
@@ -80,7 +81,7 @@ bool ReadAction(const OrderedJson& json, const std::string& field, const std::st
         AddFatal(issues, source, field, "must be an object");
         return false;
     }
-    Items::Json::WarnAboutUnknownKeys(json, {IdKey, CategoryKey, ContextKey, KindKey, KeysKey}, field + ".",
+    Items::Json::WarnAboutUnknownKeys(json, {IdKey, CategoryKey, ContextKey, KindKey, KeysKey, FeatureKey}, field + ".",
                                       [&](const std::string& warningField, const std::string& message)
                                       {
                                           issues.push_back({ItemDataIssueSeverity::Warning, source,
@@ -97,13 +98,12 @@ bool ReadAction(const OrderedJson& json, const std::string& field, const std::st
     };
 
     const std::optional<std::string> id = text(IdKey);
-    const std::optional<Core::Input::KeyAction> action = id ? Core::Input::ActionFromId(*id) : std::nullopt;
-    if (!action)
+    if (!id || id->empty())
     {
-        AddFatal(issues, source, field + "." + IdKey, "must be the id of a key action the game knows");
+        AddFatal(issues, source, field + "." + IdKey, "must be the action's name");
         return false;
     }
-    info.action = *action;
+    info.id = *id;
 
     bool valid = true;
     if (const std::optional<std::string> category = text(CategoryKey))
@@ -135,6 +135,18 @@ bool ReadAction(const OrderedJson& json, const std::string& field, const std::st
         }
     }
 
+    if (json.contains(FeatureKey))
+    {
+        const std::optional<std::string> feature = text(FeatureKey);
+        if (feature && !feature->empty())
+            info.feature = *feature;
+        else
+        {
+            AddFatal(issues, source, field + "." + FeatureKey, "must be the name of a feature");
+            valid = false;
+        }
+    }
+
     const auto keys = json.find(KeysKey);
     if (keys != json.end())
     {
@@ -162,31 +174,53 @@ bool ReadAction(const OrderedJson& json, const std::string& field, const std::st
 }
 } // namespace
 
-void ReadKeyActionsJson(std::string_view text, const std::string& source, KeyActionCatalog& catalog,
-                        std::vector<ItemDataIssue>& issues)
+namespace
+{
+// One file into `read`: the main file sets the contexts and categories, an extra file adds categories; both add
+// actions. False on a fatal problem.
+bool ReadFile(std::string_view text, const std::string& source, bool extra, KeyActionCatalog& read,
+              std::vector<ItemDataIssue>& issues)
 {
     OrderedJson root;
     if (!Items::Json::ReadFileVersion(text, source, KeyActionsFormatVersion, root, issues))
-        return;
+        return false;
 
+    Items::Json::KeySet known{Items::Json::Keys::FormatVersion, CategoriesKey, ActionsKey};
+    if (!extra)
+        known.insert(ContextsKey);
     Items::Json::WarnAboutUnknownKeys(
-        root, {Items::Json::Keys::FormatVersion, ContextsKey, CategoriesKey, ActionsKey}, "",
+        root, known, "",
         [&](const std::string& field, const std::string& message)
         {
             issues.push_back(
                 {ItemDataIssueSeverity::Warning, source, ItemDataIssue::NoItem, ItemDataIssue::NoItem, field, message});
         });
 
-    KeyActionCatalog read;
-    bool valid = ReadNames(root, ContextsKey, source, read.contexts, issues);
-    valid = ReadNames(root, CategoriesKey, source, read.categories, issues) && valid;
-    const auto actions = root.find(ActionsKey);
+    bool valid = true;
+    if (!extra)
+        valid = ReadNames(root, ContextsKey, source, read.contexts, issues);
+    if (!extra || root.contains(CategoriesKey))
+    {
+        std::vector<std::string> categories;
+        if (ReadNames(root, CategoriesKey, source, categories, issues))
+        {
+            for (std::string& category : categories)
+            {
+                if (std::find(read.categories.begin(), read.categories.end(), category) == read.categories.end())
+                    read.categories.push_back(std::move(category));
+            }
+        }
+        else
+            valid = false;
+    }
     if (!valid)
-        return;
+        return false;
+
+    const auto actions = root.find(ActionsKey);
     if (actions == root.end() || !actions->is_array())
     {
         AddFatal(issues, source, ActionsKey, "must be a list of actions");
-        return;
+        return false;
     }
     for (std::size_t i = 0; i < actions->size(); ++i)
     {
@@ -197,12 +231,32 @@ void ReadKeyActionsJson(std::string_view text, const std::string& source, KeyAct
         else
             valid = false;
     }
+    return valid;
+}
+} // namespace
+
+void ReadKeyActionsJson(std::span<const KeyActionsText> files, KeyActionCatalog& catalog,
+                        std::vector<ItemDataIssue>& issues)
+{
+    if (files.empty())
+        return;
+    KeyActionCatalog read;
+    bool valid = true;
+    for (std::size_t i = 0; i < files.size(); ++i)
+        valid = ReadFile(files[i].text, files[i].source, i > 0, read, issues) && valid;
     if (!valid)
         return;
 
     for (const std::string& problem : Core::Input::CheckCatalog(read))
-        AddFatal(issues, source, ActionsKey, problem);
+        AddFatal(issues, files.front().source, ActionsKey, problem);
     if (!Items::HasFatal(issues))
         catalog = std::move(read);
+}
+
+void ReadKeyActionsJson(std::string_view text, const std::string& source, KeyActionCatalog& catalog,
+                        std::vector<ItemDataIssue>& issues)
+{
+    const KeyActionsText file{source, std::string(text)};
+    ReadKeyActionsJson(std::span<const KeyActionsText>(&file, 1), catalog, issues);
 }
 } // namespace Data::InputData

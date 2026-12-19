@@ -9,8 +9,9 @@
 #include <vector>
 
 // Which keys do what: the game's player actions and the keys bound to them, so a player can choose their own keys
-// (Options > Keys). The actions' categories, contexts, kinds and default keys come from Data/Input/KeyActions.json
-// (KeyActionCatalog); the code knows each action by its KeyAction value. Keys are virtual-key codes, as IsPress()
+// (Options > Keys). The actions' categories, contexts, kinds, features and default keys come from
+// Data/Input/KeyActions.json and its extra files (KeyActionCatalog); the code knows each action by its KeyAction
+// value, or by its id for an action only an extra file has. Keys are virtual-key codes, as IsPress()
 // takes them. This part is pure data, without the game or the config file: Core/Input/KeyBindings.h holds the
 // player's table, saves it and reads the keyboard.
 namespace Core::Input
@@ -144,17 +145,35 @@ struct KeyChord
 inline constexpr int MaxKeysPerAction = 2;
 using ActionKeys = std::array<KeyChord, MaxKeysPerAction>;
 
+// An action: a KeyAction, or one an extra file adds (Data/Input/KeyActions.*.json) that the game's code finds by its
+// id (KeyActionCatalog::Find()). A KeyAction's id is its value; the others follow, in the order they are read.
+struct ActionId
+{
+    int value = -1;
+
+    constexpr ActionId() = default;
+    constexpr ActionId(KeyAction action) : value(static_cast<int>(action)) {}
+    constexpr explicit ActionId(int index) : value(index) {}
+
+    bool operator==(const ActionId&) const = default;
+};
+
 struct KeyActionInfo
 {
-    KeyAction action = KeyAction::Count;
+    ActionId action;
+    std::string id;       // its name in the files and in config.ini
     std::string category; // one of KeyActionCatalog::categories: the table's section
     int context = 0;      // index into KeyActionCatalog::contexts
     KeyKind kind = KeyKind::Press;
     ActionKeys defaults{};
+    // A feature the action needs ("InGameShop"), empty for none. While the game says it is off, the action is not
+    // listed, never counts and shares its keys with no one (KeyBindingTable's availability).
+    std::string feature;
 };
 
-// Data/Input/KeyActions.json, read: the contexts (highest priority first), the categories in the order the table
-// shows them, and the actions in the order the table lists them. Every KeyAction is in it exactly once.
+// Data/Input/KeyActions.json and its extra files, read: the contexts (highest priority first), the categories in the
+// order the table shows them, and the actions in the order the table lists them. Every KeyAction is in it exactly
+// once; the extra files' actions follow them.
 struct KeyActionCatalog
 {
     std::vector<std::string> contexts;
@@ -162,17 +181,24 @@ struct KeyActionCatalog
     std::vector<KeyActionInfo> actions; // table order
 
     // The action's entry; the catalog has every action (CheckCatalog).
-    [[nodiscard]] const KeyActionInfo& Info(KeyAction action) const;
+    [[nodiscard]] const KeyActionInfo& Info(ActionId action) const;
+    [[nodiscard]] std::size_t Size() const
+    {
+        return actions.size();
+    }
+    // The action with this id (case ignored), nothing for an unknown one.
+    [[nodiscard]] std::optional<ActionId> Find(std::string_view id) const;
     // A context's index, or -1.
     [[nodiscard]] int ContextIndex(std::string_view id) const;
 
 private:
     friend std::vector<std::string> CheckCatalog(KeyActionCatalog& catalog);
-    std::array<int, KeyActionCount> m_index{};
+    std::vector<int> m_index; // by ActionId: the action's place in `actions`
 };
 
-// What is wrong with the catalog (every action once, known categories and contexts, keys an action of its kind can
-// take, no two actions sharing a chord in one context); empty when it is good. Also indexes it for Info().
+// What is wrong with the catalog (every KeyAction once, no id twice, known categories and contexts, keys an action of
+// its kind can take, no two actions sharing a chord in one context); empty when it is good. Also gives the actions
+// that are not KeyActions their ActionId, in their order, and indexes the catalog for Info().
 std::vector<std::string> CheckCatalog(KeyActionCatalog& catalog);
 
 // The keys a player can bind, in the order a key capture tries them: letters, digits, F1 to F12, the numpad, then
@@ -211,34 +237,40 @@ bool FitsKind(KeyKind kind, const KeyChord& chord);
 class KeyBindingTable
 {
 public:
-    explicit KeyBindingTable(const KeyActionCatalog& catalog);
+    // Whether an action is there to bind now (its feature is on); nullptr: all of them.
+    using Availability = bool (*)(const KeyActionInfo& info);
+
+    explicit KeyBindingTable(const KeyActionCatalog& catalog, Availability available = nullptr);
 
     [[nodiscard]] const KeyActionCatalog& Catalog() const
     {
         return *m_catalog;
     }
-    [[nodiscard]] const ActionKeys& Keys(KeyAction action) const;
-    [[nodiscard]] bool Uses(KeyAction action, const KeyChord& chord) const;
-    [[nodiscard]] bool IsDefault(KeyAction action) const;
-    [[nodiscard]] bool HasKey(KeyAction action) const;
+    [[nodiscard]] bool IsAvailable(ActionId action) const;
+    [[nodiscard]] const ActionKeys& Keys(ActionId action) const;
+    [[nodiscard]] bool Uses(ActionId action, const KeyChord& chord) const;
+    [[nodiscard]] bool IsDefault(ActionId action) const;
+    [[nodiscard]] bool HasKey(ActionId action) const;
 
     // The action's chord in this column (0 Primary, 1 Secondary) from now on; a chord that is not set clears it.
-    // Another action of the same context that had the chord loses it; those actions are returned. A chord the
-    // action's kind cannot take changes nothing.
-    std::vector<KeyAction> Bind(KeyAction action, int column, const KeyChord& chord);
-    void SetKeys(KeyAction action, const ActionKeys& keys);
-    void Reset(KeyAction action);
+    // Another available action of the same context that had the chord loses it; those actions are returned. A chord
+    // the action's kind cannot take changes nothing.
+    std::vector<ActionId> Bind(ActionId action, int column, const KeyChord& chord);
+    void SetKeys(ActionId action, const ActionKeys& keys);
+    void Reset(ActionId action);
     void ResetAll();
 
-    // The other actions of the same context that share a chord with this one. Modifier actions never conflict: one
-    // Ctrl can force-attack and assign skills at once.
-    [[nodiscard]] std::vector<KeyAction> Conflicts(KeyAction action) const;
+    // The other available actions of the same context that share a chord with this one. Modifier actions never
+    // conflict: one Ctrl can force-attack and assign skills at once.
+    [[nodiscard]] std::vector<ActionId> Conflicts(ActionId action) const;
 
 private:
-    [[nodiscard]] bool Clashes(KeyAction a, KeyAction b, const KeyChord& chord) const;
+    [[nodiscard]] bool Clashes(ActionId a, ActionId b, const KeyChord& chord) const;
+    [[nodiscard]] std::size_t Slot(ActionId action) const;
 
     const KeyActionCatalog* m_catalog;
-    std::array<ActionKeys, KeyActionCount> m_keys{};
+    Availability m_available;
+    std::vector<ActionKeys> m_keys; // by ActionId
 };
 
 } // namespace Core::Input

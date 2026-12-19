@@ -51,7 +51,7 @@ bool IsWhisperSoundOn()
 
 void ReportKeysMovedByWalking()
 {
-    const std::vector<Core::Input::KeyAction> moved = Core::Input::TakeMovedByWalkingKeys();
+    const std::vector<Core::Input::ActionId> moved = Core::Input::TakeMovedByWalkingKeys();
     if (moved.empty() || g_pSystemLogBox == nullptr)
         return;
     std::wstring text = I18N::Game::KeyBindingWalkingTookKeys;

@@ -605,11 +605,11 @@ namespace mu::ui::window
         std::vector<std::wstring> m_resolutionLabels;
 
         int m_iActiveTab = 0;
-        // The Core::Input::KeyAction whose row waits for a key, -1 = none.
+        // The Core::Input::ActionId whose row waits for a key, -1 = none.
         int m_iCapturingKeyAction = -1;
         // The action the last captured key went to and the actions that lost it to it, for that row's note.
         int m_iLastBoundKeyAction = -1;
-        std::vector<Core::Input::KeyAction> m_LastKeyLosers;
+        std::vector<Core::Input::ActionId> m_LastKeyLosers;
         // The tuning groups start collapsed in every session; see RmlToggleTuningGroup().
         std::array<bool, TuningGroupCount> m_tuningExpanded{};
         std::array<bool, TuningGroupCount> m_tuningMoreExpanded{};

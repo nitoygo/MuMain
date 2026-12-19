@@ -2,6 +2,7 @@
 
 #include "Core/Input/KeyBindingTable.h"
 
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -36,18 +37,24 @@ void LoadPlayerKeyBindings();
 using ContextQuery = bool (*)();
 void SetContextQuery(std::string_view context, ContextQuery query);
 
+// Whether a feature an action names (KeyActionInfo::feature) is on now: the code that has the feature says so. An
+// action whose feature has no query is off: not listed, never counting, sharing its keys with no one.
+using FeatureQuery = bool (*)();
+void SetFeatureQuery(std::string_view feature, FeatureQuery query);
+[[nodiscard]] bool IsFeatureOn(std::string_view feature);
+
 // The player's table; only after SetKeyActionCatalog().
 const KeyBindingTable& KeyBindings();
 
 // Changes one action's chord in a column (0 Primary, 1 Secondary; a chord that is not set clears it) and writes it
 // and the actions that lost the chord to config.ini at once (a default removes its line). Returns those actions.
-std::vector<KeyAction> BindKey(KeyAction action, int column, const KeyChord& chord);
-void ResetKeyBinding(KeyAction action);
+std::vector<ActionId> BindKey(ActionId action, int column, const KeyChord& chord);
+void ResetKeyBinding(ActionId action);
 void ResetAllKeyBindings();
 
 // The actions the WASD-movement setting gave its keys to the walking actions took them from, once: the game says so
 // in the chat the first time it enters the world after reading an old config.ini. Empty after the first call.
-std::vector<KeyAction> TakeMovedByWalkingKeys();
+std::vector<ActionId> TakeMovedByWalkingKeys();
 
 // The key as the Keys tab shows it: what it prints on the player's keyboard for a letter or punctuation key once the
 // platform knows the layout (on the web, after the key was pressed once; else the US symbol), the name for the others
@@ -63,8 +70,14 @@ std::uint8_t HeldModifiers();
 void SetActionsSuspended(bool suspended);
 
 // Whether a chord of the action went down this frame (as IsPress() reads keys) and the action wins it.
-bool IsActionPressed(KeyAction action);
+bool IsActionPressed(ActionId action);
 // Whether a chord of the action is held now and the action wins it.
-bool IsActionDown(KeyAction action);
+bool IsActionDown(ActionId action);
+
+// An action an extra file adds (Data/Input/KeyActions.<name>.json), by its id; nothing before the actions are read
+// or for an unknown id. The two below look it up each time.
+[[nodiscard]] std::optional<ActionId> FindAction(std::string_view id);
+bool IsActionPressed(std::string_view id);
+bool IsActionDown(std::string_view id);
 
 } // namespace Core::Input

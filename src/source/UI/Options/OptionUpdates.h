@@ -1,6 +1,8 @@
 #pragma once
 
 #include <cstdint>
+#include <string>
+#include <string_view>
 
 #include "Core/Input/KeyBindingTable.h"
 
@@ -19,8 +21,12 @@ bool ApplySavedChatBox(std::uint8_t chatBox);
 // save the one before's.
 void ResetForNewCharacter();
 bool IsWhisperSoundOn();
-// The action's name as the Keys tab shows it, in the current language.
-const wchar_t* KeyActionLabel(Core::Input::KeyAction action);
+// The action's name as the Keys tab shows it, in the current language; an extra file's action shows its registered
+// text (RegisterKeyActionLabel()), else its id.
+std::wstring KeyActionLabel(Core::Input::ActionId action);
+// The text an action of an extra file (Data/Input/KeyActions.<name>.json) shows, by its id: a text of I18N, so it
+// follows the language. Registered by the code that has the action's feature.
+void RegisterKeyActionLabel(std::string_view id, const wchar_t* const* text);
 // Says once in the chat which actions lost their key when an older config.ini's WASD movement became the walking
 // keys (Core::Input::TakeMovedByWalkingKeys()); nothing when none did.
 void ReportKeysMovedByWalking();

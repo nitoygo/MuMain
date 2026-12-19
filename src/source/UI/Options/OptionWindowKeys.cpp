@@ -16,6 +16,8 @@
 #include <RmlUi/Core/DataModelHandle.h>
 
 #include <array>
+#include <map>
+#include <string>
 
 namespace
 {
@@ -58,16 +60,35 @@ const std::array<const wchar_t* const*, Core::Input::KeyActionCount> s_Labels{
 };
 // clang-format on
 
-const wchar_t* ActionLabel(KeyAction action)
+std::wstring ActionLabel(Core::Input::ActionId action)
 {
     return UI::Options::KeyActionLabel(action);
 }
 
 } // namespace
 
-const wchar_t* UI::Options::KeyActionLabel(KeyAction action)
+static std::map<std::string, const wchar_t* const*, std::less<>>& ExtraLabels()
 {
-    return *s_Labels[static_cast<std::size_t>(action)];
+    static std::map<std::string, const wchar_t* const*, std::less<>> labels;
+    return labels;
+}
+
+void UI::Options::RegisterKeyActionLabel(std::string_view id, const wchar_t* const* text)
+{
+    ExtraLabels()[std::string(id)] = text;
+}
+
+std::wstring UI::Options::KeyActionLabel(Core::Input::ActionId action)
+{
+    if (action.value >= 0 && action.value < Core::Input::KeyActionCount)
+        return *s_Labels[static_cast<std::size_t>(action.value)];
+    if (!Core::Input::HasKeyActionCatalog())
+        return {};
+    const std::string& id = Core::Input::KeyBindings().Catalog().Info(action).id;
+    const auto found = ExtraLabels().find(id);
+    if (found != ExtraLabels().end() && found->second != nullptr)
+        return *found->second;
+    return std::wstring(id.begin(), id.end());
 }
 
 namespace
@@ -89,13 +110,14 @@ std::wstring KeysText(const Core::Input::ActionKeys& keys)
 
 bool IsAction(int action)
 {
-    return action >= 0 && action < Core::Input::KeyActionCount;
+    return action >= 0 && Core::Input::HasKeyActionCatalog() &&
+           static_cast<std::size_t>(action) < Core::Input::KeyBindings().Catalog().Size();
 }
 
-std::wstring ActionList(const std::wstring& lead, const std::vector<KeyAction>& actions)
+std::wstring ActionList(const std::wstring& lead, const std::vector<Core::Input::ActionId>& actions)
 {
     std::wstring text;
-    for (const KeyAction other : actions)
+    for (const Core::Input::ActionId other : actions)
     {
         text += text.empty() ? lead + L" " : L", ";
         text += ActionLabel(other);
@@ -150,9 +172,12 @@ void mu::ui::window::COptionWindow::SyncKeyBindingModel(OptionRmlModel& model)
     rows.reserve(table.Catalog().actions.size());
     for (const Core::Input::KeyActionInfo& info : table.Catalog().actions)
     {
+        // An action whose feature is off is not listed.
+        if (!table.IsAvailable(info.action))
+            continue;
         KeyRowModel row;
-        row.action = static_cast<int>(info.action);
-        row.label = StringUtils::WideToNarrow(ActionLabel(info.action));
+        row.action = info.action.value;
+        row.label = StringUtils::WideToNarrow(ActionLabel(info.action).c_str());
         row.capturing = row.action == m_iCapturingKeyAction;
         const std::wstring keyText =
             row.capturing ? std::wstring(I18N::Game::KeyBindingPress) : KeysText(table.Keys(info.action));
@@ -194,7 +219,7 @@ bool mu::ui::window::COptionWindow::UpdateKeyCapture()
         return false;
     }
 
-    const auto action = static_cast<KeyAction>(m_iCapturingKeyAction);
+    const Core::Input::ActionId action(m_iCapturingKeyAction);
     const bool modifierAction =
         Core::Input::KeyBindings().Catalog().Info(action).kind == Core::Input::KeyKind::Modifier;
     std::optional<Core::Input::KeyChord> chord;
@@ -241,7 +266,7 @@ void mu::ui::window::COptionWindow::RmlResetKey(int action)
         return;
     m_iCapturingKeyAction = -1;
     m_iLastBoundKeyAction = -1;
-    Core::Input::ResetKeyBinding(static_cast<KeyAction>(action));
+    Core::Input::ResetKeyBinding(Core::Input::ActionId(action));
     PlayBuffer(SOUND_CLICK01);
 }
 

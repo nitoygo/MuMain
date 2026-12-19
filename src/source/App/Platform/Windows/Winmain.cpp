@@ -91,6 +91,8 @@
 #include "MUHelper/MuHelper.h"
 #include "Camera/CameraManager.h"
 #include "Core/Input/KeyBindings.h"
+#include "GameLogic/Commands/ChatCommandCatalog.h"
+#include "GameShop/InGameShopSystem.h"
 
 #include "GameLogic/Events/CSChaosCastle.h"
 #ifdef _WIN32
@@ -2495,9 +2497,11 @@ bool StartClient(char* szCmdLine)
 #ifdef _EDITOR
     Core::Input::SetContextQuery("FreeCamera",
                                  [] { return CameraManager::Instance().GetCurrentMode() == CameraMode::FreeFly; });
-#else
-    Core::Input::SetContextQuery("FreeCamera", [] { return false; });
+    Core::Input::SetFeatureQuery("FreeCamera", [] { return true; });
 #endif
+    // The actions that need a feature (KeyActionInfo::feature): listed and counting only while it is there.
+    Core::Input::SetFeatureQuery("InGameShop", [] { return g_InGameShopSystem->IsShopOpen(); });
+    Core::Input::SetFeatureQuery("ChatCommands", [] { return GameLogic::Commands::Catalog().IsAvailable(); });
     Core::Input::SetContextQuery(
         "Inventory",
         [] { return g_pNewUISystem != nullptr && g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_INVENTORY); });

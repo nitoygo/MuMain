@@ -103,6 +103,7 @@
       "id": "ChatCommands",
       "category": "Windows",
       "context": "World",
+      "feature": "ChatCommands",
       "keys": [
         "J"
       ]
@@ -135,6 +136,7 @@
       "id": "InGameShop",
       "category": "Windows",
       "context": "World",
+      "feature": "InGameShop",
       "keys": [
         "X"
       ]
@@ -603,6 +605,7 @@
       "category": "Camera",
       "context": "FreeCamera",
       "kind": "hold",
+      "feature": "FreeCamera",
       "keys": [
         "Up"
       ]
@@ -612,6 +615,7 @@
       "category": "Camera",
       "context": "FreeCamera",
       "kind": "hold",
+      "feature": "FreeCamera",
       "keys": [
         "Down"
       ]
@@ -621,6 +625,7 @@
       "category": "Camera",
       "context": "FreeCamera",
       "kind": "hold",
+      "feature": "FreeCamera",
       "keys": [
         "Left"
       ]
@@ -630,6 +635,7 @@
       "category": "Camera",
       "context": "FreeCamera",
       "kind": "hold",
+      "feature": "FreeCamera",
       "keys": [
         "Right"
       ]
@@ -639,6 +645,7 @@
       "category": "Camera",
       "context": "FreeCamera",
       "kind": "hold",
+      "feature": "FreeCamera",
       "keys": [
         "PageUp"
       ]
@@ -648,6 +655,7 @@
       "category": "Camera",
       "context": "FreeCamera",
       "kind": "hold",
+      "feature": "FreeCamera",
       "keys": [
         "PageDown"
       ]
@@ -657,6 +665,7 @@
       "category": "Camera",
       "context": "FreeCamera",
       "kind": "modifier",
+      "feature": "FreeCamera",
       "keys": [
         "Shift"
       ]

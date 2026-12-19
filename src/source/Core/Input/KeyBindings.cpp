@@ -36,7 +36,7 @@ struct State
     KeyActionCatalog catalog;
     std::optional<KeyBindingTable> table;
     std::vector<ContextQuery> queries; // by context index
-    std::vector<KeyAction> movedByWalkingKeys;
+    std::vector<ActionId> movedByWalkingKeys;
     bool suspended = false;
 };
 
@@ -50,6 +50,22 @@ std::map<std::string, ContextQuery, std::less<>>& PendingQueries()
 {
     static std::map<std::string, ContextQuery, std::less<>> queries;
     return queries;
+}
+
+std::map<std::string, FeatureQuery, std::less<>>& FeatureQueries()
+{
+    static std::map<std::string, FeatureQuery, std::less<>> queries;
+    return queries;
+}
+
+// An action without a feature is always there; one whose feature no code registered is not.
+bool FeatureOn(const KeyActionInfo& info)
+{
+    if (info.feature.empty())
+        return true;
+    const auto& queries = FeatureQueries();
+    const auto found = queries.find(info.feature);
+    return found != queries.end() && found->second != nullptr && found->second();
 }
 
 std::wstring ConfigPath()
@@ -68,7 +84,7 @@ void Load(KeyBindingTable& table)
     for (const KeyActionInfo& info : table.Catalog().actions)
     {
         std::array<wchar_t, 64> value{};
-        const std::wstring id = Widened(IdOf(info.action));
+        const std::wstring id = Widened(info.id);
         GetPrivateProfileStringW(Section, id.c_str(), Missing, value.data(), static_cast<DWORD>(value.size()),
                                  path.c_str());
         const std::optional<ActionKeys> keys = ParseKeys(value.data());
@@ -78,10 +94,10 @@ void Load(KeyBindingTable& table)
     }
 }
 
-void Save(KeyAction action)
+void Save(ActionId action)
 {
     const KeyBindingTable& table = *Bindings().table;
-    const std::wstring id = Widened(IdOf(action));
+    const std::wstring id = Widened(table.Catalog().Info(action).id);
     const std::wstring value = FormatKeys(table.Keys(action));
     // A default needs no line; a null value removes it (Windows INI API).
     WritePrivateProfileStringW(Section, id.c_str(), table.IsDefault(action) ? nullptr : value.c_str(),
@@ -90,7 +106,7 @@ void Save(KeyAction action)
 
 // [Render] WasdMovement=1 of an older config.ini becomes the walking actions on W, S, A and D, taking those keys from
 // the actions that had them; the line is removed so this happens once.
-void MoveOldWasdSetting(KeyBindingTable& table, std::vector<KeyAction>& moved)
+void MoveOldWasdSetting(KeyBindingTable& table, std::vector<ActionId>& moved)
 {
     const std::wstring path = ConfigPath();
     const UINT old = GetPrivateProfileIntW(OldWasdSection, OldWasdKey, -1, path.c_str());
@@ -106,7 +122,7 @@ void MoveOldWasdSetting(KeyBindingTable& table, std::vector<KeyAction>& moved)
         {
             if (table.HasKey(action))
                 continue;
-            for (const KeyAction loser : table.Bind(action, 0, KeyChord{key}))
+            for (const ActionId loser : table.Bind(action, 0, KeyChord{key}))
             {
                 Save(loser);
                 moved.push_back(loser);
@@ -137,7 +153,8 @@ bool Wins(const KeyActionInfo& owner, const KeyChord& chord, std::uint8_t held)
     const int modifiers = std::popcount(chord.mods);
     for (const KeyActionInfo& info : state.catalog.actions)
     {
-        if (info.action == owner.action || info.kind == KeyKind::Modifier || info.context > owner.context)
+        if (info.action == owner.action || info.kind == KeyKind::Modifier || info.context > owner.context ||
+            !FeatureOn(info))
             continue;
         for (const KeyChord& other : state.table->Keys(info.action))
         {
@@ -152,13 +169,15 @@ bool Wins(const KeyActionInfo& owner, const KeyChord& chord, std::uint8_t held)
     return true;
 }
 
-template <typename KeyTest> bool ActionMatches(KeyAction action, KeyTest&& keyTest)
+template <typename KeyTest> bool ActionMatches(ActionId action, KeyTest&& keyTest)
 {
     State& state = Bindings();
     if (!state.table || state.suspended)
         return false;
+    if (action.value < 0 || static_cast<std::size_t>(action.value) >= state.catalog.Size())
+        return false;
     const KeyActionInfo& info = state.catalog.Info(action);
-    if (!ContextOn(info.context))
+    if (!ContextOn(info.context) || !FeatureOn(info))
         return false;
     const std::uint8_t held = HeldModifiers();
     for (const KeyChord& chord : state.table->Keys(action))
@@ -176,7 +195,7 @@ void SetKeyActionCatalog(KeyActionCatalog catalog)
 {
     State& state = Bindings();
     state.catalog = std::move(catalog);
-    state.table.emplace(state.catalog);
+    state.table.emplace(state.catalog, &FeatureOn);
     state.queries.assign(state.catalog.contexts.size(), nullptr);
     for (const auto& [context, query] : PendingQueries())
     {
@@ -199,6 +218,18 @@ bool HasKeyActionCatalog()
     return Bindings().table.has_value();
 }
 
+void SetFeatureQuery(std::string_view feature, FeatureQuery query)
+{
+    FeatureQueries()[std::string(feature)] = query;
+}
+
+bool IsFeatureOn(std::string_view feature)
+{
+    KeyActionInfo info;
+    info.feature = std::string(feature);
+    return FeatureOn(info);
+}
+
 void SetContextQuery(std::string_view context, ContextQuery query)
 {
     PendingQueries()[std::string(context)] = query;
@@ -213,18 +244,18 @@ const KeyBindingTable& KeyBindings()
     return *Bindings().table;
 }
 
-std::vector<KeyAction> BindKey(KeyAction action, int column, const KeyChord& chord)
+std::vector<ActionId> BindKey(ActionId action, int column, const KeyChord& chord)
 {
     State& state = Bindings();
-    std::vector<KeyAction> losers = state.table->Bind(action, column, chord);
-    for (const KeyAction loser : losers)
+    std::vector<ActionId> losers = state.table->Bind(action, column, chord);
+    for (const ActionId loser : losers)
         Save(loser);
     Save(action);
     Core::Platform::UserFilesChanged();
     return losers;
 }
 
-void ResetKeyBinding(KeyAction action)
+void ResetKeyBinding(ActionId action)
 {
     Bindings().table->Reset(action);
     Save(action);
@@ -245,7 +276,7 @@ void ResetAllKeyBindings()
     Core::Platform::UserFilesChanged();
 }
 
-std::vector<KeyAction> TakeMovedByWalkingKeys()
+std::vector<ActionId> TakeMovedByWalkingKeys()
 {
     return std::exchange(Bindings().movedByWalkingKeys, {});
 }
@@ -292,14 +323,32 @@ void SetActionsSuspended(bool suspended)
     Bindings().suspended = suspended;
 }
 
-bool IsActionPressed(KeyAction action)
+bool IsActionPressed(ActionId action)
 {
     return ActionMatches(action, [](int key) { return mu::ui::window::IsPress(key); });
 }
 
-bool IsActionDown(KeyAction action)
+bool IsActionDown(ActionId action)
 {
     return ActionMatches(action, [](int key) { return IsKeyDown(key); });
+}
+
+std::optional<ActionId> FindAction(std::string_view id)
+{
+    const State& state = Bindings();
+    return state.table ? state.catalog.Find(id) : std::nullopt;
+}
+
+bool IsActionPressed(std::string_view id)
+{
+    const std::optional<ActionId> action = FindAction(id);
+    return action && IsActionPressed(*action);
+}
+
+bool IsActionDown(std::string_view id)
+{
+    const std::optional<ActionId> action = FindAction(id);
+    return action && IsActionDown(*action);
 }
 
 } // namespace Core::Input
