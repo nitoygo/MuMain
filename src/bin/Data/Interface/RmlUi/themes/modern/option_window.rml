@@ -32,6 +32,7 @@
 				<div class="opt-nav-item" data-class-active-tab="active_tab == 2" data-event-click="option_select_tab(2)">{{tab_audio_label}}</div>
 				<div class="opt-nav-item" data-class-active-tab="active_tab == 3" data-event-click="option_select_tab(3)">{{tab_gameplay_label}}</div>
 				<div class="opt-nav-item" data-class-active-tab="active_tab == 4" data-event-click="option_select_tab(4)">{{tab_interface_label}}</div>
+				<div class="opt-nav-item" data-class-active-tab="active_tab == 5" data-event-click="option_select_tab(5)">{{tab_keys_label}}</div>
 			</div>
 
 			<div class="opt-pane">
@@ -703,6 +704,25 @@
 					<div class="opt-row opt-toggle-row" data-event-click="option_toggle_show_debug_info">
 						<span class="opt-label">{{show_debug_info_label}}</span>
 						<div class="opt-control"><div class="opt-toggle" data-class-checked="show_debug_info"><div class="opt-toggle-knob"></div></div></div>
+					</div>
+				</div>
+
+				<!-- Keys (UI/Options/OptionWindowKeys.cpp): a click on a key waits for the new one. -->
+				<div class="opt-page" data-class-hidden="active_tab != 5">
+					<div class="opt-page-title">{{tab_keys_label}}</div>
+					<div class="opt-keys-hint">{{keys_hint}}</div>
+					<div class="opt-row opt-key-row" data-for="shortcut : key_rows" data-class-conflict="shortcut.note != ''">
+						<div class="opt-key-name">
+							<span class="opt-label">{{shortcut.label}}</span>
+							<span class="opt-key-note" data-class-hidden="shortcut.note == ''">{{shortcut.note}}</span>
+						</div>
+						<div class="opt-control">
+							<div class="opt-tuning-reset opt-key-default" data-style-visibility="shortcut.custom ? 'visible' : 'hidden'" data-event-click="option_reset_key(shortcut.action)">{{key_default_label}}</div>
+							<div class="option-dropdown-value opt-key-value" data-class-capturing="shortcut.capturing" data-event-click="option_capture_key(shortcut.action)">{{shortcut.key_text}}</div>
+						</div>
+					</div>
+					<div class="opt-tuning-actions opt-tuning-all">
+						<div class="opt-tuning-reset" data-event-click="option_reset_all_keys">{{keys_reset_all_label}}</div>
 					</div>
 				</div>
 			</div>

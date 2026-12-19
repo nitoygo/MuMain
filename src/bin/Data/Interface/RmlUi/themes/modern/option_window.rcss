@@ -715,3 +715,48 @@
 	font-size: calc(12dp * var(--text-scale, 1));
 	color: token(semantic-warning);
 }
+
+/* Keys tab (UI/Options/OptionWindowKeys.cpp): the action and, under it when another action shares
+   its key, which one; the key on the right, gold while it waits for the new one. */
+.opt-keys-hint {
+	display: block;
+	margin: 8dp 12dp 10dp;
+	white-space: normal;
+	font-size: 11dp;
+	color: token(text-secondary);
+}
+.opt-key-name {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	margin-right: 16dp;
+}
+.opt-key-name .opt-label {
+	flex: 0 0 auto;
+	margin-right: 0;
+}
+.opt-key-note {
+	display: block;
+	white-space: nowrap;
+	overflow: hidden;
+	font-size: 10dp;
+	color: token(semantic-warning);
+}
+.opt-key-note.hidden {
+	display: none;
+}
+.opt-key-default {
+	margin-right: 10dp;
+}
+.option-dropdown-value.opt-key-value {
+	width: 120dp;
+	padding: 0 12dp;
+	text-align: center;
+}
+.opt-key-row.conflict .opt-key-value {
+	border-color: token(semantic-warning);
+}
+.opt-key-value.capturing {
+	color: token(accent-gold-hover);
+	border-color: token(accent-gold);
+}

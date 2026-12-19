@@ -2,6 +2,7 @@
 #include "Engine/Object/Movement/WasdWalk.h"
 
 #include "Camera/CameraState.h"
+#include "Core/Input/KeyBindings.h"
 #include "Core/Input/KeyState.h"
 #include "Engine/AI/ZzzAI.h"
 #include "Engine/Object/Movement/FrameTime.h"
@@ -13,6 +14,7 @@
 #include "Render/Terrain/ZzzLodTerrain.h"
 #include "Render/Textures/ZzzOpenglUtil.h"
 #include "Scenes/SceneCore.h"
+#include "UI/Core/WindowCommon.h"
 #include "UI/Core/WindowSystem.h"
 
 #include <algorithm>
@@ -152,6 +154,19 @@ void ComputeWasdTileStep(int forward, int strafe, float cameraYawDeg, int& outSt
 bool WasdLetterHotkeyAllowedNow()
 {
     return WasdLetterHotkeyAllowed(WasdMovementEnabled(), Core::Input::IsKeyDown(VK_SHIFT));
+}
+
+bool IsActionHotkeyPressed(Core::Input::KeyAction action)
+{
+    const bool lettersAllowed = WasdLetterHotkeyAllowedNow();
+    for (const int key : Core::Input::KeyBindings().Keys(action))
+    {
+        if (key != 0 && mu::ui::window::IsPress(key) && (lettersAllowed || !IsWasdLetterKey(key)))
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 void ResetWasdWalk()

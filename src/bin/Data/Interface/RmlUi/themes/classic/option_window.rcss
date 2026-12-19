@@ -633,3 +633,48 @@
 /* Close: legacy's cross (win_size, the classic social windows' close), in the stone's top-right
    corner below the edge strip. */
 .option-close-btn { top: -26dp; right: -10dp; }
+
+/* Keys tab (UI/Options/OptionWindowKeys.cpp): the action and, under it when another action shares
+   its key, which one; the key on the right, gold while it waits for the new one. */
+.option-keys-hint {
+	display: block;
+	flex-shrink: 0;
+	margin-bottom: 8dp;
+	white-space: normal;
+	color: token(text-muted);
+}
+.option-key-row {
+	min-height: 20dp;
+}
+.option-key-name {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+}
+.option-key-name .option-row-label {
+	width: auto;
+}
+.option-key-note {
+	display: block;
+	white-space: normal;
+	color: token(semantic-warning);
+}
+.option-key-note.hidden {
+	display: none;
+}
+.option-key-default {
+	margin-right: 6dp;
+}
+.option-key-value {
+	flex: 0 0 auto;
+	width: 90dp;
+	height: 20dp;
+	text-align: center;
+}
+.option-key-row.conflict .option-key-value {
+	border-color: token(semantic-warning);
+}
+.option-key-value.capturing {
+	color: token(accent-gold);
+	border-color: token(accent-gold);
+}

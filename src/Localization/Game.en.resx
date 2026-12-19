@@ -9666,6 +9666,87 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="Buff countdown" xml:space="preserve">
     <value>Buff countdown</value>
   </data>
+  <data name="Keys tab" xml:space="preserve">
+    <value>Keys</value>
+  </data>
+  <data name="Keys tab hint" xml:space="preserve">
+    <value>Click a key, then press the new one. Esc cancels.</value>
+  </data>
+  <data name="Key binding press" xml:space="preserve">
+    <value>Press a key...</value>
+  </data>
+  <data name="Key binding none" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="Key binding also used by" xml:space="preserve">
+    <value>Also used by:</value>
+  </data>
+  <data name="Key binding default" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="Key bindings reset all" xml:space="preserve">
+    <value>All keys to default</value>
+  </data>
+  <data name="Key action inventory" xml:space="preserve">
+    <value>Inventory</value>
+  </data>
+  <data name="Key action character" xml:space="preserve">
+    <value>Character</value>
+  </data>
+  <data name="Key action quest" xml:space="preserve">
+    <value>Quests</value>
+  </data>
+  <data name="Key action party" xml:space="preserve">
+    <value>Party</value>
+  </data>
+  <data name="Key action guild" xml:space="preserve">
+    <value>Guild</value>
+  </data>
+  <data name="Key action master skill tree" xml:space="preserve">
+    <value>Master skill tree</value>
+  </data>
+  <data name="Key action window menu" xml:space="preserve">
+    <value>Window menu</value>
+  </data>
+  <data name="Key action command window" xml:space="preserve">
+    <value>Commands</value>
+  </data>
+  <data name="Key action friends" xml:space="preserve">
+    <value>Friends</value>
+  </data>
+  <data name="Key action help" xml:space="preserve">
+    <value>Help</value>
+  </data>
+  <data name="Key action chat commands" xml:space="preserve">
+    <value>Chat commands</value>
+  </data>
+  <data name="Key action move map" xml:space="preserve">
+    <value>Move (map list)</value>
+  </data>
+  <data name="Key action mini map" xml:space="preserve">
+    <value>Mini map</value>
+  </data>
+  <data name="Key action gens ranking" xml:space="preserve">
+    <value>Gens</value>
+  </data>
+  <data name="Key action MU helper toggle" xml:space="preserve">
+    <value>MU Helper on/off</value>
+  </data>
+  <data name="Key action MU helper window" xml:space="preserve">
+    <value>MU Helper settings</value>
+  </data>
+  <data name="Key action item hotkey 1" xml:space="preserve">
+    <value>Quick item 1</value>
+  </data>
+  <data name="Key action item hotkey 2" xml:space="preserve">
+    <value>Quick item 2</value>
+  </data>
+  <data name="Key action item hotkey 3" xml:space="preserve">
+    <value>Quick item 3</value>
+  </data>
+  <data name="Key action item hotkey 4" xml:space="preserve">
+    <value>Quick item 4</value>
+  </data>
   <data name="DropItemQuestion" xml:space="preserve">
     <value>Drop %ls?</value>
   </data>

@@ -30,6 +30,7 @@
 #include "Data/GameData/SkillData/SkillNumber.h"
 #include "GameLogic/Skills/MasterSkillLevels.h"
 #include <RmlUi/Core/ElementDocument.h>
+#include "Core/Input/KeyBindings.h"
 
 // The class name and, per category column, the format of the points spent in that column.
 struct MasterTreeHeaderTexts
@@ -396,7 +397,7 @@ bool mu::ui::window::CMasterLevel::UpdateKeyEvent()
 {
     if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MASTER_LEVEL) == false ||
         mu::ui::window::IsPress(VK_ESCAPE) == false &&
-            (!Engine::Characters::WasdLetterHotkeyAllowedNow() || mu::ui::window::IsPress('A') == false))
+            Engine::Characters::IsActionHotkeyPressed(Core::Input::KeyAction::MasterSkillTree) == false)
     {
         return true;
     }

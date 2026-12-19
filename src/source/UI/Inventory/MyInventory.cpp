@@ -64,6 +64,7 @@ extern bool SelectFlag;
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/Event.h>
 #include <cmath>
+#include "Core/Input/KeyBindings.h"
 
 namespace
 {
@@ -880,19 +881,19 @@ bool CMyInventory::UpdateItemHotKeyBinding(CInventoryCtrl* grid)
     if (IsRepeat(VK_CONTROL))
     {
         int iHotKey = -1;
-        if (IsPress('Q'))
+        if (Core::Input::IsActionPressed(Core::Input::KeyAction::ItemHotKey1))
         {
             iHotKey = HOTKEY_Q;
         }
-        else if (IsPress('W'))
+        else if (Core::Input::IsActionPressed(Core::Input::KeyAction::ItemHotKey2))
         {
             iHotKey = HOTKEY_W;
         }
-        else if (IsPress('E'))
+        else if (Core::Input::IsActionPressed(Core::Input::KeyAction::ItemHotKey3))
         {
             iHotKey = HOTKEY_E;
         }
-        else if (IsPress('R'))
+        else if (Core::Input::IsActionPressed(Core::Input::KeyAction::ItemHotKey4))
         {
             iHotKey = HOTKEY_R;
         }

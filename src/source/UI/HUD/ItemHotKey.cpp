@@ -51,6 +51,7 @@
 #include <RmlUi/Core/Event.h>
 #include "GameLogic/Quests/QuestMng.h"
 #include "UI/Social/FriendWindow.h"
+#include "Core/Input/KeyBindings.h"
 
 mu::ui::window::CItemHotKey::CItemHotKey()
 {
@@ -71,19 +72,19 @@ bool mu::ui::window::CItemHotKey::UpdateKeyEvent()
 {
     int iIndex = -1;
 
-    if (mu::ui::window::IsPress('Q') == true)
+    if (Core::Input::IsActionPressed(Core::Input::KeyAction::ItemHotKey1))
     {
         iIndex = GetHotKeyItemIndex(HOTKEY_Q);
     }
-    else if (Engine::Characters::WasdLetterHotkeyAllowedNow() && mu::ui::window::IsPress('W') == true)
+    else if (Engine::Characters::IsActionHotkeyPressed(Core::Input::KeyAction::ItemHotKey2))
     {
         iIndex = GetHotKeyItemIndex(HOTKEY_W);
     }
-    else if (mu::ui::window::IsPress('E') == true)
+    else if (Core::Input::IsActionPressed(Core::Input::KeyAction::ItemHotKey3))
     {
         iIndex = GetHotKeyItemIndex(HOTKEY_E);
     }
-    else if (mu::ui::window::IsPress('R') == true)
+    else if (Core::Input::IsActionPressed(Core::Input::KeyAction::ItemHotKey4))
     {
         iIndex = GetHotKeyItemIndex(HOTKEY_R);
     }

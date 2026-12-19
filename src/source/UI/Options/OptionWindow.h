@@ -283,6 +283,21 @@ namespace mu::ui::window
         };
         static constexpr std::size_t TuningGroupCount = 5;
 
+        // The Keys tab (OptionWindowKeys.cpp): one row per Core::Input::KeyAction.
+        static constexpr int KeysTab = 5;
+        struct KeyRowModel
+        {
+            int action = 0;
+            Rml::String label;
+            Rml::String keyText;
+            // "Also used by: ..." while another action shares one of its keys, else empty.
+            Rml::String note;
+            bool capturing = false;
+            bool custom = false;
+
+            bool operator==(const KeyRowModel&) const = default;
+        };
+
         struct OptionRmlModel
         {
             // window_shell's positioning extension -- always false: `.center-both` centres this
@@ -305,6 +320,11 @@ namespace mu::ui::window
             Rml::String tabDisplayLabel;
             Rml::String tabGraphicsLabel;
             Rml::String tabInterfaceLabel;
+            Rml::String tabKeysLabel;
+            Rml::String keysHint;
+            Rml::String keyDefaultLabel;
+            Rml::String keysResetAllLabel;
+            std::vector<KeyRowModel> keyRows;
             Rml::String sectionQualityLabel;
             Rml::String sectionEffectsLabel;
             Rml::String sectionShadowsLabel;
@@ -546,6 +566,14 @@ namespace mu::ui::window
         void SyncTuningModel(OptionRmlModel& model);
         void SyncRenderOptionLabels(OptionRmlModel& model);
         void SyncRenderOptionModel(OptionRmlModel& model);
+        void BindKeyBindingModel(Rml::DataModelConstructor& c, OptionRmlModel& model);
+        void SyncKeyBindingModel(OptionRmlModel& model);
+        // While a Keys row waits for its new key: takes the next bindable key, or Escape to cancel,
+        // and keeps every key from the other windows. False when it took the frame's keys.
+        bool UpdateKeyCapture();
+        void RmlCaptureKey(int action);
+        void RmlResetKey(int action);
+        void RmlResetAllKeys();
         void OnRmlBuilt();
         UI::RmlBridge::ThemedView<OptionRmlModel> m_RmlView{"option_window",
             [this](Rml::DataModelConstructor& c, OptionRmlModel& model) { BindRmlModel(c, model); },
@@ -579,6 +607,8 @@ namespace mu::ui::window
         std::vector<std::wstring> m_resolutionLabels;
 
         int m_iActiveTab = 0;
+        // The Core::Input::KeyAction whose row waits for a key, -1 = none.
+        int m_iCapturingKeyAction = -1;
         // The tuning groups start collapsed in every session; see RmlToggleTuningGroup().
         std::array<bool, TuningGroupCount> m_tuningExpanded{};
         std::array<bool, TuningGroupCount> m_tuningMoreExpanded{};
