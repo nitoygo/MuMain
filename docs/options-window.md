@@ -59,6 +59,10 @@ Every change applies at once and stays on the display the game is on. The
 game always uses the size the window really got, so the UI reflows to the
 desktop size in borderless and to the closest real display mode in fullscreen.
 
+A platform whose window always fills the screen at its own resolution has no
+choice to offer: there the window hides the Display mode and Resolution rows
+(the model's `window_mode_shown` and `resolution_shown`, true on the PC).
+
 ## Layout
 
 The window has five tabs:
