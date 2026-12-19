@@ -9756,6 +9756,9 @@ void RenderCharacter(const CHARACTER* c, const OBJECT* o, int Select)
     {
         return;
     }
+    // A stand-in waiting for its monster's files shows only its circle on the ground (MoveCharacterVisual).
+    if (GameLogic::Monsters::Unknown::HidesBody(*c))
+        return;
 
     BMD* b = &Models[o->Type];
     if (Models[o->Type].NumActions == 0)
@@ -13763,13 +13766,20 @@ void RemakeMonstersWhoseFilesArrived()
             {
                 // A model whose file was missing before the pack came is tried again.
                 Data::Monsters::ModelLoader::ForgetMissingFiles();
+                // The slot is made again, so the stand-in's facing is read before: it is the server's turn at the
+                // step of the monster's data, which a replayed entry's direction does not carry for every step.
+                const float angle = standIn->Object.Angle[2];
                 if (monster.respawn)
-                {
                     monster.respawn(*standIn);
-                    return;
-                }
-                CreateMonster(static_cast<EMonsterType>(monster.number), standIn->PositionX, standIn->PositionY,
-                              monster.key);
+                else
+                    CreateMonster(static_cast<EMonsterType>(monster.number), standIn->PositionX, standIn->PositionY,
+                                  monster.key);
+                // A fixed facing of the data stays as the remade monster's setup gave it.
+                const Data::Monsters::MonsterDefinition* entry =
+                    g_MonsterDatabase.Find(static_cast<EMonsterType>(monster.number));
+                CHARACTER* made = FindCharacterByKey(monster.key);
+                if (made != nullptr && made->MonsterIndex == monster.number && !(entry && entry->setup.facing))
+                    made->Object.Angle[2] = angle;
             }
         });
 }

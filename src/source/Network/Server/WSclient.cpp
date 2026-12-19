@@ -3199,7 +3199,11 @@ void ReceiveCreateMonsterViewport(const BYTE* ReceiveBuffer)
             c->Movement = false;
         }
 
-        Offset += (sizeof(PCREATE_MONSTER) - (sizeof(BYTE) * (MAX_BUFF_SLOT_INDEX - Data2->s_BuffCount)));
+        const std::size_t entryLength =
+            sizeof(PCREATE_MONSTER) - (sizeof(BYTE) * (MAX_BUFF_SLOT_INDEX - Data2->s_BuffCount));
+        RespawnFromEntry<PCREATE_MONSTER>(Key, ReceiveBuffer, Offset, entryLength, [](const std::vector<BYTE>& packet)
+                                          { ReceiveCreateMonsterViewport(packet.data()); });
+        Offset += static_cast<int>(entryLength);
     }
 }
 
