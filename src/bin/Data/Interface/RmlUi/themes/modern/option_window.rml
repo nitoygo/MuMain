@@ -38,8 +38,9 @@
 			<div class="opt-scroll scroll-pane">
 				<div class="opt-page" data-class-hidden="active_tab != 0">
 					<div class="opt-page-title">{{tab_display_label}}</div>
-					<!-- Borderless fullscreen runs at the desktop's resolution: the row shows it locked. -->
-					<div class="opt-row" data-class-locked="resolution_locked">
+					<!-- Borderless fullscreen runs at the desktop's resolution: the row shows it locked. A platform
+					     whose window always fills the screen hides this row and Display mode's. -->
+					<div class="opt-row" data-class-locked="resolution_locked" data-if="resolution_shown">
 						<span class="opt-label">{{resolution_row_label}}</span>
 						<div class="opt-control">
 							<div class="option-dropdown">
@@ -53,7 +54,7 @@
 						</div>
 					</div>
 					<!-- The list opens down, where the tip shows, so the tip hides while it is open. -->
-					<div class="opt-row opt-row-tipped" data-class-list-open="open_dropdown == 11">
+					<div class="opt-row opt-row-tipped" data-class-list-open="open_dropdown == 11" data-if="window_mode_shown">
 						<span class="opt-label">{{window_mode_row_label}}</span>
 						<div class="opt-control">
 							<div class="option-dropdown">

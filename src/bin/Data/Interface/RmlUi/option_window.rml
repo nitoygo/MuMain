@@ -66,8 +66,9 @@
 		     handler), and each data-for-generated .option-dropdown-option calls
 		     option_dropdown_option_click(N, it_index) on click. Same shape reused below for FPS
 		     Limit/Anti-aliasing/Anisotropic filtering/UI Theme/UI Scale/Language/Font. Borderless
-		     fullscreen runs at the desktop's resolution, so the Resolution row shows it locked. -->
-		<div class="option-row option-select-row" data-class-locked="resolution_locked">
+		     fullscreen runs at the desktop's resolution, so the Resolution row shows it locked. A platform
+		     whose window always fills the screen hides the Resolution and Display mode rows. -->
+		<div class="option-row option-select-row" data-class-locked="resolution_locked" data-if="resolution_shown">
 			<span class="option-row-label">{{resolution_row_label}}</span>
 			<div class="option-dropdown">
 				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(0)">{{resolution_value_label}}</div>
@@ -78,7 +79,7 @@
 				</div>
 			</div>
 		</div>
-		<div class="option-row option-select-row option-row-tipped" data-attr-data-hint="window_mode_tooltip">
+		<div class="option-row option-select-row option-row-tipped" data-attr-data-hint="window_mode_tooltip" data-if="window_mode_shown">
 			<span class="option-row-label">{{window_mode_row_label}}</span>
 			<div class="option-dropdown">
 				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(11)">{{window_mode_value_label}}</div>
