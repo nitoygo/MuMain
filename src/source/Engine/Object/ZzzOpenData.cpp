@@ -1,6 +1,7 @@
 ﻿#include "stdafx.h"
 #include "Camera/CameraManager.h"
 #include "Data/DataHandler/CameraData/PlayerZoomStorage.h"
+#include "Data/DataHandler/InputData/KeyActionsStorage.h"
 #include "Data/GameData/CameraData/PlayerZoom.h"
 #include "Core/Platform/Quit.h"
 #include "Core/Platform/UserFolder.h"
@@ -415,6 +416,17 @@ static void OpenCameraData()
         StopOnDataError("Camera data error", errorMessage);
     }
     CameraManager::Instance().SetZoomLocked(Data::CameraData::CurrentPlayerZoom().lockedAtStart);
+}
+
+// Loads the player actions and their default keys (Data/Input/KeyActions.json), then the player's own keys from
+// config.ini; errors stop the game.
+static void OpenKeyActionData()
+{
+    std::string errorMessage;
+    if (!Data::InputData::LoadKeyActions(errorMessage))
+    {
+        StopOnDataError("Key binding data error", errorMessage);
+    }
 }
 
 // Loads the skill table (Data/Skills/Skills.json); errors stop the game.
@@ -2301,6 +2313,7 @@ static void OpenBasicDataStep9()
     OpenMapData();
     OpenBuffData();
     OpenCameraData();
+    OpenKeyActionData();
 
     mu_swprintf(Text, L"Data\\Local\\%ls\\Quest_%ls.bmd", g_strSelectedML.c_str(), g_strSelectedML.c_str());
     g_csQuest.OpenQuestScript(Text);

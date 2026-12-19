@@ -6,6 +6,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "Core/Input/KeyBindings.h"
 #include "Render/Effects/AuraJointLifecycle.h"
 #include "Core/Content/ContentAudit.h"
 #include "Core/Utilities/Random.h"
@@ -4652,7 +4653,8 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
                 }
                 else if (p_temp_c->Object.Live == TRUE && p_temp_c->Object.Kind == KIND_PLAYER && p_temp_c->Object.CurrentAction != PLAYER_DIE1)
                 {
-                    if (CheckAttack_Fenrir(p_temp_c) == true && CInput::Instance().IsKeyDown(VK_LCONTROL))
+                    if (CheckAttack_Fenrir(p_temp_c) == true &&
+                        Core::Input::IsActionDown(Core::Input::KeyAction::ForceAttack))
                     {
                         float dx = c->Object.Position[0] - p_temp_c->Object.Position[0];
                         float dy = c->Object.Position[1] - p_temp_c->Object.Position[1];

@@ -2,6 +2,8 @@
 
 #include <cstdint>
 
+#include "Core/Input/KeyBindingTable.h"
+
 // Game options kept by the options window.
 namespace UI::Options
 {
@@ -17,4 +19,9 @@ bool ApplySavedChatBox(std::uint8_t chatBox);
 // save the one before's.
 void ResetForNewCharacter();
 bool IsWhisperSoundOn();
+// The action's name as the Keys tab shows it, in the current language.
+const wchar_t* KeyActionLabel(Core::Input::KeyAction action);
+// Says once in the chat which actions lost their key when an older config.ini's WASD movement became the walking
+// keys (Core::Input::TakeMovedByWalkingKeys()); nothing when none did.
+void ReportKeysMovedByWalking();
 }

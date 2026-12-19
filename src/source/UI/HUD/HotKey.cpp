@@ -14,7 +14,6 @@
 #include "GameLogic/Events/CSChaosCastle.h"
 #include "GameLogic/Events/w_CursedTemple.h"
 #include "Engine/Object/ZzzInterface.h"
-#include "Engine/Object/WasdMovement.h"
 #include "Render/Terrain/ZzzLodTerrain.h"
 
 #include "Render/Effects/ZzzEffect.h"
@@ -70,10 +69,8 @@ bool mu::ui::window::CHotKey::UpdateMouseEvent()
 
     if (SelectedCharacter >= 0)
     {
-        if (mu::ui::window::IsRepeat(VK_MENU) && mu::ui::window::IsRelease(VK_RBUTTON)
-            && gMapManager.InChaosCastle() == false
-            && gMapManager.IsCursedTemple() == false
-            )
+        if (Core::Input::IsActionDown(Core::Input::KeyAction::ItemNames) && mu::ui::window::IsRelease(VK_RBUTTON) &&
+            gMapManager.InChaosCastle() == false && gMapManager.IsCursedTemple() == false)
         {
             CHARACTER* pCha = &CharactersClient[SelectedCharacter];
 
@@ -237,7 +234,7 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
         ToggleGuildWindow();
         return false;
     }
-    else if (Engine::Characters::IsActionHotkeyPressed(Core::Input::KeyAction::MasterSkillTree))
+    else if (Core::Input::IsActionPressed(Core::Input::KeyAction::MasterSkillTree))
     {
         // The Fist Master (CLASS_TEMPLENIGHT) has its master tree too (the window and its data cover it).
         if (gCharacterManager.IsMasterLevel(Hero->Class) == true)
@@ -256,7 +253,7 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
         return false;
     }
     else if (gMapManager.InChaosCastle() == false &&
-             Engine::Characters::IsActionHotkeyPressed(Core::Input::KeyAction::CommandWindow))
+             Core::Input::IsActionPressed(Core::Input::KeyAction::CommandWindow))
     {
         ToggleCommandWindow();
         return false;
@@ -303,7 +300,7 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
         return false;
     }
 #ifdef PBG_ADD_INGAMESHOP_UI_MAINFRAME
-    else if (mu::ui::window::IsPress('X') == true)
+    else if (Core::Input::IsActionPressed(Core::Input::KeyAction::InGameShop))
     {
         g_ConsoleDebug->Write(MCD_NORMAL, L"InGameShopStatue.Txt CallStack - CHotKey.UpdateKeyEvent()");
         if (g_pInGameShop->IsInGameShopOpen() == false)
@@ -506,12 +503,8 @@ bool mu::ui::window::CHotKey::IsStateGameOver()
 
 bool mu::ui::window::CHotKey::AutoGetItem()
 {
-    if (
-        CInventoryCtrl::GetPickedItem() == NULL
-        && mu::ui::window::IsPress(VK_SPACE)
-        && g_pChatInputBox->HaveFocus() == false
-        && !(g_pMainFrame != nullptr && g_pMainFrame->IsMouseOverHud())
-        )
+    if (CInventoryCtrl::GetPickedItem() == NULL && Core::Input::IsActionPressed(Core::Input::KeyAction::PickUpItems) &&
+        g_pChatInputBox->HaveFocus() == false && !(g_pMainFrame != nullptr && g_pMainFrame->IsMouseOverHud()))
     {
         for (int i = 0; i < MAX_ITEMS; ++i)
         {

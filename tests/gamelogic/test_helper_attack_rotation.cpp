@@ -36,7 +36,9 @@
 #include "UI/Options/OptionWindow.h"
 #include "Core/Input/KeyState.h"
 #include "Engine/Object/Movement/WasdWalk.h"
-#include "Engine/Object/WasdMovement.h"
+#include "Core/Input/KeyBindings.h"
+#include "Data/DataHandler/TextFile.h"
+#include "Data/GameData/InputData/KeyActionsJson.h"
 #include "World/MapInfra/MapManager.h"
 #include <chrono>
 #include <filesystem>
@@ -587,10 +589,28 @@ TEST_CASE("Unsupported Knight dispatch cannot complete a cast [helper_execution]
 }
 
 #ifdef MU_TEST_COMBAT_AOT_TRANSPORT
+// The shipped key actions with walking forward on W (no walking key is the default), without the player's config.ini.
+void BindWalkForwardToW()
+{
+    const auto text = Data::ReadTextFile(std::filesystem::path(MU_BIN_DIR) / "Data" / "Input" / "KeyActions.json");
+    REQUIRE(text);
+    std::vector<Data::Items::ItemDataIssue> issues;
+    Core::Input::KeyActionCatalog catalog;
+    Data::InputData::ReadKeyActionsJson(*text, "KeyActions.json", catalog, issues);
+    REQUIRE_FALSE(Data::Items::HasFatal(issues));
+    for (Core::Input::KeyActionInfo& info : catalog.actions)
+    {
+        if (info.action == Core::Input::KeyAction::WalkForward)
+            info.defaults = {Core::Input::KeyChord{'W'}};
+        else if (info.action == Core::Input::KeyAction::ItemHotKey2)
+            info.defaults = {};
+    }
+    Core::Input::SetKeyActionCatalog(std::move(catalog));
+}
+
 // Holds W through the key-press edges IsKeyDown reads and puts the globals of the walk back.
 struct HeldWasdForward
 {
-    bool wasd = Engine::Characters::WasdMovementEnabled();
     bool input = InputEnable;
     EGameScene scene = SceneFlag;
 
@@ -600,7 +620,7 @@ struct HeldWasdForward
         press.type = SDL_EVENT_KEY_DOWN;
         press.key.scancode = SDL_SCANCODE_W;
         Core::Input::RecordPressEdge(press);
-        Engine::Characters::SetWasdMovementEnabled(true);
+        BindWalkForwardToW();
         InputEnable = false;
         SceneFlag = MAIN_SCENE;
     }
@@ -609,7 +629,6 @@ struct HeldWasdForward
     {
         Core::Input::ClearPressEdges();
         Engine::Characters::ResetWasdWalk();
-        Engine::Characters::SetWasdMovementEnabled(wasd);
         InputEnable = input;
         SceneFlag = scene;
     }

@@ -1,0 +1,681 @@
+{
+  "formatVersion": 1,
+  "contexts": [
+    "NpcShop",
+    "Storage",
+    "Inventory",
+    "FreeCamera",
+    "World"
+  ],
+  "categories": [
+    "Windows",
+    "Items",
+    "Skills",
+    "Combat",
+    "Movement",
+    "Chat",
+    "Camera",
+    "System"
+  ],
+  "actions": [
+    {
+      "id": "Inventory",
+      "category": "Windows",
+      "context": "World",
+      "keys": [
+        "I",
+        "V"
+      ]
+    },
+    {
+      "id": "Character",
+      "category": "Windows",
+      "context": "World",
+      "keys": [
+        "C"
+      ]
+    },
+    {
+      "id": "Quest",
+      "category": "Windows",
+      "context": "World",
+      "keys": [
+        "T"
+      ]
+    },
+    {
+      "id": "Party",
+      "category": "Windows",
+      "context": "World",
+      "keys": [
+        "P"
+      ]
+    },
+    {
+      "id": "Guild",
+      "category": "Windows",
+      "context": "World",
+      "keys": [
+        "G"
+      ]
+    },
+    {
+      "id": "MasterSkillTree",
+      "category": "Windows",
+      "context": "World",
+      "keys": [
+        "A"
+      ]
+    },
+    {
+      "id": "WindowMenu",
+      "category": "Windows",
+      "context": "World",
+      "keys": [
+        "U"
+      ]
+    },
+    {
+      "id": "CommandWindow",
+      "category": "Windows",
+      "context": "World",
+      "keys": [
+        "D"
+      ]
+    },
+    {
+      "id": "Friends",
+      "category": "Windows",
+      "context": "World",
+      "keys": [
+        "F"
+      ]
+    },
+    {
+      "id": "Help",
+      "category": "Windows",
+      "context": "World",
+      "keys": [
+        "F1"
+      ]
+    },
+    {
+      "id": "ChatCommands",
+      "category": "Windows",
+      "context": "World",
+      "keys": [
+        "J"
+      ]
+    },
+    {
+      "id": "MoveMap",
+      "category": "Windows",
+      "context": "World",
+      "keys": [
+        "M"
+      ]
+    },
+    {
+      "id": "MiniMap",
+      "category": "Windows",
+      "context": "World",
+      "keys": [
+        "Tab"
+      ]
+    },
+    {
+      "id": "GensRanking",
+      "category": "Windows",
+      "context": "World",
+      "keys": [
+        "B"
+      ]
+    },
+    {
+      "id": "InGameShop",
+      "category": "Windows",
+      "context": "World",
+      "keys": [
+        "X"
+      ]
+    },
+    {
+      "id": "MuHelperWindow",
+      "category": "Windows",
+      "context": "World",
+      "keys": [
+        "Z"
+      ]
+    },
+    {
+      "id": "MuHelperToggle",
+      "category": "Windows",
+      "context": "World",
+      "keys": [
+        "Home"
+      ]
+    },
+    {
+      "id": "HideWindows",
+      "category": "Windows",
+      "context": "World",
+      "keys": [
+        "F6"
+      ]
+    },
+    {
+      "id": "ItemHotKey1",
+      "category": "Items",
+      "context": "World",
+      "keys": [
+        "Q"
+      ]
+    },
+    {
+      "id": "ItemHotKey2",
+      "category": "Items",
+      "context": "World",
+      "keys": [
+        "W"
+      ]
+    },
+    {
+      "id": "ItemHotKey3",
+      "category": "Items",
+      "context": "World",
+      "keys": [
+        "E"
+      ]
+    },
+    {
+      "id": "ItemHotKey4",
+      "category": "Items",
+      "context": "World",
+      "keys": [
+        "R"
+      ]
+    },
+    {
+      "id": "PickUpItems",
+      "category": "Items",
+      "context": "World",
+      "keys": [
+        "Space"
+      ]
+    },
+    {
+      "id": "InventoryExtension",
+      "category": "Items",
+      "context": "Inventory",
+      "keys": [
+        "K"
+      ]
+    },
+    {
+      "id": "RepairMode",
+      "category": "Items",
+      "context": "Inventory",
+      "keys": [
+        "L"
+      ]
+    },
+    {
+      "id": "PersonalShop",
+      "category": "Items",
+      "context": "Inventory",
+      "keys": [
+        "S"
+      ]
+    },
+    {
+      "id": "StorageExtension",
+      "category": "Items",
+      "context": "Storage",
+      "keys": [
+        "H"
+      ]
+    },
+    {
+      "id": "ShopRepair",
+      "category": "Items",
+      "context": "NpcShop",
+      "keys": [
+        "L"
+      ]
+    },
+    {
+      "id": "ShopRepairAll",
+      "category": "Items",
+      "context": "NpcShop",
+      "keys": [
+        "Shift+L"
+      ]
+    },
+    {
+      "id": "SkillSlot1",
+      "category": "Skills",
+      "context": "World",
+      "keys": [
+        "1"
+      ]
+    },
+    {
+      "id": "SkillSlot2",
+      "category": "Skills",
+      "context": "World",
+      "keys": [
+        "2"
+      ]
+    },
+    {
+      "id": "SkillSlot3",
+      "category": "Skills",
+      "context": "World",
+      "keys": [
+        "3"
+      ]
+    },
+    {
+      "id": "SkillSlot4",
+      "category": "Skills",
+      "context": "World",
+      "keys": [
+        "4"
+      ]
+    },
+    {
+      "id": "SkillSlot5",
+      "category": "Skills",
+      "context": "World",
+      "keys": [
+        "5"
+      ]
+    },
+    {
+      "id": "SkillSlot6",
+      "category": "Skills",
+      "context": "World",
+      "keys": [
+        "6"
+      ]
+    },
+    {
+      "id": "SkillSlot7",
+      "category": "Skills",
+      "context": "World",
+      "keys": [
+        "7"
+      ]
+    },
+    {
+      "id": "SkillSlot8",
+      "category": "Skills",
+      "context": "World",
+      "keys": [
+        "8"
+      ]
+    },
+    {
+      "id": "SkillSlot9",
+      "category": "Skills",
+      "context": "World",
+      "keys": [
+        "9"
+      ]
+    },
+    {
+      "id": "SkillSlot10",
+      "category": "Skills",
+      "context": "World",
+      "keys": [
+        "0"
+      ]
+    },
+    {
+      "id": "AssignHotkey",
+      "category": "Skills",
+      "context": "World",
+      "kind": "modifier",
+      "keys": [
+        "Ctrl"
+      ]
+    },
+    {
+      "id": "PetCommand1",
+      "category": "Skills",
+      "context": "World",
+      "keys": [
+        "Shift+1"
+      ]
+    },
+    {
+      "id": "PetCommand2",
+      "category": "Skills",
+      "context": "World",
+      "keys": [
+        "Shift+2"
+      ]
+    },
+    {
+      "id": "PetCommand3",
+      "category": "Skills",
+      "context": "World",
+      "keys": [
+        "Shift+3"
+      ]
+    },
+    {
+      "id": "PetCommand4",
+      "category": "Skills",
+      "context": "World",
+      "keys": [
+        "Shift+4"
+      ]
+    },
+    {
+      "id": "ForceAttack",
+      "category": "Combat",
+      "context": "World",
+      "kind": "modifier",
+      "keys": [
+        "Ctrl"
+      ]
+    },
+    {
+      "id": "StandAndAttack",
+      "category": "Combat",
+      "context": "World",
+      "kind": "modifier",
+      "keys": [
+        "Shift"
+      ]
+    },
+    {
+      "id": "GuildSkill",
+      "category": "Combat",
+      "context": "World",
+      "kind": "modifier",
+      "keys": [
+        "Shift"
+      ]
+    },
+    {
+      "id": "ItemNames",
+      "category": "Combat",
+      "context": "World",
+      "kind": "modifier",
+      "keys": [
+        "Alt"
+      ]
+    },
+    {
+      "id": "WalkForward",
+      "category": "Movement",
+      "context": "World",
+      "kind": "hold",
+      "keys": []
+    },
+    {
+      "id": "WalkBack",
+      "category": "Movement",
+      "context": "World",
+      "kind": "hold",
+      "keys": []
+    },
+    {
+      "id": "WalkLeft",
+      "category": "Movement",
+      "context": "World",
+      "kind": "hold",
+      "keys": []
+    },
+    {
+      "id": "WalkRight",
+      "category": "Movement",
+      "context": "World",
+      "kind": "hold",
+      "keys": []
+    },
+    {
+      "id": "ChatMessagesOnly",
+      "category": "Chat",
+      "context": "World",
+      "keys": [
+        "F2"
+      ]
+    },
+    {
+      "id": "ChatWhisperLock",
+      "category": "Chat",
+      "context": "World",
+      "keys": [
+        "F3"
+      ]
+    },
+    {
+      "id": "ChatResize",
+      "category": "Chat",
+      "context": "World",
+      "keys": [
+        "F4"
+      ]
+    },
+    {
+      "id": "ChatFrame",
+      "category": "Chat",
+      "context": "World",
+      "keys": [
+        "F5"
+      ]
+    },
+    {
+      "id": "ChatScrollUp",
+      "category": "Chat",
+      "context": "World",
+      "keys": [
+        "PageUp"
+      ]
+    },
+    {
+      "id": "ChatScrollDown",
+      "category": "Chat",
+      "context": "World",
+      "keys": [
+        "PageDown"
+      ]
+    },
+    {
+      "id": "ChatMacro1",
+      "category": "Chat",
+      "context": "World",
+      "kind": "hold",
+      "keys": [
+        "Alt+1"
+      ]
+    },
+    {
+      "id": "ChatMacro2",
+      "category": "Chat",
+      "context": "World",
+      "kind": "hold",
+      "keys": [
+        "Alt+2"
+      ]
+    },
+    {
+      "id": "ChatMacro3",
+      "category": "Chat",
+      "context": "World",
+      "kind": "hold",
+      "keys": [
+        "Alt+3"
+      ]
+    },
+    {
+      "id": "ChatMacro4",
+      "category": "Chat",
+      "context": "World",
+      "kind": "hold",
+      "keys": [
+        "Alt+4"
+      ]
+    },
+    {
+      "id": "ChatMacro5",
+      "category": "Chat",
+      "context": "World",
+      "kind": "hold",
+      "keys": [
+        "Alt+5"
+      ]
+    },
+    {
+      "id": "ChatMacro6",
+      "category": "Chat",
+      "context": "World",
+      "kind": "hold",
+      "keys": [
+        "Alt+6"
+      ]
+    },
+    {
+      "id": "ChatMacro7",
+      "category": "Chat",
+      "context": "World",
+      "kind": "hold",
+      "keys": [
+        "Alt+7"
+      ]
+    },
+    {
+      "id": "ChatMacro8",
+      "category": "Chat",
+      "context": "World",
+      "kind": "hold",
+      "keys": [
+        "Alt+8"
+      ]
+    },
+    {
+      "id": "ChatMacro9",
+      "category": "Chat",
+      "context": "World",
+      "kind": "hold",
+      "keys": [
+        "Alt+9"
+      ]
+    },
+    {
+      "id": "ChatMacro10",
+      "category": "Chat",
+      "context": "World",
+      "kind": "hold",
+      "keys": [
+        "Alt+0"
+      ]
+    },
+    {
+      "id": "CameraNextMode",
+      "category": "Camera",
+      "context": "World",
+      "keys": [
+        "F9"
+      ]
+    },
+    {
+      "id": "CameraResetView",
+      "category": "Camera",
+      "context": "World",
+      "keys": [
+        "F11"
+      ]
+    },
+    {
+      "id": "CameraZoomLock",
+      "category": "Camera",
+      "context": "World",
+      "keys": [
+        "F10"
+      ]
+    },
+    {
+      "id": "FreeCameraForward",
+      "category": "Camera",
+      "context": "FreeCamera",
+      "kind": "hold",
+      "keys": [
+        "Up"
+      ]
+    },
+    {
+      "id": "FreeCameraBack",
+      "category": "Camera",
+      "context": "FreeCamera",
+      "kind": "hold",
+      "keys": [
+        "Down"
+      ]
+    },
+    {
+      "id": "FreeCameraLeft",
+      "category": "Camera",
+      "context": "FreeCamera",
+      "kind": "hold",
+      "keys": [
+        "Left"
+      ]
+    },
+    {
+      "id": "FreeCameraRight",
+      "category": "Camera",
+      "context": "FreeCamera",
+      "kind": "hold",
+      "keys": [
+        "Right"
+      ]
+    },
+    {
+      "id": "FreeCameraUp",
+      "category": "Camera",
+      "context": "FreeCamera",
+      "kind": "hold",
+      "keys": [
+        "PageUp"
+      ]
+    },
+    {
+      "id": "FreeCameraDown",
+      "category": "Camera",
+      "context": "FreeCamera",
+      "kind": "hold",
+      "keys": [
+        "PageDown"
+      ]
+    },
+    {
+      "id": "FreeCameraFast",
+      "category": "Camera",
+      "context": "FreeCamera",
+      "kind": "modifier",
+      "keys": [
+        "Shift"
+      ]
+    },
+    {
+      "id": "MonsterHealthBars",
+      "category": "System",
+      "context": "World",
+      "keys": [
+        "F8"
+      ]
+    },
+    {
+      "id": "Screenshot",
+      "category": "System",
+      "context": "World",
+      "keys": [
+        "PrintScreen"
+      ]
+    }
+  ]
+}

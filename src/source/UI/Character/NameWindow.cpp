@@ -1,5 +1,6 @@
 
 #include "stdafx.h"
+#include "Core/Input/KeyBindings.h"
 #include "UI/Scaling/UITransform.h"
 #include "UI/Chat/Chat.h"
 #include "UI/Character/NameWindow.h"
@@ -134,12 +135,12 @@ void mu::ui::window::CNameWindow::ToggleItemNames()
 
 bool mu::ui::window::CNameWindow::UpdateKeyEvent()
 {
-    if (mu::ui::window::IsPress(VK_MENU) == true)
+    if (Core::Input::IsActionPressed(Core::Input::KeyAction::ItemNames))
     {
         ToggleItemNames();
     }
 
-    if (mu::ui::window::IsPress(VK_F8) == true)
+    if (Core::Input::IsActionPressed(Core::Input::KeyAction::MonsterHealthBars))
     {
         m_bShowMonsterHealthBar = !m_bShowMonsterHealthBar;
     }
@@ -299,7 +300,7 @@ void mu::ui::window::CNameWindow::RenderName()
             RenderItemName(SelectedItem, &Items[SelectedItem].Object, &Items[SelectedItem].Item, false);
     }
 
-    if (m_bShowItemName || mu::ui::window::IsRepeat(VK_MENU))
+    if (m_bShowItemName || Core::Input::IsActionDown(Core::Input::KeyAction::ItemNames))
     {
 #ifdef _EDITOR
         bool renderLabels = DevEditor_ShouldRenderItemLabels();

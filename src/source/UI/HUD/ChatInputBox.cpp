@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "Core/Input/KeyBindings.h"
 #include "UI/Chat/ChatInput.h"
 #include "UI/HUD/ChatInputBox.h"
 #include "Core/Input/SyntheticInput.h"
@@ -215,7 +216,7 @@ bool mu::ui::window::CChatInputBox::UpdateMouseEvent()
 
 bool mu::ui::window::CChatInputBox::UpdateKeyEvent()
 {
-    if (mu::ui::window::IsPress(VK_F2))
+    if (Core::Input::IsActionPressed(Core::Input::KeyAction::ChatMessagesOnly))
     {
         m_bShowMessageElseNormal = !m_bShowMessageElseNormal;
 
@@ -232,7 +233,7 @@ bool mu::ui::window::CChatInputBox::UpdateKeyEvent()
         return false;
     }
 
-    if (mu::ui::window::IsPress(VK_F3))
+    if (Core::Input::IsActionPressed(Core::Input::KeyAction::ChatWhisperLock))
     {
         if (m_bWhisperSend == false)
         {
@@ -254,7 +255,7 @@ bool mu::ui::window::CChatInputBox::UpdateKeyEvent()
 
     if (m_pNewUIChatLogWnd->IsShowFrame())
     {
-        if (mu::ui::window::IsPress(VK_F4))
+        if (Core::Input::IsActionPressed(Core::Input::KeyAction::ChatResize))
         {
             m_pNewUIChatLogWnd->SetSizeAuto();
             m_pNewUIChatLogWnd->UpdateWndSize();
@@ -266,7 +267,7 @@ bool mu::ui::window::CChatInputBox::UpdateKeyEvent()
         }
     }
 
-    if (mu::ui::window::IsPress(VK_F5))
+    if (Core::Input::IsActionPressed(Core::Input::KeyAction::ChatFrame))
     {
         if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_CHATINPUTBOX))
         {
@@ -286,12 +287,12 @@ bool mu::ui::window::CChatInputBox::UpdateKeyEvent()
 
     if (m_pNewUIChatLogWnd->IsShowFrame())
     {
-        if (IsPress(VK_PRIOR))
+        if (Core::Input::IsActionPressed(Core::Input::KeyAction::ChatScrollUp))
         {
             m_pNewUIChatLogWnd->Scrolling(m_pNewUIChatLogWnd->GetCurrentRenderEndLine() - m_pNewUIChatLogWnd->GetNumberOfShowingLines());
             return false;
         }
-        if (IsPress(VK_NEXT))
+        if (Core::Input::IsActionPressed(Core::Input::KeyAction::ChatScrollDown))
         {
             m_pNewUIChatLogWnd->Scrolling(m_pNewUIChatLogWnd->GetCurrentRenderEndLine() + m_pNewUIChatLogWnd->GetNumberOfShowingLines());
             return false;

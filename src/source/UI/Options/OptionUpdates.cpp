@@ -2,7 +2,10 @@
 
 #include "UI/Options/OptionUpdates.h"
 
+#include "Core/Input/KeyBindings.h"
 #include "GameLogic/KeyConfiguration/ChatBoxConfiguration.h"
+#include "I18N/All.h"
+#include "UI/Chat/MessageType.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/HUD/ChatLogWindow.h"
 #include "UI/Options/OptionWindow.h"
@@ -44,5 +47,19 @@ void ResetForNewCharacter()
 bool IsWhisperSoundOn()
 {
     return g_pOption->IsWhisperSound();
+}
+
+void ReportKeysMovedByWalking()
+{
+    const std::vector<Core::Input::KeyAction> moved = Core::Input::TakeMovedByWalkingKeys();
+    if (moved.empty() || g_pSystemLogBox == nullptr)
+        return;
+    std::wstring text = I18N::Game::KeyBindingWalkingTookKeys;
+    for (std::size_t i = 0; i < moved.size(); ++i)
+    {
+        text += i == 0 ? L" " : L", ";
+        text += KeyActionLabel(moved[i]);
+    }
+    g_pSystemLogBox->AddText(text.c_str(), mu::ui::window::TYPE_SYSTEM_MESSAGE);
 }
 }

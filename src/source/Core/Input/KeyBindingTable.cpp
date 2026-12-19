@@ -7,9 +7,12 @@ namespace Core::Input
 {
 namespace
 {
-// Virtual-key codes (winuser.h); letters are their ASCII codes. Spelled out here so the
-// table needs neither windows.h nor the platform shim.
+// Virtual-key codes (winuser.h); letters and digits are their ASCII codes. Spelled out here so the table needs
+// neither windows.h nor the platform shim.
 constexpr int KeyTab = 0x09;
+constexpr int KeyShift = 0x10;
+constexpr int KeyCtrl = 0x11;
+constexpr int KeyAlt = 0x12;
 constexpr int KeySpace = 0x20;
 constexpr int KeyPageUp = 0x21;
 constexpr int KeyPageDown = 0x22;
@@ -19,11 +22,18 @@ constexpr int KeyLeft = 0x25;
 constexpr int KeyUp = 0x26;
 constexpr int KeyRight = 0x27;
 constexpr int KeyDown = 0x28;
+constexpr int KeyPrintScreen = 0x2C;
 constexpr int KeyInsert = 0x2D;
 constexpr int KeyDelete = 0x2E;
+constexpr int KeyNumpad0 = 0x60;
+constexpr int KeyNumpadMultiply = 0x6A;
+constexpr int KeyNumpadAdd = 0x6B;
+constexpr int KeyNumpadSubtract = 0x6D;
+constexpr int KeyNumpadDecimal = 0x6E;
+constexpr int KeyNumpadDivide = 0x6F;
 constexpr int KeyF1 = 0x70;
-// The punctuation keys (VK_OEM_*), named by where they sit on a US keyboard; the same physical key
-// prints another symbol on other layouts (the Keys tab asks the platform for it, KeyLabel).
+// The punctuation keys (VK_OEM_*), named by where they sit on a US keyboard; the same physical key prints another
+// symbol on other layouts (the Keys tab asks the platform for it, KeyLabel).
 constexpr int KeySemicolon = 0xBA;     // VK_OEM_1
 constexpr int KeyEquals = 0xBB;        // VK_OEM_PLUS
 constexpr int KeyComma = 0xBC;         // VK_OEM_COMMA
@@ -38,29 +48,25 @@ constexpr int KeyRightBracket = 0xDD;  // VK_OEM_6
 constexpr int KeyApostrophe = 0xDE;    // VK_OEM_7
 constexpr int KeyIntlBackslash = 0xE2; // VK_OEM_102, the extra key by the left Shift (ISO, ABNT2)
 
+// In KeyAction order.
 // clang-format off
-constexpr std::array<KeyActionInfo, KeyActionCount> s_Actions{{
-    {KeyAction::Inventory,       L"Inventory",       {'I', 'V'}},
-    {KeyAction::Character,       L"Character",       {'C', 0}},
-    {KeyAction::Quest,           L"Quest",           {'T', 0}},
-    {KeyAction::Party,           L"Party",           {'P', 0}},
-    {KeyAction::Guild,           L"Guild",           {'G', 0}},
-    {KeyAction::MasterSkillTree, L"MasterSkillTree", {'A', 0}},
-    {KeyAction::WindowMenu,      L"WindowMenu",      {'U', 0}},
-    {KeyAction::CommandWindow,   L"CommandWindow",   {'D', 0}},
-    {KeyAction::Friends,         L"Friends",         {'F', 0}},
-    {KeyAction::Help,            L"Help",            {KeyF1, 0}},
-    {KeyAction::ChatCommands,    L"ChatCommands",    {'J', 0}},
-    {KeyAction::MoveMap,         L"MoveMap",         {'M', 0}},
-    {KeyAction::MiniMap,         L"MiniMap",         {KeyTab, 0}},
-    {KeyAction::GensRanking,     L"GensRanking",     {'B', 0}},
-    {KeyAction::MuHelperToggle,  L"MuHelperToggle",  {KeyHome, 0}},
-    {KeyAction::MuHelperWindow,  L"MuHelperWindow",  {'Z', 0}},
-    {KeyAction::ItemHotKey1,     L"ItemHotKey1",     {'Q', 0}},
-    {KeyAction::ItemHotKey2,     L"ItemHotKey2",     {'W', 0}},
-    {KeyAction::ItemHotKey3,     L"ItemHotKey3",     {'E', 0}},
-    {KeyAction::ItemHotKey4,     L"ItemHotKey4",     {'R', 0}},
-}};
+constexpr std::array<std::string_view, KeyActionCount> s_Ids{
+    "Inventory", "Character", "Quest", "Party", "Guild", "MasterSkillTree", "WindowMenu", "CommandWindow", "Friends",
+    "Help", "ChatCommands", "MoveMap", "MiniMap", "GensRanking", "InGameShop", "MuHelperToggle", "MuHelperWindow",
+    "HideWindows",
+    "ItemHotKey1", "ItemHotKey2", "ItemHotKey3", "ItemHotKey4", "PickUpItems", "InventoryExtension", "RepairMode",
+    "PersonalShop", "StorageExtension", "ShopRepair", "ShopRepairAll",
+    "SkillSlot1", "SkillSlot2", "SkillSlot3", "SkillSlot4", "SkillSlot5", "SkillSlot6", "SkillSlot7", "SkillSlot8",
+    "SkillSlot9", "SkillSlot10", "AssignHotkey", "PetCommand1", "PetCommand2", "PetCommand3", "PetCommand4",
+    "ForceAttack", "StandAndAttack", "GuildSkill", "ItemNames",
+    "WalkForward", "WalkBack", "WalkLeft", "WalkRight",
+    "ChatMessagesOnly", "ChatWhisperLock", "ChatResize", "ChatFrame", "ChatScrollUp", "ChatScrollDown",
+    "ChatMacro1", "ChatMacro2", "ChatMacro3", "ChatMacro4", "ChatMacro5", "ChatMacro6", "ChatMacro7", "ChatMacro8",
+    "ChatMacro9", "ChatMacro10",
+    "CameraNextMode", "CameraResetView", "CameraZoomLock", "FreeCameraForward", "FreeCameraBack", "FreeCameraLeft",
+    "FreeCameraRight", "FreeCameraUp", "FreeCameraDown", "FreeCameraFast",
+    "MonsterHealthBars", "Screenshot",
+};
 // clang-format on
 
 struct NamedKey
@@ -70,9 +76,14 @@ struct NamedKey
     std::wstring_view symbol; // what the key prints on a US keyboard; empty for a key that prints nothing
 };
 
-// The keys past letters and F-keys, in the order BindableKeys() lists them.
+// The keys past letters, digits, F-keys and the numpad digits, in the order BindableKeys() lists them.
 // clang-format off
-constexpr std::array<NamedKey, 25> s_NamedKeys{{
+constexpr std::array<NamedKey, 31> s_NamedKeys{{
+    {KeyNumpadMultiply, L"NumpadMultiply", {}},
+    {KeyNumpadAdd, L"NumpadAdd", {}},
+    {KeyNumpadSubtract, L"NumpadSubtract", {}},
+    {KeyNumpadDecimal, L"NumpadDecimal", {}},
+    {KeyNumpadDivide, L"NumpadDivide", {}},
     {KeyTab, L"Tab", {}},
     {KeySpace, L"Space", {}},
     {KeyInsert, L"Insert", {}},
@@ -85,6 +96,7 @@ constexpr std::array<NamedKey, 25> s_NamedKeys{{
     {KeyDown, L"Down", {}},
     {KeyLeft, L"Left", {}},
     {KeyRight, L"Right", {}},
+    {KeyPrintScreen, L"PrintScreen", {}},
     {KeyMinus, L"Minus", L"-"},
     {KeyEquals, L"Equals", L"="},
     {KeyLeftBracket, L"LeftBracket", L"["},
@@ -101,29 +113,46 @@ constexpr std::array<NamedKey, 25> s_NamedKeys{{
 }};
 // clang-format on
 
+// Ctrl, Shift, Alt: the order a chord writes them in.
+constexpr std::array<NamedKey, 3> s_Modifiers{{
+    {KeyCtrl, L"Ctrl", {}},
+    {KeyShift, L"Shift", {}},
+    {KeyAlt, L"Alt", {}},
+}};
+constexpr std::array<std::uint8_t, 3> s_ModifierBits{ModCtrl, ModShift, ModAlt};
+constexpr std::array<int, 3> s_ModifierKeys{KeyCtrl, KeyShift, KeyAlt};
+
 constexpr std::array<std::wstring_view, 12> s_FunctionKeyNames{L"F1", L"F2", L"F3", L"F4",  L"F5",  L"F6",
                                                                L"F7", L"F8", L"F9", L"F10", L"F11", L"F12"};
 
 constexpr std::array<std::wstring_view, 26> s_LetterKeyNames{L"A", L"B", L"C", L"D", L"E", L"F", L"G", L"H", L"I",
                                                              L"J", L"K", L"L", L"M", L"N", L"O", L"P", L"Q", L"R",
                                                              L"S", L"T", L"U", L"V", L"W", L"X", L"Y", L"Z"};
+constexpr std::array<std::wstring_view, 10> s_DigitKeyNames{L"0", L"1", L"2", L"3", L"4", L"5", L"6", L"7", L"8", L"9"};
+constexpr std::array<std::wstring_view, 10> s_NumpadKeyNames{L"Numpad0", L"Numpad1", L"Numpad2", L"Numpad3",
+                                                             L"Numpad4", L"Numpad5", L"Numpad6", L"Numpad7",
+                                                             L"Numpad8", L"Numpad9"};
 
 std::vector<int> MakeBindableKeys()
 {
     std::vector<int> keys;
     for (int key = 'A'; key <= 'Z'; ++key)
         keys.push_back(key);
+    for (int key = '0'; key <= '9'; ++key)
+        keys.push_back(key);
     for (int key = KeyF1; key < KeyF1 + static_cast<int>(s_FunctionKeyNames.size()); ++key)
+        keys.push_back(key);
+    for (int key = KeyNumpad0; key < KeyNumpad0 + static_cast<int>(s_NumpadKeyNames.size()); ++key)
         keys.push_back(key);
     for (const NamedKey& named : s_NamedKeys)
         keys.push_back(named.key);
     return keys;
 }
 
-bool SameName(std::wstring_view a, std::wstring_view b)
+template <typename Char> bool SameName(std::basic_string_view<Char> a, std::basic_string_view<Char> b)
 {
-    return a.size() == b.size() && std::equal(a.begin(), a.end(), b.begin(), [](wchar_t x, wchar_t y)
-                                              { return std::towupper(x) == std::towupper(y); });
+    return a.size() == b.size() && std::equal(a.begin(), a.end(), b.begin(),
+                                              [](Char x, Char y) { return std::towupper(x) == std::towupper(y); });
 }
 
 std::wstring_view Trimmed(std::wstring_view text)
@@ -135,20 +164,100 @@ std::wstring_view Trimmed(std::wstring_view text)
     return text;
 }
 
-int Index(KeyAction action)
+std::size_t Index(KeyAction action)
 {
-    return static_cast<int>(action);
+    return static_cast<std::size_t>(action);
+}
+
+std::string ActionText(KeyAction action)
+{
+    return "action \"" + std::string(IdOf(action)) + "\"";
 }
 } // namespace
 
-std::span<const KeyActionInfo> KeyActionInfos()
+std::span<const std::string_view> KeyActionIds()
 {
-    return s_Actions;
+    return s_Ids;
 }
 
-const KeyActionInfo& InfoOf(KeyAction action)
+std::string_view IdOf(KeyAction action)
 {
-    return s_Actions[static_cast<std::size_t>(Index(action))];
+    return Index(action) < s_Ids.size() ? s_Ids[Index(action)] : std::string_view{};
+}
+
+std::optional<KeyAction> ActionFromId(std::string_view id)
+{
+    for (std::size_t i = 0; i < s_Ids.size(); ++i)
+    {
+        if (SameName(s_Ids[i], id))
+            return static_cast<KeyAction>(i);
+    }
+    return std::nullopt;
+}
+
+const KeyActionInfo& KeyActionCatalog::Info(KeyAction action) const
+{
+    return actions[static_cast<std::size_t>(m_index[Index(action)])];
+}
+
+int KeyActionCatalog::ContextIndex(std::string_view id) const
+{
+    for (std::size_t i = 0; i < contexts.size(); ++i)
+    {
+        if (contexts[i] == id)
+            return static_cast<int>(i);
+    }
+    return -1;
+}
+
+std::vector<std::string> CheckCatalog(KeyActionCatalog& catalog)
+{
+    std::vector<std::string> problems;
+    if (catalog.contexts.empty())
+        problems.emplace_back("there is no context");
+
+    std::array<int, KeyActionCount> seen{};
+    seen.fill(-1);
+    for (std::size_t i = 0; i < catalog.actions.size(); ++i)
+    {
+        const KeyActionInfo& info = catalog.actions[i];
+        if (Index(info.action) >= seen.size())
+        {
+            problems.emplace_back("an action without a known id");
+            continue;
+        }
+        if (seen[Index(info.action)] != -1)
+            problems.push_back(ActionText(info.action) + " is listed twice");
+        seen[Index(info.action)] = static_cast<int>(i);
+        if (std::find(catalog.categories.begin(), catalog.categories.end(), info.category) == catalog.categories.end())
+            problems.push_back(ActionText(info.action) + " has an unknown category \"" + info.category + "\"");
+        if (info.context < 0 || info.context >= static_cast<int>(catalog.contexts.size()))
+            problems.push_back(ActionText(info.action) + " has an unknown context");
+        for (const KeyChord& chord : info.defaults)
+        {
+            if (chord.IsSet() && !FitsKind(info.kind, chord))
+                problems.push_back(ActionText(info.action) + " has a default key its kind cannot take");
+        }
+    }
+    for (std::size_t i = 0; i < seen.size(); ++i)
+    {
+        if (seen[i] == -1)
+            problems.push_back(ActionText(static_cast<KeyAction>(i)) + " is missing");
+    }
+    if (!problems.empty())
+        return problems;
+
+    catalog.m_index = seen;
+    const KeyBindingTable defaults(catalog);
+    for (const KeyActionInfo& info : catalog.actions)
+    {
+        for (const KeyAction other : defaults.Conflicts(info.action))
+        {
+            if (Index(other) > Index(info.action))
+                problems.push_back(ActionText(info.action) + " and " + ActionText(other) + " share a default key");
+        }
+    }
+    return problems;
 }
 
 std::span<const int> BindableKeys()
@@ -159,16 +268,45 @@ std::span<const int> BindableKeys()
 
 bool IsBindableKey(int virtualKey)
 {
-    return !KeyName(virtualKey).empty();
+    return !IsModifierKey(virtualKey) && !KeyName(virtualKey).empty();
+}
+
+std::span<const int> ModifierKeys()
+{
+    return s_ModifierKeys;
+}
+
+bool IsModifierKey(int virtualKey)
+{
+    return ModifierBit(virtualKey) != ModNone;
+}
+
+std::uint8_t ModifierBit(int virtualKey)
+{
+    for (std::size_t i = 0; i < s_ModifierKeys.size(); ++i)
+    {
+        if (s_ModifierKeys[i] == virtualKey)
+            return s_ModifierBits[i];
+    }
+    return ModNone;
 }
 
 std::wstring_view KeyName(int virtualKey)
 {
     if (virtualKey >= 'A' && virtualKey <= 'Z')
         return s_LetterKeyNames[static_cast<std::size_t>(virtualKey - 'A')];
+    if (virtualKey >= '0' && virtualKey <= '9')
+        return s_DigitKeyNames[static_cast<std::size_t>(virtualKey - '0')];
     if (virtualKey >= KeyF1 && virtualKey < KeyF1 + static_cast<int>(s_FunctionKeyNames.size()))
         return s_FunctionKeyNames[static_cast<std::size_t>(virtualKey - KeyF1)];
+    if (virtualKey >= KeyNumpad0 && virtualKey < KeyNumpad0 + static_cast<int>(s_NumpadKeyNames.size()))
+        return s_NumpadKeyNames[static_cast<std::size_t>(virtualKey - KeyNumpad0)];
     for (const NamedKey& named : s_NamedKeys)
+    {
+        if (named.key == virtualKey)
+            return named.name;
+    }
+    for (const NamedKey& named : s_Modifiers)
     {
         if (named.key == virtualKey)
             return named.name;
@@ -180,6 +318,8 @@ std::wstring_view KeySymbol(int virtualKey)
 {
     if (virtualKey >= 'A' && virtualKey <= 'Z')
         return s_LetterKeyNames[static_cast<std::size_t>(virtualKey - 'A')];
+    if (virtualKey >= '0' && virtualKey <= '9')
+        return s_DigitKeyNames[static_cast<std::size_t>(virtualKey - '0')];
     for (const NamedKey& named : s_NamedKeys)
     {
         if (named.key == virtualKey)
@@ -198,19 +338,65 @@ int KeyFromName(std::wstring_view name)
         if (SameName(KeyName(key), name))
             return key;
     }
+    for (const int key : s_ModifierKeys)
+    {
+        if (SameName(KeyName(key), name))
+            return key;
+    }
     return 0;
+}
+
+std::wstring FormatChord(const KeyChord& chord)
+{
+    if (!chord.IsSet())
+        return {};
+    std::wstring text;
+    for (std::size_t i = 0; i < s_Modifiers.size(); ++i)
+    {
+        if ((chord.mods & s_ModifierBits[i]) != 0 && s_ModifierKeys[i] != chord.key)
+        {
+            text += s_Modifiers[i].name;
+            text += L'+';
+        }
+    }
+    text += KeyName(chord.key);
+    return text;
+}
+
+std::optional<KeyChord> ParseChord(std::wstring_view text)
+{
+    KeyChord chord;
+    while (true)
+    {
+        const std::size_t plus = text.find(L'+');
+        const int key = KeyFromName(text.substr(0, plus));
+        if (key == 0)
+            return std::nullopt;
+        if (plus == std::wstring_view::npos)
+        {
+            chord.key = key;
+            // A modifier alone is its own key; the bits only say what is held with another one.
+            if (IsModifierKey(key))
+                chord.mods = ModNone;
+            return chord;
+        }
+        if (!IsModifierKey(key))
+            return std::nullopt;
+        chord.mods = static_cast<std::uint8_t>(chord.mods | ModifierBit(key));
+        text.remove_prefix(plus + 1);
+    }
 }
 
 std::wstring FormatKeys(const ActionKeys& keys)
 {
     std::wstring text;
-    for (const int key : keys)
+    for (const KeyChord& chord : keys)
     {
-        if (key == 0)
+        if (!chord.IsSet())
             continue;
         if (!text.empty())
             text += L',';
-        text += KeyName(key);
+        text += FormatChord(chord);
     }
     return text;
 }
@@ -226,67 +412,120 @@ std::optional<ActionKeys> ParseKeys(std::wstring_view text)
     while (true)
     {
         const std::size_t comma = text.find(L',');
-        const int key = KeyFromName(text.substr(0, comma));
-        if (key == 0 || count == keys.size() || std::find(keys.begin(), keys.end(), key) != keys.end())
+        const std::optional<KeyChord> chord = ParseChord(text.substr(0, comma));
+        if (!chord || count == keys.size() || std::find(keys.begin(), keys.end(), *chord) != keys.end())
             return std::nullopt;
-        keys[count++] = key;
+        keys[count++] = *chord;
         if (comma == std::wstring_view::npos)
             return keys;
         text.remove_prefix(comma + 1);
     }
 }
 
-KeyBindingTable::KeyBindingTable()
+bool FitsKind(KeyKind kind, const KeyChord& chord)
+{
+    if (kind == KeyKind::Modifier)
+        return IsModifierKey(chord.key) && chord.mods == ModNone;
+    return IsBindableKey(chord.key);
+}
+
+KeyBindingTable::KeyBindingTable(const KeyActionCatalog& catalog) : m_catalog(&catalog)
 {
     ResetAll();
 }
 
 const ActionKeys& KeyBindingTable::Keys(KeyAction action) const
 {
-    return m_keys[static_cast<std::size_t>(Index(action))];
+    return m_keys[Index(action)];
 }
 
-bool KeyBindingTable::Uses(KeyAction action, int virtualKey) const
+bool KeyBindingTable::Uses(KeyAction action, const KeyChord& chord) const
 {
     const ActionKeys& keys = Keys(action);
-    return virtualKey != 0 && std::find(keys.begin(), keys.end(), virtualKey) != keys.end();
+    return chord.IsSet() && std::find(keys.begin(), keys.end(), chord) != keys.end();
 }
 
 bool KeyBindingTable::IsDefault(KeyAction action) const
 {
-    return Keys(action) == InfoOf(action).defaults;
+    return Keys(action) == m_catalog->Info(action).defaults;
 }
 
-void KeyBindingTable::Set(KeyAction action, int virtualKey)
+bool KeyBindingTable::HasKey(KeyAction action) const
 {
-    SetKeys(action, ActionKeys{IsBindableKey(virtualKey) ? virtualKey : 0, 0});
+    const ActionKeys& keys = Keys(action);
+    return std::any_of(keys.begin(), keys.end(), [](const KeyChord& chord) { return chord.IsSet(); });
+}
+
+std::vector<KeyAction> KeyBindingTable::Bind(KeyAction action, int column, const KeyChord& chord)
+{
+    std::vector<KeyAction> losers;
+    if (column < 0 || column >= MaxKeysPerAction)
+        return losers;
+    ActionKeys& keys = m_keys[Index(action)];
+    if (!chord.IsSet())
+    {
+        keys[static_cast<std::size_t>(column)] = {};
+        return losers;
+    }
+    if (!FitsKind(m_catalog->Info(action).kind, chord))
+        return losers;
+
+    for (const KeyActionInfo& info : m_catalog->actions)
+    {
+        if (info.action != action && Clashes(action, info.action, chord))
+        {
+            for (KeyChord& other : m_keys[Index(info.action)])
+            {
+                if (other == chord)
+                    other = {};
+            }
+            losers.push_back(info.action);
+        }
+    }
+    // The chord moves to this column when the action had it in the other one.
+    for (KeyChord& own : keys)
+    {
+        if (own == chord)
+            own = {};
+    }
+    keys[static_cast<std::size_t>(column)] = chord;
+    return losers;
 }
 
 void KeyBindingTable::SetKeys(KeyAction action, const ActionKeys& keys)
 {
-    m_keys[static_cast<std::size_t>(Index(action))] = keys;
+    m_keys[Index(action)] = keys;
 }
 
 void KeyBindingTable::Reset(KeyAction action)
 {
-    SetKeys(action, InfoOf(action).defaults);
+    SetKeys(action, m_catalog->Info(action).defaults);
 }
 
 void KeyBindingTable::ResetAll()
 {
-    for (const KeyActionInfo& info : s_Actions)
+    for (const KeyActionInfo& info : m_catalog->actions)
         Reset(info.action);
+}
+
+bool KeyBindingTable::Clashes(KeyAction a, KeyAction b, const KeyChord& chord) const
+{
+    const KeyActionInfo& infoA = m_catalog->Info(a);
+    const KeyActionInfo& infoB = m_catalog->Info(b);
+    return infoA.context == infoB.context && infoA.kind != KeyKind::Modifier && infoB.kind != KeyKind::Modifier &&
+           Uses(b, chord);
 }
 
 std::vector<KeyAction> KeyBindingTable::Conflicts(KeyAction action) const
 {
     std::vector<KeyAction> others;
-    for (const KeyActionInfo& info : s_Actions)
+    for (const KeyActionInfo& info : m_catalog->actions)
     {
         if (info.action == action)
             continue;
         const ActionKeys& keys = Keys(action);
-        if (std::any_of(keys.begin(), keys.end(), [&](int key) { return Uses(info.action, key); }))
+        if (std::any_of(keys.begin(), keys.end(),
+                        [&](const KeyChord& chord) { return Clashes(action, info.action, chord); }))
             others.push_back(info.action);
     }
     return others;

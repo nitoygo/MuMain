@@ -2,6 +2,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "Core/Input/KeyBindings.h"
 #include "UI/Social/SocialWindowManager.h"
 #include "UI/Social/FriendWindowViews.h"
 #include "UI/Social/SocialWorkspace.h"
@@ -297,7 +298,7 @@ void CUIWindowMgr::DoAction()
         }
     }
 
-    if (PressKey(VK_F6))
+    if (Core::Input::IsActionPressed(Core::Input::KeyAction::HideWindows))
     {
         if ((m_bCurrentHideWindowState == FALSE || m_HideWindowList.empty() == FALSE))
         {

@@ -226,7 +226,6 @@ void GameConfig::LoadRenderSettings()
               ReadInt(CfgSectionRender, CfgKeyStyleWarmth, CfgDefaultStyleStep),
               ReadInt(CfgSectionRender, CfgKeyStyleContrast, CfgDefaultStyleStep)});
     m_enhancedMovement = ReadBool(CfgSectionRender, CfgKeyEnhancedMovement, CfgDefaultEnhancedMovement);
-    m_wasdMovement = ReadBool(CfgSectionRender, CfgKeyWasdMovement, CfgDefaultWasdMovement);
 
     m_renderBackend = GameConfigValidation::ValidateRenderBackend(
         ReadString(CfgSectionRender, CfgKeyRenderBackend, CfgDefaultRenderBackend), CfgDefaultRenderBackend);
@@ -265,7 +264,6 @@ void GameConfig::SaveRenderSettings()
     WriteInt(CfgSectionRender, CfgKeyStyleWarmth, m_style.warmth);
     WriteInt(CfgSectionRender, CfgKeyStyleContrast, m_style.contrast);
     WriteBool(CfgSectionRender, CfgKeyEnhancedMovement, m_enhancedMovement);
-    WriteBool(CfgSectionRender, CfgKeyWasdMovement, m_wasdMovement);
     WriteBool(CfgSectionRender, CfgKeyDisableEffects, m_disableEffects);
     WriteBool(CfgSectionRender, CfgKeyDisableParticles, m_disableParticles);
     WriteBool(CfgSectionRender, CfgKeyDisableSkillEffectModels, m_disableSkillEffectModels);

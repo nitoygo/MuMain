@@ -1060,9 +1060,6 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="Enhanced Movement" xml:space="preserve">
     <value>Enhanced movement</value>
   </data>
-  <data name="WASD Movement" xml:space="preserve">
-    <value>WASD movement</value>
-  </data>
   <data name="Bloom And Colour Grading" xml:space="preserve">
     <value>Bloom and colour grading</value>
   </data>
@@ -9681,6 +9678,12 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="Key binding also used by" xml:space="preserve">
     <value>Also used by:</value>
   </data>
+  <data name="Key binding removed from" xml:space="preserve">
+    <value>Removed from:</value>
+  </data>
+  <data name="Key binding walking took keys" xml:space="preserve">
+    <value>W, A, S and D now walk (Options &gt; Keys). These lost their key; give them a new one there:</value>
+  </data>
   <data name="Key binding default" xml:space="preserve">
     <value>Default</value>
   </data>
@@ -9746,6 +9749,210 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   </data>
   <data name="Key action item hotkey 4" xml:space="preserve">
     <value>Quick item 4</value>
+  </data>
+  <data name="Key action in game shop" xml:space="preserve">
+    <value>In-game shop</value>
+  </data>
+  <data name="Key action hide windows" xml:space="preserve">
+    <value>Hide messenger windows</value>
+  </data>
+  <data name="Key action pick up items" xml:space="preserve">
+    <value>Pick up items</value>
+  </data>
+  <data name="Key action inventory extension" xml:space="preserve">
+    <value>Inventory extension</value>
+  </data>
+  <data name="Key action repair mode" xml:space="preserve">
+    <value>Repair mode (inventory)</value>
+  </data>
+  <data name="Key action personal shop" xml:space="preserve">
+    <value>Personal shop</value>
+  </data>
+  <data name="Key action storage extension" xml:space="preserve">
+    <value>Vault extension</value>
+  </data>
+  <data name="Key action shop repair" xml:space="preserve">
+    <value>Repair (NPC shop)</value>
+  </data>
+  <data name="Key action shop repair all" xml:space="preserve">
+    <value>Repair all (NPC shop)</value>
+  </data>
+  <data name="Key action skill slot 1" xml:space="preserve">
+    <value>Skill slot 1</value>
+  </data>
+  <data name="Key action skill slot 2" xml:space="preserve">
+    <value>Skill slot 2</value>
+  </data>
+  <data name="Key action skill slot 3" xml:space="preserve">
+    <value>Skill slot 3</value>
+  </data>
+  <data name="Key action skill slot 4" xml:space="preserve">
+    <value>Skill slot 4</value>
+  </data>
+  <data name="Key action skill slot 5" xml:space="preserve">
+    <value>Skill slot 5</value>
+  </data>
+  <data name="Key action skill slot 6" xml:space="preserve">
+    <value>Skill slot 6</value>
+  </data>
+  <data name="Key action skill slot 7" xml:space="preserve">
+    <value>Skill slot 7</value>
+  </data>
+  <data name="Key action skill slot 8" xml:space="preserve">
+    <value>Skill slot 8</value>
+  </data>
+  <data name="Key action skill slot 9" xml:space="preserve">
+    <value>Skill slot 9</value>
+  </data>
+  <data name="Key action skill slot 10" xml:space="preserve">
+    <value>Skill slot 10</value>
+  </data>
+  <data name="Key action assign hotkey" xml:space="preserve">
+    <value>Assign to hotkey (hold)</value>
+  </data>
+  <data name="Key action pet command 1" xml:space="preserve">
+    <value>Pet command 1</value>
+  </data>
+  <data name="Key action pet command 2" xml:space="preserve">
+    <value>Pet command 2</value>
+  </data>
+  <data name="Key action pet command 3" xml:space="preserve">
+    <value>Pet command 3</value>
+  </data>
+  <data name="Key action pet command 4" xml:space="preserve">
+    <value>Pet command 4</value>
+  </data>
+  <data name="Key action force attack" xml:space="preserve">
+    <value>Force attack (hold)</value>
+  </data>
+  <data name="Key action stand and attack" xml:space="preserve">
+    <value>Attack in place (hold)</value>
+  </data>
+  <data name="Key action guild skill" xml:space="preserve">
+    <value>Guild master skill (hold)</value>
+  </data>
+  <data name="Key action item names" xml:space="preserve">
+    <value>Item names and pick-up (hold)</value>
+  </data>
+  <data name="Key action walk forward" xml:space="preserve">
+    <value>Walk forward</value>
+  </data>
+  <data name="Key action walk back" xml:space="preserve">
+    <value>Walk back</value>
+  </data>
+  <data name="Key action walk left" xml:space="preserve">
+    <value>Walk left</value>
+  </data>
+  <data name="Key action walk right" xml:space="preserve">
+    <value>Walk right</value>
+  </data>
+  <data name="Key action chat messages only" xml:space="preserve">
+    <value>Chat: whispers only</value>
+  </data>
+  <data name="Key action chat whisper lock" xml:space="preserve">
+    <value>Chat: whisper mode</value>
+  </data>
+  <data name="Key action chat resize" xml:space="preserve">
+    <value>Chat: window size</value>
+  </data>
+  <data name="Key action chat frame" xml:space="preserve">
+    <value>Chat: background</value>
+  </data>
+  <data name="Key action chat scroll up" xml:space="preserve">
+    <value>Chat: scroll up</value>
+  </data>
+  <data name="Key action chat scroll down" xml:space="preserve">
+    <value>Chat: scroll down</value>
+  </data>
+  <data name="Key action chat macro 1" xml:space="preserve">
+    <value>Chat macro 1 (hold)</value>
+  </data>
+  <data name="Key action chat macro 2" xml:space="preserve">
+    <value>Chat macro 2 (hold)</value>
+  </data>
+  <data name="Key action chat macro 3" xml:space="preserve">
+    <value>Chat macro 3 (hold)</value>
+  </data>
+  <data name="Key action chat macro 4" xml:space="preserve">
+    <value>Chat macro 4 (hold)</value>
+  </data>
+  <data name="Key action chat macro 5" xml:space="preserve">
+    <value>Chat macro 5 (hold)</value>
+  </data>
+  <data name="Key action chat macro 6" xml:space="preserve">
+    <value>Chat macro 6 (hold)</value>
+  </data>
+  <data name="Key action chat macro 7" xml:space="preserve">
+    <value>Chat macro 7 (hold)</value>
+  </data>
+  <data name="Key action chat macro 8" xml:space="preserve">
+    <value>Chat macro 8 (hold)</value>
+  </data>
+  <data name="Key action chat macro 9" xml:space="preserve">
+    <value>Chat macro 9 (hold)</value>
+  </data>
+  <data name="Key action chat macro 10" xml:space="preserve">
+    <value>Chat macro 10 (hold)</value>
+  </data>
+  <data name="Key action camera next mode" xml:space="preserve">
+    <value>Camera mode</value>
+  </data>
+  <data name="Key action camera reset view" xml:space="preserve">
+    <value>Reset camera view</value>
+  </data>
+  <data name="Key action camera zoom lock" xml:space="preserve">
+    <value>Lock camera zoom</value>
+  </data>
+  <data name="Key action free camera forward" xml:space="preserve">
+    <value>Free camera: forward</value>
+  </data>
+  <data name="Key action free camera back" xml:space="preserve">
+    <value>Free camera: back</value>
+  </data>
+  <data name="Key action free camera left" xml:space="preserve">
+    <value>Free camera: left</value>
+  </data>
+  <data name="Key action free camera right" xml:space="preserve">
+    <value>Free camera: right</value>
+  </data>
+  <data name="Key action free camera up" xml:space="preserve">
+    <value>Free camera: up</value>
+  </data>
+  <data name="Key action free camera down" xml:space="preserve">
+    <value>Free camera: down</value>
+  </data>
+  <data name="Key action free camera fast" xml:space="preserve">
+    <value>Free camera: faster (hold)</value>
+  </data>
+  <data name="Key action monster health bars" xml:space="preserve">
+    <value>Monster health bars</value>
+  </data>
+  <data name="Key action screenshot" xml:space="preserve">
+    <value>Screenshot</value>
+  </data>
+  <data name="Key category windows" xml:space="preserve">
+    <value>Windows</value>
+  </data>
+  <data name="Key category items" xml:space="preserve">
+    <value>Items</value>
+  </data>
+  <data name="Key category skills" xml:space="preserve">
+    <value>Skills</value>
+  </data>
+  <data name="Key category combat" xml:space="preserve">
+    <value>Combat</value>
+  </data>
+  <data name="Key category movement" xml:space="preserve">
+    <value>Movement</value>
+  </data>
+  <data name="Key category chat" xml:space="preserve">
+    <value>Chat</value>
+  </data>
+  <data name="Key category camera" xml:space="preserve">
+    <value>Camera</value>
+  </data>
+  <data name="Key category system" xml:space="preserve">
+    <value>System</value>
   </data>
   <data name="DropItemQuestion" xml:space="preserve">
     <value>Drop %ls?</value>

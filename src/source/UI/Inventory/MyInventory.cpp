@@ -17,7 +17,6 @@ extern bool SelectFlag;
 #include "GameLogic/Pets/GIPetManager.h"
 #include "GameLogic/Pets/w_PetProcess.h"
 #include "Character/CSParts.h"
-#include "Engine/Object/WasdMovement.h"
 #include "UI/Inventory/UIJewelHarmony.h"
 #include "GameLogic/Events/Cinematic/CDirection.h"
 #include "Engine/Object/ZzzInventory.h"
@@ -824,7 +823,7 @@ bool CMyInventory::UpdateKeyEvent()
         return false;
     }
 
-    if (IsPress('L') == true)
+    if (Core::Input::IsActionPressed(Core::Input::KeyAction::RepairMode))
     {
         if (m_bRepairEnableLevel == true && g_pNewUISystem->IsVisible(INTERFACE_NPCSHOP) == false
             && g_pNewUISystem->IsVisible(INTERFACE_MIXINVENTORY) == false
@@ -837,7 +836,7 @@ bool CMyInventory::UpdateKeyEvent()
         }
     }
 
-    if (Engine::Characters::WasdLetterHotkeyAllowedNow() && CanOpenMyShopInterface() == true && IsPress('S'))
+    if (CanOpenMyShopInterface() == true && Core::Input::IsActionPressed(Core::Input::KeyAction::PersonalShop))
     {
         if (m_bMyShopOpen)
         {
@@ -855,7 +854,7 @@ bool CMyInventory::UpdateKeyEvent()
         return false;
     }
 
-    if (IsPress('K'))
+    if (Core::Input::IsActionPressed(Core::Input::KeyAction::InventoryExtension))
     {
         g_pNewUISystem->Toggle(INTERFACE_INVENTORY_EXT);
         PlayBuffer(SOUND_CLICK01);
@@ -878,7 +877,7 @@ bool CMyInventory::UpdateItemHotKeyBinding(CInventoryCtrl* grid)
         return true;
     }
 
-    if (IsRepeat(VK_CONTROL))
+    if (Core::Input::IsActionDown(Core::Input::KeyAction::AssignHotkey))
     {
         int iHotKey = -1;
         if (Core::Input::IsActionPressed(Core::Input::KeyAction::ItemHotKey1))
