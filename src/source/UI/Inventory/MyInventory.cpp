@@ -443,11 +443,11 @@ bool CMyInventory::IsEquipable(int iIndex, ITEM* pItem) const
     if (bEquipable == false)
         return false;
 
-    const WORD wStrength = CharacterAttribute->Strength + CharacterAttribute->AddStrength;
-    const WORD wDexterity = CharacterAttribute->Dexterity + CharacterAttribute->AddDexterity;
-    const WORD wEnergy = CharacterAttribute->Energy + CharacterAttribute->AddEnergy;
-    const WORD wVitality = CharacterAttribute->Vitality + CharacterAttribute->AddVitality;
-    const WORD wCharisma = CharacterAttribute->Charisma + CharacterAttribute->AddCharisma;
+    const int wStrength = CharacterAttribute->Strength + CharacterAttribute->AddStrength;
+    const int wDexterity = CharacterAttribute->Dexterity + CharacterAttribute->AddDexterity;
+    const int wEnergy = CharacterAttribute->Energy + CharacterAttribute->AddEnergy;
+    const int wVitality = CharacterAttribute->Vitality + CharacterAttribute->AddVitality;
+    const int wCharisma = CharacterAttribute->Charisma + CharacterAttribute->AddCharisma;
     const int level = gCharacterManager.GetHeroTotalLevel();
 
     const int iItemLevel = pItem->Level;

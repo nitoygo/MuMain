@@ -1149,11 +1149,11 @@ bool IsRequireEquipItem(const ITEM* pItem)
     if (bEquipable == false)
         return false;
 
-    WORD wStrength = CharacterAttribute->Strength + CharacterAttribute->AddStrength;
-    WORD wDexterity = CharacterAttribute->Dexterity + CharacterAttribute->AddDexterity;
-    WORD wEnergy = CharacterAttribute->Energy + CharacterAttribute->AddEnergy;
-    WORD wVitality = CharacterAttribute->Vitality + CharacterAttribute->AddVitality;
-    WORD wCharisma = CharacterAttribute->Charisma + CharacterAttribute->AddCharisma;
+    int wStrength = CharacterAttribute->Strength + CharacterAttribute->AddStrength;
+    int wDexterity = CharacterAttribute->Dexterity + CharacterAttribute->AddDexterity;
+    int wEnergy = CharacterAttribute->Energy + CharacterAttribute->AddEnergy;
+    int wVitality = CharacterAttribute->Vitality + CharacterAttribute->AddVitality;
+    int wCharisma = CharacterAttribute->Charisma + CharacterAttribute->AddCharisma;
     const int level = gCharacterManager.GetHeroTotalLevel();
 
     int iItemLevel = pItem->Level;
@@ -1402,10 +1402,10 @@ void CHARACTER_MACHINE::CalculateDamage()
     const ITEM* RRing = GetEffectiveEquipment(EQUIPMENT_RING_RIGHT);
     const ITEM* LRing = GetEffectiveEquipment(EQUIPMENT_RING_LEFT);
 
-    WORD Strength = Character.Strength + Character.AddStrength;
-    WORD Dexterity = Character.Dexterity + Character.AddDexterity;
-    WORD Energy = Character.Energy + Character.AddEnergy;
-    WORD Vitality = Character.Vitality + Character.AddVitality;
+    int Strength = Character.Strength + Character.AddStrength;
+    int Dexterity = Character.Dexterity + Character.AddDexterity;
+    int Energy = Character.Energy + Character.AddEnergy;
+    int Vitality = Character.Vitality + Character.AddVitality;
 
     int CharacterClass = gCharacterManager.GetBaseClass(Character.Class);
 
@@ -1653,7 +1653,7 @@ void CHARACTER_MACHINE::CalculateDamage()
 
 void CHARACTER_MACHINE::CalculateMagicDamage()
 {
-    WORD Energy;
+    int Energy;
     Energy = Character.Energy + Character.AddEnergy;
     Character.MagicDamageMin = Energy / 9;
     Character.MagicDamageMax = Energy / 4;
@@ -1837,7 +1837,7 @@ void CHARACTER_MACHINE::CalculateCurseDamage()
     if (CLASS_SUMMONER != gCharacterManager.GetBaseClass(Character.Class))
         return;
 
-    WORD wEnergy = Character.Energy + Character.AddEnergy;
+    int wEnergy = Character.Energy + Character.AddEnergy;
     Character.CurseDamageMin = wEnergy / 9;
     Character.CurseDamageMax = wEnergy / 4;
 
@@ -1894,9 +1894,9 @@ void CHARACTER_MACHINE::CalculateCurseDamage()
 
 void CHARACTER_MACHINE::CalculateAttackRating()
 {
-    WORD Strength = Character.Strength + Character.AddStrength;
-    WORD Dexterity = Character.Dexterity + Character.AddDexterity;
-    WORD Charisma = Character.Charisma + Character.AddCharisma;
+    int Strength = Character.Strength + Character.AddStrength;
+    int Dexterity = Character.Dexterity + Character.AddDexterity;
+    int Charisma = Character.Charisma + Character.AddCharisma;
 
     if (gCharacterManager.GetBaseClass(Character.Class) == CLASS_DARK_LORD)
     {
@@ -1921,7 +1921,7 @@ void CHARACTER_MACHINE::CalculateAttackRating()
 
 void CHARACTER_MACHINE::CalculateAttackRatingPK()
 {
-    WORD Dexterity;
+    int Dexterity;
     Dexterity = Character.Dexterity + Character.AddDexterity;
     int CharacterClass = gCharacterManager.GetBaseClass(Character.Class);
 
@@ -1954,7 +1954,7 @@ void CHARACTER_MACHINE::CalculateAttackRatingPK()
 
 void CHARACTER_MACHINE::CalculateSuccessfulBlockingPK()
 {
-    WORD Dexterity;
+    int Dexterity;
     Dexterity = Character.Dexterity + Character.AddDexterity;
     int CharacterClass = gCharacterManager.GetBaseClass(Character.Class);
 
@@ -1988,7 +1988,7 @@ void CHARACTER_MACHINE::CalculateSuccessfulBlockingPK()
 
 void CHARACTER_MACHINE::CalculateSuccessfulBlocking()
 {
-    WORD Dexterity = Character.Dexterity + Character.AddDexterity;
+    int Dexterity = Character.Dexterity + Character.AddDexterity;
 
     int CharacterClass = gCharacterManager.GetBaseClass(Character.Class);
 
@@ -2047,7 +2047,7 @@ void CHARACTER_MACHINE::CalculateSuccessfulBlocking()
 
 void CHARACTER_MACHINE::CalculateDefense()
 {
-    WORD Dexterity;
+    int Dexterity;
 
     Dexterity = Character.Dexterity + Character.AddDexterity;
 
@@ -2339,7 +2339,8 @@ void CHARACTER_MACHINE::CalculateAll()
 
     CalculateBasicState();
 
-    WORD wAddStrength = 0, wAddDexterity = 0, wAddEnergy = 0, wAddVitality = 0, wStrengthResult = 0, wDexterityResult = 0, wEnergyResult = 0, wVitalityResult = 0, wAddCharisma = 0, wCharismaResult = 0;
+    WORD wAddStrength = 0, wAddDexterity = 0, wAddEnergy = 0, wAddVitality = 0, wAddCharisma = 0;
+    int wStrengthResult = 0, wDexterityResult = 0, wEnergyResult = 0, wVitalityResult = 0, wCharismaResult = 0;
 
     g_csItemOption.getAllAddStateOnlyAddValue(&wAddStrength, &wAddDexterity, &wAddEnergy, &wAddVitality, &wAddCharisma);
 

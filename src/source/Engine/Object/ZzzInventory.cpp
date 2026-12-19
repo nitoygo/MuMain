@@ -743,11 +743,11 @@ bool CanEquipItemInfoRow(const int (&row)[_COLUMN_TYPE_COUNT], const ItemInfoHer
 ItemInfoHeroStats GetItemInfoHeroStats()
 {
     return {static_cast<WORD>(gCharacterManager.GetHeroTotalLevel()),
-            static_cast<WORD>(CharacterAttribute->Strength + CharacterAttribute->AddStrength),
-            static_cast<WORD>(CharacterAttribute->Dexterity + CharacterAttribute->AddDexterity),
-            static_cast<WORD>(CharacterAttribute->Energy + CharacterAttribute->AddEnergy),
-            static_cast<WORD>(CharacterAttribute->Vitality + CharacterAttribute->AddVitality),
-            static_cast<WORD>(CharacterAttribute->Charisma + CharacterAttribute->AddCharisma)};
+            CharacterAttribute->Strength + CharacterAttribute->AddStrength,
+            CharacterAttribute->Dexterity + CharacterAttribute->AddDexterity,
+            CharacterAttribute->Energy + CharacterAttribute->AddEnergy,
+            CharacterAttribute->Vitality + CharacterAttribute->AddVitality,
+            CharacterAttribute->Charisma + CharacterAttribute->AddCharisma};
 }
 
 // Not cached per item: the levels the hero can equip follow the hero's level and stats, and the

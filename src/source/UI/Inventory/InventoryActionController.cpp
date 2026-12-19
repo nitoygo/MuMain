@@ -689,7 +689,7 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
     if ((pItem->Type >= ITEM_RESET_FRUIT_STRENGTH && pItem->Type <= ITEM_RESET_FRUIT_ENERGY) ||
         (pItem->Type == ITEM_RESET_FRUIT_CONTROL && gCharacterManager.GetBaseClass(Hero->Class) == CLASS_DARK_LORD))
     {
-        WORD point[5] = {
+        int point[5] = {
             0,
         };
         point[0] = CharacterAttribute->Strength + CharacterAttribute->AddStrength;
@@ -862,8 +862,8 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
 
         if (bReadBookGem)
         {
-            const WORD wStrength = CharacterAttribute->Strength + CharacterAttribute->AddStrength;
-            const WORD wEnergy = CharacterAttribute->Energy + CharacterAttribute->AddEnergy;
+            const int wStrength = CharacterAttribute->Strength + CharacterAttribute->AddStrength;
+            const int wEnergy = CharacterAttribute->Energy + CharacterAttribute->AddEnergy;
 
             if (gCharacterManager.GetHeroTotalLevel() >= ItemAttribute[pItem->Type].RequireLevel &&
                 wEnergy >= pItem->RequireEnergy && wStrength >= pItem->RequireStrength)

@@ -10948,7 +10948,7 @@ namespace
 // The stat a fruit changes and the text which names it.
 struct FruitStat
 {
-    WORD* Value;
+    int* Value;
     const wchar_t* const* Name;
 };
 

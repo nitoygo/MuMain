@@ -208,7 +208,9 @@ public:
     void SetViewOptionList(bool bView);
     bool IsViewOptionList();
 
-    void	getAllAddOptionStatesbyCompare(std::uint16_t* Strength, std::uint16_t* Dexterity, std::uint16_t* Energy, std::uint16_t* Vitality, std::uint16_t* Charisma, std::uint16_t iCompareStrength, std::uint16_t iCompareDexterity, std::uint16_t iCompareEnergy, std::uint16_t iCompareVitality, std::uint16_t iC);
+    void getAllAddOptionStatesbyCompare(std::uint16_t* Strength, std::uint16_t* Dexterity, std::uint16_t* Energy,
+                                        std::uint16_t* Vitality, std::uint16_t* Charisma, int iCompareStrength,
+                                        int iCompareDexterity, int iCompareEnergy, int iCompareVitality, int iC);
 
     void	getAllAddStateOnlyAddValue(std::uint16_t* AddStrength, std::uint16_t* AddDexterity, std::uint16_t* AddEnergy, std::uint16_t* AddVitality, std::uint16_t* AddCharisma) const; // Gets only the added stats of the active ancient set options plus bonus options
 };

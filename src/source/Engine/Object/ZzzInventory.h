@@ -56,11 +56,11 @@ extern int g_iItemInfo[iMaxLevel + 1][_COLUMN_TYPE_COUNT];
 struct ItemInfoHeroStats
 {
     WORD level;
-    WORD strength;
-    WORD dexterity;
-    WORD energy;
-    WORD vitality;
-    WORD charisma;
+    int strength;
+    int dexterity;
+    int energy;
+    int vitality;
+    int charisma;
 
     bool operator==(const ItemInfoHeroStats&) const = default;
 };
