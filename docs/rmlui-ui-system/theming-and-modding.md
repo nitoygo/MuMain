@@ -31,6 +31,19 @@ the omission. Unused model fields need a `// rml-contract-unused: name: reason` 
 owning source. Exceptions fail when their names disappear from the discovered contract or become
 used again; repair required controls instead of exempting them.
 
+A theme kept outside the shipped set (a mod's, for example) says so in its `theme.ini`:
+
+```ini
+[Meta]
+Shipped=0
+```
+
+The guard checks it like any other theme, but its markup reading a field does not make that
+field's `rml-contract-unused` exception stale: the field stays unused by the shipped themes. Its
+reading still counts as a use, so a field only that theme reads needs no exception while the theme
+is in the tree. Only the value `0` counts, and the key is the theme's own: a theme based on it is
+shipped unless it says `Shipped=0` too.
+
 The guard checks literal source contracts, not actual visibility, class styling, model-name
 correctness or interactions. Dynamic ids, selectors, struct members and arbitrary registration
 helpers require manual review and running-client checks.
@@ -110,6 +123,9 @@ Base=legacy
 [Meta]
 DisplayName=Classic
 ```
+
+`[Meta]` may also say `Shipped=0` for a theme kept outside the shipped set; see the contract guard
+above.
 
 Resolution is **child → declared ancestors**, with shared markup as the final document fallback.
 RML, templates, RCSS and theme-local images use the first matching whole file. An overridden

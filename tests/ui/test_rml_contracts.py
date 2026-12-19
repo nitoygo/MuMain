@@ -254,6 +254,51 @@ class RmlContractTests(unittest.TestCase):
         self.markup(text='<div id="button">{{internal}}</div>')
         self.assertTrue(any("is stale" in error for error in self.check()[0]))
 
+    def unused_internal_field(self):
+        self.window(bindings='c.Bind("internal", &model.internal);')
+        implementation = (self.source / "Window.cpp").read_text()
+        self.write(self.source / "Window.cpp", "// rml-contract-unused: internal: no shipped theme shows it\n" + implementation)
+        self.markup(text='<div id="button"></div>')
+
+    def test_unshipped_theme_reading_an_unused_field_leaves_the_exception_standing(self):
+        self.unused_internal_field()
+        self.markup(text='<div id="button">{{internal}}</div>', theme="modern")
+        self.write(self.assets / "themes/modern/theme.ini", "\ufeff[Meta]\nShipped = 0\n")
+        self.assert_clean()
+        self.write(self.assets / "themes/modern/theme.ini", "[Meta]\nShipped=1\n")
+        self.assertTrue(any("is stale" in error for error in self.check()[0]))
+
+    def test_shipped_theme_reading_an_unused_field_is_stale_beside_an_unshipped_one(self):
+        self.unused_internal_field()
+        self.markup(text='<div id="button">{{internal}}</div>', theme="legacy")
+        self.write(self.assets / "themes/modern/theme.ini", "[Meta]\nShipped=0\n")
+        self.assertTrue(any("is stale" in error for error in self.check()[0]))
+
+    def test_shipped_flag_is_read_like_the_other_theme_ini_keys(self):
+        self.unused_internal_field()
+        self.markup(text='<div id="button">{{internal}}</div>', theme="modern")
+        for ini in ('[meta]\nshipped="0"\n', "[META]\nSHIPPED='0'\n"):
+            self.write(self.assets / "themes/modern/theme.ini", ini)
+            self.assert_clean()
+        for ini in ("[Theme]\nShipped=0\n", "[Meta]\nShipped=no\n"):
+            self.write(self.assets / "themes/modern/theme.ini", ini)
+            self.assertTrue(any("is stale" in error for error in self.check()[0]), ini)
+
+    def test_theme_based_on_an_unshipped_one_is_shipped(self):
+        self.unused_internal_field()
+        self.markup(text='<div id="button">{{internal}}</div>', theme="modern")
+        self.write(self.assets / "themes/modern/theme.ini", "[Meta]\nShipped=0\n")
+        (self.assets / "themes/child").mkdir()
+        self.write(self.assets / "themes/child/theme.ini", "[Theme]\nBase=modern\n")
+        self.assertTrue(any("is stale" in error for error in self.check()[0]))
+
+    def test_unshipped_theme_is_still_checked(self):
+        self.window()
+        self.markup()
+        self.markup(text="{{value}}", theme="modern")
+        self.write(self.assets / "themes/modern/theme.ini", "[Meta]\nShipped=0\n")
+        self.assertIn("modern/panel: missing required id 'button'", self.check()[0])
+
     def test_optional_markup_contract_needs_reason_and_rejects_staleness(self):
         self.window()
         self.markup(text='<!-- rml-contract-optional-id: button: this variant has no button -->{{value}}')
