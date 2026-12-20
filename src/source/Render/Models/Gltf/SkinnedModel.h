@@ -198,6 +198,8 @@ public:
     mutable std::vector<std::vector<unsigned int>> lodTextures;
     // When the LODs are drawn (Data/Models/ModelFiles.json "lod").
     Data::Models::LodSettings lodSettings;
+    // The model's own file (LoadGlbAsModel), which a model file table entry may still replace as it would its BMD.
+    bool ownFile = false;
     // Per LOD, per BMD mesh: its GPU vertices and triangle indices as a
     // GPU-skinned draw sends them (Render::Models::PackedWeightedMeshOf),
     // packed on the mesh's first draw at that LOD and unchanged after that.

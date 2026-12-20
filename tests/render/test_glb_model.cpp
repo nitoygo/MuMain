@@ -413,6 +413,20 @@ TEST_CASE("glb_model: a file without a bone of the BMD is refused and the BMD st
     RequireRefused(file.Path(), "lacks the bone \"Box03\"");
 }
 
+TEST_CASE("glb_model: a model opened from its own file is replaced once by a model file, as its BMD is")
+{
+    auto model = std::make_unique<BMD>();
+    std::string reason;
+    REQUIRE(Render::Models::Gltf::LoadGlbAsModel(*model, YetiGlb, reason));
+    REQUIRE(SkinnedModelOf(*model)->ownFile);
+    const bool replaced = LoadGlbIntoBmd(*model, YetiGlb, NoActionClips, reason);
+    INFO(reason);
+    REQUIRE(replaced);
+    CHECK_FALSE(SkinnedModelOf(*model)->ownFile);
+    CHECK_FALSE(LoadGlbIntoBmd(*model, YetiGlb, NoActionClips, reason));
+    CHECK(reason.find("not yet replaced") != std::string::npos);
+}
+
 TEST_CASE("glb_model: a file with more than MAX_BONES joints is refused")
 {
     Glb glb = Glb::Read(YetiGlb);

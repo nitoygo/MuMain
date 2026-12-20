@@ -367,10 +367,11 @@ class Loader
 {
 public:
     Loader(BMD& model, const std::filesystem::path& file, const std::map<int, Data::Models::ActionClip>& actions,
-           const Data::Models::LodSettings& lod)
+           const Data::Models::LodSettings& lod, bool ownFile)
         : model_(model), file_(file), actions_(actions)
     {
         skinned_->lodSettings = lod;
+        skinned_->ownFile = ownFile;
     }
 
     bool Load(std::string& reason)
@@ -1410,21 +1411,22 @@ private:
         model_.GltfModel = std::move(skinned_);
     }
 };
-} // namespace
 
-bool LoadGlbIntoBmd(BMD& model, const std::filesystem::path& file,
-                    const std::map<int, Data::Models::ActionClip>& actions, std::string& reason,
-                    const Data::Models::LodSettings& lod)
+bool LoadIntoBmd(BMD& model, const std::filesystem::path& file, const std::map<int, Data::Models::ActionClip>& actions,
+                 std::string& reason, const Data::Models::LodSettings& lod, bool ownFile)
 {
     reason.clear();
+    // A model opened from its own file is still the original: replaceable like its BMD, only once.
+    const SkinnedModel* skinned = SkinnedModelOf(model);
+    const bool replaced = model.GltfModel && (skinned == nullptr || !skinned->ownFile);
     if (!model.m_bCompletedAlloc || !model.Bones || !model.Actions || model.SharesData() ||
-        model.GetDataUserCount() > 1 || model.GltfModel)
+        model.GetDataUserCount() > 1 || replaced)
     {
         reason = "the model is not a BMD of its own, opened and not yet replaced";
     }
     else
     {
-        Loader loader(model, file, actions, lod);
+        Loader loader(model, file, actions, lod, ownFile);
         if (loader.Load(reason))
         {
             return true;
@@ -1432,6 +1434,14 @@ bool LoadGlbIntoBmd(BMD& model, const std::filesystem::path& file,
     }
     MU_LOG_WARN(mu::log::Get("render"), "Model file {} is not used, {}; the BMD stays.", file.generic_string(), reason);
     return false;
+}
+} // namespace
+
+bool LoadGlbIntoBmd(BMD& model, const std::filesystem::path& file,
+                    const std::map<int, Data::Models::ActionClip>& actions, std::string& reason,
+                    const Data::Models::LodSettings& lod)
+{
+    return LoadIntoBmd(model, file, actions, reason, lod, false);
 }
 bool LoadGlbAsModel(BMD& model, const std::filesystem::path& file, std::string& reason)
 {
@@ -1518,7 +1528,7 @@ bool LoadGlbAsModel(BMD& model, const std::filesystem::path& file, std::string& 
     // As BMD::Open2 ends: no head bone or stream mesh unless the model entry names one.
     model.Init(false);
     model.m_bCompletedAlloc = true;
-    if (LoadGlbIntoBmd(model, file, {}, reason))
+    if (LoadIntoBmd(model, file, {}, reason, {}, true))
     {
         // The bones Open2 finds by name once a BMD's bones are read.
         model.FindNamedBones();

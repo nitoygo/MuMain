@@ -10,8 +10,9 @@ class BMD;
 
 namespace Render::Models::Gltf
 {
-// Replaces the bones and meshes of `model` - opened from its BMD, textures
-// not yet opened, its data not shared - with those of the glTF binary `file`
+// Replaces the bones and meshes of `model` - opened from its BMD or its own
+// glTF binary (LoadGlbAsModel), not yet replaced, textures not yet opened,
+// its data not shared - with those of the glTF binary `file`
 // and attaches the file's SkinnedModel
 // (BMD::GltfModel). The BMD's actions stay: they are the MU timeline the
 // file's clips are played on. `actions` names other clips than the default
