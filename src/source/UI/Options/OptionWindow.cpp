@@ -16,7 +16,6 @@
 #include "Render/Lighting/DynamicLightsSetting.h"
 #include "Render/Lighting/EnhancedLightingSetting.h"
 #include "Engine/Object/EnhancedMovement.h"
-#include "Engine/Object/WasdMovement.h"
 #include "Engine/Object/ZzzOpenData.h"
 #include "Render/Lighting/LightMoodScales.h"
 #include "Render/PostProcessing/PlayerStyle.h"
@@ -591,8 +590,6 @@ void mu::ui::window::COptionWindow::BindRmlModel(Rml::DataModelConstructor& c, O
     c.Bind("enhanced_graphics_label", &model.enhancedGraphicsLabel);
     c.Bind("enhanced_movement", &model.enhancedMovement);
     c.Bind("enhanced_movement_label", &model.enhancedMovementLabel);
-    c.Bind("wasd_movement", &model.wasdMovement);
-    c.Bind("wasd_movement_label", &model.wasdMovementLabel);
     c.Bind("edge_smoothing", &model.edgeSmoothing);
     c.Bind("edge_smoothing_label", &model.edgeSmoothingLabel);
     c.Bind("edge_smoothing_tooltip", &model.edgeSmoothingTooltip);
@@ -624,6 +621,7 @@ void mu::ui::window::COptionWindow::BindRmlModel(Rml::DataModelConstructor& c, O
     c.Bind("tuning_save_message", &model.tuningSaveMessage);
     c.Bind("tuning_preview_note", &model.tuningPreviewNote);
     BindRenderOptionModel(c, model);
+    BindKeyBindingModel(c, model);
 
     // Interface/UI tab.
     c.Bind("show_fps_counter", &model.showFpsCounter);
@@ -723,8 +721,6 @@ void mu::ui::window::COptionWindow::BindRmlModel(Rml::DataModelConstructor& c, O
     c.BindEventCallback("option_toggle_enhanced_movement",
                         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
                         { RmlToggleEnhancedMovement(); });
-    c.BindEventCallback("option_toggle_wasd_movement", [this](Rml::DataModelHandle, Rml::Event&,
-                                                              const Rml::VariantList&) { RmlToggleWasdMovement(); });
     c.BindEventCallback("option_toggle_enhanced_feature",
                         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
                         {
@@ -841,9 +837,13 @@ void mu::ui::window::COptionWindow::Show(bool bShow)
         else
             m_RmlView.Document()->Hide();
     }
-    // Closing the window ends a tuning interaction too (a slider still held or focused).
+    // Closing the window ends a tuning interaction too (a slider still held or focused), and a key
+    // capture.
     if (!bShow)
+    {
         FinishTuningInteraction();
+        m_iCapturingKeyAction = -1;
+    }
 }
 
 bool mu::ui::window::COptionWindow::UpdateMouseEvent()
@@ -859,6 +859,9 @@ bool mu::ui::window::COptionWindow::UpdateMouseEvent()
 
 bool mu::ui::window::COptionWindow::UpdateKeyEvent()
 {
+    if (!UpdateKeyCapture())
+        return false;
+
     if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_OPTION) == true)
     {
         if (mu::ui::window::IsPress(VK_ESCAPE) == true)
@@ -965,9 +968,10 @@ void mu::ui::window::COptionWindow::ClosingProcess()
 
 void mu::ui::window::COptionWindow::RmlClickSelectTab(int nTab)
 {
-    if (nTab < 0 || nTab > 4)
+    if (nTab < 0 || nTab > ControlsTab)
         return;
     m_iActiveTab = nTab;
+    m_iCapturingKeyAction = -1;
     PlayBuffer(SOUND_CLICK01);
 }
 
@@ -1350,14 +1354,6 @@ void mu::ui::window::COptionWindow::RmlToggleEnhancedMovement()
     config.SetEnhancedMovement(!config.GetEnhancedMovement());
     config.Save();
     Engine::Characters::SetEnhancedMovementEnabled(config.GetEnhancedMovement());
-}
-
-void mu::ui::window::COptionWindow::RmlToggleWasdMovement()
-{
-    GameConfig& config = GameConfig::GetInstance();
-    config.SetWasdMovement(!config.GetWasdMovement());
-    config.Save();
-    Engine::Characters::SetWasdMovementEnabled(config.GetWasdMovement());
 }
 
 void mu::ui::window::COptionWindow::RmlToggleEdgeSmoothing()
@@ -2236,6 +2232,7 @@ void mu::ui::window::COptionWindow::SyncRmlModel()
     SyncLabel(model.tabDisplayLabel, "tab_display_label", I18N::Game::Display);
     SyncLabel(model.tabGraphicsLabel, "tab_graphics_label", I18N::Game::Graphics);
     SyncLabel(model.tabInterfaceLabel, "tab_interface_label", I18N::Game::Interface);
+    SyncKeyBindingModel(model);
     SyncLabel(model.sectionQualityLabel, "section_quality_label", I18N::Game::Quality);
     SyncLabel(model.sectionEffectsLabel, "section_effects_label", I18N::Game::Effects);
     SyncLabel(model.sectionShadowsLabel, "section_shadows_label", I18N::Game::Shadows);
@@ -2270,7 +2267,6 @@ void mu::ui::window::COptionWindow::SyncRmlModel()
     SyncLabel(model.lookLightMoodLabel, "look_light_mood_label", I18N::Game::LightMood);
     SyncLabel(model.lookPostProcessingLabel, "look_post_processing_label", I18N::Game::BloomAndColourGrading);
     SyncLabel(model.enhancedMovementLabel, "enhanced_movement_label", I18N::Game::EnhancedMovement);
-    SyncLabel(model.wasdMovementLabel, "wasd_movement_label", I18N::Game::WASDMovement);
     SyncLabel(model.edgeSmoothingLabel, "edge_smoothing_label", I18N::Game::EdgeSmoothing);
     SyncLabel(model.edgeSmoothingTooltip, "edge_smoothing_tooltip", I18N::Game::EdgeSmoothingTooltip);
     SyncLabel(model.bloomLabel, "bloom_label", I18N::Game::Bloom);
@@ -2447,7 +2443,6 @@ void mu::ui::window::COptionWindow::SyncRmlModel()
         syncFlag(model.lookFeaturesLocked, "look_features_locked", !enhancedGraphics);
         syncFlag(model.lookDynamicLightsLocked, "look_dynamic_lights_locked", !enhancedGraphics || !lighting);
         syncFlag(model.enhancedMovement, "enhanced_movement", Engine::Characters::EnhancedMovementEnabled());
-        syncFlag(model.wasdMovement, "wasd_movement", Engine::Characters::WasdMovementEnabled());
         syncFlag(model.edgeSmoothing, "edge_smoothing", GameConfig::GetInstance().GetEdgeSmoothing());
         syncFlag(model.bloom, "bloom", GameConfig::GetInstance().GetBloom());
         syncFlag(model.ambientOcclusion, "ambient_occlusion", GameConfig::GetInstance().GetAmbientOcclusion());

@@ -9072,11 +9072,92 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="Tuning Seconds Unit" xml:space="preserve">
     <value>s</value>
   </data>
+  <data name="Controls tab" xml:space="preserve">
+    <value>Controles</value>
+  </data>
+  <data name="Controls tab hint" xml:space="preserve">
+    <value>Clique numa tecla e aperte a nova. Esc cancela; o clique direito apaga a tecla.</value>
+  </data>
+  <data name="Key binding action column" xml:space="preserve">
+    <value>Ação</value>
+  </data>
+  <data name="Key binding primary" xml:space="preserve">
+    <value>Principal</value>
+  </data>
+  <data name="Key binding secondary" xml:space="preserve">
+    <value>Secundária</value>
+  </data>
+  <data name="Key binding press" xml:space="preserve">
+    <value>Aperte uma tecla...</value>
+  </data>
+  <data name="Key binding default" xml:space="preserve">
+    <value>Padrão</value>
+  </data>
+  <data name="Key bindings reset all" xml:space="preserve">
+    <value>Todas as teclas ao padrão</value>
+  </data>
+  <data name="Key action inventory" xml:space="preserve">
+    <value>Inventário</value>
+  </data>
+  <data name="Key action character" xml:space="preserve">
+    <value>Personagem</value>
+  </data>
+  <data name="Key action quest" xml:space="preserve">
+    <value>Missões</value>
+  </data>
+  <data name="Key action party" xml:space="preserve">
+    <value>Grupo</value>
+  </data>
+  <data name="Key action guild" xml:space="preserve">
+    <value>Guild</value>
+  </data>
+  <data name="Key action master skill tree" xml:space="preserve">
+    <value>Árvore de mestre</value>
+  </data>
+  <data name="Key action window menu" xml:space="preserve">
+    <value>Menu de janelas</value>
+  </data>
+  <data name="Key action command window" xml:space="preserve">
+    <value>Comandos</value>
+  </data>
+  <data name="Key action friends" xml:space="preserve">
+    <value>Amigos</value>
+  </data>
+  <data name="Key action help" xml:space="preserve">
+    <value>Ajuda</value>
+  </data>
+  <data name="Key action chat commands" xml:space="preserve">
+    <value>Comandos do chat</value>
+  </data>
+  <data name="Key action move map" xml:space="preserve">
+    <value>Mover (lista de mapas)</value>
+  </data>
+  <data name="Key action mini map" xml:space="preserve">
+    <value>Minimapa</value>
+  </data>
+  <data name="Key action gens ranking" xml:space="preserve">
+    <value>Gens</value>
+  </data>
+  <data name="Key action MU helper toggle" xml:space="preserve">
+    <value>Ajudante MU liga/desliga</value>
+  </data>
+  <data name="Key action MU helper window" xml:space="preserve">
+    <value>Configurar Ajudante MU</value>
+  </data>
+  <data name="Key action item hotkey 1" xml:space="preserve">
+    <value>Item rápido 1</value>
+  </data>
+  <data name="Key action item hotkey 2" xml:space="preserve">
+    <value>Item rápido 2</value>
+  </data>
+  <data name="Key action item hotkey 3" xml:space="preserve">
+    <value>Item rápido 3</value>
+  </data>
+  <data name="Key action item hotkey 4" xml:space="preserve">
+    <value>Item rápido 4</value>
+  </data>
   <data name="DropItemQuestion" xml:space="preserve">
     <value>Soltar %ls?</value>
-  </data>
-  <data name="WASD Movement" xml:space="preserve">
-    <value>Movimento no WASD</value>
   </data>
   <data name="SkillListTitle" xml:space="preserve">
     <value>Habilidades</value>
@@ -9086,5 +9167,215 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   </data>
   <data name="SkillAssignTo" xml:space="preserve">
     <value>Atribuir a:</value>
+  </data>
+  <data name="Key binding removed from" xml:space="preserve">
+    <value>Removida de:</value>
+  </data>
+  <data name="Key binding keys moved" xml:space="preserve">
+    <value>Outra ação agora usa uma tecla que estas tinham (Opções &gt; Controles); dê a elas uma nova lá:</value>
+  </data>
+  <data name="Key action in game shop" xml:space="preserve">
+    <value>Loja do jogo</value>
+  </data>
+  <data name="Key action hide windows" xml:space="preserve">
+    <value>Ocultar janelas do mensageiro</value>
+  </data>
+  <data name="Key action pick up items" xml:space="preserve">
+    <value>Pegar itens</value>
+  </data>
+  <data name="Key action inventory extension" xml:space="preserve">
+    <value>Extensão do inventário</value>
+  </data>
+  <data name="Key action repair mode" xml:space="preserve">
+    <value>Modo de reparo (inventário)</value>
+  </data>
+  <data name="Key action personal shop" xml:space="preserve">
+    <value>Loja pessoal</value>
+  </data>
+  <data name="Key action storage extension" xml:space="preserve">
+    <value>Extensão do cofre</value>
+  </data>
+  <data name="Key action shop repair" xml:space="preserve">
+    <value>Reparar (loja do NPC)</value>
+  </data>
+  <data name="Key action shop repair all" xml:space="preserve">
+    <value>Reparar tudo (loja do NPC)</value>
+  </data>
+  <data name="Key action skill slot 1" xml:space="preserve">
+    <value>Habilidade 1</value>
+  </data>
+  <data name="Key action skill slot 2" xml:space="preserve">
+    <value>Habilidade 2</value>
+  </data>
+  <data name="Key action skill slot 3" xml:space="preserve">
+    <value>Habilidade 3</value>
+  </data>
+  <data name="Key action skill slot 4" xml:space="preserve">
+    <value>Habilidade 4</value>
+  </data>
+  <data name="Key action skill slot 5" xml:space="preserve">
+    <value>Habilidade 5</value>
+  </data>
+  <data name="Key action skill slot 6" xml:space="preserve">
+    <value>Habilidade 6</value>
+  </data>
+  <data name="Key action skill slot 7" xml:space="preserve">
+    <value>Habilidade 7</value>
+  </data>
+  <data name="Key action skill slot 8" xml:space="preserve">
+    <value>Habilidade 8</value>
+  </data>
+  <data name="Key action skill slot 9" xml:space="preserve">
+    <value>Habilidade 9</value>
+  </data>
+  <data name="Key action skill slot 10" xml:space="preserve">
+    <value>Habilidade 10</value>
+  </data>
+  <data name="Key action assign hotkey" xml:space="preserve">
+    <value>Atribuir a atalho (segurar)</value>
+  </data>
+  <data name="Key action pet command 1" xml:space="preserve">
+    <value>Comando do mascote 1</value>
+  </data>
+  <data name="Key action pet command 2" xml:space="preserve">
+    <value>Comando do mascote 2</value>
+  </data>
+  <data name="Key action pet command 3" xml:space="preserve">
+    <value>Comando do mascote 3</value>
+  </data>
+  <data name="Key action pet command 4" xml:space="preserve">
+    <value>Comando do mascote 4</value>
+  </data>
+  <data name="Key action force attack" xml:space="preserve">
+    <value>Forçar ataque (segurar)</value>
+  </data>
+  <data name="Key action stand and attack" xml:space="preserve">
+    <value>Atacar parado (segurar)</value>
+  </data>
+  <data name="Key action guild skill" xml:space="preserve">
+    <value>Habilidade do mestre da guilda (segurar)</value>
+  </data>
+  <data name="Key action item names" xml:space="preserve">
+    <value>Nomes dos itens e coleta (segurar)</value>
+  </data>
+  <data name="Key action walk forward" xml:space="preserve">
+    <value>Andar para frente</value>
+  </data>
+  <data name="Key action walk back" xml:space="preserve">
+    <value>Andar para trás</value>
+  </data>
+  <data name="Key action walk left" xml:space="preserve">
+    <value>Andar para a esquerda</value>
+  </data>
+  <data name="Key action walk right" xml:space="preserve">
+    <value>Andar para a direita</value>
+  </data>
+  <data name="Key action chat messages only" xml:space="preserve">
+    <value>Chat: só sussurros</value>
+  </data>
+  <data name="Key action chat whisper lock" xml:space="preserve">
+    <value>Chat: modo sussurro</value>
+  </data>
+  <data name="Key action chat resize" xml:space="preserve">
+    <value>Chat: tamanho da janela</value>
+  </data>
+  <data name="Key action chat frame" xml:space="preserve">
+    <value>Chat: fundo</value>
+  </data>
+  <data name="Key action chat scroll up" xml:space="preserve">
+    <value>Chat: rolar para cima</value>
+  </data>
+  <data name="Key action chat scroll down" xml:space="preserve">
+    <value>Chat: rolar para baixo</value>
+  </data>
+  <data name="Key action chat macro 1" xml:space="preserve">
+    <value>Macro de chat 1 (segurar)</value>
+  </data>
+  <data name="Key action chat macro 2" xml:space="preserve">
+    <value>Macro de chat 2 (segurar)</value>
+  </data>
+  <data name="Key action chat macro 3" xml:space="preserve">
+    <value>Macro de chat 3 (segurar)</value>
+  </data>
+  <data name="Key action chat macro 4" xml:space="preserve">
+    <value>Macro de chat 4 (segurar)</value>
+  </data>
+  <data name="Key action chat macro 5" xml:space="preserve">
+    <value>Macro de chat 5 (segurar)</value>
+  </data>
+  <data name="Key action chat macro 6" xml:space="preserve">
+    <value>Macro de chat 6 (segurar)</value>
+  </data>
+  <data name="Key action chat macro 7" xml:space="preserve">
+    <value>Macro de chat 7 (segurar)</value>
+  </data>
+  <data name="Key action chat macro 8" xml:space="preserve">
+    <value>Macro de chat 8 (segurar)</value>
+  </data>
+  <data name="Key action chat macro 9" xml:space="preserve">
+    <value>Macro de chat 9 (segurar)</value>
+  </data>
+  <data name="Key action chat macro 10" xml:space="preserve">
+    <value>Macro de chat 10 (segurar)</value>
+  </data>
+  <data name="Key action camera next mode" xml:space="preserve">
+    <value>Modo da câmera</value>
+  </data>
+  <data name="Key action camera reset view" xml:space="preserve">
+    <value>Redefinir vista da câmera</value>
+  </data>
+  <data name="Key action camera zoom lock" xml:space="preserve">
+    <value>Travar zoom da câmera</value>
+  </data>
+  <data name="Key action free camera forward" xml:space="preserve">
+    <value>Câmera livre: frente</value>
+  </data>
+  <data name="Key action free camera back" xml:space="preserve">
+    <value>Câmera livre: trás</value>
+  </data>
+  <data name="Key action free camera left" xml:space="preserve">
+    <value>Câmera livre: esquerda</value>
+  </data>
+  <data name="Key action free camera right" xml:space="preserve">
+    <value>Câmera livre: direita</value>
+  </data>
+  <data name="Key action free camera up" xml:space="preserve">
+    <value>Câmera livre: cima</value>
+  </data>
+  <data name="Key action free camera down" xml:space="preserve">
+    <value>Câmera livre: baixo</value>
+  </data>
+  <data name="Key action free camera fast" xml:space="preserve">
+    <value>Câmera livre: mais rápida (segurar)</value>
+  </data>
+  <data name="Key action monster health bars" xml:space="preserve">
+    <value>Barras de vida dos monstros</value>
+  </data>
+  <data name="Key action screenshot" xml:space="preserve">
+    <value>Captura de tela</value>
+  </data>
+  <data name="Key category windows" xml:space="preserve">
+    <value>Janelas</value>
+  </data>
+  <data name="Key category items" xml:space="preserve">
+    <value>Itens</value>
+  </data>
+  <data name="Key category skills" xml:space="preserve">
+    <value>Habilidades</value>
+  </data>
+  <data name="Key category combat" xml:space="preserve">
+    <value>Combate</value>
+  </data>
+  <data name="Key category movement" xml:space="preserve">
+    <value>Movimento</value>
+  </data>
+  <data name="Key category chat" xml:space="preserve">
+    <value>Chat</value>
+  </data>
+  <data name="Key category camera" xml:space="preserve">
+    <value>Câmera</value>
+  </data>
+  <data name="Key category system" xml:space="preserve">
+    <value>Sistema</value>
   </data>
 </root>

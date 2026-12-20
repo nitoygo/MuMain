@@ -6,6 +6,7 @@
 #include "UI/Inventory/StorageInventory.h"
 #include "I18N/All.h"
 
+#include "Core/Input/KeyBindings.h"
 #include "Audio/DSPlaySound.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/RmlBridge/RmlPointer.h"
@@ -444,7 +445,8 @@ bool CStorageInventory::UpdateKeyEvent()
         return false;
     }
 
-    if (CharacterAttribute->IsVaultExtended > 0 && IsPress('H'))
+    if (CharacterAttribute->IsVaultExtended > 0 &&
+        Core::Input::IsActionPressed(Core::Input::KeyAction::StorageExtension))
     {
         g_pNewUISystem->Toggle(INTERFACE_STORAGE_EXT);
         PlayBuffer(SOUND_CLICK01);

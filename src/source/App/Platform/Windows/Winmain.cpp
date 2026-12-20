@@ -80,7 +80,6 @@
 #include "Core/Platform/BundledFonts.h"
 #include "Engine/Pathing/ZzzPath.h"
 #include "Engine/Object/EnhancedMovement.h"
-#include "Engine/Object/WasdMovement.h"
 #include "App/Platform/Windows/Local.h"
 #include "GameLogic/Items/PersonalShopTitleImp.h"
 
@@ -91,7 +90,9 @@
 
 #include "MUHelper/MuHelper.h"
 #include "Camera/CameraManager.h"
-
+#include "Core/Input/KeyBindings.h"
+#include "GameLogic/Commands/ChatCommandCatalog.h"
+#include "GameShop/InGameShopSystem.h"
 
 #include "GameLogic/Events/CSChaosCastle.h"
 #ifdef _WIN32
@@ -794,13 +795,19 @@ extern bool EnableFastInput;
 #ifdef _WIN32
 LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
-    // F10 zoom-lock toggle. The native hook runs before SDL event routing, so
-    // editor-open sessions still get the toggle. Bit 30 of lParam = previous
-    // key state — skip auto-repeat ticks so a held key only toggles once.
+    // Windows sends F10 as a system key, which would open the (absent) window menu instead of reaching SDL: it
+    // becomes a press the key bindings read like any other key (the camera's zoom lock by default). Bit 30 of
+    // lParam = previous key state — skip auto-repeat ticks so a held key presses once.
     constexpr LPARAM PREVIOUS_KEY_STATE_MASK = 1 << 30;
-    if (msg == WM_SYSKEYDOWN && wParam == VK_F10 && (lParam & PREVIOUS_KEY_STATE_MASK) == 0)
+    if (msg == WM_SYSKEYDOWN && wParam == VK_F10)
     {
-        CameraManager::Instance().ToggleZoomLock();
+        if ((lParam & PREVIOUS_KEY_STATE_MASK) == 0)
+        {
+            SDL_Event press{};
+            press.type = SDL_EVENT_KEY_DOWN;
+            press.key.scancode = SDL_SCANCODE_F10;
+            Core::Input::RecordPressEdge(press);
+        }
         return 0;
     }
 
@@ -1103,11 +1110,11 @@ static bool SDLCALL Win32MessageHook(void* /*userdata*/, MSG* msg)
     if (msg->hwnd != nullptr && msg->hwnd != g_hWnd)
         return true;
 
-    // Only F10's zoom lock and Enter's legacy input flag need this bridge. SDL
+    // Only F10 (a system key on Windows) and Enter's legacy input flag need this bridge. SDL
     // dispatches everything else.
-    const bool isZoomLockKey = msg->message == WM_SYSKEYDOWN && msg->wParam == VK_F10;
+    const bool isF10Key = msg->message == WM_SYSKEYDOWN && msg->wParam == VK_F10;
     const bool isEnterKey = msg->message == WM_CHAR && msg->wParam == VK_RETURN;
-    if (isZoomLockKey || isEnterKey)
+    if (isF10Key || isEnterKey)
     {
         WndProc(msg->hwnd, msg->message, msg->wParam, msg->lParam);
     }
@@ -1586,15 +1593,11 @@ bool RouteActionInput(SDL_Event& event, bool synthetic, bool& propagates)
         // (and Windows synthetic events below) must handle them here instead.
         if (event.key.scancode == SDL_SCANCODE_RETURN || event.key.scancode == SDL_SCANCODE_KP_ENTER)
             SetEnterPressed(true);
-        if (event.key.scancode == SDL_SCANCODE_F10 && !event.key.repeat)
-            CameraManager::Instance().ToggleZoomLock();
 #else
         // Synthetic SDL events do not generate the Win32 messages that handle
         // these system keys for physical input.
         if (synthetic && event.key.scancode == SDL_SCANCODE_RETURN)
             SetEnterPressed(true);
-        if (synthetic && event.key.scancode == SDL_SCANCODE_F10 && !event.key.repeat)
-            CameraManager::Instance().ToggleZoomLock();
 #endif
         return true;
     default:
@@ -2489,7 +2492,25 @@ bool StartClient(char* szCmdLine)
     g_MonsterDataHandler.SetNamesChangedCallback(&GameLogic::Monsters::Names::RefreshShownNames);
     g_MonsterDataHandler.SetMonstersChangedCallback(&World::Monsters::ApplyLiveSetup);
     Engine::Characters::SetEnhancedMovementEnabled(GameConfig::GetInstance().GetEnhancedMovement());
-    Engine::Characters::SetWasdMovementEnabled(GameConfig::GetInstance().GetWasdMovement());
+    // When the contexts of Data/Input/KeyActions.json are on: a window's keys only while it is open, the free
+    // camera's only while it flies.
+#ifdef _EDITOR
+    Core::Input::SetContextQuery("FreeCamera",
+                                 [] { return CameraManager::Instance().GetCurrentMode() == CameraMode::FreeFly; });
+    Core::Input::SetFeatureQuery("FreeCamera", [] { return true; });
+#endif
+    // The actions that need a feature (KeyActionInfo::feature): listed and counting only while it is there.
+    Core::Input::SetFeatureQuery("InGameShop", [] { return g_InGameShopSystem->IsShopOpen(); });
+    Core::Input::SetFeatureQuery("ChatCommands", [] { return GameLogic::Commands::Catalog().IsAvailable(); });
+    Core::Input::SetContextQuery(
+        "Inventory",
+        [] { return g_pNewUISystem != nullptr && g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_INVENTORY); });
+    Core::Input::SetContextQuery(
+        "Storage",
+        [] { return g_pNewUISystem != nullptr && g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_STORAGE); });
+    Core::Input::SetContextQuery(
+        "NpcShop",
+        [] { return g_pNewUISystem != nullptr && g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_NPCSHOP); });
 
 #ifdef _EDITOR
     // Initialize MU Editor with the live SDL GPU window.

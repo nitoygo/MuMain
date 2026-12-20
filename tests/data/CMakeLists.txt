@@ -469,3 +469,17 @@ mu_add_test(
 target_compile_definitions(player_zoom_data_tests PRIVATE
     MU_TEST_DATA_DIR="${CMAKE_SOURCE_DIR}/src/bin/Data"
 )
+
+# The key actions file (Data/Input/KeyActions.json).
+mu_add_test(
+    NAME key_actions_data_tests
+    SOURCES
+        test_key_actions.cpp
+        UserConfigFile.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
+    LINK_LIBS
+        MuClient
+)
+target_compile_definitions(key_actions_data_tests PRIVATE
+    MU_TEST_DATA_DIR="${CMAKE_SOURCE_DIR}/src/bin/Data"
+)

@@ -1,5 +1,6 @@
 ﻿
 #include "stdafx.h"
+#include "Core/Input/KeyBindings.h"
 #include "UI/Inventory/ItemExplanationWindow.h"
 #include "UI/Core/WindowSystem.h"
 #include "Audio/DSPlaySound.h"
@@ -64,7 +65,7 @@ bool mu::ui::window::CItemExplanationWindow::UpdateKeyEvent()
 {
     if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_ITEM_EXPLANATION))
     {
-        if (IsPress(VK_ESCAPE) == true || IsPress(VK_F1) == true)
+        if (IsPress(VK_ESCAPE) == true || Core::Input::IsActionPressed(Core::Input::KeyAction::Help))
         {
             g_pNewUISystem->Hide(mu::ui::window::INTERFACE_ITEM_EXPLANATION);
             PlayBuffer(SOUND_CLICK01);

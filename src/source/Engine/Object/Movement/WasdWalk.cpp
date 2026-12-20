@@ -2,17 +2,18 @@
 #include "Engine/Object/Movement/WasdWalk.h"
 
 #include "Camera/CameraState.h"
+#include "Core/Input/KeyBindings.h"
 #include "Core/Input/KeyState.h"
 #include "Engine/AI/ZzzAI.h"
 #include "Engine/Object/Movement/FrameTime.h"
 #include "Engine/Object/PlayerActionState.h"
-#include "Engine/Object/WasdMovement.h"
 #include "Engine/Object/ZzzCharacter.h"
 #include "Engine/Object/ZzzInterface.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
 #include "Render/Terrain/ZzzLodTerrain.h"
 #include "Render/Textures/ZzzOpenglUtil.h"
 #include "Scenes/SceneCore.h"
+#include "UI/Core/WindowCommon.h"
 #include "UI/Core/WindowSystem.h"
 
 #include <algorithm>
@@ -149,11 +150,6 @@ void ComputeWasdTileStep(int forward, int strafe, float cameraYawDeg, int& outSt
     outStepY = static_cast<int>(std::lround(std::sin(snapped)));
 }
 
-bool WasdLetterHotkeyAllowedNow()
-{
-    return WasdLetterHotkeyAllowed(WasdMovementEnabled(), Core::Input::IsKeyDown(VK_SHIFT));
-}
-
 void ResetWasdWalk()
 {
     s_wasdWalking = false;
@@ -166,7 +162,7 @@ bool UpdateWasdWalk(CHARACTER* c, OBJECT* o)
 {
     s_wasdCooldownSec = std::max(0.0f, s_wasdCooldownSec - FrameSeconds());
 
-    if (SceneFlag != MAIN_SCENE || !WasdMovementEnabled())
+    if (SceneFlag != MAIN_SCENE)
     {
         StopWasdWalk(c);
         return false;
@@ -175,11 +171,7 @@ bool UpdateWasdWalk(CHARACTER* c, OBJECT* o)
     const bool textInputActive = InputEnable || RmlUiRuntime::Instance().IsTextInputActive() ||
                                  (g_pNewUISystem && g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_CHATINPUTBOX));
 
-    // Shift + W/A/S/D runs the letter's hotkey (master tree, item slot, ...) instead of walking.
-    const bool modifierHeld =
-        Core::Input::IsKeyDown(VK_CONTROL) || Core::Input::IsKeyDown(VK_MENU) || Core::Input::IsKeyDown(VK_SHIFT);
-
-    if (textInputActive || modifierHeld)
+    if (textInputActive)
     {
         StopWasdWalk(c);
         return false;
@@ -187,13 +179,14 @@ bool UpdateWasdWalk(CHARACTER* c, OBJECT* o)
 
     int forward = 0;
     int strafe = 0;
-    if (Core::Input::IsKeyDown('W'))
+    // The walking actions have no key until the player gives them one (Options > Controls).
+    if (Core::Input::IsActionDown(Core::Input::KeyAction::WalkForward))
         forward += 1;
-    if (Core::Input::IsKeyDown('S'))
+    if (Core::Input::IsActionDown(Core::Input::KeyAction::WalkBack))
         forward -= 1;
-    if (Core::Input::IsKeyDown('D'))
+    if (Core::Input::IsActionDown(Core::Input::KeyAction::WalkRight))
         strafe += 1;
-    if (Core::Input::IsKeyDown('A'))
+    if (Core::Input::IsActionDown(Core::Input::KeyAction::WalkLeft))
         strafe -= 1;
 
     if (forward == 0 && strafe == 0)

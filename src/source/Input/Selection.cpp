@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "Core/Input/KeyBindings.h"
 #include "Core/Input/KeyState.h"
 #include "Input/Selection.h"
 #include "Camera/CameraProjection.h"
@@ -337,7 +338,7 @@ void SelectObjects()
     // matters here.
     if (!MouseOnWindow && !mouseOnHud && !g_pNewUISystem->CheckMouseUse() && !Core::Input::IsMouseOverUI())
     {
-        if (Core::Input::IsKeyDown(VK_MENU))
+        if (Core::Input::IsActionDown(Core::Input::KeyAction::ItemNames))
         {
             if (mu::ui::window::CInventoryCtrl::GetPickedItem() == NULL)
                 SelectedItem = SelectItem();

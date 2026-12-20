@@ -3,6 +3,7 @@
 #include "UI/NPCs/NPCShop.h"
 #include "I18N/All.h"
 
+#include "Core/Input/KeyBindings.h"
 #include "Audio/DSPlaySound.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/Core/UiExtension.h"
@@ -233,12 +234,12 @@ bool mu::ui::window::CNPCShop::UpdateKeyEvent()
         return true;
     }
 
-    if (mu::ui::window::IsRepeat(VK_SHIFT) && mu::ui::window::IsPress('L'))
+    if (Core::Input::IsActionPressed(Core::Input::KeyAction::ShopRepairAll))
     {
         RequestRepairAll();
         return false;
     }
-    if (mu::ui::window::IsPress('L'))
+    if (Core::Input::IsActionPressed(Core::Input::KeyAction::ShopRepair))
     {
         if (m_bRepairShop && CInventoryCtrl::GetPickedItem() == NULL)
         {

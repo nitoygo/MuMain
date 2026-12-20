@@ -1,6 +1,10 @@
 #pragma once
 
 #include <cstdint>
+#include <string>
+#include <string_view>
+
+#include "Core/Input/KeyBindingTable.h"
 
 // Game options kept by the options window.
 namespace UI::Options
@@ -17,4 +21,13 @@ bool ApplySavedChatBox(std::uint8_t chatBox);
 // save the one before's.
 void ResetForNewCharacter();
 bool IsWhisperSoundOn();
+// The action's name as the Controls tab shows it, in the current language; an extra file's action shows its registered
+// text (RegisterKeyLabel()), else its id.
+std::wstring KeyActionLabel(Core::Input::ActionId action);
+// The text an action or a category of an extra file (Data/Input/KeyActions.<name>.json) shows, by its id or name: a
+// text of I18N, so it follows the language. Registered by the code that has the action's feature.
+void RegisterKeyLabel(std::string_view name, const wchar_t* const* text);
+// Says once in the chat which actions lost a key while the player's keys were read: to an old WASD movement setting,
+// or to a key the player gave another action (Core::Input::TakeKeysMovedAtLoad()); nothing when none did.
+void ReportKeysMovedAtLoad();
 }

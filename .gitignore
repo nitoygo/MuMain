@@ -138,3 +138,6 @@ __pycache__/
 # Camera data (Data/Camera/PlayerZoom.json).
 !src/bin/Data/Camera/
 !src/bin/Data/Camera/**
+# The player actions and their default keys (Data/Input/KeyActions.json).
+!src/bin/Data/Input/
+!src/bin/Data/Input/**

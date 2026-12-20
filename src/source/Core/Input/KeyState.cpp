@@ -6,6 +6,10 @@
 
 #include <bitset>
 
+// The extra key by the right Shift (Brazilian ABNT2). Windows declares it in kbd.h, which windows.h leaves out.
+#ifndef VK_ABNT_C1
+#define VK_ABNT_C1 0xC1
+#endif
 extern bool MouseLButton;
 extern bool MouseRButton;
 extern bool MouseMButton;
@@ -69,6 +73,19 @@ SDL_Scancode VkToScancode(int vk)
             case VK_F12:     return SDL_SCANCODE_F12;
             case VK_SNAPSHOT: return SDL_SCANCODE_PRINTSCREEN;
             case VK_MENU:    return SDL_SCANCODE_LALT;
+            case VK_OEM_1:      return SDL_SCANCODE_SEMICOLON;
+            case VK_OEM_PLUS:   return SDL_SCANCODE_EQUALS;
+            case VK_OEM_COMMA:  return SDL_SCANCODE_COMMA;
+            case VK_OEM_MINUS:  return SDL_SCANCODE_MINUS;
+            case VK_OEM_PERIOD: return SDL_SCANCODE_PERIOD;
+            case VK_OEM_2:      return SDL_SCANCODE_SLASH;
+            case VK_OEM_3:      return SDL_SCANCODE_GRAVE;
+            case VK_ABNT_C1:    return SDL_SCANCODE_INTERNATIONAL1;
+            case VK_OEM_4:      return SDL_SCANCODE_LEFTBRACKET;
+            case VK_OEM_5:      return SDL_SCANCODE_BACKSLASH;
+            case VK_OEM_6:      return SDL_SCANCODE_RIGHTBRACKET;
+            case VK_OEM_7:      return SDL_SCANCODE_APOSTROPHE;
+            case VK_OEM_102:    return SDL_SCANCODE_NONUSBACKSLASH;
             default:         return SDL_SCANCODE_UNKNOWN;
             }
     // clang-format on

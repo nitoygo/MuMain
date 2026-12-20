@@ -2,6 +2,7 @@
 
 #include "stdafx.h"
 #include "Core/Input/KeyState.h"
+#include "Core/Input/KeyBindings.h"
 
 #ifdef _EDITOR
 
@@ -192,19 +193,24 @@ void FreeFlyCamera::HandleInput()
 
 void FreeFlyCamera::ReadMovementInput(float& outForward, float& outStrafe, float& outVertical)
 {
-    // Arrow keys for XY movement (avoids WASD conflict with game UI)
+    // The free camera's keys: the arrows and Page Up/Down by default.
     outForward = 0.0f;
     outStrafe = 0.0f;
     outVertical = 0.0f;
 
-    if (Core::Input::IsKeyDown(VK_UP))    outForward += 1.0f;
-    if (Core::Input::IsKeyDown(VK_DOWN))  outForward -= 1.0f;
-    if (Core::Input::IsKeyDown(VK_LEFT))  outStrafe -= 1.0f;
-    if (Core::Input::IsKeyDown(VK_RIGHT)) outStrafe += 1.0f;
+    if (Core::Input::IsActionDown(Core::Input::KeyAction::FreeCameraForward))
+        outForward += 1.0f;
+    if (Core::Input::IsActionDown(Core::Input::KeyAction::FreeCameraBack))
+        outForward -= 1.0f;
+    if (Core::Input::IsActionDown(Core::Input::KeyAction::FreeCameraLeft))
+        outStrafe -= 1.0f;
+    if (Core::Input::IsActionDown(Core::Input::KeyAction::FreeCameraRight))
+        outStrafe += 1.0f;
 
-    // PageUp/PageDown for vertical movement
-    if (Core::Input::IsKeyDown(VK_PRIOR)) outVertical += 1.0f;
-    if (Core::Input::IsKeyDown(VK_NEXT)) outVertical -= 1.0f;
+    if (Core::Input::IsActionDown(Core::Input::KeyAction::FreeCameraUp))
+        outVertical += 1.0f;
+    if (Core::Input::IsActionDown(Core::Input::KeyAction::FreeCameraDown))
+        outVertical -= 1.0f;
 }
 
 void FreeFlyCamera::HandleMovement()
@@ -231,7 +237,7 @@ void FreeFlyCamera::HandleMovement()
     vertical /= inputLength;
 
     float speed = BASE_SPEED;
-    if (Core::Input::IsKeyDown(VK_SHIFT))
+    if (Core::Input::IsActionDown(Core::Input::KeyAction::FreeCameraFast))
         speed *= SPRINT_MULTIPLIER;
     speed *= FPS_ANIMATION_FACTOR;
 
@@ -339,7 +345,7 @@ void FreeFlyCamera::HandleTopDownMovement()
     vertical /= inputLength;
 
     float speed = BASE_SPEED;
-    if (Core::Input::IsKeyDown(VK_SHIFT))
+    if (Core::Input::IsActionDown(Core::Input::KeyAction::FreeCameraFast))
         speed *= SPRINT_MULTIPLIER;
     speed *= FPS_ANIMATION_FACTOR;
 

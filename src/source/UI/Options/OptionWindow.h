@@ -9,6 +9,8 @@
 #include <utility>
 #include <vector>
 
+#include "Core/Input/KeyBindingTable.h"
+
 #include "Data/GameConfig/GameConfigValidation.h"
 #include "UI/Core/WindowManager.h"
 #include "UI/Inventory/MyInventory.h"
@@ -217,8 +219,6 @@ namespace mu::ui::window
         void RmlToggleEnhancedFeature(int feature);
         // Enhanced Movement ([Render] EnhancedMovement), in both looks; read live like the features.
         void RmlToggleEnhancedMovement();
-        // WASD keyboard movement ([Render] WasdMovement).
-        void RmlToggleWasdMovement();
         // Edge smoothing ([Render] EdgeSmoothing), applied while the Enhanced look is active.
         void RmlToggleEdgeSmoothing();
         // Bloom and ambient occlusion ([Render] Bloom, AmbientOcclusion), read every frame.
@@ -283,6 +283,23 @@ namespace mu::ui::window
         };
         static constexpr std::size_t TuningGroupCount = 5;
 
+        // The Controls tab (OptionWindowKeys.cpp): one row per Core::Input::KeyAction.
+        static constexpr int ControlsTab = 5;
+        // One row of the Controls tab: a category's heading (action -1) or an action with its two keys.
+        struct KeyRowModel
+        {
+            int action = -1;
+            Rml::String label;
+            Rml::String primary;
+            Rml::String secondary;
+            // "Removed from: ..." on the row that just took a key from other actions, else empty.
+            Rml::String note;
+            int capturing = -1; // the column (0 Primary, 1 Secondary) waiting for a key
+            bool custom = false;
+
+            bool operator==(const KeyRowModel&) const = default;
+        };
+
         struct OptionRmlModel
         {
             // window_shell's positioning extension -- always false: `.center-both` centres this
@@ -305,6 +322,14 @@ namespace mu::ui::window
             Rml::String tabDisplayLabel;
             Rml::String tabGraphicsLabel;
             Rml::String tabInterfaceLabel;
+            Rml::String tabKeysLabel;
+            Rml::String keysHint;
+            Rml::String keyActionColumnLabel;
+            Rml::String keyPrimaryLabel;
+            Rml::String keySecondaryLabel;
+            Rml::String keyDefaultLabel;
+            Rml::String keysResetAllLabel;
+            std::vector<KeyRowModel> keyRows;
             Rml::String sectionQualityLabel;
             Rml::String sectionEffectsLabel;
             Rml::String sectionShadowsLabel;
@@ -427,8 +452,6 @@ namespace mu::ui::window
             Rml::String lookPostProcessingLabel;
             bool enhancedMovement = false;
             Rml::String enhancedMovementLabel;
-            bool wasdMovement = false;
-            Rml::String wasdMovementLabel;
             bool edgeSmoothing = false;
             Rml::String edgeSmoothingLabel;
             Rml::String edgeSmoothingTooltip;
@@ -546,6 +569,15 @@ namespace mu::ui::window
         void SyncTuningModel(OptionRmlModel& model);
         void SyncRenderOptionLabels(OptionRmlModel& model);
         void SyncRenderOptionModel(OptionRmlModel& model);
+        void BindKeyBindingModel(Rml::DataModelConstructor& c, OptionRmlModel& model);
+        void SyncKeyBindingModel(OptionRmlModel& model);
+        // While a Keys row waits for its new key: takes the next bindable key, or Escape to cancel,
+        // and keeps every key from the other windows. False when it took the frame's keys.
+        bool UpdateKeyCapture();
+        void RmlCaptureKey(int action, int column);
+        void RmlClearKey(int action, int column);
+        void RmlResetKey(int action);
+        void RmlResetAllKeys();
         void OnRmlBuilt();
         UI::RmlBridge::ThemedView<OptionRmlModel> m_RmlView{"option_window",
             [this](Rml::DataModelConstructor& c, OptionRmlModel& model) { BindRmlModel(c, model); },
@@ -579,6 +611,12 @@ namespace mu::ui::window
         std::vector<std::wstring> m_resolutionLabels;
 
         int m_iActiveTab = 0;
+        // The Core::Input::ActionId whose row waits for a key, -1 = none, and the column it goes to.
+        int m_iCapturingKeyAction = -1;
+        int m_iCapturingKeyColumn = 0;
+        // The action the last captured key went to and the actions that lost it to it, for that row's note.
+        int m_iLastBoundKeyAction = -1;
+        std::vector<Core::Input::ActionId> m_LastKeyLosers;
         // The tuning groups start collapsed in every session; see RmlToggleTuningGroup().
         std::array<bool, TuningGroupCount> m_tuningExpanded{};
         std::array<bool, TuningGroupCount> m_tuningMoreExpanded{};

@@ -1,5 +1,6 @@
 
 #include "stdafx.h"
+#include "Core/Input/KeyBindings.h"
 #include "Core/Content/ContentStore.h"
 #include "Data/DataHandler/DataFileIO.h"
 #include "UI/Placement/WindowPlacement.h"
@@ -160,7 +161,7 @@ bool mu::ui::window::CMiniMap::UpdateKeyEvent()
 {
     if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MINI_MAP))
     {
-        if (IsPress(VK_ESCAPE) == true || IsPress(VK_TAB) == true)
+        if (IsPress(VK_ESCAPE) == true || Core::Input::IsActionPressed(Core::Input::KeyAction::MiniMap))
         {
             g_pNewUISystem->Hide(mu::ui::window::INTERFACE_MINI_MAP);
             PlayBuffer(SOUND_CLICK01);

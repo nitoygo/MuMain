@@ -32,6 +32,7 @@
 				<div class="opt-nav-item" data-class-active-tab="active_tab == 2" data-event-click="option_select_tab(2)">{{tab_audio_label}}</div>
 				<div class="opt-nav-item" data-class-active-tab="active_tab == 3" data-event-click="option_select_tab(3)">{{tab_gameplay_label}}</div>
 				<div class="opt-nav-item" data-class-active-tab="active_tab == 4" data-event-click="option_select_tab(4)">{{tab_interface_label}}</div>
+				<div class="opt-nav-item" data-class-active-tab="active_tab == 5" data-event-click="option_select_tab(5)">{{tab_keys_label}}</div>
 			</div>
 
 			<div class="opt-pane">
@@ -611,10 +612,6 @@
 						<span class="opt-label">{{slide_help_label}}</span>
 						<div class="opt-control"><div class="opt-toggle" data-class-checked="slide_help"><div class="opt-toggle-knob"></div></div></div>
 					</div>
-					<div class="opt-row opt-toggle-row" data-event-click="option_toggle_wasd_movement">
-						<span class="opt-label">{{wasd_movement_label}}</span>
-						<div class="opt-control"><div class="opt-toggle" data-class-checked="wasd_movement"><div class="opt-toggle-knob"></div></div></div>
-					</div>
 				</div>
 
 				<div class="opt-page" data-class-hidden="active_tab != 4">
@@ -703,6 +700,33 @@
 					<div class="opt-row opt-toggle-row" data-event-click="option_toggle_show_debug_info">
 						<span class="opt-label">{{show_debug_info_label}}</span>
 						<div class="opt-control"><div class="opt-toggle" data-class-checked="show_debug_info"><div class="opt-toggle-knob"></div></div></div>
+					</div>
+				</div>
+
+				<!-- Controls (UI/Options/OptionWindowKeys.cpp): a click on a key waits for the new one, a right-click clears it. -->
+				<div class="opt-page" data-class-hidden="active_tab != 5">
+					<div class="opt-page-title">{{tab_keys_label}}</div>
+					<div class="opt-keys-hint">{{keys_hint}}</div>
+					<div class="opt-row opt-key-columns">
+						<div class="opt-key-name"><span class="opt-label">{{key_action_column_label}}</span></div>
+						<span class="opt-key-column">{{key_primary_label}}</span>
+						<span class="opt-key-column">{{key_secondary_label}}</span>
+						<span class="opt-key-default"></span>
+					</div>
+					<div class="opt-key-entry" data-for="shortcut : key_rows">
+						<div class="opt-section opt-key-category" data-if="shortcut.action == -1">{{shortcut.label}}</div>
+						<div class="opt-row opt-key-row" data-if="shortcut.action != -1">
+							<div class="opt-key-name">
+								<span class="opt-label">{{shortcut.label}}</span>
+								<span class="opt-key-note" data-class-hidden="shortcut.note == ''">{{shortcut.note}}</span>
+							</div>
+							<div class="option-dropdown-value opt-key-value" data-class-capturing="shortcut.capturing == 0" data-event-click="option_capture_key(shortcut.action, 0)" data-event-mouseup="option_clear_key(shortcut.action, 0)">{{shortcut.primary}}</div>
+							<div class="option-dropdown-value opt-key-value" data-class-capturing="shortcut.capturing == 1" data-event-click="option_capture_key(shortcut.action, 1)" data-event-mouseup="option_clear_key(shortcut.action, 1)">{{shortcut.secondary}}</div>
+							<div class="opt-tuning-reset opt-key-default" data-style-visibility="shortcut.custom ? 'visible' : 'hidden'" data-event-click="option_reset_key(shortcut.action)">{{key_default_label}}</div>
+						</div>
+					</div>
+					<div class="opt-tuning-actions opt-tuning-all">
+						<div class="opt-tuning-reset" data-event-click="option_reset_all_keys">{{keys_reset_all_label}}</div>
 					</div>
 				</div>
 			</div>

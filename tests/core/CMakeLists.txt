@@ -250,6 +250,13 @@ mu_add_test(
 )
 
 mu_add_test(
+    NAME key_binding_tests
+    SOURCES
+        test_key_bindings.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/Core/Input/KeyBindingTable.cpp
+)
+
+mu_add_test(
     NAME number_parse_tests
     SOURCES
         test_number_parse.cpp

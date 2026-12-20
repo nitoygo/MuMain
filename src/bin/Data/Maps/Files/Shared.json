@@ -261,6 +261,7 @@
   "Data/Effects/RenderStyles.json",
   "Data/Effects/Shines.json",
   "Data/Effects/SpriteTypes.json",
+  "Data/Input/KeyActions.json",
   "Data/Interface/BalgasBarrack.OZT",
   "Data/Interface/BalgasRefuge.OZT",
   "Data/Interface/BattleSkill.OZT",
