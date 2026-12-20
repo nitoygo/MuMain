@@ -21,7 +21,7 @@ bool ApplySavedChatBox(std::uint8_t chatBox);
 // save the one before's.
 void ResetForNewCharacter();
 bool IsWhisperSoundOn();
-// The action's name as the Keys tab shows it, in the current language; an extra file's action shows its registered
+// The action's name as the Controls tab shows it, in the current language; an extra file's action shows its registered
 // text (RegisterKeyLabel()), else its id.
 std::wstring KeyActionLabel(Core::Input::ActionId action);
 // The text an action or a category of an extra file (Data/Input/KeyActions.<name>.json) shows, by its id or name: a

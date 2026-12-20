@@ -33,7 +33,7 @@ constexpr int KeyNumpadDecimal = 0x6E;
 constexpr int KeyNumpadDivide = 0x6F;
 constexpr int KeyF1 = 0x70;
 // The punctuation keys (VK_OEM_*), named by where they sit on a US keyboard; the same physical key prints another
-// symbol on other layouts (the Keys tab asks the platform for it, KeyLabel).
+// symbol on other layouts (the Controls tab asks the platform for it, KeyLabel).
 constexpr int KeySemicolon = 0xBA;     // VK_OEM_1
 constexpr int KeyEquals = 0xBB;        // VK_OEM_PLUS
 constexpr int KeyComma = 0xBC;         // VK_OEM_COMMA

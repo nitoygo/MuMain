@@ -704,7 +704,7 @@
 		</div>
 	</div>
 
-	<!-- Keys (UI/Options/OptionWindowKeys.cpp): a click on a key waits for the new one, a right-click clears it. -->
+	<!-- Controls (UI/Options/OptionWindowKeys.cpp): a click on a key waits for the new one, a right-click clears it. -->
 	<div class="option-tab-panel" data-class-hidden="active_tab != 5">
 		<div class="option-keys-hint">{{keys_hint}}</div>
 		<div class="option-row option-key-columns">

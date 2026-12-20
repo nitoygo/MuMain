@@ -283,9 +283,9 @@ namespace mu::ui::window
         };
         static constexpr std::size_t TuningGroupCount = 5;
 
-        // The Keys tab (OptionWindowKeys.cpp): one row per Core::Input::KeyAction.
-        static constexpr int KeysTab = 5;
-        // One row of the Keys tab: a category's heading (action -1) or an action with its two keys.
+        // The Controls tab (OptionWindowKeys.cpp): one row per Core::Input::KeyAction.
+        static constexpr int ControlsTab = 5;
+        // One row of the Controls tab: a category's heading (action -1) or an action with its two keys.
         struct KeyRowModel
         {
             int action = -1;

@@ -9,7 +9,7 @@
 #include <vector>
 
 // Which keys do what: the game's player actions and the keys bound to them, so a player can choose their own keys
-// (Options > Keys). The actions' categories, contexts, kinds, features and default keys come from
+// (Options > Controls). The actions' categories, contexts, kinds, features and default keys come from
 // Data/Input/KeyActions.json and its extra files (KeyActionCatalog); the code knows each action by its KeyAction
 // value, or by its id for an action only an extra file has. Keys are virtual-key codes, as IsPress()
 // takes them. This part is pure data, without the game or the config file: Core/Input/KeyBindings.h holds the

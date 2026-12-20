@@ -9072,10 +9072,10 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
   <data name="Tuning Seconds Unit" xml:space="preserve">
     <value>s</value>
   </data>
-  <data name="Keys tab" xml:space="preserve">
-    <value>Teclas</value>
+  <data name="Controls tab" xml:space="preserve">
+    <value>Controles</value>
   </data>
-  <data name="Keys tab hint" xml:space="preserve">
+  <data name="Controls tab hint" xml:space="preserve">
     <value>Haz clic en una tecla y pulsa la nueva. Esc cancela; el clic derecho borra la tecla.</value>
   </data>
   <data name="Key binding action column" xml:space="preserve">
@@ -9172,7 +9172,7 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
     <value>Quitada de:</value>
   </data>
   <data name="Key binding keys moved" xml:space="preserve">
-    <value>Otra acción usa ahora una tecla que tenían estas (Opciones &gt; Teclas); asígnales una nueva allí:</value>
+    <value>Otra acción usa ahora una tecla que tenían estas (Opciones &gt; Controles); asígnales una nueva allí:</value>
   </data>
   <data name="Key action in game shop" xml:space="preserve">
     <value>Tienda del juego</value>

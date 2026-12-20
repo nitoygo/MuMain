@@ -968,7 +968,7 @@ void mu::ui::window::COptionWindow::ClosingProcess()
 
 void mu::ui::window::COptionWindow::RmlClickSelectTab(int nTab)
 {
-    if (nTab < 0 || nTab > KeysTab)
+    if (nTab < 0 || nTab > ControlsTab)
         return;
     m_iActiveTab = nTab;
     m_iCapturingKeyAction = -1;

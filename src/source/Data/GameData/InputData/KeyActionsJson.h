@@ -8,7 +8,7 @@
 #include <string_view>
 #include <vector>
 
-// Data/Input/KeyActions.json: the player actions the Keys tab lists, with their category,
+// Data/Input/KeyActions.json: the player actions the Controls tab lists, with their category,
 // context, kind and default keys.
 //
 //   { "formatVersion": 1,

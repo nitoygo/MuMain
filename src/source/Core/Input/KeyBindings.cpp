@@ -91,7 +91,7 @@ void Save(ActionId action)
 // [Render] WasdMovement=1 of an older config.ini becomes the walking actions on W, S, A and D, taking those keys from
 // the actions that had them; the line is removed so this happens once.
 // The player's keys over the defaults. A key the player gave an action leaves any other action that had it, as a
-// bind in the Keys tab does: a default the game added later, or a line edited by hand. Those other actions are
+// bind in the Controls tab does: a default the game added later, or a line edited by hand. Those other actions are
 // saved and returned. Between two of the player's own lines the later action of the catalog keeps the key.
 void Load(KeyBindingTable& table, std::vector<ActionId>& moved)
 {

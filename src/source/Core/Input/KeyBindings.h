@@ -57,8 +57,9 @@ void ResetAllKeyBindings();
 // the world. Empty after the first call.
 std::vector<ActionId> TakeKeysMovedAtLoad();
 
-// The key as the Keys tab shows it: what it prints on the player's keyboard for a letter or punctuation key once the
-// platform knows the layout (on the web, after the key was pressed once; else the US symbol), the name for the others
+// The key as the Controls tab shows it: what it prints on the player's keyboard for a letter or punctuation key once
+// the platform knows the layout (on the web, after the key was pressed once; else the US symbol), the name for the
+// others
 // ("F1", "Home").
 std::wstring KeyLabel(int virtualKey);
 // "Ctrl+F" with KeyLabel()'s key.
@@ -67,7 +68,7 @@ std::wstring ChordLabel(const KeyChord& chord);
 // The modifiers held now, as KeyModifier bits.
 std::uint8_t HeldModifiers();
 
-// While the Keys tab waits for a key, no action counts: the key pressed is the new key, not a command.
+// While the Controls tab waits for a key, no action counts: the key pressed is the new key, not a command.
 void SetActionsSuspended(bool suspended);
 
 // Whether a chord of the action went down this frame (as IsPress() reads keys) and the action wins it.

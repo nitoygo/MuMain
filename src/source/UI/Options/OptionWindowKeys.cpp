@@ -1,4 +1,4 @@
-// The options window's Keys tab: every action of Data/Input/KeyActions.json with its keys. A click on a row's key
+// The options window's Controls tab: every action of Data/Input/KeyActions.json with its keys. A click on a row's key
 // waits for the next key with the modifiers held (UpdateKeyCapture()), which then becomes the action's first key;
 // Escape cancels. An action of the same context that had that key loses it, and the row says so. Each change is
 // saved at once (Core/Input/KeyBindings.h).
@@ -190,8 +190,8 @@ void mu::ui::window::COptionWindow::BindKeyBindingModel(Rml::DataModelConstructo
 
 void mu::ui::window::COptionWindow::SyncKeyBindingModel(OptionRmlModel& model)
 {
-    SyncLabel(model.tabKeysLabel, "tab_keys_label", I18N::Game::KeysTab);
-    SyncLabel(model.keysHint, "keys_hint", I18N::Game::KeysTabHint);
+    SyncLabel(model.tabKeysLabel, "tab_keys_label", I18N::Game::ControlsTab);
+    SyncLabel(model.keysHint, "keys_hint", I18N::Game::ControlsTabHint);
     SyncLabel(model.keyActionColumnLabel, "key_action_column_label", I18N::Game::KeyBindingActionColumn);
     SyncLabel(model.keyPrimaryLabel, "key_primary_label", I18N::Game::KeyBindingPrimary);
     SyncLabel(model.keySecondaryLabel, "key_secondary_label", I18N::Game::KeyBindingSecondary);

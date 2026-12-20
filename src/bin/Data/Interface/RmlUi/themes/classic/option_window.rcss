@@ -634,7 +634,7 @@
    corner below the edge strip. */
 .option-close-btn { top: -26dp; right: -10dp; }
 
-/* Keys tab (UI/Options/OptionWindowKeys.cpp): a heading per category, then each action with its
+/* Controls tab (UI/Options/OptionWindowKeys.cpp): a heading per category, then each action with its
    Primary and Secondary key, gold while one waits for the new key, and under the action the ones
    a key was just taken from. The column titles line up with the keys. */
 .option-keys-hint {

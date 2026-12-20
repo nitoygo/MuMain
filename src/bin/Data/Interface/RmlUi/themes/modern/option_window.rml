@@ -703,7 +703,7 @@
 					</div>
 				</div>
 
-				<!-- Keys (UI/Options/OptionWindowKeys.cpp): a click on a key waits for the new one, a right-click clears it. -->
+				<!-- Controls (UI/Options/OptionWindowKeys.cpp): a click on a key waits for the new one, a right-click clears it. -->
 				<div class="opt-page" data-class-hidden="active_tab != 5">
 					<div class="opt-page-title">{{tab_keys_label}}</div>
 					<div class="opt-keys-hint">{{keys_hint}}</div>

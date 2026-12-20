@@ -135,7 +135,7 @@ window writes to these sections:
     see [`characters/animation-pipeline.md`](characters/animation-pipeline.md).
     It takes effect on the next frame.
   - Walking with the keyboard has no setting of its own: the walking actions of
-    the Keys tab (none by default) walk the hero forward, back and sideways
+    the Controls tab (none by default) walk the hero forward, back and sideways
     relative to the camera (snapped to the 8 tile directions, sliding along a
     wall on a diagonal). Typing in the chat or a text box, or a window that
     forbids moving, stops it. An older `WasdMovement=1` becomes the walking

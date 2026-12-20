@@ -9191,10 +9191,10 @@ Vollbild stellt den Monitor auf die gewählte Auflösung um.</value>
   <data name="SkillAssignTo" xml:space="preserve">
     <value>Zuweisen:</value>
   </data>
-  <data name="Keys tab" xml:space="preserve">
-    <value>Tasten</value>
+  <data name="Controls tab" xml:space="preserve">
+    <value>Steuerung</value>
   </data>
-  <data name="Keys tab hint" xml:space="preserve">
+  <data name="Controls tab hint" xml:space="preserve">
     <value>Klicke auf eine Taste und drücke die neue. Esc bricht ab; ein Rechtsklick entfernt die Taste.</value>
   </data>
   <data name="Key binding action column" xml:space="preserve">
@@ -9213,7 +9213,7 @@ Vollbild stellt den Monitor auf die gewählte Auflösung um.</value>
     <value>Entfernt von:</value>
   </data>
   <data name="Key binding keys moved" xml:space="preserve">
-    <value>Eine andere Aktion nutzt jetzt eine Taste dieser Aktionen (Optionen &gt; Tasten); gib ihnen dort eine neue:</value>
+    <value>Eine andere Aktion nutzt jetzt eine Taste dieser Aktionen (Optionen &gt; Steuerung); gib ihnen dort eine neue:</value>
   </data>
   <data name="Key binding default" xml:space="preserve">
     <value>Standard</value>

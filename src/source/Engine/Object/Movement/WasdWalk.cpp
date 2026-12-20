@@ -179,7 +179,7 @@ bool UpdateWasdWalk(CHARACTER* c, OBJECT* o)
 
     int forward = 0;
     int strafe = 0;
-    // The walking actions have no key until the player gives them one (Options > Keys).
+    // The walking actions have no key until the player gives them one (Options > Controls).
     if (Core::Input::IsActionDown(Core::Input::KeyAction::WalkForward))
         forward += 1;
     if (Core::Input::IsActionDown(Core::Input::KeyAction::WalkBack))

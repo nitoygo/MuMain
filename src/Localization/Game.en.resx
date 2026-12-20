@@ -9663,10 +9663,10 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="Buff countdown" xml:space="preserve">
     <value>Buff countdown</value>
   </data>
-  <data name="Keys tab" xml:space="preserve">
-    <value>Keys</value>
+  <data name="Controls tab" xml:space="preserve">
+    <value>Controls</value>
   </data>
-  <data name="Keys tab hint" xml:space="preserve">
+  <data name="Controls tab hint" xml:space="preserve">
     <value>Click a key, then press the new one. Esc cancels; a right-click clears the key.</value>
   </data>
   <data name="Key binding action column" xml:space="preserve">
@@ -9685,7 +9685,7 @@ Fullscreen changes the monitor to the chosen resolution.</value>
     <value>Removed from:</value>
   </data>
   <data name="Key binding keys moved" xml:space="preserve">
-    <value>Another action now uses a key these had (Options &gt; Keys); give them a new one there:</value>
+    <value>Another action now uses a key these had (Options &gt; Controls); give them a new one there:</value>
   </data>
   <data name="Key binding default" xml:space="preserve">
     <value>Default</value>
