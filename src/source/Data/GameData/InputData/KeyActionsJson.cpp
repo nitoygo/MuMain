@@ -188,13 +188,13 @@ bool ReadFile(std::string_view text, const std::string& source, bool extra, KeyA
     Items::Json::KeySet known{Items::Json::Keys::FormatVersion, CategoriesKey, ActionsKey};
     if (!extra)
         known.insert(ContextsKey);
-    Items::Json::WarnAboutUnknownKeys(
-        root, known, "",
-        [&](const std::string& field, const std::string& message)
-        {
-            issues.push_back(
-                {ItemDataIssueSeverity::Warning, source, ItemDataIssue::NoItem, ItemDataIssue::NoItem, field, message});
-        });
+    Items::Json::WarnAboutUnknownKeys(root, known, "",
+                                      [&](const std::string& field, const std::string& message)
+                                      {
+                                          issues.push_back({ItemDataIssueSeverity::Warning, source,
+                                                            ItemDataIssue::NoItem, ItemDataIssue::NoItem, field,
+                                                            message});
+                                      });
 
     bool valid = true;
     if (!extra)
