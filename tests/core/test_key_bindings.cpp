@@ -142,7 +142,7 @@ TEST_CASE("Key names go both ways and ignore case")
     CHECK(Core::Input::KeyFromName(L"") == 0);
 }
 
-TEST_CASE("Digits, the numpad and the punctuation keys can be bound; Escape, Enter and the modifiers alone cannot")
+TEST_CASE("Digits, the numpad and the punctuation keys can be bound, but not Escape, Enter or a modifier alone")
 {
     constexpr int KeySemicolon = 0xBA; // VK_OEM_1
     constexpr int KeyBackslash = 0xDC; // VK_OEM_5

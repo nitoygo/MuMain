@@ -2,12 +2,12 @@
 
 #include "KeyActionsStorage.h"
 
+#include "Core/Content/ContentStore.h"
 #include "Core/Input/KeyBindings.h"
 #include "Data/DataHandler/DataIssueReport.h"
 #include "Data/DataHandler/TextFile.h"
 #include "Data/GameData/InputData/KeyActionsJson.h"
 
-#include <algorithm>
 #include <filesystem>
 
 namespace Data::InputData
@@ -29,19 +29,13 @@ bool LoadKeyActions(std::string& errorMessage)
     };
     add(file);
 
-    // The extra files (KeyActions.<name>.json), in name order.
-    std::vector<std::filesystem::path> extra;
-    std::error_code error;
-    for (const auto& entry : std::filesystem::directory_iterator(KeyActionsFolder, error))
+    // The extra files (KeyActions.<name>.json), in name order (List sorts).
+    for (const Content::Entry& entry : Content::List(KeyActionsFolder))
     {
-        const std::string name = entry.path().filename().string();
-        if (entry.is_regular_file() && name.starts_with("KeyActions.") && name.ends_with(".json") &&
-            name != file.filename().string())
-            extra.push_back(entry.path());
+        if (!entry.folder && entry.name.starts_with("KeyActions.") && entry.name.ends_with(".json") &&
+            entry.name != file.filename().string())
+            add(std::filesystem::path(KeyActionsFolder) / entry.name);
     }
-    std::sort(extra.begin(), extra.end());
-    for (const std::filesystem::path& path : extra)
-        add(path);
 
     if (!Items::HasFatal(issues))
         ReadKeyActionsJson(files, catalog, issues);
