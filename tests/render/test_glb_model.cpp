@@ -38,6 +38,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdint>
+#include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
@@ -322,7 +323,7 @@ TEST_CASE("glb_model: the exported Elite Yeti's mesh is the BMD's, corner by cor
     CHECK(std::string(glb->Textures[0].FileName) == std::string(bmd->Textures[0].FileName));
     const Mesh_t& original = bmd->Meshs[0];
     const Mesh_t& mesh = glb->Meshs[0];
-    // The exporter writes every triangle corner as a vertex of its own.
+    // This file holds every triangle corner as a vertex of its own.
     REQUIRE(mesh.NumTriangles == original.NumTriangles);
     CHECK(mesh.NumVertices == 3 * original.NumTriangles);
     const std::vector<Matrix34> bmdPose = BmdKeyPose(*bmd, 0, 0);
@@ -2811,4 +2812,310 @@ TEST_CASE("glb_model: a buffer with a URI is refused before it is read")
     }
     glb.Write(file.Path());
     RequireRefused(file.Path(), "buffer 0 names a URI");
+}
+
+// ---------------------------------------------------------------- every converted BMD
+
+namespace
+{
+// One converted BMD against its BMD, both opened as the game opens them (BMD::Open2, LoadGlbAsModel).
+struct SweepResult
+{
+    std::string problem;
+    float rotation = 0.f;
+    float translation = 0.f;
+    float corner = 0.f;
+    float uv = 0.f;
+    float normal = 0.f;
+    float keyRotation = 0.f;
+    float keyPosition = 0.f;
+    int poses = 0;
+};
+
+std::string StructureProblem(const BMD& bmd, const BMD& glb)
+{
+    // A BMD file holds 32 bytes of model name, not always ended by a zero.
+    if (std::strncmp(bmd.Name, glb.Name, 32) != 0)
+        return "model name differs";
+    if (glb.NumBones != bmd.NumBones)
+        return "bones " + std::to_string(glb.NumBones) + " vs " + std::to_string(bmd.NumBones);
+    for (int i = 0; i < bmd.NumBones; ++i)
+    {
+        const Bone_t& a = bmd.Bones[i];
+        const Bone_t& b = glb.Bones[i];
+        if (a.Dummy != b.Dummy ||
+            (!a.Dummy && (a.Parent != b.Parent || std::strncmp(a.Name, b.Name, sizeof(a.Name)) != 0)))
+            return "bone " + std::to_string(i) + " differs: " +
+                   (a.Dummy != b.Dummy     ? "dummy"
+                    : a.Parent != b.Parent ? "parent"
+                                           : "name") +
+                   " [" + a.Name + "|" + std::to_string(a.Parent) + "|" + std::to_string(a.Dummy) + "] vs [" + b.Name +
+                   "|" + std::to_string(b.Parent) + "|" + std::to_string(b.Dummy) + "]";
+    }
+    if (glb.NumActions != bmd.NumActions)
+        return "actions " + std::to_string(glb.NumActions) + " vs " + std::to_string(bmd.NumActions);
+    for (int a = 0; a < bmd.NumActions; ++a)
+    {
+        if (glb.Actions[a].NumAnimationKeys != bmd.Actions[a].NumAnimationKeys ||
+            glb.Actions[a].LockPositions != bmd.Actions[a].LockPositions)
+            return "action " + std::to_string(a) + " keys or lock differ";
+    }
+    if (glb.NumMeshs != bmd.NumMeshs)
+        return "meshes " + std::to_string(glb.NumMeshs) + " vs " + std::to_string(bmd.NumMeshs);
+    for (int m = 0; m < bmd.NumMeshs; ++m)
+    {
+        if (glb.Meshs[m].NumTriangles != bmd.Meshs[m].NumTriangles)
+            return "mesh " + std::to_string(m) + " triangles differ";
+        if (std::strcmp(glb.Textures[m].FileName, bmd.Textures[m].FileName) != 0)
+            return "mesh " + std::to_string(m) + " texture differs";
+    }
+    return {};
+}
+
+void CompareCorners(const BMD& bmd, const BMD& glb, SweepResult& result)
+{
+    std::vector<Matrix34> bmdPose;
+    if (bmd.NumActions > 0 && bmd.Actions[0].NumAnimationKeys > 0)
+        bmdPose = BmdKeyPose(bmd, 0, 0);
+    else
+        bmdPose.assign(static_cast<size_t>(bmd.NumBones), Matrix34{{{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}}});
+    const std::vector<Matrix34> glbPose = SkinnedModelOf(glb)->RestPose();
+    for (int m = 0; m < bmd.NumMeshs; ++m)
+    {
+        const Mesh_t& original = bmd.Meshs[m];
+        const Mesh_t& mesh = glb.Meshs[m];
+        for (int t = 0; t < original.NumTriangles; ++t)
+        {
+            for (int c = 0; c < 3; ++c)
+            {
+                const Vertex_t& a = original.Vertices[original.Triangles[t].VertexIndex[c]];
+                const Vertex_t& b = mesh.Vertices[mesh.Triangles[t].VertexIndex[c]];
+                if (a.Node < 0 || a.Node >= static_cast<int>(bmdPose.size()) || b.Node < 0 ||
+                    b.Node >= static_cast<int>(glbPose.size()))
+                {
+                    result.problem = "mesh " + std::to_string(m) + " vertex bone out of range";
+                    return;
+                }
+                float pa[3], pb[3];
+                Apply(bmdPose[a.Node], a.Position, pa);
+                Apply(glbPose[b.Node], b.Position, pb);
+                for (int k = 0; k < 3; ++k)
+                    result.corner = std::max(result.corner, std::fabs(pa[k] - pb[k]));
+                const TexCoord_t& ua = original.TexCoords[original.Triangles[t].TexCoordIndex[c]];
+                const TexCoord_t& ub = mesh.TexCoords[mesh.Triangles[t].TexCoordIndex[c]];
+                result.uv = std::max(
+                    {result.uv, std::fabs(ua.TexCoordU - ub.TexCoordU), std::fabs(ua.TexCoordV - ub.TexCoordV)});
+                const Normal_t& na = original.Normals[original.Triangles[t].NormalIndex[c]];
+                const Normal_t& nb = mesh.Normals[mesh.Triangles[t].NormalIndex[c]];
+                if (na.Node < 0 || na.Node >= static_cast<int>(bmdPose.size()) || nb.Node < 0 ||
+                    nb.Node >= static_cast<int>(glbPose.size()))
+                {
+                    result.problem = "mesh " + std::to_string(m) + " normal bone out of range";
+                    return;
+                }
+                for (int r = 0; r < 3; ++r)
+                {
+                    const Matrix34& ma = bmdPose[na.Node];
+                    const Matrix34& mb = glbPose[nb.Node];
+                    const float ra = ma[r][0] * na.Normal[0] + ma[r][1] * na.Normal[1] + ma[r][2] * na.Normal[2];
+                    const float rb = mb[r][0] * nb.Normal[0] + mb[r][1] * nb.Normal[1] + mb[r][2] * nb.Normal[2];
+                    result.normal = std::max(result.normal, std::fabs(ra - rb));
+                }
+            }
+        }
+    }
+}
+
+// Every key and every half key of every action, repeating and held (Action_t::Loop): the pose held (prior frame =
+// frame) and in playback (prior frame one step back, the wrap included).
+void ComparePoses(BMD& bmd, BMD& glb, SweepResult& result)
+{
+    for (BMD* model : {&bmd, &glb})
+    {
+        model->BoneHead = -1;
+        model->BodyScale = 1.f;
+        Vector(0.f, 0.f, 0.f, model->BodyOrigin);
+        model->BodyHeight = 0.f;
+    }
+    const vec3_t still = {0.f, 0.f, 0.f};
+    for (const bool held : {false, true})
+    {
+        for (BMD* model : {&bmd, &glb})
+        {
+            for (int a = 0; a < model->NumActions; ++a)
+            {
+                model->Actions[a].PlaySpeed = 0.25f;
+                model->Actions[a].Loop = held;
+            }
+        }
+        for (unsigned short action = 0; action < bmd.NumActions; ++action)
+        {
+            const Action_t& timeline = bmd.Actions[action];
+            const float period =
+                static_cast<float>(timeline.LockPositions ? timeline.NumAnimationKeys - 1 : timeline.NumAnimationKeys);
+            for (int half = 0; half < 2 * timeline.NumAnimationKeys; ++half)
+            {
+                const float frame = 0.5f * static_cast<float>(half);
+                if (frame >= FrameLimit(timeline))
+                    break;
+                float prior = frame - timeline.PlaySpeed;
+                if (prior < 0.f)
+                    prior = held ? 0.f : prior + period;
+                for (const PoseCase& pose :
+                     {PoseCase{action, frame, action, frame}, PoseCase{action, frame, action, prior}})
+                {
+                    const Difference d = Compare(bmd, glb, pose, still);
+                    result.rotation = std::max(result.rotation, d.rotation);
+                    result.translation = std::max(result.translation, d.translation);
+                    ++result.poses;
+                }
+            }
+        }
+    }
+}
+
+// The keys a bone holds (BoneMatrixes), read directly by code such as Wings.cpp: every key of every action.
+void CompareKeys(const BMD& bmd, const BMD& glb, SweepResult& result)
+{
+    for (int i = 0; i < bmd.NumBones; ++i)
+    {
+        const Bone_t& a = bmd.Bones[i];
+        const Bone_t& b = glb.Bones[i];
+        if (a.Dummy || !a.BoneMatrixes || !b.BoneMatrixes)
+            continue;
+        for (int action = 0; action < bmd.NumActions; ++action)
+        {
+            const Action_t& timeline = bmd.Actions[action];
+            const BoneMatrix_t& ka = a.BoneMatrixes[action];
+            const BoneMatrix_t& kb = b.BoneMatrixes[action];
+            if (!ka.Quaternion || !kb.Quaternion)
+                continue;
+            const int keys = timeline.NumAnimationKeys;
+            for (int k = 0; k < keys; ++k)
+            {
+                const float dot = ka.Quaternion[k][0] * kb.Quaternion[k][0] +
+                                  ka.Quaternion[k][1] * kb.Quaternion[k][1] +
+                                  ka.Quaternion[k][2] * kb.Quaternion[k][2] + ka.Quaternion[k][3] * kb.Quaternion[k][3];
+                const float sign = dot >= 0.f ? 1.f : -1.f;
+                for (int c = 0; c < 4; ++c)
+                    if (std::isfinite(ka.Quaternion[k][c]))
+                        result.keyRotation =
+                            std::max(result.keyRotation, std::fabs(ka.Quaternion[k][c] - sign * kb.Quaternion[k][c]));
+                for (int c = 0; c < 3; ++c)
+                    if (std::isfinite(ka.Position[k][c]))
+                        result.keyPosition =
+                            std::max(result.keyPosition, std::fabs(ka.Position[k][c] - kb.Position[k][c]));
+            }
+        }
+    }
+}
+
+SweepResult SweepOne(const std::filesystem::path& bmdFile, const std::filesystem::path& glbFile)
+{
+    SweepResult result;
+    auto bmd = std::make_unique<BMD>();
+    const std::wstring folder = bmdFile.parent_path().wstring() + L"/";
+    if (!bmd->Open2(folder.c_str(), bmdFile.filename().wstring().c_str()))
+    {
+        result.problem = "the BMD does not open";
+        return result;
+    }
+    auto glb = std::make_unique<BMD>();
+    std::string reason;
+    if (!Render::Models::Gltf::LoadGlbAsModel(*glb, glbFile, reason))
+    {
+        result.problem = "refused: " + reason;
+        return result;
+    }
+    result.problem = StructureProblem(*bmd, *glb);
+    if (!result.problem.empty())
+        return result;
+    CompareCorners(*bmd, *glb, result);
+    if (!result.problem.empty())
+        return result;
+    ComparePoses(*bmd, *glb, result);
+    // Eight float steps of the model's largest key position, at least TranslationTolerance (a logo's bones sit
+    // ~78000 units out, where one step is 0.008).
+    float reach = 0.f;
+    for (int i = 0; i < bmd->NumBones; ++i)
+    {
+        const Bone_t& bone = bmd->Bones[i];
+        for (int a = 0; !bone.Dummy && bone.BoneMatrixes && a < bmd->NumActions; ++a)
+            for (int k = 0; bone.BoneMatrixes[a].Position && k < bmd->Actions[a].NumAnimationKeys; ++k)
+                for (int c = 0; c < 3; ++c)
+                    if (std::isfinite(bone.BoneMatrixes[a].Position[k][c]))
+                        reach = std::max(reach, std::fabs(bone.BoneMatrixes[a].Position[k][c]));
+    }
+    const float translationTolerance =
+        std::max(TranslationTolerance, 8.f * reach * std::numeric_limits<float>::epsilon());
+    if (result.rotation >= RotationTolerance || result.translation >= translationTolerance)
+        result.problem = "pose differs";
+    else if (result.corner >= translationTolerance || result.uv >= 1e-5f)
+        result.problem = "rest corners differ";
+    else if (result.normal >= 1e-4f)
+        result.problem = "rest normals differ";
+    CompareKeys(*bmd, *glb, result);
+    if (result.problem.empty() && (result.keyRotation >= 1e-5f || result.keyPosition >= translationTolerance))
+        result.problem = "bone keys differ";
+    return result;
+}
+} // namespace
+
+// A BMD converted by tools/BmdToGlb opens without its BMD as the BMD opens: bones, actions, keys, meshes and the
+// pose of every action, held and repeating.
+TEST_CASE("glb_model: a converted BMD opens without its BMD like its BMD")
+{
+    const SweepResult result = SweepOne(MonsterDirectory / "Monster21.bmd",
+                                        std::filesystem::path(MU_TEST_GLB_DIR) / "Monster21_converted.glb");
+    INFO(result.problem);
+    CHECK(result.problem.empty());
+    CHECK(result.poses > 0);
+}
+
+// The round-trip gate of the move to glTF: MU_GLB_SWEEP_DIR names the output of tools/BmdToGlb/sweep.py
+// (<dir>/Data/**/*.glb beside the game's Data/**/*.bmd). Writes <dir>/report.json; without the variable it
+// does nothing.
+TEST_CASE("glb_model: every converted BMD opens like its BMD")
+{
+    const char* sweep = std::getenv("MU_GLB_SWEEP_DIR");
+    if (sweep == nullptr || *sweep == '\0')
+        return;
+    const std::filesystem::path root = std::filesystem::path(sweep) / "Data";
+    REQUIRE(std::filesystem::is_directory(root));
+    nlohmann::json report = nlohmann::json::object();
+    std::map<std::string, int> problems;
+    int checked = 0;
+    for (const auto& entry : std::filesystem::recursive_directory_iterator(root))
+    {
+        if (!entry.is_regular_file() || entry.path().extension() != ".glb")
+            continue;
+        const std::filesystem::path relative = std::filesystem::relative(entry.path(), root);
+        const std::u8string key = relative.generic_u8string();
+        if (std::ranges::any_of(key, [](char8_t c) { return c >= 0x80; }))
+        {
+            // The game opens models by ASCII names; the loader's narrow paths throw on others.
+            ++problems["skipped: name not ASCII"];
+            continue;
+        }
+        std::filesystem::path bmdFile = std::filesystem::path(MU_TEST_DATA_DIR) / relative;
+        bmdFile.replace_extension(".bmd");
+        const SweepResult result = SweepOne(bmdFile, entry.path());
+        ++checked;
+        const std::string kind = result.problem.empty() ? "ok" : result.problem.substr(0, result.problem.find(':'));
+        ++problems[kind.rfind("refused", 0) == 0 ? "refused" : kind];
+        report[std::string(key.begin(), key.end())] = {{"problem", result.problem},
+                                                       {"rotation", result.rotation},
+                                                       {"translation", result.translation},
+                                                       {"corner", result.corner},
+                                                       {"uv", result.uv},
+                                                       {"normal", result.normal},
+                                                       {"keyRotation", result.keyRotation},
+                                                       {"keyPosition", result.keyPosition},
+                                                       {"poses", result.poses}};
+    }
+    std::ofstream(std::filesystem::path(sweep) / "report.json")
+        << report.dump(1, ' ', false, nlohmann::json::error_handler_t::replace);
+    for (const auto& [kind, count] : problems)
+        MESSAGE(kind << ": " << count);
+    CHECK(checked > 0);
 }

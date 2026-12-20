@@ -8,6 +8,8 @@
 #include "Core/Content/ContentStore.h"
 #include "Render/Sprites/GlobalBitmap.h"
 
+#include "Render/Models/Gltf/EmbeddedTextures.h"
+#include "Render/Models/Gltf/GlbLoader.h"
 #include "Render/Models/ZzzBMD.h"
 #include "Render/Textures/ZzzTexture.h"
 #include "Core/Text/Utf8.h"
@@ -58,6 +60,18 @@ bool CLoadData::AccessModel(int Type, const wchar_t* Dir, const wchar_t* FileNam
     bool Success = false;
 
     Models[Type].m_iBMDSeqID = Type;
+
+    // A glTF binary beside the BMD is the model (models move to glTF); the BMD stays the fallback.
+    const std::wstring glbPath = std::wstring(Dir) + Name.substr(0, Name.size() - 4) + L".glb";
+    if (Content::Probe(glbPath) == Content::Found::File)
+    {
+        std::string reason;
+        if (Render::Models::Gltf::LoadGlbAsModel(Models[Type], std::filesystem::path(glbPath), reason))
+        {
+            RememberModelFile(Type, glbPath);
+            return true;
+        }
+    }
 
     Success = Models[Type].Open2(Dir, Name.c_str());
     // Only a file that was opened is the model of the slot now.
@@ -314,6 +328,15 @@ void CLoadData::OpenModelTextures(int Model, std::span<const std::wstring> SubFo
         else if (loaded == nullptr)
         {
             ShowMissingTexture(GetModelFile(Model), Model, SubFolders, textureFileName);
+        }
+    }
+    if (Problems == nullptr)
+    {
+        const std::wstring modelFile = GetModelFile(Model);
+        if (modelFile.ends_with(L".glb"))
+        {
+            // A glTF binary in place of the BMD opens its own images; they win over the folder's.
+            Render::Models::Gltf::OpenEmbeddedTextures(*pModel, modelFile, Wrap, Type);
         }
     }
 }

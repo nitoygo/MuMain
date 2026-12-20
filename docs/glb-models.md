@@ -12,6 +12,20 @@ Code: `src/source/Data/GameData/ModelData/` (the table),
 
 ---
 
+## A file in place of its BMD
+
+A `.glb` named like a BMD and in its folder (`Object1/Tree01.glb` for
+`Object1/Tree01.bmd`) is the whole model, in every look, and the BMD is not
+read; it may be missing. This is the route for models that leave BMD
+behind, and for fixes that keep the original model. The file carries what the
+BMD carried: one clip `actionNN` per action, with the key count and locked root
+in the clip's extras (`bmd_keys`, `lock_positions`, `bmd_positions`;
+`tools/BmdToGlb/bmd_to_glb.py` writes them), and the meshes in BMD order.
+Textures are opened by the names the meshes carry from the model's texture
+folders; an image the file carries wins. A file without `actionNN` clips is
+refused and the BMD is used. `MU_DATA_OVERLAY` does not reach this route: the
+file goes in the game's `Data/`.
+
 ## The model file table
 
 `src/bin/Data/Models/ModelFiles.json`, read once on the loading screen:

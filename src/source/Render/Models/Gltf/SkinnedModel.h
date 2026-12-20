@@ -16,7 +16,8 @@ class BMD;
 // and meshes, so code that reads bones and vertices keeps working:
 //  - joints: the BMD's bones by name, in the BMD's order, then the file's extra
 //    joints (parents first); the BMD bone index of a joint is its index here;
-//  - clips: an action's pose comes from its clip, sampled by phase on the
+//  - clips: an action's pose comes from its clip: a clip converted from a BMD
+//    at the MU keys the playback rule picks, any other by phase on the
 //    action's MU timeline (SampleJoint);
 //  - skin: every vertex of the BMD's meshes with up to four joints and weights
 //    (SkinPosition, SkinNormal).
@@ -75,6 +76,17 @@ struct Clip
     float cycle = 0.f;
     // Per joint; a joint without a channel keeps its rest value.
     std::vector<JointTrack> joints;
+    // A clip converted from a BMD (extras source_keys): the clip key of each MU key, -1 where the clip has none.
+    // Empty for a clip made elsewhere, which is sampled by time.
+    std::vector<int> clipKeyOfMuKey;
+};
+
+// The MU keys the playback rule picked for a pose: key0 blended into key1 by fraction.
+struct MuKeys
+{
+    int key0 = 0;
+    int key1 = 0;
+    float fraction = 0.f;
 };
 
 // A vertex of a BMD mesh of the model: up to four joints with weights that sum
@@ -234,7 +246,9 @@ public:
     // (BMD bone conventions: root joints in MU model space, others relative to
     // their parent). Rotations are interpolated with QuaternionNLERP, positions
     // linearly.
-    void SampleJoint(int joint, int action, float keyTime, int keyIntervals, JointPose& pose) const;
+    // muKeys: the playback rule's keys; a clip of MU keys is sampled at them, any other clip by time.
+    void SampleJoint(int joint, int action, float keyTime, int keyIntervals, JointPose& pose,
+                     const MuKeys* muKeys = nullptr) const;
 
     // `pose` of the head bone turned by the game's head angles (radians), as
     // BMD::Animation turns a BMD key: its Euler angles x and z minus angleX and

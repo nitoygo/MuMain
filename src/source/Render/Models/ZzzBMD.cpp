@@ -244,7 +244,8 @@ static void GltfSample(const Render::Models::Gltf::SkinnedModel& gltf, const Act
     const Action_t& action = Actions[sample.action];
     const int intervals = Render::Models::Gltf::SkinnedModel::ClipKeyIntervals(action.NumAnimationKeys,
                                                                                action.LockPositions, action.Loop);
-    gltf.SampleJoint(joint, sample.action, sample.time, intervals, pose);
+    const Render::Models::Gltf::MuKeys keys{sample.key0, sample.key1, sample.fraction};
+    gltf.SampleJoint(joint, sample.action, sample.time, intervals, pose, &keys);
 }
 
 // The key time of the crossfade into `action` that the model file sets, or

@@ -50,12 +50,8 @@ void FindSegment(const std::vector<float>& times, float time, size_t& key0, size
     fraction = span > 0.f ? (time - times[key0]) / span : 0.f;
 }
 
-void SampleTranslation(const Channel& channel, float time, Vector3& out)
+void BlendTranslation(const Channel& channel, size_t key0, size_t key1, float fraction, Vector3& out)
 {
-    size_t key0 = 0;
-    size_t key1 = 0;
-    float fraction = 0.f;
-    FindSegment(channel.times, time, key0, key1, fraction);
     const float* a = &channel.values[key0 * 3];
     const float* b = &channel.values[key1 * 3];
     for (int i = 0; i < 3; ++i)
@@ -64,12 +60,8 @@ void SampleTranslation(const Channel& channel, float time, Vector3& out)
     }
 }
 
-void SampleRotation(const Channel& channel, float time, Quaternion& out)
+void BlendRotation(const Channel& channel, size_t key0, size_t key1, float fraction, Quaternion& out)
 {
-    size_t key0 = 0;
-    size_t key1 = 0;
-    float fraction = 0.f;
-    FindSegment(channel.times, time, key0, key1, fraction);
     const float* a = &channel.values[key0 * 4];
     const float* b = &channel.values[key1 * 4];
     const vec4_t negatedB = {-b[0], -b[1], -b[2], -b[3]};
@@ -82,6 +74,24 @@ void SampleRotation(const Channel& channel, float time, Quaternion& out)
         return;
     }
     QuaternionNLERP(a, b, fraction, out.data());
+}
+
+void SampleTranslation(const Channel& channel, float time, Vector3& out)
+{
+    size_t key0 = 0;
+    size_t key1 = 0;
+    float fraction = 0.f;
+    FindSegment(channel.times, time, key0, key1, fraction);
+    BlendTranslation(channel, key0, key1, fraction, out);
+}
+
+void SampleRotation(const Channel& channel, float time, Quaternion& out)
+{
+    size_t key0 = 0;
+    size_t key1 = 0;
+    float fraction = 0.f;
+    FindSegment(channel.times, time, key0, key1, fraction);
+    BlendRotation(channel, key0, key1, fraction, out);
 }
 
 void Transform(const float (*matrix)[4], const Vector3& v, float out[3])
@@ -143,7 +153,8 @@ float SkinnedModel::ClipTime(float keyTime, int keyIntervals, float cycle)
     return time < cycle ? time : cycle;
 }
 
-void SkinnedModel::SampleJoint(int joint, int action, float keyTime, int keyIntervals, JointPose& pose) const
+void SkinnedModel::SampleJoint(int joint, int action, float keyTime, int keyIntervals, JointPose& pose,
+                               const MuKeys* muKeys) const
 {
     const Joint& j = joints[joint];
     pose = j.rest;
@@ -152,14 +163,35 @@ void SkinnedModel::SampleJoint(int joint, int action, float keyTime, int keyInte
     {
         const Clip& clip = clips[clipIndex];
         const JointTrack& track = clip.joints[joint];
-        const float time = ClipTime(keyTime, keyIntervals, clip.cycle);
-        if (!track.translation.Empty())
+        const int keyCount = static_cast<int>(clip.clipKeyOfMuKey.size());
+        const bool byKey = muKeys != nullptr && muKeys->key0 >= 0 && muKeys->key1 >= 0 && muKeys->key0 < keyCount &&
+                           muKeys->key1 < keyCount && clip.clipKeyOfMuKey[muKeys->key0] >= 0 &&
+                           clip.clipKeyOfMuKey[muKeys->key1] >= 0;
+        if (byKey)
         {
-            SampleTranslation(track.translation, time, pose.position);
+            // A clip of MU keys: the keys the playback rule picked, blended as BMD::Animation blends them.
+            const auto key0 = static_cast<size_t>(clip.clipKeyOfMuKey[muKeys->key0]);
+            const auto key1 = static_cast<size_t>(clip.clipKeyOfMuKey[muKeys->key1]);
+            if (!track.translation.Empty())
+            {
+                BlendTranslation(track.translation, key0, key1, muKeys->fraction, pose.position);
+            }
+            if (!track.rotation.Empty())
+            {
+                BlendRotation(track.rotation, key0, key1, muKeys->fraction, pose.rotation);
+            }
         }
-        if (!track.rotation.Empty())
+        else
         {
-            SampleRotation(track.rotation, time, pose.rotation);
+            const float time = ClipTime(keyTime, keyIntervals, clip.cycle);
+            if (!track.translation.Empty())
+            {
+                SampleTranslation(track.translation, time, pose.position);
+            }
+            if (!track.rotation.Empty())
+            {
+                SampleRotation(track.rotation, time, pose.rotation);
+            }
         }
     }
     if (j.parent < 0)

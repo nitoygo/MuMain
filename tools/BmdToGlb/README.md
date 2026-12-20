@@ -1,0 +1,52 @@
+# BMD to GLB
+
+Converts a MU BMD model (versions 0xA and 0xC) to a glTF 2.0 binary that
+follows the loader's rules in [`docs/glb-models.md`](../../docs/glb-models.md). [`FORMAT.md`](FORMAT.md) lists what
+the converter writes on top of those rules and what belongs in the file versus the data JSON.
+
+Standard library only. Pillow is optional: with it, JPEG textures (`.OZJ`) embed as PNG, which the loader needs;
+without it they embed as JPEG, which viewers such as Blender read but the loader skips.
+
+## Use
+
+```sh
+# For the game: meshes name their texture in extras; the loader opens it from the model's texture folders.
+python -I tools/BmdToGlb/bmd_to_glb.py src/bin/Data/Monster/Monster14.bmd Monster14.glb --held 6 --model MODEL_ELITE_YETI
+
+# With the textures inside (Blender, or a self-contained file): OZT as PNG, OZJ as PNG with Pillow, else JPEG.
+python -I tools/BmdToGlb/bmd_to_glb.py src/bin/Data/Player/HelmMale02.bmd HelmMale02.glb --embed-textures src/bin/Data/Player
+```
+
+- `--held`: actions that stop on their last key instead of repeating; the BMD doesn't say which. It only drops the
+  closing key 0 a repeating clip gets for viewers: the game holds or repeats an action by its own data (`Action_t.Loop`,
+  e.g. `holdLastFrame` in `Data/Monsters/Models.json`) and picks the clip's keys by `source_keys`.
+- `--model`: the model's code name, recorded in `asset.extras.mu`.
+
+## Checks
+
+`glb_model_tests` opens `tests/render/data/Monster21_converted.glb`, this tool's output for `Monster21.bmd`, without
+its BMD and compares the two. For every model:
+
+```sh
+python -I tools/BmdToGlb/sweep.py src/bin/Data out/glb-sweep
+MU_GLB_SWEEP_DIR=out/glb-sweep glb_model_tests -tc="*every converted BMD*"
+```
+
+`sweep.py` converts every `.bmd` below `Data/` (`out/glb-sweep/convert.json`: per file, `ok` or why not); the test
+opens each BMD with `BMD::Open2` and its GLB with `LoadGlbAsModel` (no BMD) and compares model and bone names,
+parents and dummies, action key counts and locks, mesh order, triangles and texture names, rest-pose corners,
+UVs and normals, every bone's keys as code reads them (`BoneMatrixes`), and the pose at every key and half key of
+every action, repeating and held (`out/glb-sweep/report.json`). Every model is the same but `NPC/BloodCastle01`, which
+names a parent after two of its bones (43 and 44, no vertices, looked up by nobody); the converter puts them at
+the root. The files not converted are not models (no `BMD` header; `BMD::Open2` refuses them too: minimaps,
+gates, item tables).
+
+## Limits
+
+- A GLB beside its BMD, with its name, replaces that model; the monster list may name a GLB directly.
+- Everything MU keeps outside the BMD (play speeds, render passes, glow, effect bones) is not in the GLB.
+- Lightmap coordinates and `Normal_t.BindVertex` are dropped; the client doesn't use them.
+- One vertex per distinct corner (BMD vertex, normal and UV), so a mesh stays within `MAX_VERTICES` as its BMD does.
+- A vertex on an out-of-range bone (shipped files use -8888) goes on bone 0, as `BMD::Open2` does; a key value that is
+  no finite number takes the previous key's. Both are reported on stderr.
+- Which actions hold their last key is game data (`--held`), not in the BMD.
