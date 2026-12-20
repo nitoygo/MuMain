@@ -2852,6 +2852,10 @@ std::string StructureProblem(const BMD& bmd, const BMD& glb)
                    " [" + a.Name + "|" + std::to_string(a.Parent) + "|" + std::to_string(a.Dummy) + "] vs [" + b.Name +
                    "|" + std::to_string(b.Parent) + "|" + std::to_string(b.Dummy) + "]";
     }
+    // The bones found by name when the model loads (BMD::FindNamedBones).
+    if (!std::equal(std::begin(bmd.HeadTurnBones), std::end(bmd.HeadTurnBones), std::begin(glb.HeadTurnBones)) ||
+        bmd.PonytailBone != glb.PonytailBone)
+        return "head turn or ponytail bones differ";
     if (glb.NumActions != bmd.NumActions)
         return "actions " + std::to_string(glb.NumActions) + " vs " + std::to_string(bmd.NumActions);
     for (int a = 0; a < bmd.NumActions; ++a)

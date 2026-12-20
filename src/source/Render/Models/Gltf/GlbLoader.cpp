@@ -1519,7 +1519,11 @@ bool LoadGlbAsModel(BMD& model, const std::filesystem::path& file, std::string& 
     model.Init(false);
     model.m_bCompletedAlloc = true;
     if (LoadGlbIntoBmd(model, file, {}, reason))
+    {
+        // The bones Open2 finds by name once a BMD's bones are read.
+        model.FindNamedBones();
         return true;
+    }
     model.Release();
     return false;
 }

@@ -338,9 +338,11 @@ void BMD::Animation(float (*BoneMatrix)[3][4], float AnimationFrame, float Prior
     // A model from a glTF binary samples its clips at the same points (see GltfSample).
     const auto* gltf = Render::Models::Gltf::SkinnedModelOf(*this);
 
-    // The pose faded out of (Blend) at its frame. A model from a glTF binary keeps its own crossfade.
-    const bool blending = !gltf && Blend != nullptr && Blend->Weight > 0.f && Blend->Action < NumActions &&
-                          Actions[Blend->Action].NumAnimationKeys > 0;
+    // The pose faded out of (Blend) at its frame. A model file that sets its own crossfade into the action keeps it; a
+    // glTF binary converted from a BMD sets none and fades as the BMD did.
+    const bool blending = Blend != nullptr && Blend->Weight > 0.f && Blend->Action < NumActions &&
+                          Actions[Blend->Action].NumAnimationKeys > 0 &&
+                          !(gltf && GltfCrossfadeKeyTime(*this, currentAction));
     Sampling::KeySample blendSample{};
     if (blending)
     {
@@ -350,6 +352,7 @@ void BMD::Animation(float (*BoneMatrix)[3][4], float AnimationFrame, float Prior
         blendSample.key0 = std::min(static_cast<int>(frame), keys - 1);
         blendSample.key1 = (blendSample.key0 + 1) % keys;
         blendSample.fraction = frame - static_cast<float>(blendSample.key0);
+        blendSample.time = frame;
     }
 
     // The head's turn (HeadAngle), worked into the sampled keys ONCE outside the loop. On a Biped skeleton (Bip01
@@ -506,12 +509,27 @@ void BMD::Animation(float (*BoneMatrix)[3][4], float AnimationFrame, float Prior
         // This bone's rotation in the pose faded out of (turned with the head where the bone is), while one fades.
         const float* blendRotation = nullptr;
         vec4_t blendScratch;
+        // A glTF model's position of this bone in that pose (its root's key 0 where the action locks its root).
+        const float* gltfBlendPosition = nullptr;
+        vec3_t gltfBlendScratch;
 
         if (gltf)
         {
-            Render::Models::Gltf::JointPose from, to;
+            Render::Models::Gltf::JointPose from, to, faded;
             GltfSample(*gltf, Actions, i, pose.from, from);
             GltfSample(*gltf, Actions, i, pose.to, to);
+            if (blending)
+            {
+                const bool lockedBlendRoot = i == 0 && Actions[Blend->Action].LockPositions;
+                GltfSample(*gltf, Actions, i, lockedBlendRoot ? Sampling::KeyAt(Blend->Action, 0) : blendSample, faded);
+                if (lockedBlendRoot)
+                {
+                    Render::Models::Gltf::JointPose moving;
+                    GltfSample(*gltf, Actions, i, blendSample, moving);
+                    faded.rotation = moving.rotation;
+                    faded.position[2] = moving.position[2];
+                }
+            }
             for (int t = 0; i >= turnedFirst && i <= turnedLast && t < turnedCount; ++t)
             {
                 if (turned[t].bone == i)
@@ -519,8 +537,17 @@ void BMD::Animation(float (*BoneMatrix)[3][4], float AnimationFrame, float Prior
                     const float nod = i == BoneHead ? HeadAngleY : 0.f;
                     Render::Models::Gltf::SkinnedModel::TurnHead(from.rotation, turned[t].share, nod);
                     Render::Models::Gltf::SkinnedModel::TurnHead(to.rotation, turned[t].share, nod);
+                    if (blending)
+                        Render::Models::Gltf::SkinnedModel::TurnHead(faded.rotation, turned[t].share, nod);
                     break;
                 }
+            }
+            if (blending)
+            {
+                QuaternionCopy(faded.rotation.data(), blendScratch);
+                blendRotation = blendScratch;
+                VectorCopy(faded.position.data(), gltfBlendScratch);
+                gltfBlendPosition = gltfBlendScratch;
             }
             QuaternionCopy(from.rotation.data(), rotationScratch1);
             QuaternionCopy(to.rotation.data(), rotationScratch2);
@@ -618,13 +645,16 @@ void BMD::Animation(float (*BoneMatrix)[3][4], float AnimationFrame, float Prior
             // body would lurch forward by the walk the keys hold.
             const bool lockedBlendRoot = i == 0 && Actions[Blend->Action].LockPositions;
             vec3_t blendPositionScratch;
-            const float* blendPosition = samplePosition(b, blendSample, blendPositionScratch);
+            const float* blendPosition =
+                gltfBlendPosition != nullptr ? gltfBlendPosition : samplePosition(b, blendSample, blendPositionScratch);
             for (int r = 0; r < 3; ++r)
             {
                 float blended = blendPosition[r];
                 if (lockedBlendRoot && r < 2)
                 {
-                    blended = b->BoneMatrixes[Blend->Action].Position[0][r];
+                    // A glTF model's faded root already holds key 0 there.
+                    if (gltfBlendPosition == nullptr)
+                        blended = b->BoneMatrixes[Blend->Action].Position[0][r];
                 }
                 else if (lockedBlendRoot)
                 {
@@ -4049,8 +4079,7 @@ bool BMD::Open2(const wchar_t* DirName, const wchar_t* ModelFileName, bool bReAl
         }
     }
 
-    FindHeadTurnBones(*this, HeadTurnBones);
-    PonytailBone = static_cast<short>(FindBone("Bip01 Ponytail1"));
+    FindNamedBones();
     Init(false);
 
     m_bCompletedAlloc = true;
@@ -4254,6 +4283,12 @@ void BMD::CreateBoundingBox()
         Vector(BoundingMin[i][0], BoundingMin[i][1], BoundingMax[i][2], b->BoundingVertices[6]);
         Vector(BoundingMin[i][0], BoundingMin[i][1], BoundingMin[i][2], b->BoundingVertices[7]);
     }
+}
+
+void BMD::FindNamedBones()
+{
+    FindHeadTurnBones(*this, HeadTurnBones);
+    PonytailBone = static_cast<short>(FindBone("Bip01 Ponytail1"));
 }
 
 BMD::~BMD()

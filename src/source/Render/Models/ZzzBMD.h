@@ -324,6 +324,8 @@ public:
     //utility
     void Init(bool Dummy);
     bool Open2(const wchar_t* DirName, const wchar_t* FileName, bool bReAlloc = true);
+    // Finds HeadTurnBones and PonytailBone by their names, as a model does when it loads (Open2, LoadGlbAsModel).
+    void FindNamedBones();
     bool Save2(wchar_t* DirName, wchar_t* FileName);
     void Release();
     // Uses the loaded data of the model in another slot, for items that share

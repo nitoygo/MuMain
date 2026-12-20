@@ -13,8 +13,6 @@
 #include "Data/GameData/MonsterData/MonsterModelSlots.h"
 #include "Data/GameData/MonsterData/MonsterSoundIds.h"
 #include "Data/GameData/MonsterData/MonsterSoundSetLinks.h"
-#include "Render/Models/Gltf/EmbeddedTextures.h"
-#include "Render/Models/Gltf/GlbLoader.h"
 #include "Render/Models/ZzzBMD.h"
 #include "Render/Textures/ZzzTexture.h"
 #include "World/MapInfra/MapManager.h"
@@ -48,24 +46,10 @@ using Data::Paths::ToLoaderPath;
 // The slots whose file was missing on this map (IsFileMissing).
 std::set<int> g_missingFiles;
 
-// A model file that is a glTF binary: drawn from it alone, no BMD.
-bool IsGlbFile(const std::string& file)
-{
-    constexpr std::string_view extension = ".glb";
-    return file.size() > extension.size() &&
-           std::equal(extension.begin(), extension.end(), file.end() - extension.size(),
-                      [](char e, char c) { return e == std::tolower(static_cast<unsigned char>(c)); });
-}
-
-// AccessModel's folder ("Data\Monster\") and file name without ".bmd"; a .glb through LoadGlbAsModel.
+// AccessModel's folder ("Data\Monster\") and file name without ".bmd" or ".glb": it opens the .glb of that name
+// when there is one, as for any model, and remembers the file.
 bool OpenFile(int slot, const std::string& file)
 {
-    if (IsGlbFile(file))
-    {
-        std::string reason;
-        ::Models[slot].m_iBMDSeqID = slot; // as AccessModel sets it
-        return Render::Models::Gltf::LoadGlbAsModel(::Models[slot], std::filesystem::path(file), reason);
-    }
     const std::wstring path = ToLoaderPath(file);
     const size_t split = path.find_last_of(L'\\');
     const std::wstring folder = path.substr(0, split + 1);
@@ -272,16 +256,10 @@ bool Open(int slot)
         const char* name = target.Bones[*model->headBone].Name;
         headBoneName.assign(name, strnlen(name, sizeof(target.Bones[0].Name)));
     }
-    const bool fromGlbFile = IsGlbFile(model->load.file);
-    const bool fromModelFile = !fromGlbFile && monsterRange && Data::Models::ApplyModelFile(target, slot, modelFiles);
+    const bool fromModelFile = monsterRange && Data::Models::ApplyModelFile(target, slot, modelFiles);
     if (fromModelFile)
     {
         Data::Models::OpenModelFileTextures(slot, LoaderFolders(FoldersOnMap(*model)), modelFiles);
-    }
-    else if (fromGlbFile)
-    {
-        gLoadData.OpenTexture(slot, LoaderFolders(FoldersOnMap(*model)));
-        Render::Models::Gltf::OpenEmbeddedTextures(target, ToLoaderPath(model->load.file), GL_REPEAT, GL_NEAREST);
     }
     else
     {
