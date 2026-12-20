@@ -9667,22 +9667,25 @@ Fullscreen changes the monitor to the chosen resolution.</value>
     <value>Keys</value>
   </data>
   <data name="Keys tab hint" xml:space="preserve">
-    <value>Click a key, then press the new one. Esc cancels.</value>
+    <value>Click a key, then press the new one. Esc cancels; a right-click clears the key.</value>
+  </data>
+  <data name="Key binding action column" xml:space="preserve">
+    <value>Action</value>
+  </data>
+  <data name="Key binding primary" xml:space="preserve">
+    <value>Primary</value>
+  </data>
+  <data name="Key binding secondary" xml:space="preserve">
+    <value>Secondary</value>
   </data>
   <data name="Key binding press" xml:space="preserve">
     <value>Press a key...</value>
   </data>
-  <data name="Key binding none" xml:space="preserve">
-    <value>None</value>
-  </data>
-  <data name="Key binding also used by" xml:space="preserve">
-    <value>Also used by:</value>
-  </data>
   <data name="Key binding removed from" xml:space="preserve">
     <value>Removed from:</value>
   </data>
-  <data name="Key binding walking took keys" xml:space="preserve">
-    <value>W, A, S and D now walk (Options &gt; Keys). These lost their key; give them a new one there:</value>
+  <data name="Key binding keys moved" xml:space="preserve">
+    <value>Another action now uses a key these had (Options &gt; Keys); give them a new one there:</value>
   </data>
   <data name="Key binding default" xml:space="preserve">
     <value>Default</value>

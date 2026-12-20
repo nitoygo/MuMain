@@ -67,15 +67,24 @@ std::wstring ActionLabel(Core::Input::ActionId action)
 
 } // namespace
 
+// The texts of names the game has no text of its own for: the actions and categories of extra files.
 static std::map<std::string, const wchar_t* const*, std::less<>>& ExtraLabels()
 {
     static std::map<std::string, const wchar_t* const*, std::less<>> labels;
     return labels;
 }
 
-void UI::Options::RegisterKeyActionLabel(std::string_view id, const wchar_t* const* text)
+static std::wstring LabelOf(std::string_view name)
 {
-    ExtraLabels()[std::string(id)] = text;
+    const auto found = ExtraLabels().find(name);
+    if (found != ExtraLabels().end() && found->second != nullptr)
+        return *found->second;
+    return std::wstring(name.begin(), name.end());
+}
+
+void UI::Options::RegisterKeyLabel(std::string_view name, const wchar_t* const* text)
+{
+    ExtraLabels()[std::string(name)] = text;
 }
 
 std::wstring UI::Options::KeyActionLabel(Core::Input::ActionId action)
@@ -84,28 +93,38 @@ std::wstring UI::Options::KeyActionLabel(Core::Input::ActionId action)
         return *s_Labels[static_cast<std::size_t>(action.value)];
     if (!Core::Input::HasKeyActionCatalog())
         return {};
-    const std::string& id = Core::Input::KeyBindings().Catalog().Info(action).id;
-    const auto found = ExtraLabels().find(id);
-    if (found != ExtraLabels().end() && found->second != nullptr)
-        return *found->second;
-    return std::wstring(id.begin(), id.end());
+    return LabelOf(Core::Input::KeyBindings().Catalog().Info(action).id);
 }
 
 namespace
 {
-// "I / Ctrl+V" as the row shows an action's keys.
-std::wstring KeysText(const Core::Input::ActionKeys& keys)
+// The shipped categories' texts; an extra file's category shows its registered text, else its name.
+// clang-format off
+constexpr std::array<std::pair<std::string_view, const wchar_t* const*>, 8> s_Categories{{
+    {"Windows", &I18N::Game::KeyCategoryWindows},
+    {"Items", &I18N::Game::KeyCategoryItems},
+    {"Skills", &I18N::Game::KeyCategorySkills},
+    {"Combat", &I18N::Game::KeyCategoryCombat},
+    {"Movement", &I18N::Game::KeyCategoryMovement},
+    {"Chat", &I18N::Game::KeyCategoryChat},
+    {"Camera", &I18N::Game::KeyCategoryCamera},
+    {"System", &I18N::Game::KeyCategorySystem},
+}};
+// clang-format on
+
+std::wstring CategoryLabel(std::string_view category)
 {
-    std::wstring text;
-    for (const Core::Input::KeyChord& chord : keys)
+    for (const auto& [name, text] : s_Categories)
     {
-        if (!chord.IsSet())
-            continue;
-        if (!text.empty())
-            text += L" / ";
-        text += Core::Input::ChordLabel(chord);
+        if (name == category)
+            return *text;
     }
-    return text.empty() ? std::wstring(I18N::Game::KeyBindingNone) : text;
+    return LabelOf(category);
+}
+
+std::string KeyText(const Core::Input::KeyChord& chord)
+{
+    return StringUtils::WideToNarrow(chord.IsSet() ? Core::Input::ChordLabel(chord).c_str() : L"");
 }
 
 bool IsAction(int action)
@@ -130,12 +149,16 @@ void mu::ui::window::COptionWindow::BindKeyBindingModel(Rml::DataModelConstructo
 {
     c.Bind("tab_keys_label", &model.tabKeysLabel);
     c.Bind("keys_hint", &model.keysHint);
+    c.Bind("key_action_column_label", &model.keyActionColumnLabel);
+    c.Bind("key_primary_label", &model.keyPrimaryLabel);
+    c.Bind("key_secondary_label", &model.keySecondaryLabel);
     c.Bind("key_default_label", &model.keyDefaultLabel);
     c.Bind("keys_reset_all_label", &model.keysResetAllLabel);
     auto keyRow = c.RegisterStruct<KeyRowModel>();
     keyRow.RegisterMember("action", &KeyRowModel::action);
     keyRow.RegisterMember("label", &KeyRowModel::label);
-    keyRow.RegisterMember("key_text", &KeyRowModel::keyText);
+    keyRow.RegisterMember("primary", &KeyRowModel::primary);
+    keyRow.RegisterMember("secondary", &KeyRowModel::secondary);
     keyRow.RegisterMember("note", &KeyRowModel::note);
     keyRow.RegisterMember("capturing", &KeyRowModel::capturing);
     keyRow.RegisterMember("custom", &KeyRowModel::custom);
@@ -145,8 +168,15 @@ void mu::ui::window::COptionWindow::BindKeyBindingModel(Rml::DataModelConstructo
     c.BindEventCallback("option_capture_key",
                         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
                         {
-                            if (arguments.size() == 1)
-                                RmlCaptureKey(arguments[0].Get<int>(-1));
+                            if (arguments.size() == 2)
+                                RmlCaptureKey(arguments[0].Get<int>(-1), arguments[1].Get<int>(-1));
+                        });
+    // Mouseup fires for every button; "button" == 1 is the right one, which clears the key.
+    c.BindEventCallback("option_clear_key",
+                        [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& arguments)
+                        {
+                            if (event.GetParameter<int>("button", -1) == 1 && arguments.size() == 2)
+                                RmlClearKey(arguments[0].Get<int>(-1), arguments[1].Get<int>(-1));
                         });
     c.BindEventCallback("option_reset_key",
                         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
@@ -162,33 +192,48 @@ void mu::ui::window::COptionWindow::SyncKeyBindingModel(OptionRmlModel& model)
 {
     SyncLabel(model.tabKeysLabel, "tab_keys_label", I18N::Game::KeysTab);
     SyncLabel(model.keysHint, "keys_hint", I18N::Game::KeysTabHint);
+    SyncLabel(model.keyActionColumnLabel, "key_action_column_label", I18N::Game::KeyBindingActionColumn);
+    SyncLabel(model.keyPrimaryLabel, "key_primary_label", I18N::Game::KeyBindingPrimary);
+    SyncLabel(model.keySecondaryLabel, "key_secondary_label", I18N::Game::KeyBindingSecondary);
     SyncLabel(model.keyDefaultLabel, "key_default_label", I18N::Game::KeyBindingDefault);
     SyncLabel(model.keysResetAllLabel, "keys_reset_all_label", I18N::Game::KeyBindingsResetAll);
     if (!Core::Input::HasKeyActionCatalog())
         return;
 
     const Core::Input::KeyBindingTable& table = Core::Input::KeyBindings();
+    const Core::Input::KeyActionCatalog& catalog = table.Catalog();
     std::vector<KeyRowModel> rows;
-    rows.reserve(table.Catalog().actions.size());
-    for (const Core::Input::KeyActionInfo& info : table.Catalog().actions)
+    rows.reserve(catalog.actions.size() + catalog.categories.size());
+    const std::string press = StringUtils::WideToNarrow(I18N::Game::KeyBindingPress);
+    for (const std::string& category : catalog.categories)
     {
-        // An action whose feature is off is not listed.
-        if (!table.IsAvailable(info.action))
-            continue;
-        KeyRowModel row;
-        row.action = info.action.value;
-        row.label = StringUtils::WideToNarrow(ActionLabel(info.action).c_str());
-        row.capturing = row.action == m_iCapturingKeyAction;
-        const std::wstring keyText =
-            row.capturing ? std::wstring(I18N::Game::KeyBindingPress) : KeysText(table.Keys(info.action));
-        row.keyText = StringUtils::WideToNarrow(keyText.c_str());
-        row.custom = !table.IsDefault(info.action);
-
-        std::wstring note = ActionList(I18N::Game::KeyBindingAlsoUsedBy, table.Conflicts(info.action));
-        if (note.empty() && row.action == m_iLastBoundKeyAction)
-            note = ActionList(I18N::Game::KeyBindingRemovedFrom, m_LastKeyLosers);
-        row.note = StringUtils::WideToNarrow(note.c_str());
-        rows.push_back(std::move(row));
+        bool heading = false;
+        for (const Core::Input::KeyActionInfo& info : catalog.actions)
+        {
+            // An action whose feature is off is not listed; a category without one shown is not either.
+            if (info.category != category || !Core::Input::IsFeatureOn(info.feature))
+                continue;
+            if (!heading)
+            {
+                KeyRowModel header;
+                header.label = StringUtils::WideToNarrow(CategoryLabel(category).c_str());
+                rows.push_back(std::move(header));
+                heading = true;
+            }
+            KeyRowModel row;
+            row.action = info.action.value;
+            row.label = StringUtils::WideToNarrow(ActionLabel(info.action).c_str());
+            if (row.action == m_iCapturingKeyAction)
+                row.capturing = m_iCapturingKeyColumn;
+            const Core::Input::ActionKeys& keys = table.Keys(info.action);
+            row.primary = row.capturing == 0 ? press : KeyText(keys[0]);
+            row.secondary = row.capturing == 1 ? press : KeyText(keys[1]);
+            row.custom = !table.IsDefault(info.action);
+            if (row.action == m_iLastBoundKeyAction)
+                row.note =
+                    StringUtils::WideToNarrow(ActionList(I18N::Game::KeyBindingRemovedFrom, m_LastKeyLosers).c_str());
+            rows.push_back(std::move(row));
+        }
     }
 
     if (model.keyRows != rows)
@@ -241,7 +286,7 @@ bool mu::ui::window::COptionWindow::UpdateKeyCapture()
     }
     if (chord)
     {
-        m_LastKeyLosers = Core::Input::BindKey(action, 0, *chord);
+        m_LastKeyLosers = Core::Input::BindKey(action, m_iCapturingKeyColumn, *chord);
         m_iLastBoundKeyAction = m_iCapturingKeyAction;
         m_iCapturingKeyAction = -1;
         PlayBuffer(SOUND_CLICK01);
@@ -250,13 +295,26 @@ bool mu::ui::window::COptionWindow::UpdateKeyCapture()
     return false;
 }
 
-void mu::ui::window::COptionWindow::RmlCaptureKey(int action)
+void mu::ui::window::COptionWindow::RmlCaptureKey(int action, int column)
 {
-    if (!IsAction(action))
+    if (!IsAction(action) || column < 0 || column >= Core::Input::MaxKeysPerAction)
         return;
-    // A second click on the waiting row cancels it.
-    m_iCapturingKeyAction = m_iCapturingKeyAction == action ? -1 : action;
+    // A second click on the waiting key cancels it.
+    const bool waiting = m_iCapturingKeyAction == action && m_iCapturingKeyColumn == column;
+    m_iCapturingKeyAction = waiting ? -1 : action;
+    m_iCapturingKeyColumn = column;
     m_iLastBoundKeyAction = -1;
+    PlayBuffer(SOUND_CLICK01);
+}
+
+void mu::ui::window::COptionWindow::RmlClearKey(int action, int column)
+{
+    if (!IsAction(action) || column < 0 || column >= Core::Input::MaxKeysPerAction ||
+        !Core::Input::HasKeyActionCatalog())
+        return;
+    m_iCapturingKeyAction = -1;
+    m_iLastBoundKeyAction = -1;
+    Core::Input::BindKey(Core::Input::ActionId(action), column, {});
     PlayBuffer(SOUND_CLICK01);
 }
 

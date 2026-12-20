@@ -29,7 +29,8 @@ namespace Core::Input
 // Takes the actions once they are read (Data::InputData::LoadKeyActions()), each with its default keys.
 void SetKeyActionCatalog(KeyActionCatalog catalog);
 // Reads the player's keys from config.ini (after SetKeyActionCatalog()); an old [Render] WasdMovement=1 becomes the
-// walking actions on W, S, A and D (TakeMovedByWalkingKeys()).
+// walking actions on W, S, A and D. A key the player gave an action leaves any other action that had it
+// (TakeKeysMovedAtLoad()), so no two actions share a key.
 void LoadPlayerKeyBindings();
 [[nodiscard]] bool HasKeyActionCatalog();
 
@@ -52,9 +53,9 @@ std::vector<ActionId> BindKey(ActionId action, int column, const KeyChord& chord
 void ResetKeyBinding(ActionId action);
 void ResetAllKeyBindings();
 
-// The actions the WASD-movement setting gave its keys to the walking actions took them from, once: the game says so
-// in the chat the first time it enters the world after reading an old config.ini. Empty after the first call.
-std::vector<ActionId> TakeMovedByWalkingKeys();
+// The actions that lost a key while the player's keys were read, once: the game says so in the chat when it enters
+// the world. Empty after the first call.
+std::vector<ActionId> TakeKeysMovedAtLoad();
 
 // The key as the Keys tab shows it: what it prints on the player's keyboard for a letter or punctuation key once the
 // platform knows the layout (on the web, after the key was pressed once; else the US symbol), the name for the others

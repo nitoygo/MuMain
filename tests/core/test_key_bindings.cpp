@@ -289,28 +289,17 @@ TEST_CASE("An action the game has no KeyAction for follows the others and is fou
     CHECK(table.Bind(KeyAction::Character, 0, Chord('Y')) == std::vector<ActionId>{*found});
 }
 
-TEST_CASE("An action whose feature is off takes part in nothing")
+TEST_CASE("A key bound to one action leaves another that had it, even one whose feature is off")
 {
     KeyActionCatalog catalog = MakeCatalog();
     catalog.actions[static_cast<std::size_t>(KeyAction::Quest)].feature = "Quests";
     catalog.actions[static_cast<std::size_t>(KeyAction::Quest)].defaults = {Chord('C')};
     // Defaults never share a key, feature or not: both may be on in one game.
     CHECK_FALSE(Core::Input::CheckCatalog(catalog).empty());
-    catalog.actions[static_cast<std::size_t>(KeyAction::Quest)].defaults = {};
+    catalog.actions[static_cast<std::size_t>(KeyAction::Quest)].defaults = {Chord('Y')};
     REQUIRE(Core::Input::CheckCatalog(catalog).empty());
 
-    KeyBindingTable off(catalog, [](const Core::Input::KeyActionInfo& info) { return info.feature.empty(); });
-    CHECK_FALSE(off.IsAvailable(KeyAction::Quest));
-    CHECK(off.IsAvailable(KeyAction::Character));
-    // A key bound to it while off stays with it and takes nothing from anyone.
-    off.SetKeys(KeyAction::Quest, {Chord('C')});
-    CHECK(off.Conflicts(KeyAction::Character).empty());
-    CHECK(off.Conflicts(KeyAction::Quest).empty());
-    CHECK(off.Bind(KeyAction::Party, 0, Chord('C')) == std::vector<ActionId>{KeyAction::Character});
-    CHECK(off.Uses(KeyAction::Quest, Chord('C')));
-
-    KeyBindingTable on(catalog);
-    on.SetKeys(KeyAction::Quest, {Chord('C')});
-    CHECK(on.IsAvailable(KeyAction::Quest));
-    CHECK(on.Conflicts(KeyAction::Character) == std::vector<ActionId>{KeyAction::Quest});
+    KeyBindingTable table(catalog);
+    CHECK(table.Bind(KeyAction::Party, 0, Chord('Y')) == std::vector<ActionId>{KeyAction::Quest});
+    CHECK_FALSE(table.HasKey(KeyAction::Quest));
 }

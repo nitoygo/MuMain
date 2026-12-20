@@ -704,16 +704,26 @@
 		</div>
 	</div>
 
-	<!-- Keys (UI/Options/OptionWindowKeys.cpp): a click on a key waits for the new one. -->
+	<!-- Keys (UI/Options/OptionWindowKeys.cpp): a click on a key waits for the new one, a right-click clears it. -->
 	<div class="option-tab-panel" data-class-hidden="active_tab != 5">
 		<div class="option-keys-hint">{{keys_hint}}</div>
-		<div class="option-row option-key-row" data-for="shortcut : key_rows" data-class-conflict="shortcut.note != ''">
-			<div class="option-key-name">
-				<span class="option-row-label">{{shortcut.label}}</span>
-				<span class="option-key-note" data-class-hidden="shortcut.note == ''">{{shortcut.note}}</span>
+		<div class="option-row option-key-columns">
+			<span class="option-key-name">{{key_action_column_label}}</span>
+			<span class="option-key-column">{{key_primary_label}}</span>
+			<span class="option-key-column">{{key_secondary_label}}</span>
+			<span class="option-key-default"></span>
+		</div>
+		<div data-for="shortcut : key_rows">
+			<div class="option-section option-key-category" data-if="shortcut.action == -1">{{shortcut.label}}</div>
+			<div class="option-row option-key-row" data-if="shortcut.action != -1">
+				<div class="option-key-name">
+					<span class="option-row-label">{{shortcut.label}}</span>
+					<span class="option-key-note" data-class-hidden="shortcut.note == ''">{{shortcut.note}}</span>
+				</div>
+				<div class="option-dropdown-value option-key-value" data-class-capturing="shortcut.capturing == 0" data-event-click="option_capture_key(shortcut.action, 0)" data-event-mouseup="option_clear_key(shortcut.action, 0)">{{shortcut.primary}}</div>
+				<div class="option-dropdown-value option-key-value" data-class-capturing="shortcut.capturing == 1" data-event-click="option_capture_key(shortcut.action, 1)" data-event-mouseup="option_clear_key(shortcut.action, 1)">{{shortcut.secondary}}</div>
+				<div class="option-tuning-reset option-key-default" data-style-visibility="shortcut.custom ? 'visible' : 'hidden'" data-event-click="option_reset_key(shortcut.action)">{{key_default_label}}</div>
 			</div>
-			<div class="option-tuning-reset option-key-default" data-style-visibility="shortcut.custom ? 'visible' : 'hidden'" data-event-click="option_reset_key(shortcut.action)">{{key_default_label}}</div>
-			<div class="option-dropdown-value option-key-value" data-class-capturing="shortcut.capturing" data-event-click="option_capture_key(shortcut.action)">{{shortcut.key_text}}</div>
 		</div>
 		<div class="option-tuning-actions option-tuning-all">
 			<div class="option-tuning-reset" data-event-click="option_reset_all_keys">{{keys_reset_all_label}}</div>

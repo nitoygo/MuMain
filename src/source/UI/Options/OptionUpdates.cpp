@@ -49,12 +49,12 @@ bool IsWhisperSoundOn()
     return g_pOption->IsWhisperSound();
 }
 
-void ReportKeysMovedByWalking()
+void ReportKeysMovedAtLoad()
 {
-    const std::vector<Core::Input::ActionId> moved = Core::Input::TakeMovedByWalkingKeys();
+    const std::vector<Core::Input::ActionId> moved = Core::Input::TakeKeysMovedAtLoad();
     if (moved.empty() || g_pSystemLogBox == nullptr)
         return;
-    std::wstring text = I18N::Game::KeyBindingWalkingTookKeys;
+    std::wstring text = I18N::Game::KeyBindingKeysMoved;
     for (std::size_t i = 0; i < moved.size(); ++i)
     {
         text += i == 0 ? L" " : L", ";

@@ -528,8 +528,9 @@
 	color: token(semantic-danger);
 }
 
-/* Keys tab (UI/Options/OptionWindowKeys.cpp): the action and, under it when another action shares
-   its key, which one; the key on the right, gold while it waits for the new one. */
+/* Keys tab (UI/Options/OptionWindowKeys.cpp): a heading per category, then each action with its
+   Primary and Secondary key, gold while one waits for the new key, and under the action the ones
+   a key was just taken from. The column titles line up with the keys. */
 .option-keys-hint {
 	display: block;
 	flex-shrink: 0;
@@ -557,16 +558,29 @@
 	display: none;
 }
 .option-key-default {
-	margin-right: 6dp;
-}
-.option-key-value {
 	flex: 0 0 auto;
-	width: 90dp;
-	height: 20dp;
+	box-sizing: border-box;
+	width: 46dp;
+	margin-left: 6dp;
 	text-align: center;
 }
-.option-key-row.conflict .option-key-value {
-	border-color: token(semantic-warning);
+.option-key-value,
+.option-key-column {
+	flex: 0 0 auto;
+	box-sizing: border-box;
+	width: 80dp;
+	margin-left: 4dp;
+	text-align: center;
+}
+.option-key-value {
+	height: 20dp;
+}
+.option-key-columns {
+	min-height: 16dp;
+	color: token(text-muted);
+}
+.option-key-category {
+	margin-top: 10dp;
 }
 .option-key-value.capturing {
 	color: token(accent-gold);

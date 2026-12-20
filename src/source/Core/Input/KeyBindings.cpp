@@ -36,7 +36,7 @@ struct State
     KeyActionCatalog catalog;
     std::optional<KeyBindingTable> table;
     std::vector<ContextQuery> queries; // by context index
-    std::vector<ActionId> movedByWalkingKeys;
+    std::vector<ActionId> movedKeys;
     bool suspended = false;
 };
 
@@ -78,22 +78,6 @@ std::wstring Widened(std::string_view text)
     return std::wstring(text.begin(), text.end());
 }
 
-void Load(KeyBindingTable& table)
-{
-    const std::wstring path = ConfigPath();
-    for (const KeyActionInfo& info : table.Catalog().actions)
-    {
-        std::array<wchar_t, 64> value{};
-        const std::wstring id = Widened(info.id);
-        GetPrivateProfileStringW(Section, id.c_str(), Missing, value.data(), static_cast<DWORD>(value.size()),
-                                 path.c_str());
-        const std::optional<ActionKeys> keys = ParseKeys(value.data());
-        if (keys && std::all_of(keys->begin(), keys->end(),
-                                [&](const KeyChord& chord) { return !chord.IsSet() || FitsKind(info.kind, chord); }))
-            table.SetKeys(info.action, *keys);
-    }
-}
-
 void Save(ActionId action)
 {
     const KeyBindingTable& table = *Bindings().table;
@@ -106,6 +90,39 @@ void Save(ActionId action)
 
 // [Render] WasdMovement=1 of an older config.ini becomes the walking actions on W, S, A and D, taking those keys from
 // the actions that had them; the line is removed so this happens once.
+// The player's keys over the defaults. A key the player gave an action leaves any other action that had it, as a
+// bind in the Keys tab does: a default the game added later, or a line edited by hand. Those other actions are
+// saved and returned. Between two of the player's own lines the later action of the catalog keeps the key.
+void Load(KeyBindingTable& table, std::vector<ActionId>& moved)
+{
+    const std::wstring path = ConfigPath();
+    std::vector<std::pair<ActionId, ActionKeys>> lines;
+    for (const KeyActionInfo& info : table.Catalog().actions)
+    {
+        std::array<wchar_t, 64> value{};
+        const std::wstring id = Widened(info.id);
+        GetPrivateProfileStringW(Section, id.c_str(), Missing, value.data(), static_cast<DWORD>(value.size()),
+                                 path.c_str());
+        const std::optional<ActionKeys> keys = ParseKeys(value.data());
+        if (keys && std::all_of(keys->begin(), keys->end(),
+                                [&](const KeyChord& chord) { return !chord.IsSet() || FitsKind(info.kind, chord); }))
+            lines.emplace_back(info.action, *keys);
+    }
+    for (const auto& [action, keys] : lines)
+    {
+        for (int column = 0; column < MaxKeysPerAction; ++column)
+        {
+            for (const ActionId loser : table.Bind(action, column, keys[static_cast<std::size_t>(column)]))
+            {
+                if (std::find(moved.begin(), moved.end(), loser) == moved.end())
+                    moved.push_back(loser);
+            }
+        }
+    }
+    for (const ActionId loser : moved)
+        Save(loser);
+}
+
 void MoveOldWasdSetting(KeyBindingTable& table, std::vector<ActionId>& moved)
 {
     const std::wstring path = ConfigPath();
@@ -195,7 +212,7 @@ void SetKeyActionCatalog(KeyActionCatalog catalog)
 {
     State& state = Bindings();
     state.catalog = std::move(catalog);
-    state.table.emplace(state.catalog, &FeatureOn);
+    state.table.emplace(state.catalog);
     state.queries.assign(state.catalog.contexts.size(), nullptr);
     for (const auto& [context, query] : PendingQueries())
     {
@@ -208,8 +225,8 @@ void SetKeyActionCatalog(KeyActionCatalog catalog)
 void LoadPlayerKeyBindings()
 {
     State& state = Bindings();
-    Load(*state.table);
-    MoveOldWasdSetting(*state.table, state.movedByWalkingKeys);
+    Load(*state.table, state.movedKeys);
+    MoveOldWasdSetting(*state.table, state.movedKeys);
     Core::Platform::UserFilesChanged();
 }
 
@@ -276,9 +293,9 @@ void ResetAllKeyBindings()
     Core::Platform::UserFilesChanged();
 }
 
-std::vector<ActionId> TakeMovedByWalkingKeys()
+std::vector<ActionId> TakeKeysMovedAtLoad()
 {
-    return std::exchange(Bindings().movedByWalkingKeys, {});
+    return std::exchange(Bindings().movedKeys, {});
 }
 
 std::wstring KeyLabel(int virtualKey)

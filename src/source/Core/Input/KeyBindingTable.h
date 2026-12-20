@@ -237,30 +237,27 @@ bool FitsKind(KeyKind kind, const KeyChord& chord);
 class KeyBindingTable
 {
 public:
-    // Whether an action is there to bind now (its feature is on); nullptr: all of them.
-    using Availability = bool (*)(const KeyActionInfo& info);
-
-    explicit KeyBindingTable(const KeyActionCatalog& catalog, Availability available = nullptr);
+    explicit KeyBindingTable(const KeyActionCatalog& catalog);
 
     [[nodiscard]] const KeyActionCatalog& Catalog() const
     {
         return *m_catalog;
     }
-    [[nodiscard]] bool IsAvailable(ActionId action) const;
     [[nodiscard]] const ActionKeys& Keys(ActionId action) const;
     [[nodiscard]] bool Uses(ActionId action, const KeyChord& chord) const;
     [[nodiscard]] bool IsDefault(ActionId action) const;
     [[nodiscard]] bool HasKey(ActionId action) const;
 
     // The action's chord in this column (0 Primary, 1 Secondary) from now on; a chord that is not set clears it.
-    // Another available action of the same context that had the chord loses it; those actions are returned. A chord
-    // the action's kind cannot take changes nothing.
+    // Another action of the same context that had the chord loses it, whether its feature is on or not, so no two
+    // actions ever share a key; those actions are returned. A chord the action's kind cannot take changes nothing.
     std::vector<ActionId> Bind(ActionId action, int column, const KeyChord& chord);
     void SetKeys(ActionId action, const ActionKeys& keys);
     void Reset(ActionId action);
     void ResetAll();
 
-    // The other available actions of the same context that share a chord with this one. Modifier actions never
+    // The other actions of the same context that share a chord with this one: none after Bind(), only defaults
+    // can (CheckCatalog()). Modifier actions never
     // conflict: one Ctrl can force-attack and assign skills at once.
     [[nodiscard]] std::vector<ActionId> Conflicts(ActionId action) const;
 
@@ -269,7 +266,6 @@ private:
     [[nodiscard]] std::size_t Slot(ActionId action) const;
 
     const KeyActionCatalog* m_catalog;
-    Availability m_available;
     std::vector<ActionKeys> m_keys; // by ActionId
 };
 

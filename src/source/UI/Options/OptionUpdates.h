@@ -22,12 +22,12 @@ bool ApplySavedChatBox(std::uint8_t chatBox);
 void ResetForNewCharacter();
 bool IsWhisperSoundOn();
 // The action's name as the Keys tab shows it, in the current language; an extra file's action shows its registered
-// text (RegisterKeyActionLabel()), else its id.
+// text (RegisterKeyLabel()), else its id.
 std::wstring KeyActionLabel(Core::Input::ActionId action);
-// The text an action of an extra file (Data/Input/KeyActions.<name>.json) shows, by its id: a text of I18N, so it
-// follows the language. Registered by the code that has the action's feature.
-void RegisterKeyActionLabel(std::string_view id, const wchar_t* const* text);
-// Says once in the chat which actions lost their key when an older config.ini's WASD movement became the walking
-// keys (Core::Input::TakeMovedByWalkingKeys()); nothing when none did.
-void ReportKeysMovedByWalking();
+// The text an action or a category of an extra file (Data/Input/KeyActions.<name>.json) shows, by its id or name: a
+// text of I18N, so it follows the language. Registered by the code that has the action's feature.
+void RegisterKeyLabel(std::string_view name, const wchar_t* const* text);
+// Says once in the chat which actions lost a key while the player's keys were read: to an old WASD movement setting,
+// or to a key the player gave another action (Core::Input::TakeKeysMovedAtLoad()); nothing when none did.
+void ReportKeysMovedAtLoad();
 }

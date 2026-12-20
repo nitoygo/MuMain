@@ -9076,16 +9076,19 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
     <value>Teclas</value>
   </data>
   <data name="Keys tab hint" xml:space="preserve">
-    <value>Clique numa tecla e aperte a nova. Esc cancela.</value>
+    <value>Clique numa tecla e aperte a nova. Esc cancela; o clique direito apaga a tecla.</value>
+  </data>
+  <data name="Key binding action column" xml:space="preserve">
+    <value>Ação</value>
+  </data>
+  <data name="Key binding primary" xml:space="preserve">
+    <value>Principal</value>
+  </data>
+  <data name="Key binding secondary" xml:space="preserve">
+    <value>Secundária</value>
   </data>
   <data name="Key binding press" xml:space="preserve">
     <value>Aperte uma tecla...</value>
-  </data>
-  <data name="Key binding none" xml:space="preserve">
-    <value>Nenhuma</value>
-  </data>
-  <data name="Key binding also used by" xml:space="preserve">
-    <value>Também usada em:</value>
   </data>
   <data name="Key binding default" xml:space="preserve">
     <value>Padrão</value>

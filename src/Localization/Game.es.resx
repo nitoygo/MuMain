@@ -9076,16 +9076,19 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
     <value>Teclas</value>
   </data>
   <data name="Keys tab hint" xml:space="preserve">
-    <value>Haz clic en una tecla y pulsa la nueva. Esc cancela.</value>
+    <value>Haz clic en una tecla y pulsa la nueva. Esc cancela; el clic derecho borra la tecla.</value>
+  </data>
+  <data name="Key binding action column" xml:space="preserve">
+    <value>Acción</value>
+  </data>
+  <data name="Key binding primary" xml:space="preserve">
+    <value>Principal</value>
+  </data>
+  <data name="Key binding secondary" xml:space="preserve">
+    <value>Secundaria</value>
   </data>
   <data name="Key binding press" xml:space="preserve">
     <value>Pulsa una tecla...</value>
-  </data>
-  <data name="Key binding none" xml:space="preserve">
-    <value>Ninguna</value>
-  </data>
-  <data name="Key binding also used by" xml:space="preserve">
-    <value>También usada en:</value>
   </data>
   <data name="Key binding default" xml:space="preserve">
     <value>Por defecto</value>

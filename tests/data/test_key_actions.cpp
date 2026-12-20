@@ -1,9 +1,11 @@
 #include "stdafx.h"
 #include "doctest.h"
 
+#include "Core/Input/KeyBindings.h"
 #include "Data/DataHandler/TextFile.h"
 #include "Data/GameData/InputData/KeyActionsJson.h"
 #include "Data/GameData/ItemData/ItemDataIssue.h"
+#include "UserConfigFile.h"
 
 #include <filesystem>
 #include <string>
@@ -118,4 +120,25 @@ TEST_CASE("An extra key actions file adds categories and actions, never contexts
     read(R"({ "formatVersion": 1, "actions": [ { "id": "Character", "category": "Windows", "context": "World" } ] })",
          again);
     CHECK(HasFatal(again));
+}
+
+TEST_CASE("A key the player gave an action leaves the action that had it by default [key_actions]")
+{
+    std::vector<ItemDataIssue> issues;
+    Core::Input::SetKeyActionCatalog(Shipped(issues));
+    REQUIRE_FALSE(HasFatal(issues));
+
+    const UserConfigFile config;
+    config.Write("[KeyBindings]\nParty=C\n");
+    Core::Input::LoadPlayerKeyBindings();
+    const Core::Input::KeyBindingTable& table = Core::Input::KeyBindings();
+    CHECK(table.Keys(KeyAction::Party) == Core::Input::ActionKeys{KeyChord{'C'}});
+    CHECK_FALSE(table.HasKey(KeyAction::Character));
+    CHECK(Core::Input::TakeKeysMovedAtLoad() == std::vector<Core::Input::ActionId>{KeyAction::Character});
+    CHECK(Core::Input::TakeKeysMovedAtLoad().empty());
+
+    // The loss was saved: the next start moves nothing.
+    Core::Input::LoadPlayerKeyBindings();
+    CHECK_FALSE(Core::Input::KeyBindings().HasKey(KeyAction::Character));
+    CHECK(Core::Input::TakeKeysMovedAtLoad().empty());
 }

@@ -285,14 +285,16 @@ namespace mu::ui::window
 
         // The Keys tab (OptionWindowKeys.cpp): one row per Core::Input::KeyAction.
         static constexpr int KeysTab = 5;
+        // One row of the Keys tab: a category's heading (action -1) or an action with its two keys.
         struct KeyRowModel
         {
-            int action = 0;
+            int action = -1;
             Rml::String label;
-            Rml::String keyText;
-            // "Also used by: ..." while another action shares one of its keys, else empty.
+            Rml::String primary;
+            Rml::String secondary;
+            // "Removed from: ..." on the row that just took a key from other actions, else empty.
             Rml::String note;
-            bool capturing = false;
+            int capturing = -1; // the column (0 Primary, 1 Secondary) waiting for a key
             bool custom = false;
 
             bool operator==(const KeyRowModel&) const = default;
@@ -322,6 +324,9 @@ namespace mu::ui::window
             Rml::String tabInterfaceLabel;
             Rml::String tabKeysLabel;
             Rml::String keysHint;
+            Rml::String keyActionColumnLabel;
+            Rml::String keyPrimaryLabel;
+            Rml::String keySecondaryLabel;
             Rml::String keyDefaultLabel;
             Rml::String keysResetAllLabel;
             std::vector<KeyRowModel> keyRows;
@@ -569,7 +574,8 @@ namespace mu::ui::window
         // While a Keys row waits for its new key: takes the next bindable key, or Escape to cancel,
         // and keeps every key from the other windows. False when it took the frame's keys.
         bool UpdateKeyCapture();
-        void RmlCaptureKey(int action);
+        void RmlCaptureKey(int action, int column);
+        void RmlClearKey(int action, int column);
         void RmlResetKey(int action);
         void RmlResetAllKeys();
         void OnRmlBuilt();
@@ -605,8 +611,9 @@ namespace mu::ui::window
         std::vector<std::wstring> m_resolutionLabels;
 
         int m_iActiveTab = 0;
-        // The Core::Input::ActionId whose row waits for a key, -1 = none.
+        // The Core::Input::ActionId whose row waits for a key, -1 = none, and the column it goes to.
         int m_iCapturingKeyAction = -1;
+        int m_iCapturingKeyColumn = 0;
         // The action the last captured key went to and the actions that lost it to it, for that row's note.
         int m_iLastBoundKeyAction = -1;
         std::vector<Core::Input::ActionId> m_LastKeyLosers;

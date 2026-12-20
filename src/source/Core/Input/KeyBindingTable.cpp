@@ -454,8 +454,7 @@ bool FitsKind(KeyKind kind, const KeyChord& chord)
     return IsBindableKey(chord.key);
 }
 
-KeyBindingTable::KeyBindingTable(const KeyActionCatalog& catalog, Availability available)
-    : m_catalog(&catalog), m_available(available), m_keys(catalog.Size())
+KeyBindingTable::KeyBindingTable(const KeyActionCatalog& catalog) : m_catalog(&catalog), m_keys(catalog.Size())
 {
     ResetAll();
 }
@@ -463,11 +462,6 @@ KeyBindingTable::KeyBindingTable(const KeyActionCatalog& catalog, Availability a
 std::size_t KeyBindingTable::Slot(ActionId action) const
 {
     return static_cast<std::size_t>(action.value);
-}
-
-bool KeyBindingTable::IsAvailable(ActionId action) const
-{
-    return m_available == nullptr || m_available(m_catalog->Info(action));
 }
 
 const ActionKeys& KeyBindingTable::Keys(ActionId action) const
@@ -549,14 +543,12 @@ bool KeyBindingTable::Clashes(ActionId a, ActionId b, const KeyChord& chord) con
     const KeyActionInfo& infoA = m_catalog->Info(a);
     const KeyActionInfo& infoB = m_catalog->Info(b);
     return infoA.context == infoB.context && infoA.kind != KeyKind::Modifier && infoB.kind != KeyKind::Modifier &&
-           IsAvailable(b) && Uses(b, chord);
+           Uses(b, chord);
 }
 
 std::vector<ActionId> KeyBindingTable::Conflicts(ActionId action) const
 {
     std::vector<ActionId> others;
-    if (!IsAvailable(action))
-        return others;
     for (const KeyActionInfo& info : m_catalog->actions)
     {
         if (info.action == action)
