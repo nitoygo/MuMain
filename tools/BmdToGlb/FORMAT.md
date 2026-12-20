@@ -1,0 +1,37 @@
+# What the GLB carries
+
+## Today: `mu` conventions 1
+
+MuMain's loader rules (space, joints, clips, meshes, LODs, textures) are in `docs/glb-models.md`. What `bmd_to_glb.py` writes:
+
+| Where | Field | Meaning | Read by MuMain |
+|---|---|---|---|
+| `asset.extras.mu` | `conventions` 1, `source`, `model` | Format version, source BMD file, model code name | no |
+| `asset.extras.mu` | `bmdVersion`, `name` | BMD version byte (0xA/0xC) and the model name inside it | name: when the file stands without a BMD |
+| node `mu_root` | rotation −90° about X | Turns MU (x, y, z) into glTF (x, z, −y). Bones, vertices and bind matrices below it stay in MU space | yes |
+| joint node *i* + 1 | name, TRS | BMD bone *i*; a dummy bone is `dummy<i>` at the root, with no TRS (read back as a dummy when the file stands without a BMD); rest pose = key 0 of action 0 | yes |
+| primitive *i* | `extras.texture`, `bmd_mesh` | Texture name and BMD mesh index; one vertex per distinct corner (BMD vertex, normal, UV), so a mesh stays within `MAX_VERTICES` like its BMD | texture: yes |
+| primitive | `extras.bmd_texture` | `Mesh_t.Texture`, the index MU's BlendMesh compares | no |
+| mesh node | `extras.lod` | 0, 1 or 2 | yes |
+| clip `actionNN` | Every MU key of the action as the BMD holds it, 25 keys per second; a repeating action (not `--held`) adds a closing key 0 so viewers play it round | The game samples the keys its playback rule picks (`AnimationSampling.h`: held, locked, wrap), by `source_keys` | yes |
+| clip | `extras.bmd_action`, `bmd_keys`, `lock_positions`, `loops`, `source_keys` | BMD action, key count, lock flag, repeats or holds, BMD key of each clip key | `bmd_keys`, `source_keys`: yes; `lock_positions`: when the file stands without a BMD |
+| clip | `extras.bmd_positions` | A locked action's per-key root offsets (`Action_t.Positions`) | when the file stands without a BMD |
+
+Names (bones, the model's) are the BMD's bytes, one code point per byte (the Korean code page shows as Latin-1); the loader turns them back into those bytes.
+
+With these, the BMD can be rebuilt from the GLB, except for the lightmap coordinates and `Normal_t.BindVertex`, which MuMain doesn't use.
+
+## Next: what else the file should carry
+
+MuMain's data design decides this. The `.glb` is the **asset**: geometry, skeleton, clips, and names. **Looks and game values stay in the data JSON**, referenced by name. So the file gets no render metadata.
+
+- **Looks are named data, picked per item:** `RenderStyles.json`, edited in the Style Editor, one format for every area (roadmap D25).
+  - Items that share one model file have different looks (shared models, level variants), so a look stored in the file would sit at the wrong level.
+  - It would also be a second source of truth that no editor sees.
+- **Model values are model entries** (`Data/Items/Models/*.json`, `Data/Monsters/Models.json`, `ModelFiles.json`): animation speeds, held actions, texture folders, head, weapon and named bones, and the action-to-clip map.
+- **What the file carries that data can't:**
+  - **Mesh names.** A glTF mesh has a name; item models from `.glb` were planned to give part names this way (looks design L38).
+  - **Readable bone names**, as node names: the roadmap's bone labels "belong to the model file".
+  - **Clip names, LODs, and Enhanced texture maps** (normal maps today; more Enhanced maps would follow the same route).
+  - **Alpha that is truly the texture's:** holes come from the image (`hasHoles`), not from a flag.
+- **`extras` are import hints, never runtime data.** The BMD facts above keep the conversion lossless. A future importer (an editor's "add a model from .glb") may read `extras.mu` to fill in a new model entry once; the entry is the truth from then on.

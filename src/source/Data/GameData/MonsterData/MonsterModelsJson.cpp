@@ -114,6 +114,8 @@ const KeySet CueKeys{Keys::Name, Keys::Animation, Keys::Frames};
 const KeySet TimerKeys{Keys::Name, Keys::Animation, Keys::EveryMs};
 
 constexpr std::string_view ModelFileExtension = ".bmd";
+// A glTF binary is the whole model, no BMD (LoadGlbAsModel).
+constexpr std::string_view GlbFileExtension = ".glb";
 // A texture name fits Texture_t::FileName with its terminating zero.
 constexpr size_t MaxTextureNameLength = 31;
 constexpr int MaxMeshIndex = 49;
@@ -161,9 +163,9 @@ bool ReadModelFile(const OrderedJson& json, std::string& file, ModelIssues& issu
     {
         return false;
     }
-    if (!EndsWithIgnoringCase(file, ModelFileExtension))
+    if (!EndsWithIgnoringCase(file, ModelFileExtension) && !EndsWithIgnoringCase(file, GlbFileExtension))
     {
-        issues.Fatal(Keys::File, "must be a .bmd file");
+        issues.Fatal(Keys::File, "must be a .bmd or .glb file");
         return false;
     }
     return true;

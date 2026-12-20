@@ -176,6 +176,29 @@ void QuaternionAngles(const Quaternion& rotation, vec3_t angles)
     }
 }
 
+// A name the converter wrote from a BMD's bytes, each byte one code point below 256 (tools/BmdToGlb/FORMAT.md),
+// back to those bytes in place; a name with another code point stays UTF-8.
+void ToBmdBytes(char* name)
+{
+    std::string bytes;
+    for (const auto* p = reinterpret_cast<const unsigned char*>(name); *p != 0;)
+    {
+        if (*p < 0x80)
+        {
+            bytes.push_back(static_cast<char>(*p++));
+            continue;
+        }
+        if ((p[0] & 0xE0) != 0xC0 || (p[1] & 0xC0) != 0x80)
+            return;
+        const unsigned codePoint = ((p[0] & 0x1Fu) << 6) | (p[1] & 0x3Fu);
+        if (codePoint > 0xFF)
+            return;
+        bytes.push_back(static_cast<char>(codePoint));
+        p += 2;
+    }
+    std::memcpy(name, bytes.c_str(), bytes.size() + 1);
+}
+
 std::string NodeName(const cgltf_node* node)
 {
     return node && node->name ? node->name : "";
@@ -392,6 +415,15 @@ private:
             return false;
         }
         data_.reset(data);
+        // cgltf leaves JSON escapes in names; a BMD bone name may hold a backslash or a tab.
+        for (cgltf_size i = 0; i < data->nodes_count; ++i)
+        {
+            if (data->nodes[i].name)
+            {
+                cgltf_decode_string(data->nodes[i].name);
+                ToBmdBytes(data->nodes[i].name);
+            }
+        }
         // The file is self-contained: no buffer is read from another file or a data URI.
         for (cgltf_size i = 0; i < data->buffers_count; ++i)
         {
@@ -490,7 +522,10 @@ private:
         for (size_t i = 0; i < jointCount; ++i)
         {
             const cgltf_node* node = skin_->joints[i];
-            if (!skinJoints.emplace(node, i).second || !skinJointOfName.emplace(NodeName(node), i).second)
+            // Joints are matched to a BMD's bones by name; without a BMD, names may repeat as in a BMD
+            // (FindBone takes the first).
+            if (!skinJoints.emplace(node, i).second ||
+                (!skinJointOfName.emplace(NodeName(node), i).second && model_.NumBones > 0))
             {
                 reason = "joint name \"" + NodeName(node) + "\" occurs more than once";
                 return false;
@@ -696,6 +731,37 @@ private:
         }
     }
 
+    // A clip converted from a BMD names the MU key of each of its keys (extras source_keys, bmd_keys); every channel
+    // must then have one key per entry, or the clip is sampled by time.
+    void ReadMuKeys(const cgltf_animation& animation, Clip& clip) const
+    {
+        const auto extras = Extras(data_.get(), animation.extras);
+        if (!extras || !extras->contains("source_keys") || !(*extras)["source_keys"].is_array())
+            return;
+        const auto& sourceKeys = (*extras)["source_keys"];
+        const int muKeyCount = extras->value("bmd_keys", 0);
+        if (muKeyCount <= 0)
+            return;
+        for (const JointTrack& track : clip.joints)
+        {
+            for (const Channel* channel : {&track.translation, &track.rotation})
+            {
+                if (!channel->Empty() && channel->times.size() != sourceKeys.size())
+                    return;
+            }
+        }
+        std::vector<int> clipKeyOfMuKey(static_cast<size_t>(muKeyCount), -1);
+        for (size_t clipKey = 0; clipKey < sourceKeys.size(); ++clipKey)
+        {
+            if (!sourceKeys[clipKey].is_number_integer())
+                return;
+            const int muKey = sourceKeys[clipKey].get<int>();
+            if (muKey >= 0 && muKey < muKeyCount && clipKeyOfMuKey[static_cast<size_t>(muKey)] < 0)
+                clipKeyOfMuKey[static_cast<size_t>(muKey)] = static_cast<int>(clipKey);
+        }
+        clip.clipKeyOfMuKey = std::move(clipKeyOfMuKey);
+    }
+
     bool ReadClips(std::string& reason)
     {
         const size_t jointCount = skinned_->joints.size();
@@ -712,6 +778,7 @@ private:
                     return false;
                 }
             }
+            ReadMuKeys(animation, clip);
             skinned_->clips.push_back(std::move(clip));
         }
 
@@ -1002,6 +1069,11 @@ private:
         {
             return false;
         }
+        // A BMD may hold bones only (effects read their positions); a model without a BMD may too.
+        if (primitives.empty() && model_.NumBones == 0)
+        {
+            return true;
+        }
         if (primitives.empty())
         {
             reason = "it has no LOD 0 mesh";
@@ -1174,13 +1246,27 @@ private:
                 }
                 continue;
             }
-            std::snprintf(bone.Name, sizeof(bone.Name), "%s", source.name.c_str());
             bone.Parent = static_cast<short>(source.parent);
-            bone.Dummy = 0;
-            // Keys like a BMD bone's, all the rest pose, for code that reads a
-            // bone's keys (the pose itself comes from the clips).
+            // A model without a BMD: joint i named dummy<i> at the root is BMD bone i's dummy (FORMAT.md).
+            bone.Dummy = muBones == 0 && source.parent < 0 && source.name == "dummy" + std::to_string(joint);
+            if (bone.Dummy)
+            {
+                // No keys, as BMD::Release frees a dummy's array but not its keys.
+                bone.BoneMatrixes = new BoneMatrix_t[std::max<short>(model_.NumActions, 1)]();
+                continue;
+            }
+            std::snprintf(bone.Name, sizeof(bone.Name), "%s", source.name.c_str());
+            // Keys like a BMD bone's for code that reads a bone's keys (the pose itself comes from the clips): a clip
+            // of MU keys gives each key; otherwise, or for a joint without a channel, the rest value.
             vec3_t restAngles;
             QuaternionAngles(source.rest.rotation, restAngles);
+            const auto channelKey = [](const Clip& clip, const Channel& channel, int key, int width) -> const float*
+            {
+                if (channel.Empty() || key >= static_cast<int>(clip.clipKeyOfMuKey.size()) ||
+                    clip.clipKeyOfMuKey[static_cast<size_t>(key)] < 0)
+                    return nullptr;
+                return &channel.values[static_cast<size_t>(clip.clipKeyOfMuKey[static_cast<size_t>(key)] * width)];
+            };
             bone.BoneMatrixes = new BoneMatrix_t[std::max<short>(model_.NumActions, 1)]();
             for (int action = 0; action < model_.NumActions; ++action)
             {
@@ -1193,11 +1279,34 @@ private:
                 matrices.Position = new vec3_t[keys];
                 matrices.Rotation = new vec3_t[keys];
                 matrices.Quaternion = new vec4_t[keys];
+                const int clipIndex = action < static_cast<int>(skinned_->actionClips.size())
+                                          ? skinned_->actionClips[static_cast<size_t>(action)]
+                                          : -1;
+                const Clip* clip = clipIndex >= 0 ? &skinned_->clips[static_cast<size_t>(clipIndex)] : nullptr;
+                const JointTrack* track = clip ? &clip->joints[static_cast<size_t>(joint)] : nullptr;
                 for (int key = 0; key < keys; ++key)
                 {
-                    std::copy(source.rest.position.begin(), source.rest.position.end(), matrices.Position[key]);
-                    VectorCopy(restAngles, matrices.Rotation[key]);
-                    std::copy(source.rest.rotation.begin(), source.rest.rotation.end(), matrices.Quaternion[key]);
+                    const float* position = clip && track ? channelKey(*clip, track->translation, key, 3) : nullptr;
+                    const float* rotation = clip && track ? channelKey(*clip, track->rotation, key, 4) : nullptr;
+                    if (position)
+                    {
+                        VectorCopy(position, matrices.Position[key]);
+                    }
+                    else
+                    {
+                        std::copy(source.rest.position.begin(), source.rest.position.end(), matrices.Position[key]);
+                    }
+                    if (rotation)
+                    {
+                        const Quaternion keyRotation{rotation[0], rotation[1], rotation[2], rotation[3]};
+                        std::copy(keyRotation.begin(), keyRotation.end(), matrices.Quaternion[key]);
+                        QuaternionAngles(keyRotation, matrices.Rotation[key]);
+                    }
+                    else
+                    {
+                        VectorCopy(restAngles, matrices.Rotation[key]);
+                        std::copy(source.rest.rotation.begin(), source.rest.rotation.end(), matrices.Quaternion[key]);
+                    }
                 }
             }
         }
@@ -1324,4 +1433,95 @@ bool LoadGlbIntoBmd(BMD& model, const std::filesystem::path& file,
     MU_LOG_WARN(mu::log::Get("render"), "Model file {} is not used, {}; the BMD stays.", file.generic_string(), reason);
     return false;
 }
+bool LoadGlbAsModel(BMD& model, const std::filesystem::path& file, std::string& reason)
+{
+    reason.clear();
+    // The clips say what the BMD's actions said: one clip "actionNN" per action, its key count and locked root
+    // in the clip's extras (bmd_keys, lock_positions, bmd_positions), else its own key count.
+    const std::string bytes = Content::ReadFile(file).value_or(std::string());
+    cgltf_options options{};
+    cgltf_data* parsed = nullptr;
+    if (cgltf_parse(&options, bytes.data(), bytes.size(), &parsed) != cgltf_result_success)
+    {
+        reason = "it is no glTF file that can be read";
+        MU_LOG_WARN(mu::log::Get("render"), "Model file {} is not used, {}.", file.generic_string(), reason);
+        return false;
+    }
+    const std::unique_ptr<cgltf_data, CgltfDeleter> data(parsed);
+    struct ClipFacts
+    {
+        int keys = 0;
+        bool locked = false;
+        std::vector<std::array<float, 3>> positions;
+    };
+    std::map<int, ClipFacts> clips;
+    for (cgltf_size i = 0; i < data->animations_count; ++i)
+    {
+        const cgltf_animation& animation = data->animations[i];
+        int action = -1;
+        if (!animation.name || std::sscanf(animation.name, "action%d", &action) != 1 || action < 0 || action >= 1000)
+            continue;
+        ClipFacts facts;
+        if (animation.samplers_count > 0 && animation.samplers[0].input)
+            facts.keys = static_cast<int>(animation.samplers[0].input->count);
+        if (const auto extras = Extras(data.get(), animation.extras))
+        {
+            facts.keys = extras->value("bmd_keys", facts.keys);
+            facts.locked = extras->value("lock_positions", false);
+            if (const auto positions = extras->find("bmd_positions");
+                positions != extras->end() && positions->is_array())
+                for (const auto& p : *positions)
+                    if (p.is_array() && p.size() == 3)
+                        facts.positions.push_back({p[0].get<float>(), p[1].get<float>(), p[2].get<float>()});
+        }
+        clips[action] = std::move(facts);
+    }
+    if (clips.empty())
+    {
+        reason = "it has no clip named actionNN";
+        MU_LOG_WARN(mu::log::Get("render"), "Model file {} is not used, {}.", file.generic_string(), reason);
+        return false;
+    }
+
+    // A model of no bones and no meshes, whose actions come from the clips; the joints and meshes follow.
+    model.Release();
+    const short actions = static_cast<short>(clips.rbegin()->first + 1);
+    model.Actions = new Action_t[actions]();
+    model.NumActions = actions;
+    for (const auto& [action, facts] : clips)
+    {
+        Action_t& a = model.Actions[action];
+        a.NumAnimationKeys = static_cast<short>(facts.keys);
+        a.LockPositions = facts.locked && static_cast<int>(facts.positions.size()) == facts.keys && facts.keys > 0;
+        if (a.LockPositions)
+        {
+            a.Positions = new vec3_t[facts.keys];
+            for (int key = 0; key < facts.keys; ++key)
+                VectorCopy(facts.positions[key].data(), a.Positions[key]);
+        }
+    }
+    model.Bones = new Bone_t[1]();
+    model.NumBones = 0;
+    model.Meshs = new Mesh_t[1]();
+    model.NumMeshs = 0;
+    model.Textures = new Texture_t[1]();
+    model.IndexTexture = new GLuint[1]();
+    std::snprintf(model.Name, sizeof(model.Name), "%s", file.stem().string().c_str());
+    // The BMD's own model name, when the converter kept it.
+    if (const auto extras = Extras(data.get(), data->asset.extras);
+        extras && extras->contains("mu") && (*extras)["mu"].value("name", "").size() > 0)
+    {
+        std::string name = (*extras)["mu"].value("name", "");
+        ToBmdBytes(name.data());
+        std::snprintf(model.Name, sizeof(model.Name), "%s", name.c_str());
+    }
+    // As BMD::Open2 ends: no head bone or stream mesh unless the model entry names one.
+    model.Init(false);
+    model.m_bCompletedAlloc = true;
+    if (LoadGlbIntoBmd(model, file, {}, reason))
+        return true;
+    model.Release();
+    return false;
+}
+
 } // namespace Render::Models::Gltf
