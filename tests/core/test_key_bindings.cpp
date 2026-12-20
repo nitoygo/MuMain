@@ -188,6 +188,7 @@ TEST_CASE("A config value is one or two known chords, or none at all")
     CHECK(Core::Input::FormatKeys({Chord('I'), Chord('V')}) == L"I,V");
     CHECK(Core::Input::FormatKeys({Chord(KeyHome, Core::Input::ModCtrl)}) == L"Ctrl+Home");
     CHECK(Core::Input::FormatKeys({}).empty());
+    CHECK(Core::Input::FormatKeys({KeyChord{}, Chord('P')}) == L",P");
 
     CHECK(Core::Input::ParseKeys(L"I,V") == ActionKeys{Chord('I'), Chord('V')});
     CHECK(Core::Input::ParseKeys(L" k ") == ActionKeys{Chord('K')});
@@ -198,7 +199,10 @@ TEST_CASE("A config value is one or two known chords, or none at all")
     CHECK_FALSE(Core::Input::ParseKeys(L"Escape"));
     CHECK_FALSE(Core::Input::ParseKeys(L"K,K"));
     CHECK_FALSE(Core::Input::ParseKeys(L"A,B,C"));
-    CHECK_FALSE(Core::Input::ParseKeys(L"A,"));
+    // An empty part is an empty column: the second key alone stays second.
+    CHECK(Core::Input::ParseKeys(L",P") == ActionKeys{KeyChord{}, Chord('P')});
+    CHECK(Core::Input::ParseKeys(L"A,") == ActionKeys{Chord('A')});
+    CHECK_FALSE(Core::Input::ParseKeys(L",,"));
 }
 
 TEST_CASE("Binding a key takes it from the action of the same context that had it")

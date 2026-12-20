@@ -414,16 +414,10 @@ std::optional<KeyChord> ParseChord(std::wstring_view text)
 
 std::wstring FormatKeys(const ActionKeys& keys)
 {
-    std::wstring text;
-    for (const KeyChord& chord : keys)
-    {
-        if (!chord.IsSet())
-            continue;
-        if (!text.empty())
-            text += L',';
-        text += FormatChord(chord);
-    }
-    return text;
+    // By column: ",P" is P in the second column alone, so it comes back there.
+    if (!keys[1].IsSet())
+        return keys[0].IsSet() ? FormatChord(keys[0]) : std::wstring();
+    return (keys[0].IsSet() ? FormatChord(keys[0]) : std::wstring()) + L',' + FormatChord(keys[1]);
 }
 
 std::optional<ActionKeys> ParseKeys(std::wstring_view text)
@@ -433,14 +427,22 @@ std::optional<ActionKeys> ParseKeys(std::wstring_view text)
     if (text.empty())
         return keys;
 
-    std::size_t count = 0;
+    // A column per comma-separated part; an empty part is an empty column.
+    std::size_t column = 0;
     while (true)
     {
         const std::size_t comma = text.find(L',');
-        const std::optional<KeyChord> chord = ParseChord(text.substr(0, comma));
-        if (!chord || count == keys.size() || std::find(keys.begin(), keys.end(), *chord) != keys.end())
+        if (column == keys.size())
             return std::nullopt;
-        keys[count++] = *chord;
+        const std::wstring_view part = Trimmed(text.substr(0, comma));
+        if (!part.empty())
+        {
+            const std::optional<KeyChord> chord = ParseChord(part);
+            if (!chord || std::find(keys.begin(), keys.end(), *chord) != keys.end())
+                return std::nullopt;
+            keys[column] = *chord;
+        }
+        ++column;
         if (comma == std::wstring_view::npos)
             return keys;
         text.remove_prefix(comma + 1);

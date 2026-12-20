@@ -579,7 +579,17 @@
 	min-height: 16dp;
 	color: token(text-muted);
 }
-.option-key-category {
+/* One per row of the list, heading or action: as wide as the panel. */
+.option-key-entry {
+	display: block;
+	flex-shrink: 0;
+	width: 100%;
+}
+/* A div is inline unless styled (RmlUi has no default sheet); the other headings are blocks as
+   flex items of the panel. Each heading is its entry's first child: past
+   .option-section:first-child's margin. */
+.option-section.option-key-category {
+	display: block;
 	margin-top: 10dp;
 }
 .option-key-value.capturing {

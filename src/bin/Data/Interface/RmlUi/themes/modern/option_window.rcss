@@ -763,6 +763,12 @@
 	padding: 0 8dp;
 	text-align: center;
 }
+/* One per row of the list, heading or action: as wide as the page. */
+.opt-key-entry {
+	display: block;
+	flex-shrink: 0;
+	width: 100%;
+}
 .opt-key-columns {
 	font-size: calc(11dp * var(--text-scale, 1));
 	color: token(text-secondary);

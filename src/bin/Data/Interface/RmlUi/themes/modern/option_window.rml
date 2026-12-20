@@ -708,12 +708,12 @@
 					<div class="opt-page-title">{{tab_keys_label}}</div>
 					<div class="opt-keys-hint">{{keys_hint}}</div>
 					<div class="opt-row opt-key-columns">
-						<span class="opt-key-name">{{key_action_column_label}}</span>
+						<div class="opt-key-name"><span class="opt-label">{{key_action_column_label}}</span></div>
 						<span class="opt-key-column">{{key_primary_label}}</span>
 						<span class="opt-key-column">{{key_secondary_label}}</span>
 						<span class="opt-key-default"></span>
 					</div>
-					<div data-for="shortcut : key_rows">
+					<div class="opt-key-entry" data-for="shortcut : key_rows">
 						<div class="opt-section opt-key-category" data-if="shortcut.action == -1">{{shortcut.label}}</div>
 						<div class="opt-row opt-key-row" data-if="shortcut.action != -1">
 							<div class="opt-key-name">

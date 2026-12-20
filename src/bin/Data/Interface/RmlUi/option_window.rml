@@ -708,12 +708,12 @@
 	<div class="option-tab-panel" data-class-hidden="active_tab != 5">
 		<div class="option-keys-hint">{{keys_hint}}</div>
 		<div class="option-row option-key-columns">
-			<span class="option-key-name">{{key_action_column_label}}</span>
+			<div class="option-key-name"><span class="option-row-label">{{key_action_column_label}}</span></div>
 			<span class="option-key-column">{{key_primary_label}}</span>
 			<span class="option-key-column">{{key_secondary_label}}</span>
 			<span class="option-key-default"></span>
 		</div>
-		<div data-for="shortcut : key_rows">
+		<div class="option-key-entry" data-for="shortcut : key_rows">
 			<div class="option-section option-key-category" data-if="shortcut.action == -1">{{shortcut.label}}</div>
 			<div class="option-row option-key-row" data-if="shortcut.action != -1">
 				<div class="option-key-name">
