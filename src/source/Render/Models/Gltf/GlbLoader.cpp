@@ -1286,8 +1286,8 @@ private:
                 const JointTrack* track = clip ? &clip->joints[static_cast<size_t>(joint)] : nullptr;
                 for (int key = 0; key < keys; ++key)
                 {
-                    const float* position = track ? channelKey(*clip, track->translation, key, 3) : nullptr;
-                    const float* rotation = track ? channelKey(*clip, track->rotation, key, 4) : nullptr;
+                    const float* position = clip && track ? channelKey(*clip, track->translation, key, 3) : nullptr;
+                    const float* rotation = clip && track ? channelKey(*clip, track->rotation, key, 4) : nullptr;
                     if (position)
                     {
                         VectorCopy(position, matrices.Position[key]);
