@@ -52,7 +52,8 @@ std::vector<BodyFile> FindImprovedBodies(const std::filesystem::path& playerFold
     std::vector<BodyFile> bodies;
     for (const auto& entry : std::filesystem::directory_iterator(playerFolder / "Updated"))
     {
-        if (!entry.is_regular_file() || !Data::Items::EqualsIgnoringCase(entry.path().extension().string(), ".bmd"))
+        if (!entry.is_regular_file() || (!Data::Items::EqualsIgnoringCase(entry.path().extension().string(), ".bmd") &&
+                                         !Data::Items::EqualsIgnoringCase(entry.path().extension().string(), ".glb")))
             continue;
         const std::wstring stem = entry.path().stem().wstring();
         bool recognized = false;
@@ -535,8 +536,8 @@ TEST_CASE("An additional Summoner body is discovered and checked without a famil
     RoleFixture fixture;
     const auto player = fixture.client / "Data" / "Player";
     std::filesystem::create_directories(player / "Updated");
-    const auto file = Engine::Object::PlayerBodyFileName(0, PlayerBodyParts[0], CLASS_SUMMONER) + L".bmd";
-    std::filesystem::copy_file(PlayerFolder / "player.bmd", player / "player.bmd");
+    const auto file = Engine::Object::PlayerBodyFileName(0, PlayerBodyParts[0], CLASS_SUMMONER) + L".glb";
+    std::filesystem::copy_file(PlayerFolder / "player.glb", player / "player.glb");
     std::filesystem::copy_file(PlayerFolder / file, player / file);
     std::filesystem::copy_file(PlayerFolder / file, player / "Updated" / file);
     const auto bodies = FindImprovedBodies(player);

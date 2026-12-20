@@ -4,7 +4,7 @@
   "models": [
     {
       "number": 0,
-      "file": "Data/Item/Bow01.bmd",
+      "file": "Data/Item/Bow01.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "rotation": [180, 270, 25]
@@ -15,7 +15,7 @@
     },
     {
       "number": 1,
-      "file": "Data/Item/Bow02.bmd",
+      "file": "Data/Item/Bow02.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "rotation": [180, 270, 25]
@@ -26,7 +26,7 @@
     },
     {
       "number": 2,
-      "file": "Data/Item/Bow03.bmd",
+      "file": "Data/Item/Bow03.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "rotation": [180, 270, 25]
@@ -37,7 +37,7 @@
     },
     {
       "number": 3,
-      "file": "Data/Item/Bow04.bmd",
+      "file": "Data/Item/Bow04.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "rotation": [180, 270, 25]
@@ -49,7 +49,7 @@
     },
     {
       "number": 4,
-      "file": "Data/Item/Bow05.bmd",
+      "file": "Data/Item/Bow05.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "rotation": [180, 270, 25]
@@ -60,7 +60,7 @@
     },
     {
       "number": 5,
-      "file": "Data/Item/Bow06.bmd",
+      "file": "Data/Item/Bow06.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "rotation": [180, 270, 25]
@@ -75,7 +75,7 @@
     },
     {
       "number": 6,
-      "file": "Data/Item/Bow07.bmd",
+      "file": "Data/Item/Bow07.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "rotation": [180, 270, 25]
@@ -88,7 +88,7 @@
     },
     {
       "number": 7,
-      "file": "Data/Item/Arrows01.bmd",
+      "file": "Data/Item/Arrows01.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "rotation": [0, 270, 15],
@@ -104,7 +104,7 @@
     },
     {
       "number": 8,
-      "file": "Data/Item/CrossBow01.bmd",
+      "file": "Data/Item/CrossBow01.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.7, 0.7],
@@ -116,7 +116,7 @@
     },
     {
       "number": 9,
-      "file": "Data/Item/CrossBow02.bmd",
+      "file": "Data/Item/CrossBow02.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.7, 0.7],
@@ -128,7 +128,7 @@
     },
     {
       "number": 10,
-      "file": "Data/Item/CrossBow03.bmd",
+      "file": "Data/Item/CrossBow03.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.7, 0.7],
@@ -140,7 +140,7 @@
     },
     {
       "number": 11,
-      "file": "Data/Item/CrossBow04.bmd",
+      "file": "Data/Item/CrossBow04.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.7, 0.7],
@@ -152,7 +152,7 @@
     },
     {
       "number": 12,
-      "file": "Data/Item/CrossBow05.bmd",
+      "file": "Data/Item/CrossBow05.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.7, 0.7],
@@ -164,7 +164,7 @@
     },
     {
       "number": 13,
-      "file": "Data/Item/CrossBow06.bmd",
+      "file": "Data/Item/CrossBow06.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.7, 0.7],
@@ -182,7 +182,7 @@
     },
     {
       "number": 14,
-      "file": "Data/Item/CrossBow07.bmd",
+      "file": "Data/Item/CrossBow07.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.7, 0.7],
@@ -196,7 +196,7 @@
     },
     {
       "number": 15,
-      "file": "Data/Item/Arrows02.bmd",
+      "file": "Data/Item/Arrows02.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.7, 0.7],
@@ -213,7 +213,7 @@
     },
     {
       "number": 16,
-      "file": "Data/Item/CrossBow17.bmd",
+      "file": "Data/Item/CrossBow17.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.7, 0.7],
@@ -227,7 +227,7 @@
     },
     {
       "number": 17,
-      "file": "Data/Item/Bow18.bmd",
+      "file": "Data/Item/Bow18.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.5],
@@ -242,7 +242,7 @@
     },
     {
       "number": 18,
-      "file": "Data/Item/Bow19.bmd",
+      "file": "Data/Item/Bow19.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.7, 0.7],
@@ -258,7 +258,7 @@
     },
     {
       "number": 19,
-      "file": "Data/Item/CrossBow20.bmd",
+      "file": "Data/Item/CrossBow20.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.7, 0.75],
@@ -275,7 +275,7 @@
     },
     {
       "number": 20,
-      "file": "Data/Item/Bow20.bmd",
+      "file": "Data/Item/Bow20.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.55],
@@ -288,7 +288,7 @@
     },
     {
       "number": 21,
-      "file": "Data/Item/HDK_Bow.bmd",
+      "file": "Data/Item/HDK_Bow.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.7, 0.7],
@@ -303,7 +303,7 @@
     },
     {
       "number": 22,
-      "file": "Data/Item/CW_Bow.bmd",
+      "file": "Data/Item/CW_Bow.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.7, 0.7],
@@ -318,7 +318,7 @@
     },
     {
       "number": 23,
-      "file": "Data/Item/Bow_24.bmd",
+      "file": "Data/Item/Bow_24.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.7, 0.7],
@@ -335,7 +335,7 @@
     },
     {
       "number": 24,
-      "file": "Data/Item/gamblebow.bmd",
+      "file": "Data/Item/gamblebow.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.7, 0.7],

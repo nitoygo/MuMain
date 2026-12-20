@@ -22,3 +22,6 @@ bit, and that their poses equal the BMD's.
 from that BMD; the test opens it without the BMD and compares it with the BMD. SHA-256:
 
     e2f3e66df1ec35bfe372785ba2f6c552dee7a90bd5ea653167e88b0016a48951  Monster21_converted.glb
+
+`Monster01.bmd`, `Monster14.bmd`, `Monster33.bmd` and `Monster21.bmd` are the BMDs those files were made from; the game's
+`Data/Monster` holds only their glTF binaries, so the tests open the BMDs from here.

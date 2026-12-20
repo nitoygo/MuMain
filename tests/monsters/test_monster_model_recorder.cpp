@@ -38,7 +38,7 @@ TEST_CASE("The monster recorder records what opening a monster model changes")
 
     const std::string* file = Find(record, SlotPath(MODEL_HOUND, "file"));
     REQUIRE(file != nullptr);
-    CHECK(*file == "data\\monster\\monster02.bmd");
+    CHECK(*file == "data\\monster\\monster02.glb");
     CHECK(*Find(record, SlotPath(MODEL_HOUND, "action 2.speed")) == "0.34");
     CHECK(*Find(record, SlotPath(MODEL_HOUND, "action 6.hold")) == "1");
     CHECK(*Find(record, SlotPath(MODEL_HOUND, "boneHead")) == "5");

@@ -4,7 +4,7 @@
   "models": [
     {
       "number": 0,
-      "file": "Data/Item/Sword01.bmd",
+      "file": "Data/Item/Sword01.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -17,7 +17,7 @@
     },
     {
       "number": 1,
-      "file": "Data/Item/Sword02.bmd",
+      "file": "Data/Item/Sword02.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -29,7 +29,7 @@
     },
     {
       "number": 2,
-      "file": "Data/Item/Sword03.bmd",
+      "file": "Data/Item/Sword03.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -41,7 +41,7 @@
     },
     {
       "number": 3,
-      "file": "Data/Item/Sword04.bmd",
+      "file": "Data/Item/Sword04.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -53,7 +53,7 @@
     },
     {
       "number": 4,
-      "file": "Data/Item/Sword05.bmd",
+      "file": "Data/Item/Sword05.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -65,7 +65,7 @@
     },
     {
       "number": 5,
-      "file": "Data/Item/Sword06.bmd",
+      "file": "Data/Item/Sword06.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -78,7 +78,7 @@
     },
     {
       "number": 6,
-      "file": "Data/Item/Sword07.bmd",
+      "file": "Data/Item/Sword07.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -90,7 +90,7 @@
     },
     {
       "number": 7,
-      "file": "Data/Item/Sword08.bmd",
+      "file": "Data/Item/Sword08.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -102,7 +102,7 @@
     },
     {
       "number": 8,
-      "file": "Data/Item/Sword09.bmd",
+      "file": "Data/Item/Sword09.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -114,7 +114,7 @@
     },
     {
       "number": 9,
-      "file": "Data/Item/Sword10.bmd",
+      "file": "Data/Item/Sword10.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -126,7 +126,7 @@
     },
     {
       "number": 10,
-      "file": "Data/Item/Sword11.bmd",
+      "file": "Data/Item/Sword11.glb",
       "textureFolders": ["Item"],
       "noneBlendMeshes": [1],
       "inventory": {
@@ -140,7 +140,7 @@
     },
     {
       "number": 11,
-      "file": "Data/Item/Sword12.bmd",
+      "file": "Data/Item/Sword12.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -152,7 +152,7 @@
     },
     {
       "number": 12,
-      "file": "Data/Item/Sword13.bmd",
+      "file": "Data/Item/Sword13.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -164,7 +164,7 @@
     },
     {
       "number": 13,
-      "file": "Data/Item/Sword14.bmd",
+      "file": "Data/Item/Sword14.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -177,7 +177,7 @@
     },
     {
       "number": 14,
-      "file": "Data/Item/Sword15.bmd",
+      "file": "Data/Item/Sword15.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -194,7 +194,7 @@
     },
     {
       "number": 15,
-      "file": "Data/Item/Sword16.bmd",
+      "file": "Data/Item/Sword16.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -206,7 +206,7 @@
     },
     {
       "number": 16,
-      "file": "Data/Item/Sword17.bmd",
+      "file": "Data/Item/Sword17.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -218,7 +218,7 @@
     },
     {
       "number": 17,
-      "file": "Data/Item/Sword18.bmd",
+      "file": "Data/Item/Sword18.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -230,7 +230,7 @@
     },
     {
       "number": 18,
-      "file": "Data/Item/Sword19.bmd",
+      "file": "Data/Item/Sword19.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -242,7 +242,7 @@
     },
     {
       "number": 19,
-      "file": "Data/Item/Sword20.bmd",
+      "file": "Data/Item/Sword20.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -256,7 +256,7 @@
     },
     {
       "number": 20,
-      "file": "Data/Item/sword21.bmd",
+      "file": "Data/Item/sword21.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -274,7 +274,7 @@
     },
     {
       "number": 21,
-      "file": "Data/Item/sword22.bmd",
+      "file": "Data/Item/sword22.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -292,7 +292,7 @@
     },
     {
       "number": 22,
-      "file": "Data/Item/HDK_Sword.bmd",
+      "file": "Data/Item/HDK_Sword.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -309,7 +309,7 @@
     },
     {
       "number": 23,
-      "file": "Data/Item/HDK_Sword2.bmd",
+      "file": "Data/Item/HDK_Sword2.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -325,7 +325,7 @@
     },
     {
       "number": 24,
-      "file": "Data/Item/CW_Sword.bmd",
+      "file": "Data/Item/CW_Sword.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -342,7 +342,7 @@
     },
     {
       "number": 25,
-      "file": "Data/Item/CW_Sword2.bmd",
+      "file": "Data/Item/CW_Sword2.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -358,7 +358,7 @@
     },
     {
       "number": 26,
-      "file": "Data/Item/Sword_27.bmd",
+      "file": "Data/Item/Sword_27.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -376,7 +376,7 @@
     },
     {
       "number": 27,
-      "file": "Data/Item/Sword_28.bmd",
+      "file": "Data/Item/Sword_28.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -392,7 +392,7 @@
     },
     {
       "number": 28,
-      "file": "Data/Item/Sword_29.bmd",
+      "file": "Data/Item/Sword_29.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -410,7 +410,7 @@
     },
     {
       "number": 31,
-      "file": "Data/Item/Sword32.bmd",
+      "file": "Data/Item/Sword32.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -428,7 +428,7 @@
     },
     {
       "number": 32,
-      "file": "Data/Item/Sword33.bmd",
+      "file": "Data/Item/Sword33.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.55, 0.6],
@@ -446,7 +446,7 @@
     },
     {
       "number": 33,
-      "file": "Data/Item/Sword34.bmd",
+      "file": "Data/Item/Sword34.glb",
       "textureFolders": ["Item", "Player"],
       "inventory": {
         "anchor": [0.55, 0.6],
@@ -464,7 +464,7 @@
     },
     {
       "number": 34,
-      "file": "Data/Item/Sword35.bmd",
+      "file": "Data/Item/Sword35.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.55, 0.6],
@@ -482,7 +482,7 @@
     },
     {
       "number": 35,
-      "file": "Data/Item/Sword36.bmd",
+      "file": "Data/Item/Sword36.glb",
       "textureFolders": ["Player", "Effect"],
       "inventory": {
         "anchor": [0.55, 0.6],

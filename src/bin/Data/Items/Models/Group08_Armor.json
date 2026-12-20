@@ -4,7 +4,7 @@
   "models": [
     {
       "number": 0,
-      "file": "Data/Player/ArmorMale01.bmd",
+      "file": "Data/Player/ArmorMale01.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -21,7 +21,7 @@
     },
     {
       "number": 1,
-      "file": "Data/Player/ArmorMale02.bmd",
+      "file": "Data/Player/ArmorMale02.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -41,7 +41,7 @@
     },
     {
       "number": 2,
-      "file": "Data/Player/ArmorMale03.bmd",
+      "file": "Data/Player/ArmorMale03.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 1.05],
@@ -55,7 +55,7 @@
     },
     {
       "number": 3,
-      "file": "Data/Player/ArmorMale04.bmd",
+      "file": "Data/Player/ArmorMale04.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 1.1],
@@ -73,7 +73,7 @@
     },
     {
       "number": 4,
-      "file": "Data/Player/ArmorMale05.bmd",
+      "file": "Data/Player/ArmorMale05.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 1.05],
@@ -91,7 +91,7 @@
     },
     {
       "number": 5,
-      "file": "Data/Player/ArmorMale06.bmd",
+      "file": "Data/Player/ArmorMale06.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -105,7 +105,7 @@
     },
     {
       "number": 6,
-      "file": "Data/Player/ArmorMale07.bmd",
+      "file": "Data/Player/ArmorMale07.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 1.05],
@@ -125,7 +125,7 @@
     },
     {
       "number": 7,
-      "file": "Data/Player/ArmorMale08.bmd",
+      "file": "Data/Player/ArmorMale08.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -139,7 +139,7 @@
     },
     {
       "number": 8,
-      "file": "Data/Player/ArmorMale09.bmd",
+      "file": "Data/Player/ArmorMale09.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 1.1],
@@ -156,7 +156,7 @@
     },
     {
       "number": 9,
-      "file": "Data/Player/ArmorMale10.bmd",
+      "file": "Data/Player/ArmorMale10.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -178,7 +178,7 @@
     },
     {
       "number": 10,
-      "file": "Data/Player/ArmorElf01.bmd",
+      "file": "Data/Player/ArmorElf01.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -194,7 +194,7 @@
     },
     {
       "number": 11,
-      "file": "Data/Player/ArmorElf02.bmd",
+      "file": "Data/Player/ArmorElf02.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -210,7 +210,7 @@
     },
     {
       "number": 12,
-      "file": "Data/Player/ArmorElf03.bmd",
+      "file": "Data/Player/ArmorElf03.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -227,7 +227,7 @@
     },
     {
       "number": 13,
-      "file": "Data/Player/ArmorElf04.bmd",
+      "file": "Data/Player/ArmorElf04.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -244,7 +244,7 @@
     },
     {
       "number": 14,
-      "file": "Data/Player/ArmorElf05.bmd",
+      "file": "Data/Player/ArmorElf05.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -262,7 +262,7 @@
     },
     {
       "number": 15,
-      "file": "Data/Player/ArmorMale16.bmd",
+      "file": "Data/Player/ArmorMale16.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 1],
@@ -284,7 +284,7 @@
     },
     {
       "number": 16,
-      "file": "Data/Player/ArmorMale17.bmd",
+      "file": "Data/Player/ArmorMale17.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -304,7 +304,7 @@
     },
     {
       "number": 17,
-      "file": "Data/Player/ArmorMale18.bmd",
+      "file": "Data/Player/ArmorMale18.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -326,7 +326,7 @@
     },
     {
       "number": 18,
-      "file": "Data/Player/ArmorMale19.bmd",
+      "file": "Data/Player/ArmorMale19.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -344,7 +344,7 @@
     },
     {
       "number": 19,
-      "file": "Data/Player/ArmorMaleTest20.bmd",
+      "file": "Data/Player/ArmorMaleTest20.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -361,7 +361,7 @@
     },
     {
       "number": 20,
-      "file": "Data/Player/ArmorMale21.bmd",
+      "file": "Data/Player/ArmorMale21.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -382,7 +382,7 @@
     },
     {
       "number": 21,
-      "file": "Data/Player/ArmorMale22.bmd",
+      "file": "Data/Player/ArmorMale22.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -403,7 +403,7 @@
     },
     {
       "number": 22,
-      "file": "Data/Player/ArmorMale23.bmd",
+      "file": "Data/Player/ArmorMale23.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -420,7 +420,7 @@
     },
     {
       "number": 23,
-      "file": "Data/Player/ArmorMale24.bmd",
+      "file": "Data/Player/ArmorMale24.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -441,7 +441,7 @@
     },
     {
       "number": 24,
-      "file": "Data/Player/ArmorMale25.bmd",
+      "file": "Data/Player/ArmorMale25.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -458,7 +458,7 @@
     },
     {
       "number": 25,
-      "file": "Data/Player/ArmorMale26.bmd",
+      "file": "Data/Player/ArmorMale26.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -478,7 +478,7 @@
     },
     {
       "number": 26,
-      "file": "Data/Player/ArmorMale27.bmd",
+      "file": "Data/Player/ArmorMale27.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -498,7 +498,7 @@
     },
     {
       "number": 27,
-      "file": "Data/Player/ArmorMale28.bmd",
+      "file": "Data/Player/ArmorMale28.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -518,7 +518,7 @@
     },
     {
       "number": 28,
-      "file": "Data/Player/ArmorMale29.bmd",
+      "file": "Data/Player/ArmorMale29.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -538,7 +538,7 @@
     },
     {
       "number": 29,
-      "file": "Data/Player/HDK_ArmorMale01.bmd",
+      "file": "Data/Player/HDK_ArmorMale01.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -560,7 +560,7 @@
     },
     {
       "number": 30,
-      "file": "Data/Player/HDK_ArmorMale02.bmd",
+      "file": "Data/Player/HDK_ArmorMale02.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -579,7 +579,7 @@
     },
     {
       "number": 31,
-      "file": "Data/Player/HDK_ArmorMale03.bmd",
+      "file": "Data/Player/HDK_ArmorMale03.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -597,7 +597,7 @@
     },
     {
       "number": 32,
-      "file": "Data/Player/HDK_ArmorMale04.bmd",
+      "file": "Data/Player/HDK_ArmorMale04.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -617,7 +617,7 @@
     },
     {
       "number": 33,
-      "file": "Data/Player/HDK_ArmorMale05.bmd",
+      "file": "Data/Player/HDK_ArmorMale05.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -637,7 +637,7 @@
     },
     {
       "number": 34,
-      "file": "Data/Player/CW_ArmorMale01.bmd",
+      "file": "Data/Player/CW_ArmorMale01.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -659,7 +659,7 @@
     },
     {
       "number": 35,
-      "file": "Data/Player/CW_ArmorMale02.bmd",
+      "file": "Data/Player/CW_ArmorMale02.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -678,7 +678,7 @@
     },
     {
       "number": 36,
-      "file": "Data/Player/CW_ArmorMale03.bmd",
+      "file": "Data/Player/CW_ArmorMale03.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -698,7 +698,7 @@
     },
     {
       "number": 37,
-      "file": "Data/Player/CW_ArmorMale04.bmd",
+      "file": "Data/Player/CW_ArmorMale04.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -720,7 +720,7 @@
     },
     {
       "number": 38,
-      "file": "Data/Player/CW_ArmorMale05.bmd",
+      "file": "Data/Player/CW_ArmorMale05.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -742,7 +742,7 @@
     },
     {
       "number": 39,
-      "file": "Data/Player/ArmorMale40.bmd",
+      "file": "Data/Player/ArmorMale40.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -764,7 +764,7 @@
     },
     {
       "number": 40,
-      "file": "Data/Player/ArmorMale41.bmd",
+      "file": "Data/Player/ArmorMale41.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -786,7 +786,7 @@
     },
     {
       "number": 41,
-      "file": "Data/Player/ArmorMale42.bmd",
+      "file": "Data/Player/ArmorMale42.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -808,7 +808,7 @@
     },
     {
       "number": 42,
-      "file": "Data/Player/ArmorMale43.bmd",
+      "file": "Data/Player/ArmorMale43.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -830,7 +830,7 @@
     },
     {
       "number": 43,
-      "file": "Data/Player/ArmorMale44.bmd",
+      "file": "Data/Player/ArmorMale44.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -852,7 +852,7 @@
     },
     {
       "number": 44,
-      "file": "Data/Player/ArmorMale45.bmd",
+      "file": "Data/Player/ArmorMale45.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -874,7 +874,7 @@
     },
     {
       "number": 45,
-      "file": "Data/Player/ArmorMale46.bmd",
+      "file": "Data/Player/ArmorMale46.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -894,7 +894,7 @@
     },
     {
       "number": 46,
-      "file": "Data/Player/ArmorMale47.bmd",
+      "file": "Data/Player/ArmorMale47.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -914,7 +914,7 @@
     },
     {
       "number": 47,
-      "file": "Data/Player/ArmorMale48.bmd",
+      "file": "Data/Player/ArmorMale48.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -931,7 +931,7 @@
     },
     {
       "number": 48,
-      "file": "Data/Player/ArmorMale49.bmd",
+      "file": "Data/Player/ArmorMale49.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -948,7 +948,7 @@
     },
     {
       "number": 49,
-      "file": "Data/Player/ArmorMale50.bmd",
+      "file": "Data/Player/ArmorMale50.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -966,7 +966,7 @@
     },
     {
       "number": 50,
-      "file": "Data/Player/ArmorMale51.bmd",
+      "file": "Data/Player/ArmorMale51.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -985,7 +985,7 @@
     },
     {
       "number": 51,
-      "file": "Data/Player/ArmorMale52.bmd",
+      "file": "Data/Player/ArmorMale52.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -1005,7 +1005,7 @@
     },
     {
       "number": 52,
-      "file": "Data/Player/ArmorMale53.bmd",
+      "file": "Data/Player/ArmorMale53.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -1022,7 +1022,7 @@
     },
     {
       "number": 53,
-      "file": "Data/Player/ArmorMale54.bmd",
+      "file": "Data/Player/ArmorMale54.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -1041,7 +1041,7 @@
     },
     {
       "number": 59,
-      "file": "Data/Player/ArmorMale60.bmd",
+      "file": "Data/Player/ArmorMale60.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -1063,7 +1063,7 @@
     },
     {
       "number": 60,
-      "file": "Data/Player/ArmorMale61.bmd",
+      "file": "Data/Player/ArmorMale61.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -1085,7 +1085,7 @@
     },
     {
       "number": 61,
-      "file": "Data/Player/ArmorMale62.bmd",
+      "file": "Data/Player/ArmorMale62.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -1107,7 +1107,7 @@
     },
     {
       "number": 62,
-      "file": "Data/Player/LuckyItem/62/new_Armor01.bmd",
+      "file": "Data/Player/LuckyItem/62/new_Armor01.glb",
       "textureFolders": ["Player/LuckyItem/62"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -1122,7 +1122,7 @@
     },
     {
       "number": 63,
-      "file": "Data/Player/LuckyItem/63/new_Armor02.bmd",
+      "file": "Data/Player/LuckyItem/63/new_Armor02.glb",
       "textureFolders": ["Player/LuckyItem/63"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -1137,7 +1137,7 @@
     },
     {
       "number": 64,
-      "file": "Data/Player/LuckyItem/64/new_Armor03.bmd",
+      "file": "Data/Player/LuckyItem/64/new_Armor03.glb",
       "textureFolders": ["Player/LuckyItem/64"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -1152,7 +1152,7 @@
     },
     {
       "number": 65,
-      "file": "Data/Player/LuckyItem/65/new_Armor04.bmd",
+      "file": "Data/Player/LuckyItem/65/new_Armor04.glb",
       "textureFolders": ["Player/LuckyItem/65"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -1168,7 +1168,7 @@
     },
     {
       "number": 66,
-      "file": "Data/Player/LuckyItem/66/new_Armor05.bmd",
+      "file": "Data/Player/LuckyItem/66/new_Armor05.glb",
       "textureFolders": ["Player/LuckyItem/66"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -1183,7 +1183,7 @@
     },
     {
       "number": 67,
-      "file": "Data/Player/LuckyItem/67/new_Armor06.bmd",
+      "file": "Data/Player/LuckyItem/67/new_Armor06.glb",
       "textureFolders": ["Player/LuckyItem/67"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -1198,7 +1198,7 @@
     },
     {
       "number": 68,
-      "file": "Data/Player/LuckyItem/68/new_Armor07.bmd",
+      "file": "Data/Player/LuckyItem/68/new_Armor07.glb",
       "textureFolders": ["Player/LuckyItem/68"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -1213,7 +1213,7 @@
     },
     {
       "number": 69,
-      "file": "Data/Player/LuckyItem/69/new_Armor08.bmd",
+      "file": "Data/Player/LuckyItem/69/new_Armor08.glb",
       "textureFolders": ["Player/LuckyItem/69"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -1228,7 +1228,7 @@
     },
     {
       "number": 70,
-      "file": "Data/Player/LuckyItem/70/new_Armor09.bmd",
+      "file": "Data/Player/LuckyItem/70/new_Armor09.glb",
       "textureFolders": ["Player/LuckyItem/70"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -1244,7 +1244,7 @@
     },
     {
       "number": 71,
-      "file": "Data/Player/LuckyItem/71/new_Armor10.bmd",
+      "file": "Data/Player/LuckyItem/71/new_Armor10.glb",
       "textureFolders": ["Player/LuckyItem/71"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -1259,7 +1259,7 @@
     },
     {
       "number": 72,
-      "file": "Data/Player/LuckyItem/72/new_Armor11.bmd",
+      "file": "Data/Player/LuckyItem/72/new_Armor11.glb",
       "textureFolders": ["Player/LuckyItem/72"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -1274,7 +1274,7 @@
     },
     {
       "number": 73,
-      "file": "Data/Player/ArmorMale74.bmd",
+      "file": "Data/Player/ArmorMale74.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],

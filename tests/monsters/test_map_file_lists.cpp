@@ -566,7 +566,7 @@ TEST_CASE("the per-map file lists name what the game reads at start-up, on each 
     // Named by a document of every map's interface (siege_warfare.rml).
     CHECK(lists.shared.contains("Data/World31/map1.OZJ"));
     // The monsters the server spawns on the map: Lorencia's Spider.
-    CHECK(lists.maps.at(0).contains("Data/Monster/Monster10.bmd"));
+    CHECK(lists.maps.at(0).contains("Data/Monster/Monster10.glb"));
     // A monster's files are listed wherever it spawns: the Golden Budge Dragon of the invasions (43).
     CHECK_FALSE(lists.monsters.at(43).empty());
     // Each event state adds its own terrain: the siege, Crywolf occupied and at war, Kanturu's tower won.
@@ -575,8 +575,8 @@ TEST_CASE("the per-map file lists name what the game reads at start-up, on each 
     CHECK(lists.maps.at(WD_34CRYWOLF_1ST).contains("Data/World35/EncTerrain352.att"));
     CHECK(lists.maps.at(WD_39KANTURU_3RD).contains("Data/World40/EncTerrain401.att"));
     // The flying creatures a later frame opens: the event dragons over any map, Kalima's Bahamut.
-    CHECK(lists.shared.contains("Data/Monster/Monster32.bmd"));
-    CHECK(lists.maps.at(WD_24HELLAS).contains("Data/Monster/Monster34.bmd"));
+    CHECK(lists.shared.contains("Data/Monster/Monster32.glb"));
+    CHECK(lists.maps.at(WD_24HELLAS).contains("Data/Monster/Monster34.glb"));
     // Every improved player model, whichever player models the saved settings choose.
     const auto improved = [](const std::string& file) { return file.starts_with("Data/Player/Updated/"); };
     CHECK(std::ranges::count_if(lists.shared, improved) ==

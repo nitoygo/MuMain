@@ -1,4 +1,4 @@
-#include "stdafx.h"
+﻿#include "stdafx.h"
 
 #include "doctest.h"
 
@@ -12,6 +12,7 @@
 #include "Data/GameData/ItemData/ItemTextureFiles.h"
 #include "Data/GameData/MonsterData/MonsterModelDatabase.h"
 #include "Data/GameData/MonsterData/MonsterModelsJson.h"
+#include "Render/Models/Gltf/GlbLoader.h"
 #include "Render/Models/ZzzBMD.h"
 
 #include <algorithm>
@@ -110,7 +111,10 @@ std::vector<std::string> TexturesNotInFolders(const std::string& file, const std
     const std::filesystem::path path = ClientData.parent_path() / file;
     BMD model;
     const std::wstring folder = path.parent_path().wstring() + L"/";
-    if (!model.Open2(folder.c_str(), path.filename().wstring().c_str()))
+    std::string reason;
+    const bool opened = path.extension() == ".glb" ? Render::Models::Gltf::LoadGlbAsModel(model, path, reason)
+                                                   : model.Open2(folder.c_str(), path.filename().wstring().c_str());
+    if (!opened)
     {
         return {"(the file does not open)"};
     }
@@ -239,7 +243,7 @@ TEST_CASE("Monster models: the game's load fills the model table [data][monsters
     REQUIRE(g_MonsterDataHandler.LoadModels(error));
     const MonsterModelDefinition* hound = g_MonsterModelDatabase.Find(MODEL_HOUND);
     REQUIRE(hound != nullptr);
-    CHECK(hound->load.file == "Data/Monster/Monster02.bmd");
+    CHECK(hound->load.file == "Data/Monster/Monster02.glb");
     CHECK(g_MonsterModelDatabase.Find(MODEL_SMITH) != nullptr);
     CHECK(g_MonsterModelDatabase.Find(MODEL_PLAYER) == nullptr);
 }

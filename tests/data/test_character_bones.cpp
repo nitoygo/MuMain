@@ -2,6 +2,8 @@
 
 #include "doctest.h"
 
+#include "../render/GameModelFile.h"
+
 #include "TestModelSlots.h"
 
 #include "Engine/Object/CharacterAttachments.h"
@@ -44,7 +46,7 @@ TEST_CASE("Character bones from the pre-pass do not depend on the model's last d
     TestModelSlots slots;
     BMD& model = Models[MODEL_PLAYER];
     const std::wstring folder = PlayerFolder.wstring() + L"/";
-    REQUIRE(model.Open2(folder.c_str(), L"player.bmd"));
+    REQUIRE(OpenGameModelFile(model, folder, L"player"));
     REQUIRE(model.NumBones > 0);
 
     static float nearBones[MAX_BONES][3][4];
@@ -79,7 +81,7 @@ TEST_CASE("The pre-pass animates characters at render's height, not one an item 
     TestModelSlots slots;
     BMD& model = Models[MODEL_PLAYER];
     const std::wstring folder = PlayerFolder.wstring() + L"/";
-    REQUIRE(model.Open2(folder.c_str(), L"player.bmd"));
+    REQUIRE(OpenGameModelFile(model, folder, L"player"));
 
     // The root height applies only to actions that lock positions.
     int lockedAction = -1;
@@ -113,7 +115,7 @@ TEST_CASE("A character's pose stays current until its animation state changes [d
     TestModelSlots slots;
     BMD& model = Models[MODEL_PLAYER];
     const std::wstring folder = PlayerFolder.wstring() + L"/";
-    REQUIRE(model.Open2(folder.c_str(), L"player.bmd"));
+    REQUIRE(OpenGameModelFile(model, folder, L"player"));
 
     static float bones[MAX_BONES][3][4];
     OBJECT o;
@@ -145,7 +147,7 @@ TEST_CASE("A draw reuses the pose the update built, and poses a change into bone
     TestModelSlots slots;
     BMD& model = Models[MODEL_PLAYER];
     const std::wstring folder = PlayerFolder.wstring() + L"/";
-    REQUIRE(model.Open2(folder.c_str(), L"player.bmd"));
+    REQUIRE(OpenGameModelFile(model, folder, L"player"));
 
     static float bones[MAX_BONES][3][4];
     static float fresh[MAX_BONES][3][4];
@@ -186,9 +188,9 @@ TEST_CASE("A draw's outlines, guild mark and Christmas copies use the pose its b
     TestModelSlots slots;
     BMD& model = Models[MODEL_PLAYER];
     const std::wstring folder = PlayerFolder.wstring() + L"/";
-    REQUIRE(model.Open2(folder.c_str(), L"player.bmd"));
+    REQUIRE(OpenGameModelFile(model, folder, L"player"));
     // The skeleton has no meshes; a body part drawn on it does.
-    REQUIRE(Models[MODEL_BODY_ARMOR].Open2(folder.c_str(), L"ArmorClass01.bmd"));
+    REQUIRE(OpenGameModelFile(Models[MODEL_BODY_ARMOR], folder, L"ArmorClass01"));
 
     static float bones[MAX_BONES][3][4];
     const auto c = std::make_unique<CHARACTER>();
@@ -234,7 +236,7 @@ TEST_CASE("The pre-pass leaves a current pose alone [data][animation]")
     TestModelSlots slots;
     BMD& model = Models[MODEL_PLAYER];
     const std::wstring folder = PlayerFolder.wstring() + L"/";
-    REQUIRE(model.Open2(folder.c_str(), L"player.bmd"));
+    REQUIRE(OpenGameModelFile(model, folder, L"player"));
 
     static float bones[MAX_BONES][3][4];
     OBJECT o;
@@ -254,7 +256,7 @@ TEST_CASE("A map object gets its own world-space pose when its effects read it [
     TestModelSlots slots;
     BMD& model = Models[MODEL_PLAYER];
     const std::wstring folder = PlayerFolder.wstring() + L"/";
-    REQUIRE(model.Open2(folder.c_str(), L"player.bmd"));
+    REQUIRE(OpenGameModelFile(model, folder, L"player"));
 
     static float fresh[MAX_BONES][3][4];
     OBJECT o;
@@ -310,7 +312,7 @@ TEST_CASE("A preview's update poses it before its effects read the pose, with no
     TestModelSlots slots;
     BMD& model = Models[MODEL_PLAYER];
     const std::wstring folder = PlayerFolder.wstring() + L"/";
-    REQUIRE(model.Open2(folder.c_str(), L"player.bmd"));
+    REQUIRE(OpenGameModelFile(model, folder, L"player"));
     REQUIRE(model.NumBones > 34);
 
     static float bones[MAX_BONES][3][4];

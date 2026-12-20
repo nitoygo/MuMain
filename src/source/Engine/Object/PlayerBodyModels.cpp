@@ -42,8 +42,10 @@ void ReleaseRejectedBody(BMD& model, std::span<const TextureProblem> problems)
 void OpenBodyTextures(int slot, const std::wstring& fileName)
 {
     const std::wstring textureSubfolder = L"Player\\";
-    const std::wstring improvedFile = std::wstring(Engine::Object::ImprovedPlayerModelFolder) + fileName + L".bmd";
-    if (gLoadData.GetModelFile(slot) != improvedFile)
+    const std::wstring improvedStem = std::wstring(Engine::Object::ImprovedPlayerModelFolder) + fileName;
+    const std::wstring improvedFile = gLoadData.GetModelFile(slot);
+    // The improved body is its BMD or the glTF binary converted from it.
+    if (improvedFile != improvedStem + L".glb" && improvedFile != improvedStem + L".bmd")
     {
         gLoadData.OpenTexture(slot, textureSubfolder.c_str());
         return;

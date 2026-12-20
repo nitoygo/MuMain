@@ -4,7 +4,7 @@
   "models": [
     {
       "number": 0,
-      "file": "Data/Player/HelmMale01.bmd",
+      "file": "Data/Player/HelmMale01.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -20,7 +20,7 @@
     },
     {
       "number": 1,
-      "file": "Data/Player/HelmMale02.bmd",
+      "file": "Data/Player/HelmMale02.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -39,7 +39,7 @@
     },
     {
       "number": 2,
-      "file": "Data/Player/HelmMale03.bmd",
+      "file": "Data/Player/HelmMale03.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -52,7 +52,7 @@
     },
     {
       "number": 3,
-      "file": "Data/Player/HelmMale04.bmd",
+      "file": "Data/Player/HelmMale04.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -69,7 +69,7 @@
     },
     {
       "number": 4,
-      "file": "Data/Player/HelmMale05.bmd",
+      "file": "Data/Player/HelmMale05.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -86,7 +86,7 @@
     },
     {
       "number": 5,
-      "file": "Data/Player/HelmMale06.bmd",
+      "file": "Data/Player/HelmMale06.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -99,7 +99,7 @@
     },
     {
       "number": 6,
-      "file": "Data/Player/HelmMale07.bmd",
+      "file": "Data/Player/HelmMale07.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -118,7 +118,7 @@
     },
     {
       "number": 7,
-      "file": "Data/Player/HelmMale08.bmd",
+      "file": "Data/Player/HelmMale08.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -131,7 +131,7 @@
     },
     {
       "number": 8,
-      "file": "Data/Player/HelmMale09.bmd",
+      "file": "Data/Player/HelmMale09.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -147,7 +147,7 @@
     },
     {
       "number": 9,
-      "file": "Data/Player/HelmMale10.bmd",
+      "file": "Data/Player/HelmMale10.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -168,7 +168,7 @@
     },
     {
       "number": 10,
-      "file": "Data/Player/HelmElf01.bmd",
+      "file": "Data/Player/HelmElf01.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -181,7 +181,7 @@
     },
     {
       "number": 11,
-      "file": "Data/Player/HelmElf02.bmd",
+      "file": "Data/Player/HelmElf02.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -194,7 +194,7 @@
     },
     {
       "number": 12,
-      "file": "Data/Player/HelmElf03.bmd",
+      "file": "Data/Player/HelmElf03.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -210,7 +210,7 @@
     },
     {
       "number": 13,
-      "file": "Data/Player/HelmElf04.bmd",
+      "file": "Data/Player/HelmElf04.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -226,7 +226,7 @@
     },
     {
       "number": 14,
-      "file": "Data/Player/HelmElf05.bmd",
+      "file": "Data/Player/HelmElf05.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -243,7 +243,7 @@
     },
     {
       "number": 16,
-      "file": "Data/Player/HelmMale17.bmd",
+      "file": "Data/Player/HelmMale17.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -262,7 +262,7 @@
     },
     {
       "number": 17,
-      "file": "Data/Player/HelmMale18.bmd",
+      "file": "Data/Player/HelmMale18.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -283,7 +283,7 @@
     },
     {
       "number": 18,
-      "file": "Data/Player/HelmMale19.bmd",
+      "file": "Data/Player/HelmMale19.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -300,7 +300,7 @@
     },
     {
       "number": 19,
-      "file": "Data/Player/HelmMaleTest20.bmd",
+      "file": "Data/Player/HelmMaleTest20.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -317,7 +317,7 @@
     },
     {
       "number": 21,
-      "file": "Data/Player/HelmMale22.bmd",
+      "file": "Data/Player/HelmMale22.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -337,7 +337,7 @@
     },
     {
       "number": 22,
-      "file": "Data/Player/HelmMale23.bmd",
+      "file": "Data/Player/HelmMale23.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -353,7 +353,7 @@
     },
     {
       "number": 24,
-      "file": "Data/Player/HelmMale25.bmd",
+      "file": "Data/Player/HelmMale25.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -370,7 +370,7 @@
     },
     {
       "number": 25,
-      "file": "Data/Player/HelmMale26.bmd",
+      "file": "Data/Player/HelmMale26.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -389,7 +389,7 @@
     },
     {
       "number": 26,
-      "file": "Data/Player/HelmMale27.bmd",
+      "file": "Data/Player/HelmMale27.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -408,7 +408,7 @@
     },
     {
       "number": 27,
-      "file": "Data/Player/HelmMale28.bmd",
+      "file": "Data/Player/HelmMale28.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -427,7 +427,7 @@
     },
     {
       "number": 28,
-      "file": "Data/Player/HelmMale29.bmd",
+      "file": "Data/Player/HelmMale29.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -446,7 +446,7 @@
     },
     {
       "number": 29,
-      "file": "Data/Player/HDK_HelmMale01.bmd",
+      "file": "Data/Player/HDK_HelmMale01.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -465,7 +465,7 @@
     },
     {
       "number": 30,
-      "file": "Data/Player/HDK_HelmMale02.bmd",
+      "file": "Data/Player/HDK_HelmMale02.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -483,7 +483,7 @@
     },
     {
       "number": 31,
-      "file": "Data/Player/HDK_HelmMale03.bmd",
+      "file": "Data/Player/HDK_HelmMale03.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -501,7 +501,7 @@
     },
     {
       "number": 33,
-      "file": "Data/Player/HDK_HelmMale05.bmd",
+      "file": "Data/Player/HDK_HelmMale05.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -520,7 +520,7 @@
     },
     {
       "number": 34,
-      "file": "Data/Player/CW_HelmMale01.bmd",
+      "file": "Data/Player/CW_HelmMale01.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -539,7 +539,7 @@
     },
     {
       "number": 35,
-      "file": "Data/Player/CW_HelmMale02.bmd",
+      "file": "Data/Player/CW_HelmMale02.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -557,7 +557,7 @@
     },
     {
       "number": 36,
-      "file": "Data/Player/CW_HelmMale03.bmd",
+      "file": "Data/Player/CW_HelmMale03.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -573,7 +573,7 @@
     },
     {
       "number": 38,
-      "file": "Data/Player/CW_HelmMale05.bmd",
+      "file": "Data/Player/CW_HelmMale05.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -592,7 +592,7 @@
     },
     {
       "number": 39,
-      "file": "Data/Player/HelmMale40.bmd",
+      "file": "Data/Player/HelmMale40.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -616,7 +616,7 @@
     },
     {
       "number": 40,
-      "file": "Data/Player/HelmMale41.bmd",
+      "file": "Data/Player/HelmMale41.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -640,7 +640,7 @@
     },
     {
       "number": 41,
-      "file": "Data/Player/HelmMale42.bmd",
+      "file": "Data/Player/HelmMale42.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -664,7 +664,7 @@
     },
     {
       "number": 42,
-      "file": "Data/Player/HelmMale43.bmd",
+      "file": "Data/Player/HelmMale43.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -688,7 +688,7 @@
     },
     {
       "number": 43,
-      "file": "Data/Player/HelmMale44.bmd",
+      "file": "Data/Player/HelmMale44.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -712,7 +712,7 @@
     },
     {
       "number": 44,
-      "file": "Data/Player/HelmMale45.bmd",
+      "file": "Data/Player/HelmMale45.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -736,7 +736,7 @@
     },
     {
       "number": 45,
-      "file": "Data/Player/HelmMale46.bmd",
+      "file": "Data/Player/HelmMale46.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -755,7 +755,7 @@
     },
     {
       "number": 46,
-      "file": "Data/Player/HelmMale47.bmd",
+      "file": "Data/Player/HelmMale47.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -774,7 +774,7 @@
     },
     {
       "number": 49,
-      "file": "Data/Player/HelmMale50.bmd",
+      "file": "Data/Player/HelmMale50.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -793,7 +793,7 @@
     },
     {
       "number": 50,
-      "file": "Data/Player/HelmMale51.bmd",
+      "file": "Data/Player/HelmMale51.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -812,7 +812,7 @@
     },
     {
       "number": 51,
-      "file": "Data/Player/HelmMale52.bmd",
+      "file": "Data/Player/HelmMale52.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -831,7 +831,7 @@
     },
     {
       "number": 52,
-      "file": "Data/Player/HelmMale53.bmd",
+      "file": "Data/Player/HelmMale53.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -847,7 +847,7 @@
     },
     {
       "number": 53,
-      "file": "Data/Player/HelmMale54.bmd",
+      "file": "Data/Player/HelmMale54.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -866,7 +866,7 @@
     },
     {
       "number": 59,
-      "file": "Data/Player/HelmMale60.bmd",
+      "file": "Data/Player/HelmMale60.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -888,7 +888,7 @@
     },
     {
       "number": 60,
-      "file": "Data/Player/HelmMale61.bmd",
+      "file": "Data/Player/HelmMale61.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -908,7 +908,7 @@
     },
     {
       "number": 61,
-      "file": "Data/Player/HelmMale62.bmd",
+      "file": "Data/Player/HelmMale62.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -928,7 +928,7 @@
     },
     {
       "number": 62,
-      "file": "Data/Player/LuckyItem/62/new_Helm01.bmd",
+      "file": "Data/Player/LuckyItem/62/new_Helm01.glb",
       "textureFolders": ["Player/LuckyItem/62"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -943,7 +943,7 @@
     },
     {
       "number": 63,
-      "file": "Data/Player/LuckyItem/63/new_Helm02.bmd",
+      "file": "Data/Player/LuckyItem/63/new_Helm02.glb",
       "textureFolders": ["Player/LuckyItem/63"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -958,7 +958,7 @@
     },
     {
       "number": 64,
-      "file": "Data/Player/LuckyItem/64/new_Helm03.bmd",
+      "file": "Data/Player/LuckyItem/64/new_Helm03.glb",
       "textureFolders": ["Player/LuckyItem/64"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -973,7 +973,7 @@
     },
     {
       "number": 65,
-      "file": "Data/Player/LuckyItem/65/new_Helm04.bmd",
+      "file": "Data/Player/LuckyItem/65/new_Helm04.glb",
       "textureFolders": ["Player/LuckyItem/65"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -990,7 +990,7 @@
     },
     {
       "number": 66,
-      "file": "Data/Player/LuckyItem/66/new_Helm05.bmd",
+      "file": "Data/Player/LuckyItem/66/new_Helm05.glb",
       "textureFolders": ["Player/LuckyItem/66"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -1005,7 +1005,7 @@
     },
     {
       "number": 67,
-      "file": "Data/Player/LuckyItem/67/new_Helm06.bmd",
+      "file": "Data/Player/LuckyItem/67/new_Helm06.glb",
       "textureFolders": ["Player/LuckyItem/67"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -1020,7 +1020,7 @@
     },
     {
       "number": 68,
-      "file": "Data/Player/LuckyItem/68/new_Helm07.bmd",
+      "file": "Data/Player/LuckyItem/68/new_Helm07.glb",
       "textureFolders": ["Player/LuckyItem/68"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -1035,7 +1035,7 @@
     },
     {
       "number": 69,
-      "file": "Data/Player/LuckyItem/69/new_Helm08.bmd",
+      "file": "Data/Player/LuckyItem/69/new_Helm08.glb",
       "textureFolders": ["Player/LuckyItem/69"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -1050,7 +1050,7 @@
     },
     {
       "number": 70,
-      "file": "Data/Player/LuckyItem/70/new_Helm09.bmd",
+      "file": "Data/Player/LuckyItem/70/new_Helm09.glb",
       "textureFolders": ["Player/LuckyItem/70", "Player/LuckyItem/65"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -1067,7 +1067,7 @@
     },
     {
       "number": 72,
-      "file": "Data/Player/LuckyItem/72/new_Helm11.bmd",
+      "file": "Data/Player/LuckyItem/72/new_Helm11.glb",
       "textureFolders": ["Player/LuckyItem/72"],
       "inventory": {
         "anchor": [0.5, 0.8],
@@ -1082,7 +1082,7 @@
     },
     {
       "number": 73,
-      "file": "Data/Player/HelmMale74.bmd",
+      "file": "Data/Player/HelmMale74.glb",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.5, 0.8],

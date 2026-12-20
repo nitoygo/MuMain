@@ -27,7 +27,7 @@ using Engine::Object::PlayerBodyParts;
 
 std::string BodyFile(const PlayerBodyPart& part, int stage, int baseClass)
 {
-    return Core::Text::ToUtf8(Engine::Object::PlayerBodyFileName(stage, part, baseClass).c_str()) + ".bmd";
+    return Core::Text::ToUtf8(Engine::Object::PlayerBodyFileName(stage, part, baseClass).c_str()) + ".glb";
 }
 
 int BodySlot(const PlayerBodyPart& part, int stage, int baseClass)
