@@ -5955,6 +5955,11 @@ public:
     // CPU bookkeeping only, so a model released after Shutdown finds an empty cache.
     void ReleaseSkinnedMesh(const void* mesh) override
     {
+        // Without a device there is nothing to free; models destroyed at exit may outlive the mesh table.
+        if (!s_device)
+        {
+            return;
+        }
         const auto cached = s_skinnedMeshes.find(mesh);
         if (cached == s_skinnedMeshes.end())
         {

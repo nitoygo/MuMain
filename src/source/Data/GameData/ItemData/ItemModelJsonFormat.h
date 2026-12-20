@@ -21,7 +21,7 @@
 //     ]
 //   }
 //
-// "file" names a .bmd file. "textureFolders" (none when left out) and
+// "file" names a .bmd or .glb file. "textureFolders" (none when left out) and
 // "noneBlendMeshes" (none when left out) are optional. Instead of these
 // three, "model" can name a shared model of SharedModels.json. Models are
 // written sorted by number with a fixed field order.

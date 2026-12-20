@@ -60,6 +60,8 @@ const std::set<std::string, std::less<>> PartModelKeys{
     Keys::Name, Keys::File, Keys::TextureFolders, Keys::NoneBlendMeshes, Keys::MeshNames, Keys::RenderStyle};
 
 constexpr std::string_view ModelFileExtension = ".bmd";
+// A glTF binary converted from a BMD is the whole model (CLoadData::AccessModel opens it).
+constexpr std::string_view GlbFileExtension = ".glb";
 using Data::Paths::FindPathProblem;
 
 // ---------------------------------------------------------------- writing
@@ -206,9 +208,9 @@ bool ItemModelReader::ReadFile(const OrderedJson& json, std::string& file)
     }
 
     file = field->get<std::string>();
-    if (!EndsWithIgnoringCase(file, ModelFileExtension))
+    if (!EndsWithIgnoringCase(file, ModelFileExtension) && !EndsWithIgnoringCase(file, GlbFileExtension))
     {
-        AddFatal(Keys::File, "must name a " + std::string(ModelFileExtension) + " file");
+        AddFatal(Keys::File, "must name a .bmd or .glb file");
         return false;
     }
     const std::string pathProblem = FindPathProblem(file);
