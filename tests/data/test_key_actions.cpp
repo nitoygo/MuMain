@@ -71,6 +71,8 @@ TEST_CASE("A key actions file with a problem keeps the catalog as it was [key_ac
     const auto broken = [&](const std::string& from, const std::string& to)
     {
         std::string changed = *text;
+        // A checkout may have CRLF line ends; the patterns below are written with \n.
+        std::erase(changed, '\r');
         const std::size_t at = changed.find(from);
         REQUIRE(at != std::string::npos);
         changed.replace(at, from.size(), to);
