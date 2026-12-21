@@ -26,6 +26,7 @@ from name_data import name_for  # noqa: E402
 DATA = os.path.join(ROOT, 'src', 'bin', 'Data')
 ENUM_FILE = os.path.join(ROOT, 'src', 'source', 'Core', 'Globals', '_enum.h')
 DEFINE_FILE = os.path.join(ROOT, 'src', 'source', 'Core', 'Globals', '_define.h')
+WORLD_FILE = os.path.join(ROOT, 'src', 'source', 'World', 'MapInfra', 'MapManager.h')
 
 SITE = re.compile(r'\b(\w+)->(?:(BoneTransform|Bones)\s*\[\s*(\d+)\s*\]|(RenderMesh)\s*\(\s*(\d+)\s*(?=,))')
 CASE = re.compile(r'\bcase\s+([^:;]+?)\s*:(?!:)')
@@ -48,7 +49,7 @@ def enum_values():
         value = evaluate(expr, values)
         if value is not None:
             values[name] = value
-    code = code_only(active(open(ENUM_FILE, encoding='utf-8', errors='replace').read()))
+    code = ''.join(code_only(active(open(f, encoding='utf-8', errors='replace').read())) for f in (ENUM_FILE, WORLD_FILE))
     for body in re.findall(r'\benum\b[^{;]*\{(.*?)\}', code, re.S):
         current = -1
         for entry in body.split(','):
@@ -132,6 +133,155 @@ def model_files(values):
                 elif slot:
                     by_monster[number['number']].add(None)  # a model with no file: not resolvable
     return by_slot, by_monster
+
+
+_folders = None
+
+
+def world_object_file(value, world, values):
+    """The file a map object slot loads in a world (Data/Object<folder>/Object<slot+1>), or None. Lorencia loads its
+    objects by their own names, so it has none here."""
+    global _folders
+    if _folders is None:
+        maps = json.load(open(os.path.join(DATA, 'Maps', 'Maps.json'), encoding='utf-8'))['maps']
+        _folders = {m: e['filesFolder'] for e in maps if 'filesFolder' in e for m in e['maps']}
+    first, end = values.get('MODEL_WORLD_OBJECT'), values.get('MAX_WORLD_OBJECTS')
+    if first is None or end is None or not first <= value < end or world == 0:
+        return None
+    file = f'Data/Object{_folders.get(world, world + 1)}/Object{value - first + 1:02d}.glb'
+    return file if os.path.exists(os.path.join(DATA, '..', file)) else None
+
+
+def world_test(expr, values, depth=0):
+    """The worlds a condition holds in, when it holds only in some worlds (else None): `WorldActive == WD_X` joined
+    by ||, a range `>= A && <= B`, a conjunction with other tests (which only narrow it), or a call of a
+    no-argument function returning such a test."""
+    expr = ' '.join(expr.split())
+    expr = re.sub(r'\s*\?\s*true\s*:\s*false$', '', expr)
+    expr = re.sub(r'\s*==\s*true$', '', expr)
+    while expr.startswith('(') and expr.endswith(')') and matching_paren(expr, 0) == len(expr) - 1:
+        expr = expr[1:-1].strip()
+    if depth > 4:
+        return None
+    alternatives = split_top(expr, '||')
+    if len(alternatives) > 1:
+        worlds = set()
+        for part in alternatives:
+            w = world_test(part, values, depth)
+            if w is None:
+                return None
+            worlds |= w
+        return worlds
+    conjuncts = split_top(expr, '&&')
+    if len(conjuncts) > 1:
+        low = high = None
+        found = None
+        for part in conjuncts:
+            part = part.strip()
+            m = re.fullmatch(r'[\w.>-]*WorldActive\s*(>=|<=)\s*(\w+)', part)
+            if m and evaluate(m.group(2), values) is not None:
+                if m.group(1) == '>=':
+                    low = evaluate(m.group(2), values)
+                else:
+                    high = evaluate(m.group(2), values)
+                continue
+            w = world_test(part, values, depth)
+            if w is not None:
+                found = w if found is None else found & w
+        if low is not None and high is not None:
+            span = set(range(low, high + 1))
+            found = span if found is None else found & span
+        return found
+    m = re.fullmatch(r'[\w.>-]*WorldActive\s*==\s*(\w+)', expr) or re.fullmatch(r'(\w+)\s*==\s*[\w.>-]*WorldActive', expr)
+    if m:
+        value = evaluate(m.group(1), values)
+        return None if value is None else {value}
+    m = re.fullmatch(r'(?:[\w:]+(?:::|\.|->))?(\w+)\(\)', expr)
+    if m:
+        body = ' '.join((function_body(m.group(1)) or '').split())
+        guarded = re.fullmatch(r'if \((.*)\) \{? ?return true; \}? ?return false;', body)
+        if guarded:
+            return world_test(guarded.group(1), values, depth + 1)
+        returns = re.findall(r'\breturn\s+([^;]+);', body)
+        if len(returns) == 1:
+            return world_test(returns[0], values, depth + 1)
+    return None
+
+
+def split_top(expr, op):
+    """expr split at `op` outside parentheses."""
+    parts, depth, start, i = [], 0, 0, 0
+    while i < len(expr):
+        ch = expr[i]
+        if ch == '(':
+            depth += 1
+        elif ch == ')':
+            depth -= 1
+        elif depth == 0 and expr.startswith(op, i):
+            parts.append(expr[start:i])
+            start = i + len(op)
+            i += len(op)
+            continue
+        i += 1
+    return parts + [expr[start:]]
+
+
+_bodies = {}
+
+
+def function_body(name):
+    """The body of the one no-argument bool function of that name in src/source, or None."""
+    if name not in _bodies:
+        found = []
+        for path, use in uses(name):
+            code, closer = parsed(path)
+            m = re.compile(r'\bbool\s+(?:\w+::)*' + name + r'\s*\(\s*\)\s*(?:const)?\s*\{').search(
+                code, max(0, use.start() - 80), use.end() + 40)
+            if m and m.end() - 1 in closer:
+                found.append(code[m.end():closer[m.end() - 1]])
+        _bodies[name] = found[0] if len(set(found)) == 1 else None
+    return _bodies[name]
+
+
+def worlds_around(code, closer, at, values):
+    """The worlds a site can run in, from the world tests of the ifs around it and the early returns (`if (!X)
+    return ...;`) before it in its function, or None when nothing limits them."""
+    worlds = None
+    func = function_start(code, closer, at)
+    for brace in enclosing(code, closer, at):
+        if brace == func:
+            break
+        m = CONTROL.match(header(code, brace))
+        if m and m.group(1) == 'if' and not header(code, brace).startswith('else'):
+            w = world_test(m.group(2), values)
+            if w is not None:
+                worlds = w if worlds is None else worlds & w
+    if func:
+        for m in re.finditer(r'\bif\s*\(', code[func:at]):
+            open_at = func + m.end() - 1
+            if enclosing(code, closer, open_at)[0] != func or code[:func + m.start()].rstrip().endswith('else'):
+                continue  # inside a block, or an else if: the code after it is also reached through the chain
+            close = matching_paren(code, open_at)
+            if not re.match(r'\s*(?:\{\s*)?return\b[^;]*;', code[close + 1:]):
+                continue
+            w = none_of(code[open_at + 1:close], values)
+            if w is not None:
+                worlds = w if worlds is None else worlds & w
+    return worlds
+
+
+def none_of(cond, values):
+    """The worlds an early return's condition leaves (`!X`, `X == false`, joined by &&: the code goes on only in
+    a world one of them holds in), or None."""
+    worlds = set()
+    for part in split_top(' '.join(cond.split()), '&&'):
+        part = part.strip()
+        m = re.fullmatch(r'!\s*(.+)', part) or re.fullmatch(r'(.+?)\s*==\s*false', part)
+        w = world_test(m.group(1), values) if m else None
+        if w is None:
+            return None
+        worlds |= w
+    return worlds
 
 
 # ---------------------------------------------------------------- what the code says about a site
@@ -475,9 +625,17 @@ def sites(path, values, by_slot, by_monster):
                 yield m, line, None, f'{obj} is not &{subject_owner}->Object'
                 continue
         files = set()
+        worlds = None
         for label in labels:
             value = evaluate(label, values)
             table = by_slot if kind == 'type' else by_monster
+            if value is not None and value not in table and kind == 'type':
+                # A map object: its file is the world's numbered object, for each world the site can run in.
+                worlds = worlds_around(code, closer, m.start(), values) if worlds is None else worlds
+                objects = [world_object_file(value, w, values) for w in sorted(worlds or ())]
+                if worlds and all(objects):
+                    files |= set(objects)
+                    continue
             if value is None or value not in table:
                 files = None
                 why = f'{label}: no model file known for it'
@@ -552,6 +710,13 @@ void Draw(CHARACTER* c, OBJECT* o)
     first, second = list(SITE.finditer(drawn))
     assert rename_mesh(drawn, first, 'X')[:44] == 'b->RenderMesh(X, RENDER_TEXTURE, a, X, 1.f);', rename_mesh(drawn, first, 'X')
     assert rename_mesh(drawn, second, 'Y').endswith('b->RenderMesh(Y, F, a, 4, 1.f);')
+    w = {'WD_A': 3, 'WD_B': 5, 'WD_C': 7}
+    assert world_test('gMapManager.WorldActive == WD_A || WD_B == gMapManager.WorldActive', w) == {3, 5}
+    assert world_test('(WorldActive >= WD_A && WorldActive <= WD_B) ? true : false', w) == {3, 4, 5}
+    assert world_test('WorldActive == WD_C && o->Live', w) == {7}
+    assert world_test('WorldActive == WD_C || o->Live', w) is None
+    assert none_of('WorldActive == WD_A == false && !(WorldActive == WD_B)', w) == {3, 5}
+    assert none_of('!(WorldActive == WD_A) && o->Live', w) is None
     check_callers()
 
 
