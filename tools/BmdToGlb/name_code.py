@@ -28,7 +28,8 @@ ENUM_FILE = os.path.join(ROOT, 'src', 'source', 'Core', 'Globals', '_enum.h')
 DEFINE_FILE = os.path.join(ROOT, 'src', 'source', 'Core', 'Globals', '_define.h')
 WORLD_FILE = os.path.join(ROOT, 'src', 'source', 'World', 'MapInfra', 'MapManager.h')
 
-SITE = re.compile(r'\b(\w+)->(?:(BoneTransform|Bones)\s*\[\s*(\d+)\s*\]|(RenderMesh)\s*\(\s*(\d+)\s*(?=,))'
+SITE = re.compile(r'\b(\w+)->(?:(BoneTransform|Bones)\s*\[\s*(\d+)\s*\]|(RenderMesh)\s*\(\s*(\d+)\s*(?=,)'
+                  r'|(StreamMesh)\s*=\s*(\d+)(?=\s*;))'
                   r'|(?<![\w>.])(BoneTransform)\s*\[\s*(\d+)\s*\]')
 POSED = re.compile(r'\b(\w+)->Animation\s*\(\s*BoneTransform\b')
 CASE = re.compile(r'\bcase\s+([^:;]+?)\s*:(?!:)')
@@ -620,8 +621,8 @@ def sites(path, values, by_slot, by_monster):
     code = code_only(text)
     closer = blocks(code)
     for m in SITE.finditer(code):
-        owner, field = m.group(1), m.group(2) or m.group(4) or 'posed'
-        number = int(m.group(3) or m.group(5) or m.group(7))
+        owner, field = m.group(1), m.group(2) or m.group(4) or m.group(6) or 'posed'
+        number = int(m.group(3) or m.group(5) or m.group(7) or m.group(9))
         line = code.count('\n', 0, m.start()) + 1
         where = function_start(code, closer, m.start())
         if field == 'posed':
@@ -691,7 +692,7 @@ def sites(path, values, by_slot, by_monster):
         if None in files:
             yield m, line, None, f'{"/".join(labels)}: a model of it has no file'
             continue
-        name, why = name_for('mesh' if field == 'RenderMesh' else 'bone', number, sorted(files))
+        name, why = name_for('mesh' if field in ('RenderMesh', 'StreamMesh') else 'bone', number, sorted(files))
         yield m, line, (name, model_var) if name else None, why or ''
 
 
@@ -827,8 +828,10 @@ def main(argv):
                 name, model_var = result
                 if m.group(4):
                     text = rename_mesh(text, m, f'{model_var}->FindMesh("{name}")')
+                elif m.group(6):
+                    text = text[:m.start(7)] + f'static_cast<char>({model_var}->FindMesh("{name}"))' + text[m.end(7):]
                 else:
-                    g = 3 if m.group(3) else 7
+                    g = 3 if m.group(3) else 9
                     text = text[:m.start(g)] + f'{model_var}->FindBoneOrRoot("{name}")' + text[m.end(g):]
         if argv[0] == 'write':
             open(path, 'w', encoding='utf-8', newline='').write(text)
