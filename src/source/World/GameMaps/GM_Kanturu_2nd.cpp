@@ -440,7 +440,7 @@ bool M38Kanturu2nd::Render_Kanturu2nd_ObjectMesh(const OBJECT* o, DrawLook& look
         case 12:
         {
             look.hiddenMesh = 0;
-            b->StreamMesh = 1;
+            b->StreamMesh = static_cast<char>(b->FindMesh("song_k21magma03"));
             b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                           -(int)WorldTime % 2000 * 0.0005f, look.hiddenMesh);
             b->StreamMesh = -1;
@@ -454,7 +454,7 @@ bool M38Kanturu2nd::Render_Kanturu2nd_ObjectMesh(const OBJECT* o, DrawLook& look
         break;
         case 13:
         {
-            b->StreamMesh = 1;
+            b->StreamMesh = static_cast<char>(b->FindMesh("song_k21magma03"));
             b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                           -(int)WorldTime % 2000 * 0.0005f, look.hiddenMesh);
             b->StreamMesh = -1;
@@ -464,7 +464,7 @@ bool M38Kanturu2nd::Render_Kanturu2nd_ObjectMesh(const OBJECT* o, DrawLook& look
         break;
         case 14:
         {
-            b->StreamMesh = 1;
+            b->StreamMesh = static_cast<char>(b->FindMesh("song_k21magma03"));
             b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                           -(int)WorldTime % 2000 * 0.0005f, look.hiddenMesh);
             b->StreamMesh = -1;
@@ -475,7 +475,7 @@ bool M38Kanturu2nd::Render_Kanturu2nd_ObjectMesh(const OBJECT* o, DrawLook& look
         case 15:
         case 16:
         {
-            b->StreamMesh = 3;
+            b->StreamMesh = static_cast<char>(b->FindMesh("song_k21magma03"));
             b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                           -(int)WorldTime % 2000 * 0.0005f, look.hiddenMesh);
             b->StreamMesh = -1;
@@ -486,7 +486,7 @@ bool M38Kanturu2nd::Render_Kanturu2nd_ObjectMesh(const OBJECT* o, DrawLook& look
         case 27:
         {
             look.hiddenMesh = 2;
-            b->StreamMesh = 4;
+            b->StreamMesh = static_cast<char>(b->FindMesh("song_k21magma02"));
             b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                           -(int)WorldTime % 2000 * 0.0005f, look.hiddenMesh);
             b->StreamMesh = -1;

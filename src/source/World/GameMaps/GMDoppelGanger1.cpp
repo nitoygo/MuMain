@@ -247,7 +247,7 @@ bool CGMDoppelGanger1::RenderObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
     case 102:
         b->RenderMesh(b->FindMesh("Mcry02"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
                       look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-        b->StreamMesh = 0;
+        b->StreamMesh = static_cast<char>(b->FindMesh("Mcry_R"));
         b->RenderMesh(b->FindMesh("Mcry_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
                       look.blendMeshLight, look.blendMeshU, -(int)WorldTime % 4000 * 0.00025f);
         b->StreamMesh = -1;
@@ -417,7 +417,7 @@ void CGMDoppelGanger1::RenderAfterObjectMesh(const OBJECT* o, DrawLook& look, BM
                       look.hiddenMesh);
         break;
     case 33:
-        b->StreamMesh = 0;
+        b->StreamMesh = static_cast<char>(b->FindMesh("Lightbim_R"));
         b->RenderMesh(b->FindMesh("Lightbim_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
                       look.blendMeshLight, look.blendMeshU, (int)WorldTime % 10000 * 0.0001f);
         b->StreamMesh = -1;

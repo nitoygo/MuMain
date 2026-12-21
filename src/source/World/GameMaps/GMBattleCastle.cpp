@@ -1230,7 +1230,7 @@ namespace battleCastle
         }
         else if (o->Type == 17)
         {
-            b->StreamMesh = 0;
+            b->StreamMesh = static_cast<char>(b->FindMesh("cswater"));
             Vector(0.45f, 0.45f, 0.45f, b->BodyLight);
             b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                           (int)WorldTime % 10000 * 0.0002f, look.hiddenMesh);
@@ -1239,7 +1239,7 @@ namespace battleCastle
         }
         else if (o->Type == 51)
         {
-            b->StreamMesh = 0;
+            b->StreamMesh = static_cast<char>(b->FindMesh("waterfall_R"));
             b->RenderBody(RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
                           -(int)WorldTime % 10000 * 0.0002f, look.blendMeshV, look.hiddenMesh);
             b->StreamMesh = -1;

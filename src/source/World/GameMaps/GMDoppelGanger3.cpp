@@ -388,7 +388,7 @@ void CGMDoppelGanger3::RenderAfterObjectMesh(const OBJECT* o, DrawLook& look, BM
                       look.hiddenMesh);
         break;
     case 33:
-        b->StreamMesh = 0;
+        b->StreamMesh = static_cast<char>(b->FindMesh("Lightbim_R"));
         b->RenderMesh(b->FindMesh("Lightbim_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
                       look.blendMeshLight, look.blendMeshU, (int)WorldTime % 10000 * 0.0001f);
         b->StreamMesh = -1;

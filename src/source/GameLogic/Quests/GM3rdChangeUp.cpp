@@ -307,7 +307,7 @@ void SEASON3A::CGM3rdChangeUp::RenderAfterObjectMesh(const OBJECT* o, DrawLook& 
         b->BodyLight[1] = 0.52f;
         b->BodyLight[2] = 0.52f;
 
-        b->StreamMesh = 0;
+        b->StreamMesh = static_cast<char>(b->FindMesh("sunlight2"));
         b->RenderMesh(b->FindMesh("sunlight2"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
                       look.blendMeshLight, -(int)WorldTime % 100000 * 0.00001f, look.blendMeshV);
         b->StreamMesh = -1;

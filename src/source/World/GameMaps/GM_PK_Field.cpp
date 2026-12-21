@@ -433,7 +433,7 @@ bool CGM_PK_Field::RenderObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
 
     if (o->Type == 15)
     {
-        b->StreamMesh = 0;
+        b->StreamMesh = static_cast<char>(b->FindMesh("song_lava1"));
         b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                       -(int)WorldTime % 10000 * 0.0001f);
         b->StreamMesh = -1;
@@ -442,7 +442,7 @@ bool CGM_PK_Field::RenderObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
     }
     else if (o->Type == 67)
     {
-        b->StreamMesh = 1;
+        b->StreamMesh = static_cast<char>(b->FindMesh("MagmaFish02"));
         b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                       (int)WorldTime % 10000 * 0.0001f);
         b->StreamMesh = -1;
@@ -458,7 +458,7 @@ bool CGM_PK_Field::RenderObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
     }
     else if (o->Type == 68)
     {
-        b->StreamMesh = 1;
+        b->StreamMesh = static_cast<char>(b->FindMesh("MagmaFish02"));
         b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                       (int)WorldTime % 10000 * 0.0001f);
         b->StreamMesh = -1;

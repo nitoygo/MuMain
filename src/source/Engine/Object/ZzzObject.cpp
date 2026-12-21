@@ -674,7 +674,7 @@ bool DrawBodyByCode(const OBJECT* o, DrawLook& look, BMD* b)
     }
     else if (o->Type == MODEL_DARK_PHEONIX)
     {
-        b->StreamMesh = 0;
+        b->StreamMesh = static_cast<char>(b->FindMesh("magic_BB"));
         Vector(1.f, 1.0f, 1.0f, b->BodyLight);
         b->RenderBody(RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                       look.blendMeshV, look.hiddenMesh, BITMAP_CHROME);
@@ -1386,7 +1386,7 @@ void Draw_RenderObject(const OBJECT* o, bool Translate, int Select, bool cloaked
                                   look.blendMeshLight);
                     b->RenderMesh(b->FindMesh("EBuild0801"), RENDER_TEXTURE | RENDER_CHROME, look.alpha, look.blendMesh,
                                   look.blendMeshLight);
-                    b->StreamMesh = 2;
+                    b->StreamMesh = static_cast<char>(b->FindMesh("EBuild0801_R"));
                     b->RenderMesh(b->FindMesh("EBuild0801_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
                                   look.blendMesh, look.blendMeshLight, -(int)WorldTime % 4000 * 0.00025f,
                                   look.blendMeshV);
