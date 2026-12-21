@@ -631,7 +631,8 @@ bool MeshNumberChecks(std::vector<int>& meshes, const std::vector<LookPart>& par
     return changed;
 }
 
-// The meshes as numbers on the picked item's model; a changed list is written as numbers.
+// The meshes as numbers on the picked item's model; a changed list is written by part name where the part is named
+// (LookPart::named), else by number.
 bool MeshChecks(std::vector<MeshRef>& meshes, const std::vector<LookPart>& parts, bool allBut)
 {
     std::vector<int> numbers;
@@ -643,7 +644,11 @@ bool MeshChecks(std::vector<MeshRef>& meshes, const std::vector<LookPart>& parts
     {
         return false;
     }
-    meshes.assign(numbers.begin(), numbers.end());
+    meshes.clear();
+    for (const int number : numbers)
+    {
+        meshes.push_back(RefOf(number, parts));
+    }
     return true;
 }
 
@@ -680,7 +685,8 @@ bool MeshNumberField(const char* label, int& mesh, const std::vector<LookPart>& 
     return changed;
 }
 
-// A mesh the look names, edited as a number on the picked item's model; a changed one is written as a number.
+// A mesh the look names, edited as a number on the picked item's model; a changed one is written by part name where
+// the part is named (LookPart::named), else by number.
 bool MeshField(const char* label, MeshRef& mesh, const std::vector<LookPart>& parts, const char* tip)
 {
     int number = NumberIn(mesh, parts);
@@ -688,7 +694,7 @@ bool MeshField(const char* label, MeshRef& mesh, const std::vector<LookPart>& pa
     {
         return false;
     }
-    mesh = number;
+    mesh = RefOf(number, parts);
     return true;
 }
 
@@ -793,7 +799,7 @@ bool GlowMeshField(GlowMesh& mesh, const std::vector<LookPart>& parts)
             mesh = AllGlowMeshes{};
             break;
         case GlowMeshChoice::Mesh:
-            mesh = MeshRef(parts.empty() ? 0 : parts.front().mesh);
+            mesh = parts.empty() ? MeshRef(0) : RefOf(parts.front().mesh, parts);
             break;
         }
         changed = true;
@@ -816,7 +822,8 @@ bool OptionalMeshField(const char* label, std::optional<MeshRef>& mesh, const ch
     bool changed = false;
     if (Choice(label, set, names, tip))
     {
-        mesh = set ? std::optional<MeshRef>(parts.empty() ? 0 : parts.front().mesh) : std::nullopt;
+        mesh =
+            set ? std::optional<MeshRef>(parts.empty() ? MeshRef(0) : RefOf(parts.front().mesh, parts)) : std::nullopt;
         changed = true;
     }
     if (mesh)
@@ -1358,9 +1365,10 @@ bool HiddenMeshCondition(std::optional<MeshRef>& hidden, const std::vector<LookP
     bool changed = false;
     if (Choice(I18N::Editor::HiddenMesh, kind, names, I18N::Editor::OnlyWhenHiddenMeshTooltip))
     {
-        hidden = kind == Kind::Any    ? std::nullopt
-                 : kind == Kind::None ? std::optional<MeshRef>(NoMesh)
-                                      : std::optional<MeshRef>(parts.empty() ? 0 : parts.front().mesh);
+        hidden = kind == Kind::Any ? std::nullopt
+                 : kind == Kind::None
+                     ? std::optional<MeshRef>(NoMesh)
+                     : std::optional<MeshRef>(parts.empty() ? MeshRef(0) : RefOf(parts.front().mesh, parts));
         changed = true;
     }
     if (kind == Kind::Mesh)

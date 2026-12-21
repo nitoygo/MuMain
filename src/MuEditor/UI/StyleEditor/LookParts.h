@@ -25,10 +25,28 @@ struct LookPart
     std::string texture;
     // The model's part name of the mesh (BMD::PartNames), which a look can name it by.
     std::string part;
+    // Whether the fields write the mesh by its part name rather than its number: the name is the model's only part of
+    // that name and data may use it, and either the look has no other user or the name is a role
+    // (Data/Models/PartRoles.json), which every model that shares a look gives the same part (PartsForLook).
+    bool named = false;
 };
 
-// The meshes of the item's loaded model with their names; none while it is not loaded.
+// The meshes of the item's loaded model with their names; none while it is not loaded. A part is named when its
+// name is the model's only part of that name.
 std::vector<LookPart> PartsOf(int itemType);
+
+// PartsOf for the fields of the look of that name and kind: a part of a look other items or monsters use too is
+// named only when its name is a role, as other models may have another part at that number.
+std::vector<LookPart> PartsForLook(int itemType, const std::string& look, Data::Looks::LookKind kind);
+
+// Whether another item, part model or monster than one item uses the look of that name and kind.
+bool IsLookShared(const std::string& look, Data::Looks::LookKind kind);
+
+// Whether the name is a role of Data/Models/PartRoles.json.
+bool IsPartRole(const std::string& name);
+
+// The reference the fields write for the mesh: its part name when the part is named, else its number.
+Data::MeshRef RefOf(int mesh, const std::vector<LookPart>& parts);
 
 // The layers of the look on the part, in drawing order: those that list the mesh, or for EveryPart those of every mesh
 // and of every mesh but some.

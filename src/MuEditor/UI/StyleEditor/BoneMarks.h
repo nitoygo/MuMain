@@ -7,6 +7,7 @@
 #include "Data/GameData/LookData/LookDefinition.h"
 #include "imgui.h"
 
+#include <functional>
 #include <optional>
 #include <string>
 #include <vector>
@@ -41,8 +42,11 @@ std::optional<std::size_t> NearestWithin(const std::vector<ImVec2>& points, cons
 
 // A click on bone `bone` in pick mode: at bones (`between` false) it adds the bone or takes it out; between bones the
 // first click is the lightning's start (`from`), the second its end, which adds the pair or, when the entry has it,
-// takes it out; a second click on the start lets it go. True when the places changed.
-bool PickBone(Data::Looks::BonePlaces& places, bool between, std::optional<int>& from, int bone);
+// takes it out; a second click on the start lets it go. True when the places changed. `refOf` is what a picked bone
+// is written as (its name or its number); a bone the places have under either is the same bone.
+using BoneRefOf = std::function<Data::BoneRef(int bone)>;
+bool PickBone(Data::Looks::BonePlaces& places, bool between, std::optional<int>& from, int bone,
+              const BoneRefOf& refOf = {});
 
 // The pick mode's clicks, which a double click (it puts the view back) takes back as a mesh pick's
 // (CItemMeshFocus::TakeBackPick): each pick keeps the places and pair start it changed, and when.
@@ -50,7 +54,8 @@ class PickTakeBack
 {
 public:
     // PickBone at `time`, keeping what was before it.
-    bool Pick(Data::Looks::BonePlaces& places, bool between, std::optional<int>& from, int bone, double time);
+    bool Pick(Data::Looks::BonePlaces& places, bool between, std::optional<int>& from, int bone, double time,
+              const BoneRefOf& refOf = {});
     // A double click at `time`: puts back what the last pick changed when it came at most `doubleClickTime` before,
     // once. True when it put something back.
     bool TakeBack(Data::Looks::BonePlaces& places, std::optional<int>& from, double time, double doubleClickTime);

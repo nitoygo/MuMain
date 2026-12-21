@@ -185,7 +185,7 @@ public:
     // from.
     void CopyShippedGlowLists() const
     {
-        for (const std::filesystem::path& list : {GetGlowColorsFile(), GetShinesFile()})
+        for (const std::filesystem::path& list : {GetGlowColorsFile(), GetShinesFile(), GetGlowLaddersFile()})
         {
             const std::filesystem::path file = m_directory / list;
             std::filesystem::create_directories(file.parent_path());

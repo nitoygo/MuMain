@@ -6,6 +6,7 @@
 // and are undo steps, the window on a look of the file or one still in code, and Data Checks opening it.
 #ifdef _EDITOR
 
+#include "ClientDataScope.h"
 #include "ItemModelDatabaseScope.h"
 #include "LookEditsScope.h"
 #include "TestImGuiContext.h"
@@ -861,6 +862,21 @@ TEST_CASE("The editor's first read of the look file gives the game the file's lo
     REQUIRE(g_LookEdits.Find("fromDisk") != nullptr);
     CHECK(GameLook("fromDisk") != nullptr);
     CHECK(GameLook("brightBlade") == nullptr);
+}
+
+TEST_CASE("The Style Editor writes a mesh by its part name where the part is named, else by its number [looks]")
+{
+    using MuEditor::Looks::LookPart;
+    const std::vector<LookPart> parts{{.mesh = 0, .part = "blade", .named = true}, {.mesh = 1, .part = "Deye"}};
+    CHECK(MuEditor::Looks::RefOf(0, parts) == Data::MeshRef("blade"));
+    // Not named (a shared look's part without a role): the number.
+    CHECK(MuEditor::Looks::RefOf(1, parts) == 1);
+    // A mesh the model doesn't list: the number.
+    CHECK(MuEditor::Looks::RefOf(4, parts) == 4);
+    // The roles are read from the shipped client data.
+    const ClientDataScope client(std::filesystem::path(MU_TEST_DATA_DIR).parent_path());
+    CHECK(MuEditor::Looks::IsPartRole("glow"));
+    CHECK_FALSE(MuEditor::Looks::IsPartRole("Deye"));
 }
 
 #endif // _EDITOR

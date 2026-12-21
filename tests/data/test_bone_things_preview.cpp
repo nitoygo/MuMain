@@ -665,11 +665,8 @@ TEST_CASE("The bone marks sit where a view creates its things on those bones (de
     Data::Looks::LookDefinition sprites = *shippedEffect;
     std::erase_if(sprites.onBones, [](const Data::Looks::OnBones& entry) { return entry.places.bones.empty(); });
     REQUIRE(sprites.onBones.size() == 1);
-    std::vector<int> bones;
-    for (const Data::BoneRef& bone : sprites.onBones.front().places.bones)
-    {
-        bones.push_back(bone.number);
-    }
+    // The bones as the look names them: by name, which the marks of the shown model answer.
+    const std::vector<Data::BoneRef>& bones = sprites.onBones.front().places.bones;
 
     for (const auto pose : {MuEditor::Effects::PreviewItemPose::Inventory, MuEditor::Effects::PreviewItemPose::Ground})
     {
@@ -701,8 +698,14 @@ TEST_CASE("The bone marks sit where a view creates its things on those bones (de
             REQUIRE(created.size() == bones.size());
             for (std::size_t i = 0; i < bones.size(); ++i)
             {
-                CAPTURE(bones[i]);
-                const auto& mark = marks[static_cast<std::size_t>(bones[i])].place;
+                CAPTURE(bones[i].name);
+                CAPTURE(bones[i].number);
+                const auto shown =
+                    bones[i].IsName()
+                        ? std::ranges::find(marks, bones[i].name, &MuEditor::Looks::BoneMarks::ShownBone::name)
+                        : std::ranges::find(marks, bones[i].number, &MuEditor::Looks::BoneMarks::ShownBone::number);
+                REQUIRE(shown != marks.end());
+                const auto& mark = shown->place;
                 for (std::size_t axis = 0; axis < 3; ++axis)
                 {
                     CHECK(created[i][axis] == doctest::Approx(mark[axis]).epsilon(0.001));
@@ -711,6 +714,30 @@ TEST_CASE("The bone marks sit where a view creates its things on those bones (de
             preview->RemoveAll();
         }
     }
+}
+
+TEST_CASE("A picked bone is written as the picker names it, and a pick of a bone placed by name takes it out "
+          "[looks][preview]")
+{
+    namespace BoneMarks = MuEditor::Looks::BoneMarks;
+    const BoneMarks::BoneRefOf refOf = [](int bone)
+    { return bone == 22 ? Data::BoneRef("Bip01 R Hand") : Data::BoneRef(bone); };
+    Data::Looks::BonePlaces places;
+    std::optional<int> from;
+    CHECK(BoneMarks::PickBone(places, false, from, 22, refOf));
+    CHECK(BoneMarks::PickBone(places, false, from, 4, refOf));
+    CHECK(places.bones == std::vector<Data::BoneRef>{Data::BoneRef("Bip01 R Hand"), 4});
+    // The same bone again, by number or as the picker names it, takes it out.
+    CHECK(BoneMarks::PickBone(places, false, from, 22, refOf));
+    CHECK(places.bones == std::vector<Data::BoneRef>{4});
+
+    Data::Looks::BonePlaces pairs;
+    BoneMarks::PickBone(pairs, true, from, 4, refOf);
+    CHECK(BoneMarks::PickBone(pairs, true, from, 22, refOf));
+    CHECK(pairs.between == std::vector<std::pair<Data::BoneRef, Data::BoneRef>>{{4, Data::BoneRef("Bip01 R Hand")}});
+    BoneMarks::PickBone(pairs, true, from, 4, refOf);
+    CHECK(BoneMarks::PickBone(pairs, true, from, 22, refOf));
+    CHECK(pairs.between.empty());
 }
 
 #endif // _EDITOR

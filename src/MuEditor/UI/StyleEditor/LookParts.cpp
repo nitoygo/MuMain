@@ -8,9 +8,14 @@
 #include "Data/GameData/ItemData/ItemModelDatabase.h"
 #include "Data/GameData/ItemData/ItemModelSlots.h"
 #include "Data/GameData/ItemData/ItemType.h"
+#include "RenderStyleCheckArea.h"
+#include "Data/DataHandler/EffectData/EffectTypeStorage.h"
+#include "Data/DataHandler/TextFile.h"
+#include "Data/GameData/ItemData/ItemJsonCommon.h"
 #include "Render/Models/ZzzBMD.h"
 
 #include <algorithm>
+#include <set>
 
 namespace MuEditor::Looks
 {
@@ -39,7 +44,73 @@ std::vector<LookPart> PartsOf(int itemType)
         }
         parts.push_back(std::move(part));
     }
+    for (LookPart& part : parts)
+    {
+        part.named = Data::IsPartName(part.part) && std::ranges::count(parts, part.part, &LookPart::part) == 1;
+    }
     return parts;
+}
+
+bool IsPartRole(const std::string& name)
+{
+    // Read once it is found: the roles change with the data files, not while the editor runs.
+    static std::set<std::string> roles;
+    static bool read = false;
+    if (!read)
+    {
+        const std::filesystem::path file =
+            Data::Effects::GetEffectDataDirectory().parent_path() / "Models" / "PartRoles.json";
+        if (const std::optional<std::string> text = Data::ReadTextFile(file))
+        {
+            read = true;
+            const Data::Items::Json::OrderedJson json = Data::Items::Json::OrderedJson::parse(*text, nullptr, false);
+            if (json.is_object() && json.contains("roles") && json["roles"].is_array())
+            {
+                for (const auto& role : json["roles"])
+                {
+                    if (role.is_object() && role.contains("name") && role["name"].is_string())
+                    {
+                        roles.insert(role["name"].get<std::string>());
+                    }
+                }
+            }
+        }
+    }
+    return roles.contains(name);
+}
+
+bool IsLookShared(const std::string& look, Data::Looks::LookKind kind)
+{
+    const bool effect = kind == Data::Looks::LookKind::Effect;
+    const auto uses = [&](const Data::Items::ItemModelDefinition& model)
+    { return model.Exists() && (effect ? model.effect : model.renderStyle) == look; };
+    std::size_t users = static_cast<std::size_t>(std::ranges::count_if(g_ItemModelDatabase.GetAllSlots(), uses));
+    if (!effect)
+    {
+        users += static_cast<std::size_t>(
+            std::ranges::count(g_ItemModelDatabase.GetPartModels(), look, &Data::Items::PartModel::renderStyle));
+    }
+    const Data::Looks::RenderStyleCheckInput input = MakeEditorCheckInput();
+    return users > 1 || (input.monsterUses && input.monsterUses(look, kind));
+}
+
+std::vector<LookPart> PartsForLook(int itemType, const std::string& look, Data::Looks::LookKind kind)
+{
+    std::vector<LookPart> parts = PartsOf(itemType);
+    if (IsLookShared(look, kind))
+    {
+        for (LookPart& part : parts)
+        {
+            part.named = part.named && IsPartRole(part.part);
+        }
+    }
+    return parts;
+}
+
+Data::MeshRef RefOf(int mesh, const std::vector<LookPart>& parts)
+{
+    const auto part = std::ranges::find(parts, mesh, &LookPart::mesh);
+    return part != parts.end() && part->named ? Data::MeshRef(part->part) : Data::MeshRef(mesh);
 }
 
 std::vector<std::size_t> LayersOn(const Data::Looks::LookDefinition& look, int mesh)

@@ -18,11 +18,13 @@
 #include "Data/GameData/EffectData/Shines.h"
 #include "Data/GameData/ItemData/ItemDatabase.h"
 #include "Data/GameData/ItemData/ItemJsonCommon.h"
+#include "Data/GameData/ItemData/ItemModelSlots.h"
 #include "Data/GameData/LookData/LookJson.h"
 #include "Data/GameData/LookData/LookStore.h"
 #include "I18N/All.h"
 #include "Render/Items/ItemEffects.h"
 #include "Render/Items/ItemRenderStyles.h"
+#include "Render/Models/ZzzBMD.h"
 #include "imgui.h"
 
 #include <algorithm>
@@ -87,8 +89,24 @@ void Sliders(ModelDraft& draft, const char* label, std::array<double, Count>& va
     ImGui::PopID();
 }
 
-// A list of mesh numbers as text ("1, 3"), stored when it was left and reads as numbers; the number under the
-// mouse shows in the preview.
+// A mesh of the selected item's model as the data writes it: the part's name when the model has one part of that
+// name, else the number (the item's values are its model's alone, so its own part names stand for its meshes).
+Data::MeshRef ItemMeshRef(int mesh)
+{
+    const BMD& model = Models[Data::Items::ToModelSlot(g_ItemSelection.GetItemType())];
+    if (mesh >= 0 && mesh < model.NumMeshs && static_cast<std::size_t>(mesh) < model.PartNames.size())
+    {
+        const std::string& name = model.PartNames[static_cast<std::size_t>(mesh)];
+        if (Data::IsPartName(name) && std::ranges::count(model.PartNames, name) == 1)
+        {
+            return Data::MeshRef(name);
+        }
+    }
+    return mesh;
+}
+
+// A list of meshes as text ("1, 3" or part names), stored when it was left; a typed number is written by its part's
+// name where the item's model has one. The number under the mouse shows in the preview.
 void Numbers(ModelDraft& draft, const char* label, std::vector<Data::MeshRef>& numbers)
 {
     std::string text = NumberList::FormatMeshes(numbers);
@@ -97,7 +115,11 @@ void Numbers(ModelDraft& draft, const char* label, std::vector<Data::MeshRef>& n
     {
         if (const std::optional<std::vector<Data::MeshRef>> parsed = NumberList::ParseMeshes(text))
         {
-            numbers = *parsed;
+            numbers.clear();
+            for (const Data::MeshRef& mesh : *parsed)
+            {
+                numbers.push_back(mesh.IsPart() ? mesh : ItemMeshRef(mesh.number));
+            }
         }
     }
     MeshFields::PointAtNumber(text);
@@ -112,7 +134,7 @@ void OptionalInt(ModelDraft& draft, const char* label, std::optional<Data::MeshR
     bool present = value.has_value();
     if (ImGui::Checkbox("##Present", &present))
     {
-        value = present ? std::optional<Data::MeshRef>(0) : std::nullopt;
+        value = present ? std::optional<Data::MeshRef>(ItemMeshRef(0)) : std::nullopt;
         draft.AfterChange(true, label);
     }
     ImGui::SameLine();
@@ -123,8 +145,13 @@ void OptionalInt(ModelDraft& draft, const char* label, std::optional<Data::MeshR
     }
     else if (value)
     {
+        const int before = value->number;
         Fields::Int(draft, label, value->number);
         MeshFields::PointAtMesh(value->number);
+        if (value->number != before)
+        {
+            *value = ItemMeshRef(value->number);
+        }
     }
     else
     {
