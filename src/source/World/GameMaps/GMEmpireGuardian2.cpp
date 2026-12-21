@@ -234,8 +234,8 @@ bool GMEmpireGuardian2::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
                     Vector(0.0f, 0.0f, 0.0f, StartRelative);
                     Vector(0.0f, 0.0f, 0.0f, EndRelative);
 
-                    b->TransformPosition(BoneTransform[34], StartRelative, StartPos, false);
-                    b->TransformPosition(BoneTransform[35], EndRelative, EndPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone11")], StartRelative, StartPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone12")], EndRelative, EndPos, false);
                     CreateBlur(c, StartPos, EndPos, Light, 0);
 
                     fAnimationFrame += fSpeedPerFrame;
@@ -269,8 +269,8 @@ bool GMEmpireGuardian2::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
                     Vector(0.0f, 0.0f, 0.0f, StartRelative);
                     Vector(0.0f, 0.0f, 0.0f, EndRelative);
 
-                    b->TransformPosition(BoneTransform[34], StartRelative, StartPos, false);
-                    b->TransformPosition(BoneTransform[35], EndRelative, EndPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone11")], StartRelative, StartPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone12")], EndRelative, EndPos, false);
                     CreateBlur(c, StartPos, EndPos, Light, 0);
 
                     fAnimationFrame += fSpeedPerFrame;
@@ -311,8 +311,8 @@ bool GMEmpireGuardian2::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
                     Vector(0.0f, 0.0f, 0.0f, StartRelative);
                     Vector(0.0f, 0.0f, 0.0f, EndRelative);
 
-                    b->TransformPosition(BoneTransform[34], StartRelative, StartPos, false);
-                    b->TransformPosition(BoneTransform[35], EndRelative, EndPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone11")], StartRelative, StartPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone12")], EndRelative, EndPos, false);
                     CreateBlur(c, StartPos, EndPos, Light, 0);
 
                     fAnimationFrame += fSpeedPerFrame;

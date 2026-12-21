@@ -687,8 +687,8 @@ bool M34CryWolf1st::MoveCryWolf1stMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
             if (o->AnimationFrame >= 5.5f && o->AnimationFrame < (5.5f + fActionSpeed))
             {
                 Vector(0.f, 0.f, 0.f, EndRelative);
-                b->TransformPosition(BoneTransform[24], EndRelative, EndPos, false);
-                b->TransformPosition(BoneTransform[16], EndRelative, EndPos1, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("zx02")], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("zx01")], EndRelative, EndPos1, false);
                 Vector(1.f, 1.f, 1.f, Light);
 
                 for (int iu = 0; iu < 6; iu++)
@@ -760,7 +760,7 @@ bool M34CryWolf1st::MoveCryWolf1stMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
             if (o->AnimationFrame >= 7.5f && o->AnimationFrame < (7.5f + fActionSpeed) && rand_fps_check(1))
             {
                 Vector(0.f, 0.f, 0.f, EndRelative);
-                b->TransformPosition(BoneTransform[33], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip02 R Finger1")], EndRelative, EndPos, false);
                 Vector(1.f, 1.f, 1.f, Light);
                 CreateEffect(BITMAP_CRATER, EndPos, o->Angle, o->Light, 2);
                 CreateParticle(BITMAP_EXPLOTION, EndPos, o->Angle, Light, 2);
@@ -1076,7 +1076,7 @@ void M34CryWolf1st::MoveCryWolf1stBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
 
                 Vector(0.f, 100.f, -150.f, EndRelative);
 
-                b->TransformPosition(BoneTransform[16], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone01")], EndRelative, EndPos, false);
 
                 if (o->AnimationFrame > 5.0f && o->AnimationFrame < 7.0f)
                 {
@@ -1136,12 +1136,12 @@ void M34CryWolf1st::MoveCryWolf1stBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                 //					Vector(20.f, 0.f, 0.f, StartRelative);
                 //					Vector(60.f, 0.f, 0.f, EndRelative);
 
-                b->TransformPosition(BoneTransform[12], StartRelative, StartPos, false);
-                b->TransformPosition(BoneTransform[16], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 L Hand")], StartRelative, StartPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("zx01")], EndRelative, EndPos, false);
                 CreateBlur(c, StartPos, EndPos, Light, 3, true, 23);
 
-                b->TransformPosition(BoneTransform[20], StartRelative, StartPos, false);
-                b->TransformPosition(BoneTransform[24], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 R Hand")], StartRelative, StartPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("zx02")], EndRelative, EndPos, false);
                 CreateBlur(c, StartPos, EndPos, Light, 3, true, 24);
 
                 fAnimationFrame += fSpeedPerFrame;
@@ -1264,8 +1264,8 @@ void M34CryWolf1st::MoveCryWolf1stBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
 
                 Vector(0.f, 250.f, 0.f, StartRelative);
                 Vector(0.f, 0.f, 0.f, EndRelative);
-                b->TransformPosition(BoneTransform[27], StartRelative, StartPos, false);
-                b->TransformPosition(BoneTransform[27], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("zx")], StartRelative, StartPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("zx")], EndRelative, EndPos, false);
                 CreateBlur(c, StartPos, EndPos, Light, 3, true, 80);
 
                 fAnimationFrame += fSpeedPerFrame;
@@ -1311,15 +1311,15 @@ void M34CryWolf1st::MoveCryWolf1stBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
 
                 Vector(0.f, 0.f, -90.f, StartRelative);
                 Vector(0.f, 0.f, 0.f, EndRelative);
-                b->TransformPosition(BoneTransform[80], StartRelative, StartPos, false);
-                b->TransformPosition(BoneTransform[80], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone20")], StartRelative, StartPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone20")], EndRelative, EndPos, false);
 
                 CreateBlur(c, StartPos, EndPos, Light, 3, true, 80);
 
                 Vector(0.f, 0.f, 90.f, StartRelative);
                 Vector(0.f, 0.f, 0.f, EndRelative);
-                b->TransformPosition(BoneTransform[82], StartRelative, StartPos, false);
-                b->TransformPosition(BoneTransform[82], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone33")], StartRelative, StartPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone33")], EndRelative, EndPos, false);
 
                 CreateBlur(c, StartPos, EndPos, Light, 3, true, 84);
 
@@ -1346,8 +1346,8 @@ void M34CryWolf1st::MoveCryWolf1stBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
 
                 Vector(0.f, 0.f, 120.f, StartRelative);
                 Vector(0.f, 0.f, 0.f, EndRelative);
-                b->TransformPosition(BoneTransform[25], StartRelative, StartPos, false);
-                b->TransformPosition(BoneTransform[25], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("zxr02")], StartRelative, StartPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("zxr02")], EndRelative, EndPos, false);
 
                 CreateBlur(c, StartPos, EndPos, Light, 3, true, 25);
 

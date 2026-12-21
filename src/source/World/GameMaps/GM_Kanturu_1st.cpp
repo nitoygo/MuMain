@@ -938,10 +938,8 @@ void M37Kanturu1st::MoveKanturu1stBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                 Vector(0.f, 0.f, 0.f, StartRelative);
                 Vector(0.f, 0.f, -200.f, EndRelative);
 
-                b->TransformPosition(
-                    BoneTransform[44], StartRelative, StartPos, false);
-                b->TransformPosition(
-                    BoneTransform[44], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 R Hand")], StartRelative, StartPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 R Hand")], EndRelative, EndPos, false);
                 CreateBlur(c, StartPos, EndPos, Light, 1);
 
                 fAnimationFrame += fSpeedPerFrame;
@@ -974,10 +972,8 @@ void M37Kanturu1st::MoveKanturu1stBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                 Vector(-20.f, 0.f, 0.f, StartRelative);
                 Vector(100.f, 0.f, 0.f, EndRelative);
 
-                b->TransformPosition(
-                    BoneTransform[33], StartRelative, StartPos, false);
-                b->TransformPosition(
-                    BoneTransform[34], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone06")], StartRelative, StartPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone07")], EndRelative, EndPos, false);
                 CreateBlur(c, StartPos, EndPos, Light, 1);
 
                 fAnimationFrame += fSpeedPerFrame;
@@ -1008,8 +1004,8 @@ void M37Kanturu1st::MoveKanturu1stBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                 Vector(0.f, 0.f, 0.f, StartRelative);
                 Vector(0.f, 0.f, 0.f, EndRelative);
 
-                b->TransformPosition(BoneTransform[55], StartRelative, StartPos, false);
-                b->TransformPosition(BoneTransform[54], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Box02")], StartRelative, StartPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Box01")], EndRelative, EndPos, false);
                 CreateBlur(c, StartPos, EndPos, Light, 0);
 
                 fAnimationFrame += fSpeedPerFrame;
@@ -1042,10 +1038,8 @@ void M37Kanturu1st::MoveKanturu1stBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                 Vector(0.f, 0.f, 0.f, StartRelative);
                 Vector(0.f, 0.f, 0.f, EndRelative);
 
-                b->TransformPosition(
-                    BoneTransform[34], StartRelative, StartPos, false);
-                b->TransformPosition(
-                    BoneTransform[33], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone01")], StartRelative, StartPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone02")], EndRelative, EndPos, false);
                 CreateBlur(c, StartPos, EndPos, Light, 0);
 
                 fAnimationFrame += fSpeedPerFrame;
@@ -1079,28 +1073,20 @@ void M37Kanturu1st::MoveKanturu1stBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                 Vector(-40.f, 0.f, 0.f, StartRelative);
                 Vector(10.f, 0.f, 0.f, EndRelative);
 
-                b->TransformPosition(
-                    BoneTransform[49], StartRelative, StartPos, false);
-                b->TransformPosition(
-                    BoneTransform[49], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone23")], StartRelative, StartPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone23")], EndRelative, EndPos, false);
                 CreateBlur(c, StartPos, EndPos, Light, 0, true, 0);
 
-                b->TransformPosition(
-                    BoneTransform[51], StartRelative, StartPos, false);
-                b->TransformPosition(
-                    BoneTransform[51], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone24")], StartRelative, StartPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone24")], EndRelative, EndPos, false);
                 CreateBlur(c, StartPos, EndPos, Light, 0, true, 1);
 
-                b->TransformPosition(
-                    BoneTransform[50], StartRelative, StartPos, false);
-                b->TransformPosition(
-                    BoneTransform[50], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone25")], StartRelative, StartPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone25")], EndRelative, EndPos, false);
                 CreateBlur(c, StartPos, EndPos, Light, 0, true, 2);
 
-                b->TransformPosition(
-                    BoneTransform[52], StartRelative, StartPos, false);
-                b->TransformPosition(
-                    BoneTransform[52], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone26")], StartRelative, StartPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone26")], EndRelative, EndPos, false);
                 CreateBlur(c, StartPos, EndPos, Light, 0, true, 3);
 
                 fAnimationFrame += fSpeedPerFrame;
@@ -1133,10 +1119,8 @@ void M37Kanturu1st::MoveKanturu1stBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                 Vector(-20.f, 0.f, 0.f, StartRelative);
                 Vector(100.f, 0.f, 0.f, EndRelative);
 
-                b->TransformPosition(
-                    BoneTransform[33], StartRelative, StartPos, false);
-                b->TransformPosition(
-                    BoneTransform[34], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone06")], StartRelative, StartPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone07")], EndRelative, EndPos, false);
                 CreateBlur(c, StartPos, EndPos, Light, 1);
 
                 fAnimationFrame += fSpeedPerFrame;
@@ -1169,10 +1153,8 @@ void M37Kanturu1st::MoveKanturu1stBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                 Vector(0.f, 0.f, 0.f, StartRelative);
                 Vector(0.f, 0.f, 0.f, EndRelative);
 
-                b->TransformPosition(
-                    BoneTransform[34], StartRelative, StartPos, false);
-                b->TransformPosition(
-                    BoneTransform[33], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone18")], StartRelative, StartPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("arrowline01")], EndRelative, EndPos, false);
                 CreateBlur(c, StartPos, EndPos, Light, 0);
 
                 fAnimationFrame += fSpeedPerFrame;
@@ -1205,28 +1187,21 @@ void M37Kanturu1st::MoveKanturu1stBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                 Vector(-40.f, 0.f, 0.f, StartRelative);
                 Vector(10.f, 0.f, 0.f, EndRelative);
 
-                b->TransformPosition(
-                    BoneTransform[49], StartRelative, StartPos, false);
-                b->TransformPosition(
-                    BoneTransform[49], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 R Toe02")], StartRelative, StartPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 R Toe02")], EndRelative, EndPos, false);
                 CreateBlur(c, StartPos, EndPos, Light, 0, true, 0);
 
-                b->TransformPosition(
-                    BoneTransform[51], StartRelative, StartPos, false);
-                b->TransformPosition(
-                    BoneTransform[51], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 Tail")], StartRelative, StartPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 Tail")], EndRelative, EndPos, false);
                 CreateBlur(c, StartPos, EndPos, Light, 0, true, 1);
 
-                b->TransformPosition(
-                    BoneTransform[50], StartRelative, StartPos, false);
-                b->TransformPosition(
-                    BoneTransform[50], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 R Toe0Nub")], StartRelative, StartPos,
+                                     false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 R Toe0Nub")], EndRelative, EndPos, false);
                 CreateBlur(c, StartPos, EndPos, Light, 0, true, 2);
 
-                b->TransformPosition(
-                    BoneTransform[52], StartRelative, StartPos, false);
-                b->TransformPosition(
-                    BoneTransform[52], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 Tail1")], StartRelative, StartPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 Tail1")], EndRelative, EndPos, false);
                 CreateBlur(c, StartPos, EndPos, Light, 0, true, 3);
 
                 fAnimationFrame += fSpeedPerFrame;

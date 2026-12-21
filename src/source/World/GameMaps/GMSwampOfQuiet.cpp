@@ -533,17 +533,18 @@ void GMSwampOfQuiet::MoveBlurEffect(CHARACTER* pCharacter, OBJECT* pObject, BMD*
 
                 Vector(0.f, 0.f, 0.f, StartRelative);
                 Vector(0.f, 0.f, 0.f, EndRelative);
-                pModel->TransformPosition(BoneTransform[42], StartRelative, StartPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone119")], StartRelative, StartPos,
+                                          false);
 
-                pModel->TransformPosition(BoneTransform[34], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone111")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 0);
-                pModel->TransformPosition(BoneTransform[35], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone112")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 1);
-                pModel->TransformPosition(BoneTransform[38], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone115")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 2);
-                pModel->TransformPosition(BoneTransform[39], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone116")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 3);
-                pModel->TransformPosition(BoneTransform[43], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone120")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 4);
 
                 fAnimationFrame += fSpeedPerFrame;
@@ -573,17 +574,18 @@ void GMSwampOfQuiet::MoveBlurEffect(CHARACTER* pCharacter, OBJECT* pObject, BMD*
 
                 Vector(0.f, 0.f, 0.f, StartRelative);
                 Vector(0.f, 0.f, 0.f, EndRelative);
-                pModel->TransformPosition(BoneTransform[42], StartRelative, StartPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone119")], StartRelative, StartPos,
+                                          false);
 
-                pModel->TransformPosition(BoneTransform[34], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone111")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 0);
-                pModel->TransformPosition(BoneTransform[35], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone112")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 1);
-                pModel->TransformPosition(BoneTransform[38], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone115")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 2);
-                pModel->TransformPosition(BoneTransform[39], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone116")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 3);
-                pModel->TransformPosition(BoneTransform[43], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone120")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 4);
 
                 fAnimationFrame += fSpeedPerFrame;
@@ -614,31 +616,33 @@ void GMSwampOfQuiet::MoveBlurEffect(CHARACTER* pCharacter, OBJECT* pObject, BMD*
                 Vector(0.f, 0.f, 0.f, EndRelative);
 
                 // 왼손
-                pModel->TransformPosition(BoneTransform[42], StartRelative, StartPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone119")], StartRelative, StartPos,
+                                          false);
 
-                pModel->TransformByBoneMatrix(EndPos, BoneTransform[34]);
+                pModel->TransformByBoneMatrix(EndPos, BoneTransform[pModel->FindBoneOrRoot("Bone111")]);
                 //					pModel->TransformPosition(BoneTransform[34], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 0);
-                pModel->TransformPosition(BoneTransform[35], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone112")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 1);
-                pModel->TransformPosition(BoneTransform[38], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone115")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 2);
-                pModel->TransformPosition(BoneTransform[39], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone116")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 3);
-                pModel->TransformPosition(BoneTransform[43], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone120")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 4);
 
-                pModel->TransformPosition(BoneTransform[75], StartRelative, StartPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone96")], StartRelative, StartPos,
+                                          false);
 
-                pModel->TransformPosition(BoneTransform[76], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone97")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 5);
-                pModel->TransformPosition(BoneTransform[79], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone100")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 6);
-                pModel->TransformPosition(BoneTransform[80], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone101")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 7);
-                pModel->TransformPosition(BoneTransform[83], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone104")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 8);
-                pModel->TransformPosition(BoneTransform[84], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone105")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 9);
 
                 fAnimationFrame += fSpeedPerFrame;

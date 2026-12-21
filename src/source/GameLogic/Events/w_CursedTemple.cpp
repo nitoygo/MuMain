@@ -350,15 +350,17 @@ void CursedTemple::MoveBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                 Vector(0.f, 0.f, 0.f, StartRelative);
                 Vector(0.f, 0.f, 0.f, EndRelative);
 
-                b->TransformPosition(BoneTransform[19], StartRelative, StartPos, false);
-                b->TransformPosition(BoneTransform[21], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 L Hand")], StartRelative, StartPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 L Finger0Nub")], EndRelative, EndPos,
+                                     false);
                 CreateBlur(c, StartPos, EndPos, Light, 1);
 
                 Vector(0.f, 0.f, 0.f, StartRelative);
                 Vector(0.f, 0.f, 0.f, EndRelative);
 
-                b->TransformPosition(BoneTransform[25], StartRelative, StartPos, false);
-                b->TransformPosition(BoneTransform[27], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 R Hand")], StartRelative, StartPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 R Finger0Nub")], EndRelative, EndPos,
+                                     false);
                 CreateBlur(c, StartPos, EndPos, Light, 1);
 
                 fAnimationFrame += fSpeedPerFrame;
@@ -371,8 +373,9 @@ void CursedTemple::MoveBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                 Vector(0.f, 0.f, 0.f, StartRelative);
                 Vector(0.f, 0.f, 0.f, EndRelative);
 
-                b->TransformPosition(BoneTransform[25], StartRelative, StartPos, false);
-                b->TransformPosition(BoneTransform[27], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 R Hand")], StartRelative, StartPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 R Finger0Nub")], EndRelative, EndPos,
+                                     false);
                 CreateBlur(c, StartPos, EndPos, Light, 1);
 
                 fAnimationFrame += fSpeedPerFrame;
@@ -618,7 +621,7 @@ bool CursedTemple::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
                        static_cast<float>(Random::Rand() % 50), vRelativePos);
             }
 
-            b->TransformPosition(o->BoneTransform[1], vRelativePos, vWorldPos, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Footsteps")], vRelativePos, vWorldPos, true);
             CreateParticleFpsChecked(BITMAP_CLUD64, vWorldPos, o->Angle, Light, 0, 0.7f);
         }
     }

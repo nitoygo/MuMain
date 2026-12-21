@@ -2041,7 +2041,7 @@ void AttackEffect(CHARACTER* c)
             {
                 Vector((float)(Random::Rand() % 32 - 16), (float)(Random::Rand() % 32 - 16),
                        (float)(Random::Rand() % 32 - 16), p);
-                b->TransformPosition(o->BoneTransform[2], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Box03")], p, Position, true);
                 CreateParticle(BITMAP_BUBBLE, Position, o->Angle, Light);
                 CreateParticle(BITMAP_BLOOD + 1, Position, o->Angle, Light);
             }
@@ -5796,7 +5796,7 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
             for (int i = 9; i < 11; ++i)
             {
                 if (i == 9)
-                    b->TransformPosition(o->BoneTransform[2], p, pos1, true);
+                    b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Pelvis")], p, pos1, true);
                 else
                     b->TransformPosition(o->BoneTransform[i], p, pos1, true);
                 b->TransformPosition(o->BoneTransform[i + 1], p, pos2, true);

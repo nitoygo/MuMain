@@ -915,8 +915,9 @@ void GMNewTown::MoveBlurEffect(CHARACTER* pCharacter, OBJECT* pObject, BMD* pMod
                 Vector(0.f, 0.f, 0.f, StartRelative);
                 Vector(0.f, 0.f, 0.f, EndRelative);
 
-                pModel->TransformPosition(BoneTransform[60], StartRelative, StartPos, false);
-                pModel->TransformPosition(BoneTransform[61], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone10")], StartRelative, StartPos,
+                                          false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone11")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, Light, 0);
 
                 fAnimationFrame += fSpeedPerFrame;
@@ -970,7 +971,7 @@ bool GMNewTown::UpdateMonsterEffects(CHARACTER* pCharacter, OBJECT* pObject, BMD
         for (int i = 0; i < 4; ++i)
         {
             Vector(0, (Random::Rand() % 300 - 150) * 0.1f, (Random::Rand() % 200 - 100) * 0.1f, vRelative);
-            pModel->TransformPosition(pObject->BoneTransform[30], vRelative, vPos, true);
+            pModel->TransformPosition(pObject->BoneTransform[pModel->FindBoneOrRoot("Bone02")], vRelative, vPos, true);
             CreateParticleFpsChecked(BITMAP_FIRE_CURSEDLICH, vPos, pObject->Angle, pObject->Light, 0, 1, pObject);
         }
         break;

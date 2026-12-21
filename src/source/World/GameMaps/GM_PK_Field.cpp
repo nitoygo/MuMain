@@ -145,16 +145,16 @@ void CGM_PK_Field::MoveBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                 case MODEL_SLAUGHTERER:
                 {
                     Vector(0.3f, 0.3f, 0.3f, Light);
-                    b->TransformPosition(BoneTransform[33], StartRelative, StartPos, false);
-                    b->TransformPosition(BoneTransform[34], EndRelative, EndPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone07")], StartRelative, StartPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone08")], EndRelative, EndPos, false);
                     CreateBlur(c, StartPos, EndPos, Light, 0);
                 }
                 break;
                 case MODEL_GLADIATOR:
                 {
                     Vector(0.0f, 0.3f, 0.2f, Light);
-                    b->TransformPosition(BoneTransform[39], StartRelative, StartPos, false);
-                    b->TransformPosition(BoneTransform[40], EndRelative, EndPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone01")], StartRelative, StartPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone02")], EndRelative, EndPos, false);
                     CreateBlur(c, StartPos, EndPos, Light, 0);
                 }
                 break;
@@ -169,19 +169,23 @@ void CGM_PK_Field::MoveBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                     {
                         Vector(0.2f, 0.9f, 0.1f, Light);
                     }
-                    b->TransformPosition(BoneTransform[40], StartRelative, StartPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 R Hand")], StartRelative, StartPos,
+                                         false);
 
-                    b->TransformByBoneMatrix(EndPos, BoneTransform[40]);
+                    b->TransformByBoneMatrix(EndPos, BoneTransform[b->FindBoneOrRoot("Bip01 R Hand")]);
                     CreateBlur(c, StartPos, EndPos, Light, 5, false, 0);
 
-                    b->TransformPosition(BoneTransform[40], EndRelative, EndPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 R Hand")], EndRelative, EndPos, false);
                     CreateBlur(c, StartPos, EndPos, Light, 5, false, 1);
-                    b->TransformPosition(BoneTransform[53], EndRelative, EndPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 R Finger22")], EndRelative, EndPos,
+                                         false);
                     CreateBlur(c, StartPos, EndPos, Light, 5, false, 2);
-                    b->TransformPosition(BoneTransform[14], StartRelative, StartPos, false);
-                    b->TransformPosition(BoneTransform[14], EndRelative, EndPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 L Hand")], StartRelative, StartPos,
+                                         false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 L Hand")], EndRelative, EndPos, false);
                     CreateBlur(c, StartPos, EndPos, Light, 5, false, 3);
-                    b->TransformPosition(BoneTransform[27], EndRelative, EndPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 L Finger22")], EndRelative, EndPos,
+                                         false);
                     CreateBlur(c, StartPos, EndPos, Light, 5, false, 4);
                 }
                 break;

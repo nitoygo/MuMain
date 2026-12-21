@@ -925,8 +925,9 @@ void M39Kanturu3rd::MoveKanturu3rdBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                 Vector(10.f, 0.f, 0.f, StartRelative);
                 Vector(10.f, -10.f, 0.f, EndRelative);
 
-                b->TransformPosition(BoneTransform[32], StartRelative, StartPos, false);
-                b->TransformPosition(BoneTransform[38], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 R Finger01")], StartRelative, StartPos,
+                                     false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone12")], EndRelative, EndPos, false);
                 CreateBlur(c, StartPos, EndPos, Light, 3, true, 80);
             }
         }

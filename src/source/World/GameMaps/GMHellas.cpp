@@ -1798,8 +1798,8 @@ bool UpdateHellasMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
             for (i = 0; i < 6; ++i)
             {
                 Vector(0.f, -40.f - i * 24.f, 0.f, p);
-                b->TransformPosition(o->BoneTransform[41], p, Pos1, true);
-                b->TransformPosition(o->BoneTransform[51], p, Pos2, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("sword01")], p, Pos1, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("sword02")], p, Pos2, true);
                 if (o->SubType == 9)
                 {
                     CreateParticleFpsChecked(BITMAP_FIRE + 1, Pos1, o->Angle, Light, 1, 7.2f / (i / 2 + 6));

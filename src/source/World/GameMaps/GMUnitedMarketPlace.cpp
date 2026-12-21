@@ -78,7 +78,7 @@ bool GMUnitedMarketPlace::MoveObject(OBJECT* o)
 
         vec3_t vLightPosition, vRelativePos;
         Vector(0.0f, 0.0f, 0.0f, vRelativePos);
-        b->TransformPosition(BoneTransform[1], vRelativePos, vLightPosition, false);
+        b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone01")], vRelativePos, vLightPosition, false);
 
         float fLumi = (sinf(WorldTime * 0.002f) + 1.0f) * 0.2f + 0.6f;
         vec3_t vLightFire;
@@ -96,7 +96,7 @@ bool GMUnitedMarketPlace::MoveObject(OBJECT* o)
 
         vec3_t vLightPosition, vRelativePos;
         Vector(0.0f, 0.0f, 0.0f, vRelativePos);
-        b->TransformPosition(BoneTransform[2], vRelativePos, vLightPosition, false);
+        b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone02")], vRelativePos, vLightPosition, false);
 
         float fLumi = (sinf(WorldTime * 0.039f) + 1.0f) * 0.2f + 0.6f;
         vec3_t vLightFire;

@@ -236,15 +236,17 @@ void M34CryingWolf2nd::MoveCryingWolf2ndBlurEffect(CHARACTER* pCharacter, OBJECT
 
                 Vector(0.f, 0.f, -90.f, StartRelative);
                 Vector(0.f, 0.f, 0.f, EndRelative);
-                pModel->TransformPosition(BoneTransform[80], StartRelative, StartPos, false);
-                pModel->TransformPosition(BoneTransform[80], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone20")], StartRelative, StartPos,
+                                          false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone20")], EndRelative, EndPos, false);
 
                 CreateBlur(pCharacter, StartPos, EndPos, Light, 3, true, 80);
 
                 Vector(0.f, 0.f, 90.f, StartRelative);
                 Vector(0.f, 0.f, 0.f, EndRelative);
-                pModel->TransformPosition(BoneTransform[82], StartRelative, StartPos, false);
-                pModel->TransformPosition(BoneTransform[82], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone33")], StartRelative, StartPos,
+                                          false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone33")], EndRelative, EndPos, false);
 
                 CreateBlur(pCharacter, StartPos, EndPos, Light, 3, true, 84);
 
@@ -274,8 +276,9 @@ void M34CryingWolf2nd::MoveCryingWolf2ndBlurEffect(CHARACTER* pCharacter, OBJECT
 
                 Vector(0.f, 0.f, 120.f, StartRelative);
                 Vector(0.f, 0.f, 0.f, EndRelative);
-                pModel->TransformPosition(BoneTransform[25], StartRelative, StartPos, false);
-                pModel->TransformPosition(BoneTransform[25], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("zxr02")], StartRelative, StartPos,
+                                          false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("zxr02")], EndRelative, EndPos, false);
 
                 CreateBlur(pCharacter, StartPos, EndPos, Light, 3, true, 25);
 

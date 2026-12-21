@@ -409,12 +409,16 @@ void M33Aida::MoveAidaBlurEffect(CHARACTER* pCharacter, OBJECT* pObject, BMD* pM
                 Vector(20.f, 0.f, 0.f, StartRelative);
                 Vector(100.f, 0.f, 0.f, EndRelative);
 
-                pModel->TransformPosition(BoneTransform[18], StartRelative, StartPos, false);
-                pModel->TransformPosition(BoneTransform[20], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bip02 L UpperArm")], StartRelative,
+                                          StartPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bip02 L Hand")], EndRelative, EndPos,
+                                          false);
                 CreateBlur(pCharacter, StartPos, EndPos, Light, 3, true, 23);
 
-                pModel->TransformPosition(BoneTransform[25], StartRelative, StartPos, false);
-                pModel->TransformPosition(BoneTransform[26], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bip02 R Forearm")], StartRelative,
+                                          StartPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bip02 R Hand")], EndRelative, EndPos,
+                                          false);
                 CreateBlur(pCharacter, StartPos, EndPos, Light, 3, true, 24);
 
                 fAnimationFrame += fSpeedPerFrame;
@@ -444,16 +448,22 @@ void M33Aida::MoveAidaBlurEffect(CHARACTER* pCharacter, OBJECT* pObject, BMD* pM
                 Vector(20.f, 0.f, 0.f, StartRelative);
                 Vector(60.f, 0.f, 0.f, EndRelative);
 
-                pModel->TransformPosition(BoneTransform[35], StartRelative, StartPos, false);
-                pModel->TransformPosition(BoneTransform[37], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bip01 R Finger0")], StartRelative,
+                                          StartPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bip01 R Finger02")], EndRelative,
+                                          EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, Light, 3, true, 23);
 
-                pModel->TransformPosition(BoneTransform[39], StartRelative, StartPos, false);
-                pModel->TransformPosition(BoneTransform[41], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bip01 R Finger1")], StartRelative,
+                                          StartPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bip01 R Finger12")], EndRelative,
+                                          EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, Light, 3, true, 24);
 
-                pModel->TransformPosition(BoneTransform[43], StartRelative, StartPos, false);
-                pModel->TransformPosition(BoneTransform[45], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bip01 R Finger2")], StartRelative,
+                                          StartPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bip01 R Finger22")], EndRelative,
+                                          EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, Light, 3, true, 25);
 
                 fAnimationFrame += fSpeedPerFrame;
@@ -483,8 +493,10 @@ void M33Aida::MoveAidaBlurEffect(CHARACTER* pCharacter, OBJECT* pObject, BMD* pM
                 Vector(0.f, 0.f, 20.f, StartRelative);
                 Vector(0.f, 0.f, 70.f, EndRelative);
 
-                pModel->TransformPosition(BoneTransform[26], StartRelative, StartPos, false);
-                pModel->TransformPosition(BoneTransform[27], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bip01 R Finger01")], StartRelative,
+                                          StartPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bip01 R Finger0Nub")], EndRelative,
+                                          EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, Light, 3, true, 24);
 
                 fAnimationFrame += fSpeedPerFrame;
@@ -514,16 +526,22 @@ void M33Aida::MoveAidaBlurEffect(CHARACTER* pCharacter, OBJECT* pObject, BMD* pM
                 Vector(20.f, 0.f, 0.f, StartRelative);
                 Vector(60.f, 0.f, 0.f, EndRelative);
 
-                pModel->TransformPosition(BoneTransform[35], StartRelative, StartPos, false);
-                pModel->TransformPosition(BoneTransform[37], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bip01 R Finger0")], StartRelative,
+                                          StartPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bip01 R Finger02")], EndRelative,
+                                          EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, Light, 3, true, 23);
 
-                pModel->TransformPosition(BoneTransform[39], StartRelative, StartPos, false);
-                pModel->TransformPosition(BoneTransform[41], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bip01 R Finger1")], StartRelative,
+                                          StartPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bip01 R Finger12")], EndRelative,
+                                          EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, Light, 3, true, 24);
 
-                pModel->TransformPosition(BoneTransform[43], StartRelative, StartPos, false);
-                pModel->TransformPosition(BoneTransform[45], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bip01 R Finger2")], StartRelative,
+                                          StartPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bip01 R Finger22")], EndRelative,
+                                          EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, Light, 3, true, 25);
 
                 fAnimationFrame += fSpeedPerFrame;
@@ -554,12 +572,16 @@ void M33Aida::MoveAidaBlurEffect(CHARACTER* pCharacter, OBJECT* pObject, BMD* pM
                 Vector(20.f, 0.f, 0.f, StartRelative);
                 Vector(100.f, 0.f, 0.f, EndRelative);
 
-                pModel->TransformPosition(BoneTransform[18], StartRelative, StartPos, false);
-                pModel->TransformPosition(BoneTransform[20], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bip02 L UpperArm")], StartRelative,
+                                          StartPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bip02 L Hand")], EndRelative, EndPos,
+                                          false);
                 CreateBlur(pCharacter, StartPos, EndPos, Light, 3, true, 23);
 
-                pModel->TransformPosition(BoneTransform[25], StartRelative, StartPos, false);
-                pModel->TransformPosition(BoneTransform[26], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bip02 R Forearm")], StartRelative,
+                                          StartPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bip02 R Hand")], EndRelative, EndPos,
+                                          false);
                 CreateBlur(pCharacter, StartPos, EndPos, Light, 3, true, 24);
 
                 fAnimationFrame += fSpeedPerFrame;

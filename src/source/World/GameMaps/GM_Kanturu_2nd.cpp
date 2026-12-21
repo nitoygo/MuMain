@@ -1038,8 +1038,8 @@ void M38Kanturu2nd::Move_Kanturu2nd_BlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                 Vector(-150.f, 50.f, 0.f, StartRelative);
                 Vector(150.f, -200.f, 0.f, EndRelative);
 
-                b->TransformPosition(BoneTransform[58], StartRelative, StartPos, false);
-                b->TransformPosition(BoneTransform[59], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone02")], StartRelative, StartPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone43")], EndRelative, EndPos, false);
                 CreateBlur(c, StartPos, EndPos, Light, 1);
 
                 fAnimationFrame += fSpeedPerFrame;
@@ -1105,8 +1105,8 @@ void M38Kanturu2nd::Move_Kanturu2nd_BlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                 Vector(0.f, 0.f, 0.f, StartRelative);
                 Vector(100.f, 120.f, 0.f, EndRelative);
 
-                b->TransformPosition(BoneTransform[33], StartRelative, StartPos, false);
-                b->TransformPosition(BoneTransform[33], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Line02")], StartRelative, StartPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Line02")], EndRelative, EndPos, false);
                 CreateBlur(c, StartPos, EndPos, Light, 4);
 
                 fAnimationFrame += fSpeedPerFrame;

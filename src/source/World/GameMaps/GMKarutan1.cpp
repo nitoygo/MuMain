@@ -519,8 +519,9 @@ void CGMKarutan1::MoveBlurEffect(CHARACTER* pCharacter, OBJECT* pObject, BMD* pM
                 Vector(0.f, 0.f, 0.f, StartRelative);
                 Vector(0.f, 0.f, 0.f, EndRelative);
 
-                pModel->TransformPosition(BoneTransform[56], StartRelative, StartPos, false);
-                pModel->TransformPosition(BoneTransform[57], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone07")], StartRelative, StartPos,
+                                          false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone08")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, Light, 0);
 
                 fAnimationFrame += fSpeedPerFrame;
@@ -556,13 +557,15 @@ void CGMKarutan1::MoveBlurEffect(CHARACTER* pCharacter, OBJECT* pObject, BMD* pM
 
                 Vector(2.f, 2.f, 2.f, pModel->BodyLight);
 
-                pModel->TransformPosition(BoneTransform[156], StartRelative, StartPos, false);
-                pModel->TransformPosition(BoneTransform[153], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone24")], StartRelative, StartPos,
+                                          false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone21")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, Light, 1, false, 0);
                 CreateBlur(pCharacter, StartPos, EndPos, Light, 1, false, 2);
 
-                pModel->TransformPosition(BoneTransform[149], StartRelative, StartPos, false);
-                pModel->TransformPosition(BoneTransform[146], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone31")], StartRelative, StartPos,
+                                          false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone28")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, Light, 1, false, 1);
                 CreateBlur(pCharacter, StartPos, EndPos, Light, 1, false, 3);
 

@@ -816,8 +816,8 @@ void CGM_Raklion::MoveBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                 Vector(0.f, 0.f, 0.f, StartRelative);
                 Vector(0.f, 0.f, 0.f, EndRelative);
 
-                b->TransformPosition(BoneTransform[35], StartRelative, StartPos, false);
-                b->TransformPosition(BoneTransform[36], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("zx01")], StartRelative, StartPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("zx")], EndRelative, EndPos, false);
                 CreateBlur(c, StartPos, EndPos, Light, 0);
 
                 fAnimationFrame += fSpeedPerFrame;
@@ -877,8 +877,8 @@ void CGM_Raklion::MoveBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                 Vector(0.f, 0.f, 0.f, StartRelative);
                 Vector(0.f, 0.f, 0.f, EndRelative);
 
-                b->TransformPosition(BoneTransform[35], StartRelative, StartPos, false);
-                b->TransformPosition(BoneTransform[36], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("zx01")], StartRelative, StartPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("zx")], EndRelative, EndPos, false);
                 CreateBlur(c, StartPos, EndPos, Light, 0);
 
                 fAnimationFrame += fSpeedPerFrame;
@@ -1741,8 +1741,8 @@ bool CGM_Raklion::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
             Vector(0.f, 0.f, 0.f, StartRelative);
             Vector(0.f, 0.f, 0.f, EndRelative);
 
-            b->TransformPosition(BoneTransform[35], StartRelative, StartPos, false);
-            b->TransformPosition(BoneTransform[36], EndRelative, EndPos, false);
+            b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone12")], StartRelative, StartPos, false);
+            b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone11")], EndRelative, EndPos, false);
             CreateBlur(c, StartPos, EndPos, Light, 3);
 
             fAnimationFrame += fSpeedPerFrame;
@@ -1868,8 +1868,8 @@ bool CGM_Raklion::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
             Vector(0.f, 0.f, 0.f, StartRelative);
             Vector(0.f, 0.f, 0.f, EndRelative);
 
-            b->TransformPosition(BoneTransform[69], StartRelative, StartPos, false);
-            b->TransformPosition(BoneTransform[73], EndRelative, EndPos, false);
+            b->TransformPosition(BoneTransform[b->FindBoneOrRoot("zx00")], StartRelative, StartPos, false);
+            b->TransformPosition(BoneTransform[b->FindBoneOrRoot("zx04")], EndRelative, EndPos, false);
             CreateBlur(c, StartPos, EndPos, Light, 0);
 
             fAnimationFrame += fSpeedPerFrame;
@@ -1998,8 +1998,8 @@ bool CGM_Raklion::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
             Vector(0.f, 0.f, 0.f, StartRelative);
             Vector(0.f, 0.f, 0.f, EndRelative);
 
-            b->TransformPosition(BoneTransform[35], StartRelative, StartPos, false);
-            b->TransformPosition(BoneTransform[36], EndRelative, EndPos, false);
+            b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone12")], StartRelative, StartPos, false);
+            b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone11")], EndRelative, EndPos, false);
             CreateBlur(c, StartPos, EndPos, Light, 3);
 
             fAnimationFrame += fSpeedPerFrame;
