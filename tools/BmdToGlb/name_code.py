@@ -1,0 +1,542 @@
+"""Names the bones C++ code reaches by number, where the code shows which models it runs for.
+
+  python -I tools/BmdToGlb/name_code.py report <file.cpp>...   # every bone number: the name it can take, or why not
+  python -I tools/BmdToGlb/name_code.py write <file.cpp>...    # rewrite the ones that can take a name
+
+A site is `o->BoneTransform[20]` or `b->Bones[20]` where `b` is `&Models[o->Type]` in its function. The models it runs
+for come from the condition around it: a `case` group of a `switch` on `o->Type` or `c->MonsterIndex`, or an
+`if (o->Type == MODEL_X || ...)` block; conditions on other things inside are passed through. Monster and NPC models
+are found through Data/Monsters/Monsters.json and Models.json. The number becomes `b->FindBoneOrRoot("name")` only when
+name_data.name_for finds one name for it on every one of those models (and none where the number reaches nothing);
+everything else stays and the report says why. The game looks the name up in the model it draws, so a later model
+with the bones in another order keeps the same bone.
+"""
+import json, os, re, sys
+from collections import defaultdict
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(ROOT, 'tests'))
+from cpp_text import code_only  # noqa: E402
+from name_data import name_for  # noqa: E402
+
+DATA = os.path.join(ROOT, 'src', 'bin', 'Data')
+ENUM_FILE = os.path.join(ROOT, 'src', 'source', 'Core', 'Globals', '_enum.h')
+DEFINE_FILE = os.path.join(ROOT, 'src', 'source', 'Core', 'Globals', '_define.h')
+
+SITE = re.compile(r'\b(\w+)->(BoneTransform|Bones)\s*\[\s*(\d+)\s*\]')
+CASE = re.compile(r'\bcase\s+([^:;]+?)\s*:(?!:)')
+CONTROL = re.compile(r'^(?:else\s+)?(if|switch|for|while)\s*\((.*)\)$', re.S)
+
+
+# ---------------------------------------------------------------- enum values and the models behind them
+
+def enum_values():
+    """Every enumerator of _enum.h, and the integer constants of _define.h it uses, whose value is arithmetic on
+    numbers and earlier names."""
+    values = {}
+    define = open(DEFINE_FILE, encoding='utf-8', errors='replace').read()
+    for name, expr in re.findall(r'^\s*#define\s+(\w+)\s+([^\n/]+)', define, re.M):
+        value = evaluate(expr, values)
+        if value is not None:
+            values[name] = value
+    for name, expr in re.findall(r'\bconstexpr\s+(?:int|unsigned|short|std::\w+)\s+(\w+)\s*=\s*([^;]+);',
+                                 code_only(define)):
+        value = evaluate(expr, values)
+        if value is not None:
+            values[name] = value
+    code = code_only(active(open(ENUM_FILE, encoding='utf-8', errors='replace').read()))
+    for body in re.findall(r'\benum\b[^{;]*\{(.*?)\}', code, re.S):
+        current = -1
+        for entry in body.split(','):
+            m = re.fullmatch(r'(\w+)(?:\s*=\s*(.+))?', entry.strip(), re.S)
+            if not m:
+                continue
+            if m.group(2) is None:
+                current = None if current is None else current + 1
+            else:
+                current = evaluate(m.group(2), values)
+            if current is not None:
+                values[m.group(1)] = current
+    return values
+
+
+def active(text):
+    """The text with the lines of #ifdef/#ifndef blocks the build leaves out blanked (a macro is on when any header
+    of src/source #defines it)."""
+    defined = set()
+    for root, _, files in os.walk(os.path.join(ROOT, 'src', 'source')):
+        for f in files:
+            if f.endswith('.h'):
+                defined |= set(re.findall(r'^\s*#define\s+(\w+)', open(os.path.join(root, f), encoding='utf-8',
+                                                                     errors='replace').read(), re.M))
+    out, stack = [], []
+    for line in text.split('\n'):
+        m = re.match(r'\s*#(ifdef|ifndef|if|else|endif)\b\s*(\w*)', line)
+        if m:
+            kind, name = m.groups()
+            if kind in ('ifdef', 'ifndef'):
+                stack.append((name in defined) == (kind == 'ifdef'))
+            elif kind == 'if':
+                stack.append(True)  # shortcut: an #if expression is taken as on; _enum.h has none
+            elif kind == 'else' and stack:
+                stack[-1] = not stack[-1]
+            elif kind == 'endif' and stack:
+                stack.pop()
+            out.append('')
+            continue
+        out.append(line if all(stack) else '')
+    return '\n'.join(out)
+
+
+def evaluate(expr, values):
+    """An integer expression of numbers, known names, + - * / and parentheses; None otherwise."""
+    def known(m):
+        word = m.group(0)
+        if re.fullmatch(r'0[xX][0-9a-fA-F]+|\d+', word):
+            return str(int(word, 0))
+        return str(values[word]) if word in values else '?'
+    text = re.sub(r'\b\w+\b', known, expr.strip())
+    if not re.fullmatch(r'[\d\s+\-*/()]+', text):
+        return None
+    try:
+        return int(eval(text.replace('/', '//'), {'__builtins__': {}}))
+    except (SyntaxError, ZeroDivisionError):
+        return None
+
+
+def model_files(values):
+    """{model slot value: [files]} and {monster number: [files]} from the monster data."""
+    models = json.load(open(os.path.join(DATA, 'Monsters', 'Models.json'), encoding='utf-8'))['models']
+    by_slot, slot_file = {}, {}
+    for model in models:
+        slot, file = model['slot'], model.get('file')
+        if not file:
+            continue
+        slot_file[slot] = file
+        value = evaluate(f'MODEL_MONSTER01 + {slot}' if slot.startswith('MONSTER_MODEL_') else slot, values)
+        if value is not None:
+            by_slot.setdefault(value, set()).add(file)
+    by_monster = defaultdict(set)
+    for group in json.load(open(os.path.join(DATA, 'Monsters', 'Monsters.json'), encoding='utf-8'))['monsters']:
+        for number in group.get('numbers', []):
+            slots = [number.get('model', group.get('model'))]
+            for kind in ('randomVariants', 'mapVariants'):
+                slots += [v.get('model') for v in group.get(kind, []) + number.get(kind, [])]
+            for slot in slots:
+                if slot in slot_file:
+                    by_monster[number['number']].add(slot_file[slot])
+                elif slot:
+                    by_monster[number['number']].add(None)  # a model with no file: not resolvable
+    return by_slot, by_monster
+
+
+# ---------------------------------------------------------------- what the code says about a site
+
+def blocks(code):
+    """For each '{', the position of its '}', and for each position the stack of '{' around it, computed lazily."""
+    opener = {}
+    stack = []
+    for i, ch in enumerate(code):
+        if ch == '{':
+            stack.append(i)
+        elif ch == '}' and stack:
+            opener[i] = stack.pop()
+    closer = {o: c for c, o in opener.items()}
+    return closer
+
+
+def header(code, brace):
+    """The statement text right before a '{' (from the previous ';', '{' or '}')."""
+    start = max(code.rfind(';', 0, brace), code.rfind('{', 0, brace), code.rfind('}', 0, brace)) + 1
+    head = ' '.join(code[start:brace].split())
+    return re.sub(r'^(?:(?:case\s+[^:]+?|default)\s*:(?!:)\s*)+', '', head)
+
+
+_openers = {}
+
+
+def enclosing(code, closer, at):
+    """The '{' positions around `at`, innermost first."""
+    key = id(closer)
+    if key not in _openers:
+        _openers[key] = (closer, sorted(closer, reverse=True))
+    return [o for o in _openers[key][1] if o < at < closer[o]]
+
+
+def case_group(code, closer, body, at):
+    """The case labels a site in a switch body `body` runs under, or (None, why)."""
+    # The direct statements of the body before `at`: blocks closed before it are blanked.
+    plain = list(code[body + 1:at])
+    for o in closer:
+        if body < o and closer[o] < at:
+            for k in range(o - body, closer[o] - body):
+                if 0 <= k < len(plain):
+                    plain[k] = ' '
+    plain = ''.join(plain)
+    labels = list(CASE.finditer(plain))
+    if not labels:
+        return None, 'in a switch body without a case before it'
+    group = [labels[-1]]
+    for prev in reversed(labels[:-1]):
+        if plain[prev.end():group[0].start()].strip():
+            break
+        group.insert(0, prev)
+    if re.search(r'\bdefault\s*:', plain[group[-1].end():]):
+        return None, 'under a default label'
+    before = plain[:group[0].start()].rstrip()
+    if before and not re.search(r'(\bbreak|\bcontinue|\breturn\b[^;]*|\bgoto\s+\w+)\s*;$', before) and not before.endswith('}'):
+        return None, 'a case above falls through into it'
+    if before.endswith('}') and not re.search(r'(\bbreak|\bcontinue|\breturn\b[^;]*)\s*;\s*\}$', before):
+        return None, 'a case above may fall through into it'
+    return [g.group(1) for g in group], None
+
+
+def subject(expr):
+    """('type', object) for o->Type / c->Object.Type, ('monster', character) for c->MonsterIndex, else None."""
+    expr = expr.strip()
+    m = re.fullmatch(r'(\w+)->Type', expr)
+    if m:
+        return 'type', m.group(1)
+    m = re.fullmatch(r'(\w+)(?:->|\.)Object\.Type', expr)
+    if m:
+        return 'type', f'&{m.group(1)}->Object'
+    m = re.fullmatch(r'(\w+)->MonsterIndex', expr)
+    if m:
+        return 'monster', m.group(1)
+    return None
+
+
+def equalities(cond):
+    """(subject, [labels]) for `A == X || A == Y ...`, or None."""
+    parts = [p.strip() for p in re.split(r'\|\|', cond)]
+    found = None
+    labels = []
+    for part in parts:
+        part = part.strip()
+        while part.startswith('(') and part.endswith(')'):
+            part = part[1:-1].strip()
+        m = re.fullmatch(r'(.+?)\s*==\s*(\w+(?:\s*\+\s*\d+)?)', part)
+        if not m:
+            return None
+        s = subject(m.group(1))
+        if s is None or (found and s != found):
+            return None
+        found = s
+        labels.append(m.group(2))
+    return found, labels
+
+
+def mentions_model(text):
+    return re.search(r'(->|\.)(Type|MonsterIndex)\b', text) is not None
+
+
+def chain_tests_model(code, closer, brace):
+    """Whether an `else` / `else if` block's earlier ifs in its chain test the model."""
+    opener = {c: o for o, c in closer.items()}
+    at = code.rfind('else', 0, brace)
+    while True:
+        close = len(code[:at].rstrip()) - 1
+        if close < 0 or code[close] != '}' or close not in opener:
+            return True  # an if without braces before the else: can't read it, so don't trust it
+        head = header(code, opener[close])
+        if mentions_model(head):
+            return True
+        if not head.startswith('else'):
+            return False
+        at = code.rfind('else', 0, opener[close])
+
+
+def context(code, closer, at):
+    """(kind, owner, labels) of the model condition a site runs under, or (None, why)."""
+    stack = enclosing(code, closer, at)
+    # A braceless if/else right before the site's statement.
+    start = max(code.rfind(';', 0, at), code.rfind('{', 0, at), code.rfind('}', 0, at)) + 1
+    statement = code[start:at]
+    if re.search(r'\b(if|else)\b', statement) and mentions_model(statement):
+        return None, 'under an if without braces that tests the model'
+    for brace in stack:
+        head = header(code, brace)
+        if head.startswith('else') and chain_tests_model(code, closer, brace):
+            return None, 'in an else of an if chain that tests the model'
+        m = CONTROL.match(head)
+        if not m:
+            if head.endswith(')') or head.endswith('const') or head.endswith('noexcept'):
+                return None, 'no model condition in its function'
+            continue
+        keyword, cond = m.groups()
+        if keyword == 'switch':
+            s = subject(cond)
+            labels, why = case_group(code, closer, brace, at)
+            if s is not None:
+                if labels is None:
+                    return None, why
+                return s[0], s[1], labels
+            continue
+        if keyword == 'if':
+            eq = equalities(cond)
+            if eq is not None:
+                return eq[0][0], eq[0][1], eq[1]
+            if mentions_model(cond):
+                return None, f'a model test it can not read: if ({cond})'
+    return None, 'no model condition around it'
+
+
+def binding(code, start, at, name):
+    """The last `name = ...;` (or `T* name = ...;`) between start and at; a call of a function of this file that
+    returns its parameter's model (`return b;` with `b = &Models[o->Type]`) reads as that model."""
+    last = None
+    for m in re.finditer(r'(?<![\w>.])' + re.escape(name) + r'\s*=(?!=)\s*([^;]+);', code[start:at]):
+        last = ' '.join(m.group(1).split())
+    call = re.fullmatch(r'(\w+)\((\w+)\)', last or '')
+    if call:
+        definition = re.search(r'\bBMD\s*\*\s*' + call.group(1) + r'\s*\(\s*\w+\s*\*\s*(\w+)\s*\)\s*\{', code)
+        if definition:
+            body_start = definition.end() - 1
+            body = code[body_start:code.find('\n}', body_start)]
+            returns = re.findall(r'\breturn\s+(\w+)\s*;', body)
+            param = definition.group(1)
+            if returns and all(binding(code, body_start, body_start + len(body), r) == f'&Models[{param}->Type]'
+                               for r in returns):
+                return f'&Models[{call.group(2)}->Type]'
+    return last
+
+
+def function_start(code, closer, at):
+    for brace in reversed(enclosing(code, closer, at)):
+        head = header(code, brace)
+        if not CONTROL.match(head) and re.search(r'\)\s*(const)?\s*(noexcept)?\s*$', head):
+            return brace
+    return 0
+
+
+def params(head):
+    """The parameter names of a function header, in order."""
+    inside = head[head.index('(') + 1:head.rindex(')')] if '(' in head else ''
+    return [re.findall(r'(\w+)\s*(?:=[^,]*)?$', p.strip())[0] if re.findall(r'(\w+)\s*(?:=[^,]*)?$', p.strip())
+            else '' for p in split_args(inside)]
+
+
+def split_args(text):
+    out, depth, cur = [], 0, ''
+    for ch in text:
+        if ch in '([{<':
+            depth += 1
+        elif ch in ')]}>':
+            depth -= 1
+        if ch == ',' and depth == 0:
+            out.append(cur)
+            cur = ''
+        else:
+            cur += ch
+    return out + ([cur] if cur.strip() else [])
+
+
+_files = {}
+
+
+def parsed(path):
+    """(code, closer) of a source file, read once."""
+    key = os.path.normcase(os.path.abspath(path))
+    if key not in _files:
+        code = code_only(open(path, encoding='utf-8', errors='replace', newline='').read())
+        _files[key] = (code, blocks(code))
+    return _files[key]
+
+
+_sources = None
+
+
+def sources():
+    global _sources
+    if _sources is None:
+        _sources = [os.path.join(r, f) for r, _, fs in os.walk(os.path.join(ROOT, 'src', 'source'))
+                    for f in fs if f.endswith(('.cpp', '.h', '.inl'))]
+    return _sources
+
+
+_uses = {}
+_raw = {}
+
+
+def uses(name):
+    """Every (path, match) where `name` appears in code of src/source."""
+    if name in _uses:
+        return _uses[name]
+    found = _uses[name] = []
+    pattern = re.compile(r'(?<![\w.>:])' + name + r'\b')
+    for path in sources():
+        if path not in _raw:
+            _raw[path] = open(path, encoding='utf-8', errors='replace').read()
+        if name not in _raw[path]:
+            continue
+        code, _ = parsed(path)
+        found += [(path, m) for m in pattern.finditer(code)]
+    return found
+
+
+def model_of(path, code, closer, func, model_var, obj, depth=0, pattern='&Models[{}->Type]'):
+    """Whether a function's parameter `model_var` is always pattern.format(obj) (by default &Models[obj->Type]): every
+    call, in any file, passes a value bound so, or its own caller's parameter that is (followed a few calls up). A
+    function whose name is used other than in a call (a function pointer) can't be followed."""
+    head = header(code, func)
+    m = re.search(r'(\w+)\s*\(', head)
+    names = params(head)
+    if depth > 4 or not m or model_var not in names or obj not in names:
+        return False
+    name = m.group(1)
+    calls = 0
+    for use_path, use in uses(name):
+        use_code, use_closer = parsed(use_path)
+        caller = function_start(use_code, use_closer, use.start())
+        after = use_code[use.end():use.end() + 1]
+        if not caller:
+            continue  # the definition or a declaration
+        if not re.match(r'\s*\(', use_code[use.end():]):
+            return False  # passed as a function pointer, or stored
+        open_at = use_code.index('(', use.end())
+        args = [' '.join(a.split()) for a in split_args(use_code[open_at + 1:matching_paren(use_code, open_at)])]
+        if len(args) != len(names):
+            return False
+        arg_b, arg_o = args[names.index(model_var)], args[names.index(obj)]
+        if not re.fullmatch(r'\w+', arg_b) or not re.fullmatch(r'\w+', arg_o):
+            return False
+        bound = binding(use_code, caller, use.start(), arg_b)
+        if bound != pattern.format(arg_o) and not (
+                bound is None and model_of(use_path, use_code, use_closer, caller, arg_b, arg_o, depth + 1, pattern)):
+            return False
+        calls += 1
+    return calls > 0
+
+
+def matching_paren(code, open_at):
+    depth = 0
+    for i in range(open_at, len(code)):
+        if code[i] == '(':
+            depth += 1
+        elif code[i] == ')':
+            depth -= 1
+            if depth == 0:
+                return i
+    return len(code)
+
+
+# ---------------------------------------------------------------- sites
+
+def sites(path, values, by_slot, by_monster):
+    text = open(path, encoding='utf-8', errors='replace', newline='').read()
+    code = code_only(text)
+    closer = blocks(code)
+    for m in SITE.finditer(code):
+        owner, field, number = m.group(1), m.group(2), int(m.group(3))
+        line = code.count('\n', 0, m.start()) + 1
+        where = function_start(code, closer, m.start())
+        if field == 'BoneTransform':
+            model_var = next((v for v in re.findall(r'\bBMD\s*\*\s*(\w+)\s*=', code[where:m.start()])
+                              if binding(code, where, m.start(), v) == f'&Models[{owner}->Type]'), None)
+            if model_var is None:
+                model_var = next((v for v in re.findall(r'\bBMD\s*\*\s*(\w+)\s*[,)]', header(code, where))
+                                  if model_of(path, code, closer, where, v, owner)), None)
+            if model_var is None:
+                yield m, line, None, f'no BMD* bound to &Models[{owner}->Type] in its function'
+                continue
+            obj = owner
+        else:
+            model_var = owner
+            bound = binding(code, where, m.start(), owner) or ''
+            bm = re.fullmatch(r'&Models\[(\w+)->Type\]', bound)
+            if not bm:
+                yield m, line, None, f'{owner} is not &Models[o->Type] in its function'
+                continue
+            obj = bm.group(1)
+        found = context(code, closer, m.start())
+        if found[0] is None:
+            yield m, line, None, found[1]
+            continue
+        kind, subject_owner, labels = found
+        if kind == 'type' and subject_owner not in (obj,):
+            yield m, line, None, f'the condition tests {subject_owner}, the bones are {obj}\'s'
+            continue
+        if kind == 'monster':
+            bound = binding(code, where, m.start(), obj)
+            if bound != f'&{subject_owner}->Object' and not (
+                    bound is None and model_of(path, code, closer, where, obj, subject_owner, pattern='&{}->Object')):
+                yield m, line, None, f'{obj} is not &{subject_owner}->Object'
+                continue
+        files = set()
+        for label in labels:
+            value = evaluate(label, values)
+            table = by_slot if kind == 'type' else by_monster
+            if value is None or value not in table:
+                files = None
+                why = f'{label}: no model file known for it'
+                break
+            files |= table[value]
+        if files is None:
+            yield m, line, None, why
+            continue
+        if None in files:
+            yield m, line, None, f'{"/".join(labels)}: a model of it has no file'
+            continue
+        name, why = name_for('bone', number, sorted(files))
+        yield m, line, (name, model_var) if name else None, why or ''
+
+
+def self_check():
+    code = code_only("""
+void Draw(CHARACTER* c, OBJECT* o)
+{
+    switch (o->Type)
+    {
+    case MODEL_A:
+    case MODEL_B:
+        if (c->CheckAttackTime(3)) { X(o->BoneTransform[1]); }
+        break;
+    case MODEL_C:
+        Y();
+    case MODEL_D:
+        X(o->BoneTransform[2]);
+        break;
+    }
+    if (o->Type == MODEL_E || o->Type == MODEL_F) { X(o->BoneTransform[3]); }
+    if (o->Type == MODEL_G) { } else { X(o->BoneTransform[4]); }
+}
+""")
+    closer = blocks(code)
+    at = [m.start() for m in SITE.finditer(code)]
+    assert context(code, closer, at[0]) == ('type', 'o', ['MODEL_A', 'MODEL_B']), context(code, closer, at[0])
+    assert context(code, closer, at[1]) == (None, 'a case above falls through into it'), context(code, closer, at[1])
+    assert context(code, closer, at[2]) == ('type', 'o', ['MODEL_E', 'MODEL_F']), context(code, closer, at[2])
+    assert context(code, closer, at[3])[0] is None, context(code, closer, at[3])
+    assert evaluate('(MODEL_X + 2) * 3', {'MODEL_X': 1}) == 9 and evaluate('MODEL_Y + 1', {}) is None
+
+
+def main(argv):
+    if len(argv) < 2 or argv[0] not in ('report', 'write'):
+        print(__doc__)
+        return 2
+    self_check()
+    values = enum_values()
+    by_slot, by_monster = model_files(values)
+    total = named = 0
+    for path in argv[1:]:
+        found = list(sites(path, values, by_slot, by_monster))
+        total += len(found)
+        if argv[0] == 'report':
+            for m, line, result, why in found:
+                print(f'{path}:{line}: {m.group(0)} -> ' + (f'"{result[0]}"' if result else f'stays: {why}'))
+        text = open(path, encoding='utf-8', errors='replace', newline='').read()
+        for m, line, result, why in reversed(found):
+            if result:
+                named += 1
+                name, model_var = result
+                text = text[:m.start(3)] + f'{model_var}->FindBoneOrRoot("{name}")' + text[m.end(3):]
+        if argv[0] == 'write':
+            open(path, 'w', encoding='utf-8', newline='').write(text)
+    print(f'{named} of {total} bone numbers can take a name' + (' (written)' if argv[0] == 'write' else ''))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

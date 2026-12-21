@@ -51,7 +51,12 @@ python -I tools/BmdToGlb/glb_parts.py default src/bin/Data      # default names 
 python -I tools/BmdToGlb/glb_parts.py rename <file> 1=glow       # give part 1 a role
 python -I tools/BmdToGlb/glb_parts.py check src/bin/Data        # ctest model_part_names_are_roles
 python -I tools/BmdToGlb/look_parts.py [report.json]             # the part each look's mesh numbers land on
+python -I tools/BmdToGlb/name_code.py report <file.cpp>...       # C++ bone numbers: the name each can take, or why not
+python -I tools/BmdToGlb/name_code.py write <file.cpp>...        # write those names (then check_model_index_literals.py --update)
 ```
+
+C++ that reaches a bone by number names it once the code shows which monster or NPC models it runs for
+(`name_code.py`); `ctest model_index_literals_only_go_down` keeps the count of numbers left from growing.
 
 ## Reviewing GLB changes
 
