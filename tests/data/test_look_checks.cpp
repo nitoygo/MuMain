@@ -377,3 +377,22 @@ TEST_CASE("A part name an item's model lacks is a warning about that item [looks
     CHECK(Count(issues, ItemDataIssueSeverity::Warning, "looks[0].layers[0].meshes") == 1);
     CHECK(Count(issues, ItemDataIssueSeverity::Warning, "looks[0].layers[0].glowMesh") == 0);
 }
+
+TEST_CASE("A bone name an item's model lacks is a warning about that item [looks][checks]")
+{
+    LookDefinition effect{.name = "wings"};
+    OnBones flares;
+    flares.places.bones = {Data::BoneRef("tip"), Data::BoneRef("wing")};
+    flares.things.push_back({.kind = BoneThingKind::Sprite, .type = "flare"});
+    effect.onBones = {flares};
+    ItemModelDefinition model = Model(12, 6, "");
+    model.effect = "wings";
+    const std::vector<ItemModelDefinition> models{model};
+    std::vector<ItemDataIssue> issues;
+    const RenderStyleCheckInput input{.models = models,
+                                      .boneCount = [](int) { return 2; },
+                                      .boneNames = [](int) { return std::vector<std::string>{"root", "tip"}; }};
+    CheckItemEffects(std::vector{effect}, Source, input, issues);
+    INFO(Describe(issues));
+    CHECK(Count(issues, ItemDataIssueSeverity::Warning, "looks[0].onBones[0].bones") == 1);
+}

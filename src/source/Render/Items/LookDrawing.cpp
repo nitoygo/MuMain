@@ -10,7 +10,7 @@
 #include "Engine/Object/w_ObjectInfo.h"
 #include "Data/GameData/Common/MeshLimits.h"
 #include "Data/GameData/LookData/BoneThingTypes.h"
-#include "Data/GameData/LookData/LookMeshes.h"
+#include "Data/GameData/LookData/LookNames.h"
 #include "Data/GameData/LookData/LookStore.h"
 #include "Engine/Object/ZzzCharacter.h"
 #include "Render/Effects/ZzzEffect.h"
@@ -707,22 +707,22 @@ void PrepareMissingTextures(const LookDefinition& style, bool logMissing)
     }
 }
 
-// The look with the numbers of this model's meshes where it names parts; the look itself when it names none. Kept with
-// the look for each model's part names, and an unknown name is logged once for them.
-const LookDefinition& WithMeshNumbers(const LookDefinition& look, const BMD* b)
+// The look with the numbers of this model's meshes and bones where it names parts and bones; the look itself when it
+// names none. Kept with the look for each model's names, and an unknown name is logged once for them.
+const LookDefinition& WithModelNumbers(const LookDefinition& look, const BMD* b)
 {
     const Data::Looks::MeshNumbers& kept = look.meshNumbers;
-    if (!kept.namesParts)
+    if (!kept.namesByName)
     {
-        kept.namesParts = Data::Looks::NamesParts(look);
+        kept.namesByName = Data::Looks::NamesByName(look);
     }
-    if (!*kept.namesParts)
+    if (!*kept.namesByName)
     {
         return look;
     }
     for (const auto& [id, numbered] : kept.byModel)
     {
-        if (id == b->PartNamesId)
+        if (id == b->NamesId)
         {
             return *numbered;
         }
@@ -733,17 +733,23 @@ const LookDefinition& WithMeshNumbers(const LookDefinition& look, const BMD* b)
     {
         kept.byModel.erase(kept.byModel.begin());
     }
-    std::vector<std::string> unknown;
+    Data::Looks::UnknownNames unknown;
     const std::size_t named = std::min(b->PartNames.size(), static_cast<std::size_t>(std::max<short>(b->NumMeshs, 0)));
-    auto numbered = std::make_shared<const LookDefinition>(
-        Data::Looks::WithMeshNumbers(look, std::span(b->PartNames.data(), named), unknown));
-    for (const std::string& part : unknown)
+    const Data::Looks::ModelNames names{.parts = std::span(b->PartNames.data(), named),
+                                        .bone = [b](std::string_view name) { return b->FindBone(name); }};
+    auto numbered = std::make_shared<const LookDefinition>(Data::Looks::WithModelNumbers(look, names, unknown));
+    for (const std::string& part : unknown.parts)
     {
         MU_LOG_ERROR(mu::log::Get("data"),
                      "Look data error: {}: the model {} has no part \"{}\"; it draws nothing for it", look.name,
                      b->Name, part);
     }
-    kept.byModel.emplace_back(b->PartNamesId, numbered);
+    for (const std::string& bone : unknown.bones)
+    {
+        MU_LOG_ERROR(mu::log::Get("data"), "Look data error: {}: the model {} has no bone \"{}\"; nothing goes at it",
+                     look.name, b->Name, bone);
+    }
+    kept.byModel.emplace_back(b->NamesId, numbered);
     return *numbered;
 }
 } // namespace
@@ -751,7 +757,7 @@ const LookDefinition& WithMeshNumbers(const LookDefinition& look, const BMD* b)
 bool DrawRenderStyle(const LookDefinition& lookAsData, BMD* b, const OBJECT* o, DrawLook& look, float alpha,
                      int renderType)
 {
-    const LookDefinition& style = WithMeshNumbers(lookAsData, b);
+    const LookDefinition& style = WithModelNumbers(lookAsData, b);
     if (!IsFor(style.notFor, renderType))
     {
         return false;
@@ -809,7 +815,7 @@ bool InventoryDrawing::Active()
 void ApplyItemEffect(const LookDefinition& effectAsData, BMD* b, const OBJECT* o, DrawLook& look, float& alpha,
                      int& level)
 {
-    const LookDefinition& effect = WithMeshNumbers(effectAsData, b);
+    const LookDefinition& effect = WithModelNumbers(effectAsData, b);
     Moment moment{.object = o};
     vec3_t modelLight;
     VectorCopy(b->BodyLight, modelLight);
@@ -924,9 +930,9 @@ void CreateOnBones(const OnBones& entry, const std::vector<int>& types, BMD* b, 
         return;
     }
     vec3_t place;
-    for (const int bone : entry.places.bones)
+    for (const BoneRef& bone : entry.places.bones)
     {
-        if (!BonePlace(b, bones, bone, place))
+        if (!BonePlace(b, bones, bone.number, place))
         {
             continue;
         }
@@ -938,7 +944,7 @@ void CreateOnBones(const OnBones& entry, const std::vector<int>& types, BMD* b, 
     vec3_t target;
     for (const auto& [from, to] : entry.places.between)
     {
-        if (!BonePlace(b, bones, from, place) || !BonePlace(b, bones, to, target))
+        if (!BonePlace(b, bones, from.number, place) || !BonePlace(b, bones, to.number, target))
         {
             continue;
         }
@@ -965,8 +971,10 @@ BoneThingTypes ResolveBoneThingTypes(const LookDefinition& effect)
     return types;
 }
 
-void SpawnItemEffect(const LookDefinition& effect, const BoneThingTypes& types, BMD* b, OBJECT* o, float (*bones)[3][4])
+void SpawnItemEffect(const LookDefinition& effectAsData, const BoneThingTypes& types, BMD* b, OBJECT* o,
+                     float (*bones)[3][4])
 {
+    const LookDefinition& effect = b != nullptr ? WithModelNumbers(effectAsData, b) : effectAsData;
     Moment moment{.object = o};
     if (effect.objectLight)
     {

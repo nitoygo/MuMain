@@ -34,6 +34,9 @@ struct RenderStyleCheckInput
     std::function<bool(BoneThingKind kind, const std::string& type)> typeExists;
     // The number of bones of an item's model; 0 when the model is not loaded, which skips its bone checks.
     std::function<int(int itemType)> boneCount;
+    // The bone names of an item's model, by bone number; none when the model is not loaded, which skips its bone name
+    // checks.
+    std::function<std::vector<std::string>(int itemType)> boneNames;
 };
 
 // Appends the problems of `looks`, the looks of `source` as read without a fatal problem (so looks[i] is the file's

@@ -1128,8 +1128,24 @@ void CMuStyleEditorUI::RenderBoneMarks(const MuEditor::Effects::EffectPreviewReq
     marks.dots = m_showBones || picking;
     if (entry != nullptr)
     {
-        marks.bones = entry->places.bones;
-        marks.pairs = entry->places.between;
+        // A bone the entry names by name is marked at the shown bone of that name.
+        const auto number = [&bones](const Data::BoneRef& bone)
+        {
+            if (!bone.IsName())
+            {
+                return bone.number;
+            }
+            const auto shown = std::ranges::find(bones, bone.name, &BoneMarks::ShownBone::name);
+            return shown != bones.end() ? shown->number : -1;
+        };
+        for (const Data::BoneRef& bone : entry->places.bones)
+        {
+            marks.bones.push_back(number(bone));
+        }
+        for (const auto& [from, to] : entry->places.between)
+        {
+            marks.pairs.emplace_back(number(from), number(to));
+        }
         marks.ringed = m_pointedBone;
         marks.from = m_pairFrom;
     }

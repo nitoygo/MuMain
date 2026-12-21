@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Data/GameData/Common/BoneRef.h"
 #include "Data/GameData/Common/DataValues.h"
 #include "Data/GameData/Common/MeshLimits.h"
 
@@ -19,6 +20,7 @@
 // by the same names when no file has them.
 namespace Data::Looks
 {
+using Data::BoneRef;
 using Data::Chance;
 using Data::ChanceDraw;
 using Data::Number;
@@ -74,7 +76,7 @@ enum class Blend
 };
 
 // A mesh of a model: its number, or the name of its part (BMD::PartNames), which stands for every mesh of that part.
-// The drawing turns names into numbers for each model (Render::Items::Looks::WithMeshNumbers).
+// The drawing turns names into numbers for each model (Render::Items::Looks::WithModelNumbers).
 struct MeshRef
 {
     int number = -1;
@@ -354,8 +356,8 @@ enum class BoneThingKind
 // to the second), or at the item object's own place.
 struct BonePlaces
 {
-    std::vector<int> bones;
-    std::vector<std::pair<int, int>> between;
+    std::vector<BoneRef> bones;
+    std::vector<std::pair<BoneRef, BoneRef>> between;
     bool origin = false;
 
     bool operator==(const BonePlaces&) const = default;
@@ -395,8 +397,9 @@ struct OnBones
 
 struct LookDefinition;
 
-// A look's part names turned into numbers, for each model the look was drawn on (Render::Items::Looks): kept with the
-// look, so it goes when the look goes. A copy starts empty, and two looks compare equal whatever they keep here.
+// A look's part and bone names turned into numbers, for each model the look was drawn on (Render::Items::Looks): kept
+// with the look, so it goes when the look goes. A copy starts empty, and two looks compare equal whatever they keep
+// here.
 class MeshNumbers
 {
 public:
@@ -415,13 +418,13 @@ public:
     // Forgets them, for a look changed in place.
     void Clear() const
     {
-        namesParts.reset();
+        namesByName.reset();
         byModel.clear();
     }
 
-    // Whether the look names a part (NamesParts), once known.
-    mutable std::optional<bool> namesParts;
-    // The look with numbers, by the model's part names (BMD::PartNamesId).
+    // Whether the look names a part (NamesByName), once known.
+    mutable std::optional<bool> namesByName;
+    // The look with numbers, by the model's names (BMD::NamesId).
     mutable std::vector<std::pair<std::uint32_t, std::shared_ptr<const LookDefinition>>> byModel;
 };
 

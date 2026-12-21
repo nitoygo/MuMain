@@ -5,7 +5,7 @@
 #include "Data/GameData/ColorFolders/ColorFolder.h"
 #include "Data/GameData/ItemData/ItemJsonCommon.h"
 #include "Data/GameData/LookData/LookJson.h"
-#include "Data/GameData/LookData/LookMeshes.h"
+#include "Data/GameData/LookData/LookNames.h"
 
 #include <algorithm>
 #include <filesystem>
@@ -247,7 +247,7 @@ TEST_CASE("An effect's things on bones are read, single and in groups, and writt
 
     const OnBones& lightning = onBones[0];
     CHECK(lightning.together);
-    CHECK(lightning.places.between == std::vector<std::pair<int, int>>{{30, 22}, {29, 21}});
+    CHECK(lightning.places.between == std::vector<std::pair<Data::BoneRef, Data::BoneRef>>{{30, 22}, {29, 21}});
     REQUIRE(lightning.chance);
     CHECK(lightning.chance->oneIn == 1);
     CHECK_FALSE(lightning.chance->once);
@@ -261,7 +261,7 @@ TEST_CASE("An effect's things on bones are read, single and in groups, and writt
 
     const OnBones& flares = onBones[1];
     CHECK_FALSE(flares.together);
-    CHECK(flares.places.bones == std::vector<int>{22, 21});
+    CHECK(flares.places.bones == std::vector<Data::BoneRef>{22, 21});
     CHECK_FALSE(flares.chance);
     REQUIRE(flares.things.size() == 1);
     CHECK(flares.things[0].color[1] == Number{0.3f});
@@ -888,8 +888,8 @@ TEST_CASE("A look can name a mesh by its part wherever it names one by number, a
     CHECK(look.layers[0].onlyWhen.hiddenMesh == MeshRef("visor"));
     CHECK(look.layers[1].meshes.allBut);
     CHECK(look.itemValuesAfter.hiddenMesh == MeshRef("visor"));
-    CHECK(NamesParts(look));
-    CHECK_FALSE(NamesParts({"numbers", {Layer{.meshes = {{0, 1}}, .glowMesh = 1}}, {.hiddenMesh = 2}}));
+    CHECK(NamesByName(look));
+    CHECK_FALSE(NamesByName({"numbers", {Layer{.meshes = {{0, 1}}, .glowMesh = 1}}, {.hiddenMesh = 2}}));
 
     const std::string text = WriteRenderStylesJson(result.looks);
     CHECK(text.find(R"("meshes": ["body", 2])") != std::string::npos);
@@ -909,8 +909,8 @@ TEST_CASE("A look's part names become the numbers of a model's meshes: every mes
                                      .scrollingMesh = MeshRef("wing")},
                                Layer{.meshes = {{MeshRef("wing")}}}},
                               {.hiddenMesh = MeshRef("gem")}};
-    std::vector<std::string> unknown;
-    const LookDefinition numbered = WithMeshNumbers(look, parts, unknown);
+    UnknownNames unknown;
+    const LookDefinition numbered = WithModelNumbers(look, {.parts = parts}, unknown);
     CHECK(numbered.layers[0].meshes.meshes == std::vector<MeshRef>{3, 0, 1});
     CHECK(numbered.layers[0].glowMesh == GlowMesh{MeshRef(0)});
     CHECK(numbered.layers[0].scrollingMesh == NoSuchMesh);
@@ -918,6 +918,30 @@ TEST_CASE("A look's part names become the numbers of a model's meshes: every mes
     CHECK(numbered.layers[1].meshes.meshes == std::vector<MeshRef>{NoSuchMesh});
     CHECK_FALSE(numbered.layers[1].meshes.IsAll());
     CHECK(numbered.itemValuesAfter.hiddenMesh == 2);
-    CHECK(unknown == std::vector<std::string>{"wing"});
-    CHECK_FALSE(NamesParts(numbered));
+    CHECK(unknown.parts == std::vector<std::string>{"wing"});
+    CHECK_FALSE(NamesByName(numbered));
+}
+
+TEST_CASE("A thing on bones can name its bones, and the names become the bone numbers of the model [looks][files]")
+{
+    const ReadResult result = ReadEffects(EffectFile(R"([{"name": "a", "onBones": [
+        {"sprite": "light", "bones": ["Bip01 R Hand", 3]},
+        {"joint": "thunder", "between": [["tip", "Bip01 R Hand"]]}]}])"));
+    INFO(Describe(result.issues));
+    CHECK(result.issues.empty());
+    REQUIRE(result.looks.size() == 1);
+    const LookDefinition& look = result.looks[0];
+    CHECK(look.onBones[0].places.bones == std::vector<Data::BoneRef>{Data::BoneRef("Bip01 R Hand"), 3});
+    CHECK(NamesByName(look));
+    const ReadResult again = ReadEffects(WriteLookFileJson(LookKind::Effect, result.looks));
+    CHECK(again.looks == result.looks);
+
+    const ModelNames names{.bone = [](std::string_view name) { return name == "tip" ? 7 : -1; }};
+    UnknownNames unknown;
+    const LookDefinition numbered = WithModelNumbers(look, names, unknown);
+    CHECK(numbered.onBones[0].places.bones == std::vector<Data::BoneRef>{Data::NoSuchBone, 3});
+    CHECK(numbered.onBones[1].places.between ==
+          std::vector<std::pair<Data::BoneRef, Data::BoneRef>>{{7, Data::NoSuchBone}});
+    CHECK(unknown.bones == std::vector<std::string>{"Bip01 R Hand"});
+    CHECK_FALSE(NamesByName(numbered));
 }

@@ -41,7 +41,7 @@ std::string LayerField(std::size_t look, std::size_t layer)
 struct NamedBone
 {
     std::string field;
-    int bone = 0;
+    BoneRef bone;
 };
 
 std::string OnBonesField(std::size_t look, std::size_t entry)
@@ -62,7 +62,7 @@ std::vector<NamedBone> NamedBones(const LookDefinition& look, std::size_t index)
     {
         const OnBones& entry = look.onBones[i];
         const std::string field = PlacesField(entry, index, i);
-        for (const int bone : entry.places.bones)
+        for (const BoneRef& bone : entry.places.bones)
         {
             named.push_back({field + ".bones", bone});
         }
@@ -269,16 +269,23 @@ void CheckUsers(const LookDefinition& look, std::size_t index, const std::string
             itemNamed = NamedMeshes(CheckItemValues(look, index, source, input, model, kind, issues), index);
         }
         const int itemType = Items::MakeItemType(model.group, model.number);
-        if (const int boneCount = input.boneCount ? input.boneCount(itemType) : 0; boneCount > 0)
+        const int boneCount = input.boneCount ? input.boneCount(itemType) : 0;
+        const std::vector<std::string> boneNames =
+            input.boneNames ? input.boneNames(itemType) : std::vector<std::string>{};
+        for (const NamedBone& bone : bones)
         {
-            for (const NamedBone& bone : bones)
+            if (bone.bone.IsName() && !boneNames.empty() &&
+                std::ranges::find(boneNames, bone.bone.name) == boneNames.end())
             {
-                if (bone.bone >= boneCount)
-                {
-                    issues.push_back({ItemDataIssueSeverity::Warning, source, model.group, model.number, bone.field,
-                                      "bone " + std::to_string(bone.bone) + " is not in this item's model, which has " +
-                                          std::to_string(boneCount) + (boneCount == 1 ? " bone" : " bones")});
-                }
+                issues.push_back({ItemDataIssueSeverity::Warning, source, model.group, model.number, bone.field,
+                                  "this item's model has no bone \"" + bone.bone.name + "\""});
+            }
+            else if (!bone.bone.IsName() && boneCount > 0 && bone.bone.number >= boneCount)
+            {
+                issues.push_back({ItemDataIssueSeverity::Warning, source, model.group, model.number, bone.field,
+                                  "bone " + std::to_string(bone.bone.number) +
+                                      " is not in this item's model, which has " + std::to_string(boneCount) +
+                                      (boneCount == 1 ? " bone" : " bones")});
             }
         }
         const int meshCount = input.meshCount ? input.meshCount(itemType) : 0;

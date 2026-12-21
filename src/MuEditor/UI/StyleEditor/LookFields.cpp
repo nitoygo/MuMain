@@ -536,6 +536,11 @@ int NumberIn(const MeshRef& mesh, const std::vector<LookPart>& parts)
     return part != parts.end() ? part->mesh : -1;
 }
 
+std::string BoneText(const BoneRef& bone)
+{
+    return bone.IsName() ? bone.name : std::to_string(bone.number);
+}
+
 std::string JoinMeshes(const std::vector<MeshRef>& meshes)
 {
     std::string text;
@@ -1781,23 +1786,30 @@ void SameLineIfFits(float width)
 }
 
 // One bone by its number; `pointed` gets it while the mouse is on it or it is typed into, for the preview's ring.
-bool BoneNumber(const char* id, int& bone, std::optional<int>& pointed)
+// A bone by its number; a bone the look names by name shows its name.
+bool BoneNumber(const char* id, BoneRef& bone, std::optional<int>& pointed)
 {
+    if (bone.IsName())
+    {
+        ImGui::TextUnformatted(bone.name.c_str());
+        Tip(I18N::Editor::BoneNumberTooltip);
+        return false;
+    }
     ImGui::SetNextItemWidth(Scaled(BoneWidth));
-    const bool changed = ImGui::InputInt(id, &bone, 0, 0);
+    const bool changed = ImGui::InputInt(id, &bone.number, 0, 0);
     if (changed)
     {
-        bone = std::clamp(bone, 0, LastBone);
+        bone.number = std::clamp(bone.number, 0, LastBone);
     }
     if (ImGui::IsItemHovered() || ImGui::IsItemActive())
     {
-        pointed = bone;
+        pointed = bone.number;
     }
     Tip(I18N::Editor::BoneNumberTooltip);
     return changed;
 }
 
-bool BonesField(std::vector<int>& bones, std::optional<int>& pointed)
+bool BonesField(std::vector<BoneRef>& bones, std::optional<int>& pointed)
 {
     bool changed = false;
     std::optional<std::size_t> takenOut;
@@ -1826,7 +1838,7 @@ bool BonesField(std::vector<int>& bones, std::optional<int>& pointed)
     }
     if (ImGui::SmallButton(I18N::Editor::AddBone))
     {
-        bones.push_back(bones.empty() ? 0 : std::min(bones.back() + 1, LastBone));
+        bones.push_back(bones.empty() || bones.back().IsName() ? 0 : std::min(bones.back().number + 1, LastBone));
         changed = true;
     }
     if (takenOut)
@@ -1837,7 +1849,7 @@ bool BonesField(std::vector<int>& bones, std::optional<int>& pointed)
     return changed;
 }
 
-bool PairsField(std::vector<std::pair<int, int>>& pairs, std::optional<int>& pointed)
+bool PairsField(std::vector<std::pair<BoneRef, BoneRef>>& pairs, std::optional<int>& pointed)
 {
     bool changed = false;
     std::optional<std::size_t> takenOut;
@@ -1859,7 +1871,7 @@ bool PairsField(std::vector<std::pair<int, int>>& pairs, std::optional<int>& poi
     }
     if (ImGui::SmallButton(I18N::Editor::AddBonePair))
     {
-        pairs.push_back(pairs.empty() ? std::pair<int, int>{0, 1} : pairs.back());
+        pairs.push_back(pairs.empty() ? std::pair<BoneRef, BoneRef>{0, 1} : pairs.back());
         changed = true;
     }
     if (takenOut)
@@ -2148,13 +2160,18 @@ std::string DescribeOnBones(const Data::Looks::OnBones& entry, bool betweenChose
         std::string pairs;
         for (const auto& [from, to] : places.between)
         {
-            AddPart(pairs, std::to_string(from) + "->" + std::to_string(to));
+            AddPart(pairs, BoneText(from) + "->" + BoneText(to));
         }
         text += std::string(", ") + I18N::Editor::BetweenBones + " " + pairs;
     }
     else
     {
-        text += std::string(", ") + I18N::Editor::AtBones + " " + JoinMeshes(places.bones);
+        std::string bones;
+        for (const BoneRef& bone : places.bones)
+        {
+            AddPart(bones, BoneText(bone));
+        }
+        text += std::string(", ") + I18N::Editor::AtBones + " " + bones;
     }
     if (entry.chance)
     {

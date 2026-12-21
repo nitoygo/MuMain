@@ -142,7 +142,7 @@ bool PickBone(Data::Looks::BonePlaces& places, bool between, std::optional<int>&
     if (!between)
     {
         from.reset();
-        if (const auto at = std::ranges::find(places.bones, bone); at != places.bones.end())
+        if (const auto at = std::ranges::find(places.bones, Data::BoneRef(bone)); at != places.bones.end())
         {
             places.bones.erase(at);
         }
@@ -163,7 +163,7 @@ bool PickBone(Data::Looks::BonePlaces& places, bool between, std::optional<int>&
     {
         return false;
     }
-    const std::pair<int, int> pair{start, bone};
+    const std::pair<Data::BoneRef, Data::BoneRef> pair{start, bone};
     if (const auto at = std::ranges::find(places.between, pair); at != places.between.end())
     {
         places.between.erase(at);

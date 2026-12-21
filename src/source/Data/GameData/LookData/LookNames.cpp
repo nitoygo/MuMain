@@ -1,4 +1,4 @@
-#include "Data/GameData/LookData/LookMeshes.h"
+#include "Data/GameData/LookData/LookNames.h"
 
 #include <algorithm>
 #include <optional>
@@ -54,27 +54,51 @@ std::vector<int> MeshesOf(std::span<const std::string> partNames, const std::str
     }
     return meshes;
 }
+// Calls `bone` on each bone the look's things on bones name.
+template <typename Look, typename Bone> void VisitBones(Look& look, Bone bone)
+{
+    for (auto& entry : look.onBones)
+    {
+        for (auto& at : entry.places.bones)
+        {
+            bone(at);
+        }
+        for (auto& [from, to] : entry.places.between)
+        {
+            bone(from);
+            bone(to);
+        }
+    }
+}
+
+void AddOnce(std::vector<std::string>& names, const std::string& name)
+{
+    if (std::ranges::find(names, name) == names.end())
+    {
+        names.push_back(name);
+    }
+}
 } // namespace
 
-bool NamesParts(const LookDefinition& look)
+bool NamesByName(const LookDefinition& look)
 {
     bool names = false;
     VisitMeshes(
         look, [&names](const MeshRef& mesh) { names = names || mesh.IsPart(); },
         [&names](const std::vector<MeshRef>& meshes)
         { names = names || std::ranges::any_of(meshes, &MeshRef::IsPart); });
+    VisitBones(look, [&names](const BoneRef& bone) { names = names || bone.IsName(); });
     return names;
 }
 
-LookDefinition WithMeshNumbers(const LookDefinition& look, std::span<const std::string> partNames,
-                               std::vector<std::string>& unknown)
+LookDefinition WithModelNumbers(const LookDefinition& look, const ModelNames& names, UnknownNames& unknown)
 {
     const auto numbers = [&](const std::string& part)
     {
-        std::vector<int> meshes = MeshesOf(partNames, part);
-        if (meshes.empty() && std::ranges::find(unknown, part) == unknown.end())
+        std::vector<int> meshes = MeshesOf(names.parts, part);
+        if (meshes.empty())
         {
-            unknown.push_back(part);
+            AddOnce(unknown.parts, part);
         }
         return meshes;
     };
@@ -111,6 +135,20 @@ LookDefinition WithMeshNumbers(const LookDefinition& look, std::span<const std::
             }
             meshes = std::move(expanded);
         });
+    VisitBones(numbered,
+               [&](BoneRef& bone)
+               {
+                   if (!bone.IsName())
+                   {
+                       return;
+                   }
+                   const int number = names.bone ? names.bone(bone.name) : -1;
+                   if (number < 0)
+                   {
+                       AddOnce(unknown.bones, bone.name);
+                   }
+                   bone = number < 0 ? NoSuchBone : number;
+               });
     return numbered;
 }
 } // namespace Data::Looks

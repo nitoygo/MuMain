@@ -242,6 +242,7 @@ private:
     void ReadMeshes(const OrderedJson& json, const std::string& field, MeshSet& meshes);
     bool ReadMeshList(const OrderedJson& json, const std::string& field, std::vector<MeshRef>& meshes);
     bool ReadMesh(const OrderedJson& json, const std::string& field, MeshRef& mesh);
+    bool ReadBone(const OrderedJson& json, const std::string& field, BoneRef& bone);
     void ReadValue(const OrderedJson& json, const char* key, const std::string& field, bool drawing, Value& value);
     bool ReadNumber(const OrderedJson& json, const std::string& field, Number& number)
     {
@@ -710,17 +711,15 @@ bool LookReader::ReadBonePlaces(const OrderedJson& json, const std::string& fiel
         const std::string bonesField = field + "." + Keys::Bones;
         if (!bones->is_array() || bones->empty())
         {
-            AddFatal(bonesField, "must be a list of bone numbers");
+            AddFatal(bonesField, "must be a list of bone numbers or names");
             return false;
         }
         bool valid = true;
         for (std::size_t i = 0; i < bones->size(); ++i)
         {
-            int bone = 0;
-            valid = Items::Json::ReadWholeNumberInRange((*bones)[i], bonesField + "[" + std::to_string(i) + "]", 0,
-                                                        MaxBone, bone, addFatal) &&
-                    valid;
-            places.bones.push_back(bone);
+            BoneRef bone;
+            valid = ReadBone((*bones)[i], bonesField + "[" + std::to_string(i) + "]", bone) && valid;
+            places.bones.push_back(std::move(bone));
         }
         return valid;
     }
@@ -741,13 +740,10 @@ bool LookReader::ReadBonePlaces(const OrderedJson& json, const std::string& fiel
             valid = false;
             continue;
         }
-        std::pair<int, int> bonePair;
-        valid = Items::Json::ReadWholeNumberInRange(pair[0], pairField + "[0]", 0, MaxBone, bonePair.first, addFatal) &&
-                valid;
-        valid =
-            Items::Json::ReadWholeNumberInRange(pair[1], pairField + "[1]", 0, MaxBone, bonePair.second, addFatal) &&
-            valid;
-        places.between.push_back(bonePair);
+        std::pair<BoneRef, BoneRef> bonePair;
+        valid = ReadBone(pair[0], pairField + "[0]", bonePair.first) && valid;
+        valid = ReadBone(pair[1], pairField + "[1]", bonePair.second) && valid;
+        places.between.push_back(std::move(bonePair));
     }
     return valid;
 }
@@ -1119,6 +1115,24 @@ bool LookReader::ReadMeshList(const OrderedJson& json, const std::string& field,
     return !meshes.empty();
 }
 
+// A bone number, or the name of a bone of the model.
+bool LookReader::ReadBone(const OrderedJson& json, const std::string& field, BoneRef& bone)
+{
+    if (json.is_string() && !json.get_ref<const std::string&>().empty())
+    {
+        bone = BoneRef(json.get<std::string>());
+        return true;
+    }
+    long long number = 0;
+    if (!Items::Json::ReadWholeNumber(json, number) || number < 0 || number > MaxBone)
+    {
+        AddFatal(field, json.dump() + " is not a bone number (0 to " + std::to_string(MaxBone) + ") or a bone name");
+        return false;
+    }
+    bone = static_cast<int>(number);
+    return true;
+}
+
 // A mesh number, or the name of a part of the model (BMD::PartNames).
 bool LookReader::ReadMesh(const OrderedJson& json, const std::string& field, MeshRef& mesh)
 {
@@ -1356,6 +1370,11 @@ OrderedJson WriteColor(const std::array<Number, 3>& color)
     return json;
 }
 
+OrderedJson WriteBone(const BoneRef& bone)
+{
+    return bone.IsName() ? OrderedJson(bone.name) : OrderedJson(bone.number);
+}
+
 void WriteBonePlaces(const BonePlaces& places, OrderedJson& json)
 {
     if (places.origin)
@@ -1367,13 +1386,18 @@ void WriteBonePlaces(const BonePlaces& places, OrderedJson& json)
         OrderedJson pairs = OrderedJson::array();
         for (const auto& [from, to] : places.between)
         {
-            pairs.push_back(OrderedJson::array({from, to}));
+            pairs.push_back(OrderedJson::array({WriteBone(from), WriteBone(to)}));
         }
         json[Keys::Between] = std::move(pairs);
     }
     else
     {
-        json[Keys::Bones] = places.bones;
+        OrderedJson bones = OrderedJson::array();
+        for (const BoneRef& bone : places.bones)
+        {
+            bones.push_back(WriteBone(bone));
+        }
+        json[Keys::Bones] = std::move(bones);
     }
 }
 
