@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Data/GameData/Common/BoneRef.h"
+#include "Data/GameData/Common/MeshRef.h"
 #include "Data/GameData/Common/LocalizedString.h"
 
 #include <array>
@@ -343,9 +344,10 @@ struct MonsterSetup
     // the model's.
     std::optional<std::string> renderStyle;
     std::optional<std::string> effect;
-    std::optional<int> glowMesh;
+    // OBJECT::BlendMesh and HiddenMesh: a number (-1 none) or a part name.
+    std::optional<Data::MeshRef> glowMesh;
     std::optional<float> glowLight;
-    std::optional<int> hiddenMesh;
+    std::optional<Data::MeshRef> hiddenMesh;
     // m_bRenderShadow.
     std::optional<bool> shadow;
     // CHARACTER::HideShadow.

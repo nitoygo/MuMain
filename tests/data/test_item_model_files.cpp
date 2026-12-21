@@ -1025,7 +1025,7 @@ TEST_CASE("Shipped item models keep the models of the old loading code [data][it
 
     const ItemModelDefinition* spear = FindModel(models, 3, 0);
     REQUIRE(spear != nullptr);
-    CHECK(spear->noneBlendMeshes == std::vector<int>{1});
+    CHECK(spear->noneBlendMeshes == std::vector<Data::MeshRef>{1});
 
     // Armor items use the player models.
     const ItemModelDefinition* bronzeHelm = FindModel(models, 7, 0);
@@ -1489,12 +1489,12 @@ TEST_CASE("Shipped item models keep the glow of the old drawing code [data][item
     CHECK(glowOf(0, 31).meshes.hidden == 2);
     CHECK(glowOf(3, 10).meshes.hidden == 1);
     CHECK(glowOf(6, 16).meshes.hidden == 2);
-    CHECK(glowOf(3, 11).meshes.only == std::vector<int>{0, 1});
+    CHECK(glowOf(3, 11).meshes.only == std::vector<Data::MeshRef>{0, 1});
 
     // Armor sets: the ancient shine is gold for some, the shine plain white.
     CHECK(glowOf(7, 3).ancientColor == "gold");
     CHECK(glowOf(7, 21).shineWhite);
-    CHECK(glowOf(7, 59).excellentMesh == 1);
+    CHECK(glowOf(7, 59).excellentMesh == Data::MeshRef(1));
     CHECK(glowOf(7, 39).excellentMeshWithoutSkin == 2);
 
     // Jewels glow like +8; wings and capes like +0 and without the excellent
@@ -1520,9 +1520,9 @@ TEST_CASE("The glow of shipped item models is on meshes the models have [data][i
 {
     for (const ItemModelDefinition& model : ShippedModels().models)
     {
-        std::vector<std::pair<std::string, int>> meshes;
-        GlowJson::ForEachMesh(model.glow,
-                              [&](const std::string& field, int mesh) { meshes.emplace_back(field, mesh); });
+        std::vector<std::pair<std::string, Data::MeshRef>> meshes;
+        GlowJson::ForEachMesh(model.glow, [&](const std::string& field, const Data::MeshRef& mesh)
+                              { meshes.emplace_back(field, mesh); });
         if (meshes.empty())
         {
             continue;
@@ -1531,8 +1531,8 @@ TEST_CASE("The glow of shipped item models is on meshes the models have [data][i
         const std::unique_ptr<BMD> bmd = OpenModelFile(model);
         for (const auto& [field, mesh] : meshes)
         {
-            INFO("(" << model.group << "," << model.number << ") " << field << " " << mesh);
-            CHECK(mesh < bmd->NumMeshs);
+            INFO("(" << model.group << "," << model.number << ") " << field << " " << mesh.number << mesh.part);
+            CHECK(bmd->MeshOf(mesh) < bmd->NumMeshs);
         }
     }
 }

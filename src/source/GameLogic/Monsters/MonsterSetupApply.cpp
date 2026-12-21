@@ -470,10 +470,11 @@ void ApplyAtOnce(CHARACTER& character, const LiveStart& start, const MonsterSetu
     if (setup.randomLook.empty())
         object.SubType = setup.subType.value_or(start.subType);
     character.Level = setup.lookLevel ? static_cast<WORD>(*setup.lookLevel) : start.level;
-    object.BlendMesh = setup.glowMesh.value_or(start.blendMesh);
+    const BMD& model = Models[object.Type];
+    object.BlendMesh = setup.glowMesh ? model.MeshOf(*setup.glowMesh) : start.blendMesh;
     object.BlendMeshLight = setup.glowLight.value_or(start.blendMeshLight);
     object.m_fEdgeScale = setup.outline.value_or(start.edgeScale);
-    object.HiddenMesh = setup.hiddenMesh.value_or(start.hiddenMesh);
+    object.HiddenMesh = setup.hiddenMesh ? model.MeshOf(*setup.hiddenMesh) : start.hiddenMesh;
     object.m_bRenderShadow = setup.shadow.value_or(start.renderShadow);
     character.HideShadow = setup.hideShadow.value_or(start.hideShadow);
     object.AlphaTarget = setup.alphaTarget.value_or(start.alphaTarget);
@@ -506,13 +507,13 @@ void DressCharacter(CHARACTER& character, const MonsterSetup& setup)
     if (setup.lookLevel)
         character.Level = static_cast<WORD>(*setup.lookLevel);
     if (setup.glowMesh)
-        object.BlendMesh = *setup.glowMesh;
+        object.BlendMesh = Models[object.Type].MeshOf(*setup.glowMesh);
     if (setup.glowLight)
         object.BlendMeshLight = *setup.glowLight;
     if (setup.outline)
         object.m_fEdgeScale = *setup.outline;
     if (setup.hiddenMesh)
-        object.HiddenMesh = *setup.hiddenMesh;
+        object.HiddenMesh = Models[object.Type].MeshOf(*setup.hiddenMesh);
     if (setup.shadow)
         object.m_bRenderShadow = *setup.shadow;
     if (setup.hideShadow)

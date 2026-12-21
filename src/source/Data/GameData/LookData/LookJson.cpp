@@ -1140,7 +1140,7 @@ bool LookReader::ReadMesh(const OrderedJson& json, const std::string& field, Mes
     {
         const std::string& part = json.get_ref<const std::string&>();
         // The words of the format are no part names, also where they mean nothing.
-        if (part.empty() || part == None || part == All || part == Keys::AllEvenHidden)
+        if (!Data::IsPartName(part))
         {
             AddFatal(field, json.dump() + " is no part name here");
             return false;

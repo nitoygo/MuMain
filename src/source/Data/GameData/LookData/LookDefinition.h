@@ -2,6 +2,7 @@
 
 #include "Data/GameData/Common/BoneRef.h"
 #include "Data/GameData/Common/DataValues.h"
+#include "Data/GameData/Common/MeshRef.h"
 #include "Data/GameData/Common/MeshLimits.h"
 
 #include <array>
@@ -23,6 +24,8 @@ namespace Data::Looks
 using Data::BoneRef;
 using Data::Chance;
 using Data::ChanceDraw;
+using Data::MeshRef;
+using Data::NoSuchMesh;
 using Data::Number;
 using Data::Shape;
 using Data::ShapeKind;
@@ -74,33 +77,6 @@ enum class Blend
     // The drawing's own render type, which a doppelganger or a monster's hands set (RenderBody(RenderType, ...)).
     AsDrawing,
 };
-
-// A mesh of a model: its number, or the name of its part (BMD::PartNames), which stands for every mesh of that part.
-// The drawing turns names into numbers for each model (Render::Items::Looks::WithModelNumbers).
-struct MeshRef
-{
-    int number = -1;
-    std::string part;
-
-    MeshRef() = default;
-    // Implicit, so a number still reads as a mesh.
-    MeshRef(int mesh) : number(mesh) {} // NOLINT(google-explicit-constructor)
-    explicit MeshRef(std::string partName) : part(std::move(partName)) {}
-
-    [[nodiscard]] bool IsPart() const
-    {
-        return !part.empty();
-    }
-    bool operator==(const MeshRef&) const = default;
-    bool operator==(int mesh) const
-    {
-        return part.empty() && number == mesh;
-    }
-};
-
-// What a part name a model doesn't have turns into: a number no mesh has, so the reference draws, hides and matches
-// nothing.
-inline constexpr int NoSuchMesh = MaxModelMeshes;
 
 // Which meshes a layer draws.
 struct MeshSet

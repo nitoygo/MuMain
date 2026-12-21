@@ -9,6 +9,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include "Data/GameData/Common/MeshRef.h"
 #include "Render/Sprites/TextureScript.h"
 
 namespace Render::ModelDrawing
@@ -367,6 +368,11 @@ public:
     // The meshes of the part named `name` (exactly a PartNames entry), in mesh order; none when the model has no such
     // part. Data resolves its part names with it once per model, not per draw.
     std::vector<int> MeshesOfPart(std::string_view name) const;
+    // The mesh data names: its number, or the first mesh of the part it names (Data::NoSuchMesh when the model has
+    // no such part). For values read once, when the model loads or the value is first used.
+    int MeshOf(const Data::MeshRef& mesh) const;
+    // The meshes data lists, a part standing for each of its meshes; a part the model lacks is left out.
+    std::vector<int> MeshesOf(std::span<const Data::MeshRef> meshes) const;
 
     bool PlayAnimation(float* AnimationFrame, float* PriorAnimationFrame, unsigned short* PriorAction, float Speed, vec3_t Origin, vec3_t Angle);
     // BoneMatrixCapacity: element count of the caller's BoneTransform buffer. The DXP-24 stale-slot

@@ -48,6 +48,56 @@ std::optional<std::vector<int>> Parse(std::string_view text)
     }
     return numbers;
 }
+std::string FormatMesh(const Data::MeshRef& mesh)
+{
+    return mesh.IsPart() ? mesh.part : std::to_string(mesh.number);
+}
+
+std::string FormatMeshes(const std::vector<Data::MeshRef>& meshes)
+{
+    std::string text;
+    for (const Data::MeshRef& mesh : meshes)
+    {
+        text += (text.empty() ? "" : ", ") + FormatMesh(mesh);
+    }
+    return text;
+}
+
+std::optional<std::vector<Data::MeshRef>> ParseMeshes(std::string_view text)
+{
+    std::vector<Data::MeshRef> meshes;
+    while (!text.empty())
+    {
+        const size_t comma = text.find(',');
+        std::string_view token = text.substr(0, comma);
+        text = comma == std::string_view::npos ? std::string_view{} : text.substr(comma + 1);
+        while (!token.empty() && token.front() == ' ')
+        {
+            token.remove_prefix(1);
+        }
+        while (!token.empty() && token.back() == ' ')
+        {
+            token.remove_suffix(1);
+        }
+        if (token.empty())
+        {
+            continue;
+        }
+        // Numbers may still be separated by spaces alone.
+        if (token.find_first_not_of("0123456789 -") == std::string_view::npos)
+        {
+            const std::optional<std::vector<int>> numbers = Parse(token);
+            if (!numbers)
+            {
+                return std::nullopt;
+            }
+            meshes.insert(meshes.end(), numbers->begin(), numbers->end());
+            continue;
+        }
+        meshes.emplace_back(std::string(token));
+    }
+    return meshes;
+}
 } // namespace MuEditor::Items::NumberList
 
 #endif // _EDITOR

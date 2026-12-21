@@ -465,6 +465,23 @@ std::optional<Data::BoneRef> ReadBoneIn(const OrderedJson& json, long long low, 
     return number ? std::optional<Data::BoneRef>(*number) : std::nullopt;
 }
 
+// A mesh number from `low` to `high`, or the name of a part of the model.
+std::optional<Data::MeshRef> ReadMeshIn(const OrderedJson& json, long long low, long long high)
+{
+    if (json.is_string())
+    {
+        const std::string& name = json.get_ref<const std::string&>();
+        return Data::IsPartName(name) ? std::optional<Data::MeshRef>(Data::MeshRef(name)) : std::nullopt;
+    }
+    const std::optional<int> number = ReadWholeIn(json, low, high);
+    return number ? std::optional<Data::MeshRef>(*number) : std::nullopt;
+}
+
+OrderedJson WriteMesh(const Data::MeshRef& mesh)
+{
+    return mesh.IsPart() ? OrderedJson(mesh.part) : OrderedJson(mesh.number);
+}
+
 std::string BoneText(long long low, long long high)
 {
     return RangeText(low, high) + " or a bone name";
@@ -495,23 +512,6 @@ void ReadLinkBones(const OrderedJson& json, MonsterModelBody& body, ModelIssues&
         linkBones.push_back(*bone);
     }
     body.linkBones = std::move(linkBones);
-}
-
-void ReadOptionalWhole(const OrderedJson& json, const char* key, long long low, long long high,
-                       std::optional<int>& value, ModelIssues& issues)
-{
-    const auto field = json.find(key);
-    if (field == json.end())
-    {
-        return;
-    }
-    const std::optional<int> number = ReadWholeIn(*field, low, high);
-    if (!number)
-    {
-        issues.Fatal(key, RangeText(low, high));
-        return;
-    }
-    value = number;
 }
 
 // Format 2 has no sounds: they are in the sound sets of Sounds.json, which
@@ -673,11 +673,35 @@ void ReadModelFields(const OrderedJson& json, MonsterModelDefinition& model, Mod
             issues.Fatal(Keys::HeadBone, BoneText(-1, std::numeric_limits<int>::max()));
         }
     }
-    ReadOptionalWhole(json, Keys::StreamMesh, std::numeric_limits<char>::min(), std::numeric_limits<char>::max(),
-                      model.streamMesh, issues);
+    if (const auto stream = json.find(Keys::StreamMesh); stream != json.end())
+    {
+        model.streamMesh = ReadMeshIn(*stream, std::numeric_limits<char>::min(), std::numeric_limits<char>::max());
+        if (!model.streamMesh)
+        {
+            issues.Fatal(Keys::StreamMesh,
+                         RangeText(std::numeric_limits<char>::min(), std::numeric_limits<char>::max()) +
+                             " or a part name");
+        }
+    }
     if (const auto meshes = json.find(Keys::NoneBlendMeshes); meshes != json.end())
     {
-        ReadWholeList(*meshes, Keys::NoneBlendMeshes, 0, MaxMeshIndex, model.noneBlendMeshes, issues);
+        if (!meshes->is_array())
+        {
+            issues.Fatal(Keys::NoneBlendMeshes, "must be a list of meshes");
+        }
+        else
+        {
+            for (const OrderedJson& entry : *meshes)
+            {
+                const std::optional<Data::MeshRef> mesh = ReadMeshIn(entry, 0, MaxMeshIndex);
+                if (!mesh)
+                {
+                    issues.Fatal(Keys::NoneBlendMeshes, RangeText(0, MaxMeshIndex) + " or a part name");
+                    break;
+                }
+                model.noneBlendMeshes.push_back(*mesh);
+            }
+        }
     }
     // The looks of its monsters (MN8, ML1); a monster can name others.
     for (const auto& [key, name] :
@@ -908,11 +932,16 @@ OrderedJson WriteModel(const MonsterModelDefinition& model)
     }
     if (model.streamMesh)
     {
-        json[Keys::StreamMesh] = *model.streamMesh;
+        json[Keys::StreamMesh] = WriteMesh(*model.streamMesh);
     }
     if (!model.noneBlendMeshes.empty())
     {
-        json[Keys::NoneBlendMeshes] = model.noneBlendMeshes;
+        OrderedJson meshes = OrderedJson::array();
+        for (const Data::MeshRef& mesh : model.noneBlendMeshes)
+        {
+            meshes.push_back(WriteMesh(mesh));
+        }
+        json[Keys::NoneBlendMeshes] = std::move(meshes);
     }
     if (!model.renderStyle.empty())
     {

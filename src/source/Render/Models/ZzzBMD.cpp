@@ -4266,6 +4266,32 @@ std::vector<int> BMD::MeshesOfPart(std::string_view name) const
     return meshes;
 }
 
+int BMD::MeshOf(const Data::MeshRef& mesh) const
+{
+    if (!mesh.IsPart())
+    {
+        return mesh.number;
+    }
+    const std::vector<int> meshes = MeshesOfPart(mesh.part);
+    return meshes.empty() ? Data::NoSuchMesh : meshes.front();
+}
+
+std::vector<int> BMD::MeshesOf(std::span<const Data::MeshRef> meshes) const
+{
+    std::vector<int> numbers;
+    for (const Data::MeshRef& mesh : meshes)
+    {
+        if (!mesh.IsPart())
+        {
+            numbers.push_back(mesh.number);
+            continue;
+        }
+        const std::vector<int> part = MeshesOfPart(mesh.part);
+        numbers.insert(numbers.end(), part.begin(), part.end());
+    }
+    return numbers;
+}
+
 void BMD::SetPartNames(std::vector<std::string> names)
 {
     static std::uint32_t s_lastId = 0;

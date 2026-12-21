@@ -450,6 +450,12 @@ TEST_CASE("glb_model: a model names its parts: a BMD by its textures, a glTF fil
     REQUIRE(Render::Models::Gltf::LoadGlbAsModel(*model, file.Path(), reason));
     CHECK(model->PartNames == std::vector<std::string>{"body"});
     CHECK(model->MeshesOfPart("body") == std::vector<int>{0});
+    // Data's mesh references: a number as it is, a part as its meshes; a part the model lacks is none.
+    CHECK(model->MeshOf(Data::MeshRef("body")) == 0);
+    CHECK(model->MeshOf(Data::MeshRef(3)) == 3);
+    CHECK(model->MeshOf(Data::MeshRef("wing")) == Data::NoSuchMesh);
+    const std::vector<Data::MeshRef> listed{Data::MeshRef("wing"), Data::MeshRef("body"), 2};
+    CHECK(model->MeshesOf(listed) == std::vector<int>{0, 2});
 
     // Without a material name the part takes the default, as its BMD would.
     glb.json["materials"][0].erase("name");

@@ -106,6 +106,81 @@ bool ItemModelValueReader::ReadIndex(const char* key, int& value, int maxValue)
     return ReadInteger(key, value, 0, maxValue);
 }
 
+namespace
+{
+std::optional<Data::MeshRef> ToMesh(const OrderedJson& json, int maxValue)
+{
+    if (json.is_string())
+    {
+        const std::string& name = json.get_ref<const std::string&>();
+        return Data::IsPartName(name) ? std::optional<Data::MeshRef>(Data::MeshRef(name)) : std::nullopt;
+    }
+    const std::optional<int> number = ToInteger(json, 0, maxValue);
+    return number ? std::optional<Data::MeshRef>(*number) : std::nullopt;
+}
+} // namespace
+
+bool ItemModelValueReader::ReadMesh(const char* key, Data::MeshRef& value, int maxValue)
+{
+    const OrderedJson* field = Find(key);
+    if (field == nullptr)
+    {
+        return false;
+    }
+    const std::optional<Data::MeshRef> mesh = ToMesh(*field, maxValue);
+    if (!mesh)
+    {
+        Fatal(key, "must be a whole number from 0 to " + std::to_string(maxValue) + " or a part name");
+        return false;
+    }
+    value = *mesh;
+    return true;
+}
+
+bool ItemModelValueReader::ReadMeshes(const char* key, std::vector<Data::MeshRef>& values, int maxValue)
+{
+    const OrderedJson* field = Find(key);
+    if (field == nullptr)
+    {
+        return false;
+    }
+    const std::string message =
+        "must be a list of whole numbers from 0 to " + std::to_string(maxValue) + " or part names";
+    if (!field->is_array() || field->empty())
+    {
+        Fatal(key, message);
+        return false;
+    }
+    std::vector<Data::MeshRef> meshes;
+    for (const OrderedJson& entry : *field)
+    {
+        const std::optional<Data::MeshRef> mesh = ToMesh(entry, maxValue);
+        if (!mesh)
+        {
+            Fatal(key, message);
+            return false;
+        }
+        meshes.push_back(*mesh);
+    }
+    values = std::move(meshes);
+    return true;
+}
+
+OrderedJson WriteMesh(const Data::MeshRef& mesh)
+{
+    return mesh.IsPart() ? OrderedJson(mesh.part) : OrderedJson(mesh.number);
+}
+
+OrderedJson WriteMeshes(std::span<const Data::MeshRef> meshes)
+{
+    OrderedJson json = OrderedJson::array();
+    for (const Data::MeshRef& mesh : meshes)
+    {
+        json.push_back(WriteMesh(mesh));
+    }
+    return json;
+}
+
 bool ItemModelValueReader::ReadBone(const char* key, Data::BoneRef& value, int maxValue)
 {
     const OrderedJson* field = Find(key);

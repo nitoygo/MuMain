@@ -186,9 +186,9 @@ void SetMeshValues(BMD& target, const MonsterModelDefinition& model)
     }
     if (model.streamMesh)
     {
-        target.StreamMesh = static_cast<char>(*model.streamMesh);
+        target.StreamMesh = static_cast<char>(std::min(target.MeshOf(*model.streamMesh), 127));
     }
-    for (const int mesh : model.noneBlendMeshes)
+    for (const int mesh : target.MeshesOf(model.noneBlendMeshes))
     {
         if (mesh < target.NumMeshs)
         {

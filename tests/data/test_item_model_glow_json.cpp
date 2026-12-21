@@ -334,3 +334,22 @@ TEST_CASE("The shine list is checked [data][effects]")
     CHECK(HasIssue(issues, ItemDataIssueSeverity::Fatal, "shines[1].name"));
     CHECK(shines.size() == 1);
 }
+
+TEST_CASE("An item model's glow meshes can be part names, written back as read [data][items]")
+{
+    const ReadResult result =
+        ReadModel(R"("glow": {"meshes": ["blade", 2], "glowAgainInWhite": "gem", "excellentMesh": "gem"})");
+    CHECK(result.issues.empty());
+    REQUIRE(result.models.size() == 1);
+    const Data::Items::ItemGlow& glow = result.models[0].glow;
+    CHECK(glow.meshes.only == std::vector<Data::MeshRef>{Data::MeshRef("blade"), 2});
+    CHECK(glow.glowAgainInWhite == Data::MeshRef("gem"));
+    CHECK(glow.excellentMesh == Data::MeshRef("gem"));
+
+    const std::string text = WriteItemModelGroupJson(0, result.models);
+    CHECK(Contains(text, R"("meshes": ["blade", 2])"));
+    ReadResult again;
+    ReadItemModelGroupJson(text, Source, again.models, again.issues);
+    REQUIRE(again.models.size() == 1);
+    CHECK(again.models[0] == result.models[0]);
+}

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Data/GameData/Common/BoneRef.h"
+#include "Data/GameData/Common/MeshRef.h"
 #include "Data/GameData/MapData/MapRef.h"
 #include "Core/Utilities/Random.h"
 
@@ -153,9 +154,10 @@ struct MonsterModelDefinition
     std::vector<MonsterModelMapFolders> mapTextureFolders;
     // nullopt: as the file has it. A number or the bone's name in the model.
     std::optional<Data::BoneRef> headBone;
-    std::optional<int> streamMesh;
+    // A number or a part name, as the meshes below.
+    std::optional<Data::MeshRef> streamMesh;
     // Meshes drawn without blending.
-    std::vector<int> noneBlendMeshes;
+    std::vector<Data::MeshRef> noneBlendMeshes;
     // The looks every monster of the model is drawn with (MN8, ML1): a render
     // style and an effect of Data/Effects by name; empty for none. A monster
     // can name others (MonsterSetup::renderStyle, effect).

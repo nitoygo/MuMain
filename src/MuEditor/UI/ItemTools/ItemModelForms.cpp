@@ -89,13 +89,13 @@ void Sliders(ModelDraft& draft, const char* label, std::array<double, Count>& va
 
 // A list of mesh numbers as text ("1, 3"), stored when it was left and reads as numbers; the number under the
 // mouse shows in the preview.
-void Numbers(ModelDraft& draft, const char* label, std::vector<int>& numbers)
+void Numbers(ModelDraft& draft, const char* label, std::vector<Data::MeshRef>& numbers)
 {
-    std::string text = NumberList::Format(numbers);
+    std::string text = NumberList::FormatMeshes(numbers);
     ImGui::SetNextItemWidth(Fields::ScaledWidth(ComboWidth));
     if (InputString(label, text))
     {
-        if (const std::optional<std::vector<int>> parsed = NumberList::Parse(text))
+        if (const std::optional<std::vector<Data::MeshRef>> parsed = NumberList::ParseMeshes(text))
         {
             numbers = *parsed;
         }
@@ -106,20 +106,25 @@ void Numbers(ModelDraft& draft, const char* label, std::vector<int>& numbers)
 
 // A mesh number that may be left out: a checkbox, and the number when it is there, shown in the preview while
 // the mouse is on it.
-void OptionalInt(ModelDraft& draft, const char* label, std::optional<int>& value)
+void OptionalInt(ModelDraft& draft, const char* label, std::optional<Data::MeshRef>& value)
 {
     ImGui::PushID(label);
     bool present = value.has_value();
     if (ImGui::Checkbox("##Present", &present))
     {
-        value = present ? std::optional<int>(0) : std::nullopt;
+        value = present ? std::optional<Data::MeshRef>(0) : std::nullopt;
         draft.AfterChange(true, label);
     }
     ImGui::SameLine();
-    if (value)
+    if (value && value->IsPart())
     {
-        Fields::Int(draft, label, *value);
-        MeshFields::PointAtMesh(*value);
+        // A part named by name shows its name.
+        ImGui::TextUnformatted((value->part + " (" + label + ")").c_str());
+    }
+    else if (value)
+    {
+        Fields::Int(draft, label, value->number);
+        MeshFields::PointAtMesh(value->number);
     }
     else
     {

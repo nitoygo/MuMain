@@ -178,12 +178,14 @@ std::string Describe(std::string_view key, const MonsterSetup& setup)
         return *setup.renderStyle;
     if (key == "effect")
         return *setup.effect;
+    const auto meshText = [](const Data::MeshRef& mesh)
+    { return mesh.IsPart() ? mesh.part : Number(static_cast<float>(mesh.number)); };
     if (key == "glowMesh")
-        return optionalNumber(setup.glowMesh);
+        return meshText(*setup.glowMesh);
     if (key == "glowLight")
         return optionalNumber(setup.glowLight);
     if (key == "hiddenMesh")
-        return optionalNumber(setup.hiddenMesh);
+        return meshText(*setup.hiddenMesh);
     if (key == "shadow")
         return YesNo(*setup.shadow);
     if (key == "hideShadow")
@@ -1132,12 +1134,25 @@ bool MuMonsterSetupUI::RenderValue(std::string_view key, MonsterSetup& setup, co
         return intField(setup.lookLevel, 0, Data::Monsters::MaxLookLevel);
     if (key == "renderStyle" || key == "effect")
         return RenderLookValue(key == "effect" ? *setup.effect : *setup.renderStyle, key == "effect");
+    // A mesh named by its part shows the name.
+    const auto meshField = [&](std::optional<Data::MeshRef>& value)
+    {
+        if (value->IsPart())
+        {
+            ImGui::TextUnformatted(value->part.c_str());
+            return false;
+        }
+        std::optional<int> number = value->number;
+        intField(number);
+        value = Data::MeshRef(*number);
+        return false;
+    };
     if (key == "glowMesh")
-        return intField(setup.glowMesh);
+        return meshField(setup.glowMesh);
     if (key == "glowLight")
         return floatField(setup.glowLight);
     if (key == "hiddenMesh")
-        return intField(setup.hiddenMesh);
+        return meshField(setup.hiddenMesh);
     if (key == "shadow")
         return boolField(setup.shadow);
     if (key == "hideShadow")

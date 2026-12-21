@@ -21,9 +21,9 @@ namespace
 using Data::Items::ItemGlowMeshes;
 using Data::Items::ItemModelDefinition;
 
-bool Contains(const std::vector<int>& meshes, int mesh)
+bool Contains(const std::vector<Data::MeshRef>& meshes, int mesh)
 {
-    return std::find(meshes.begin(), meshes.end(), mesh) != meshes.end();
+    return std::find(meshes.begin(), meshes.end(), Data::MeshRef(mesh)) != meshes.end();
 }
 
 MeshUses FindGlowMeshUses(const ItemGlowMeshes& meshes, int mesh, MeshUses only, MeshUses allBut)

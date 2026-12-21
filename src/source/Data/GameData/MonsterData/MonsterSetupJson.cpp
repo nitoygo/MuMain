@@ -134,6 +134,19 @@ struct Reader
         }
         field = number;
     }
+    // A mesh: a whole number, or the name of a part of the model.
+    void Mesh(const OrderedJson& value, const std::string& key, std::optional<Data::MeshRef>& field)
+    {
+        if (value.is_string() && Data::IsPartName(value.get_ref<const std::string&>()))
+        {
+            field = Data::MeshRef(value.get<std::string>());
+            return;
+        }
+        std::optional<int> number;
+        Whole(value, key, number);
+        if (number)
+            field = Data::MeshRef(*number);
+    }
     void WholeIn(const OrderedJson& value, const std::string& key, int low, int high, std::optional<int>& field)
     {
         const std::optional<int> number = Json::ReadWholeIn(value, low, high);
@@ -630,11 +643,11 @@ struct Reader
             (key == "renderStyle" ? setup.renderStyle : setup.effect) = value.get<std::string>();
         }
         else if (key == "glowMesh")
-            Whole(value, name, setup.glowMesh);
+            Mesh(value, name, setup.glowMesh);
         else if (key == "glowLight")
             Float(value, name, setup.glowLight);
         else if (key == "hiddenMesh")
-            Whole(value, name, setup.hiddenMesh);
+            Mesh(value, name, setup.hiddenMesh);
         else if (key == "shadow")
             Bool(value, name, setup.shadow);
         else if (key == "hideShadow")
@@ -1338,6 +1351,8 @@ template <typename T> OrderedJson WriteOptional(const std::optional<T>& value)
 {
     if constexpr (std::is_same_v<T, float>)
         return Json::WriteFloat(*value);
+    else if constexpr (std::is_same_v<T, Data::MeshRef>)
+        return value->IsPart() ? OrderedJson(value->part) : OrderedJson(value->number);
     else
         return *value;
 }

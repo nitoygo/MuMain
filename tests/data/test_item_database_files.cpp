@@ -3961,7 +3961,7 @@ TEST_CASE("A click in the shared model warning's list keeps the warning open [da
     const SharedItemModel shared = g_ItemModelDatabase.GetSharedModels().front();
     const std::vector<int> users = MuEditor::Items::FindSharedModelUsers(shared.name);
     REQUIRE(users.size() > 1);
-    REQUIRE(shared.noneBlendMeshes != std::vector<int>{1, 2});
+    REQUIRE(shared.noneBlendMeshes != std::vector<Data::MeshRef>{1, 2});
 
     TestImGuiContext context;
     g_ItemSelection.Select(users[0]);
@@ -3984,7 +3984,7 @@ TEST_CASE("A click in the shared model warning's list keeps the warning open [da
     REQUIRE(warning != nullptr);
     PressInModelTool(ImGui::GetIDWithSeed(I18N::Editor::ApplyToTheSharedModel, nullptr, warning->ID));
     CHECK(OpenPopupWindow() == nullptr);
-    CHECK(g_ItemModelDatabase.FindSharedModel(shared.name)->noneBlendMeshes == std::vector<int>{1, 2});
+    CHECK(g_ItemModelDatabase.FindSharedModel(shared.name)->noneBlendMeshes == std::vector<Data::MeshRef>{1, 2});
     CHECK(g_ItemEdits.GetHistory().GetUndoLabel() == I18N::Editor::ChangeASharedModel);
     g_ItemEdits.GetHistory().Clear();
 }
@@ -4007,7 +4007,7 @@ TEST_CASE("The shared model form follows an undo of meshes typed without spaces 
     const SharedItemModel shared = g_ItemModelDatabase.GetSharedModels().front();
     const std::vector<int> users = MuEditor::Items::FindSharedModelUsers(shared.name);
     REQUIRE(users.size() > 1);
-    REQUIRE(shared.noneBlendMeshes != std::vector<int>{1, 2});
+    REQUIRE(shared.noneBlendMeshes != std::vector<Data::MeshRef>{1, 2});
 
     TestImGuiContext context;
     g_ItemSelection.Select(users[0]);
@@ -4021,7 +4021,7 @@ TEST_CASE("The shared model form follows an undo of meshes typed without spaces 
     ImGuiWindow* warning = OpenPopupWindow();
     REQUIRE(warning != nullptr);
     PressInModelTool(ImGui::GetIDWithSeed(I18N::Editor::ApplyToTheSharedModel, nullptr, warning->ID));
-    REQUIRE(g_ItemModelDatabase.FindSharedModel(shared.name)->noneBlendMeshes == std::vector<int>{1, 2});
+    REQUIRE(g_ItemModelDatabase.FindSharedModel(shared.name)->noneBlendMeshes == std::vector<Data::MeshRef>{1, 2});
 
     // What Ctrl+Z does.
     REQUIRE(g_ItemEdits.Undo());
