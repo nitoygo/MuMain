@@ -570,8 +570,8 @@ bool RenderHellasObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
                 if (b->NumMeshs > 1)
                 {
                     b->BeginRender(look.alpha);
-                    b->RenderMesh(1, RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                                  look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+                    b->RenderMesh(b->FindMesh("Wreturn6"), RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
                     b->EndRender();
                 }
             }

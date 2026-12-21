@@ -782,29 +782,37 @@ bool GMNewTown::RenderObject(const OBJECT* pObject, DrawLook& look, BMD* pModel)
         pModel->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                            look.blendMeshV, look.hiddenMesh);
         float fLumi = (sinf(WorldTime * 0.002f) + 1.f) * 0.5f;
-        pModel->RenderMesh(4, RENDER_BRIGHT, look.alpha, 4, fLumi);
+        pModel->RenderMesh(pModel->FindMesh("Sea3MagicShop"), RENDER_BRIGHT, look.alpha,
+                           pModel->FindMesh("Sea3MagicShop"), fLumi);
     }
     else if (pObject->Type == 113)
     {
         pModel->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                            look.blendMeshV, look.hiddenMesh);
-        pModel->RenderMesh(9, RENDER_BRIGHT | RENDER_CHROME, look.alpha, look.blendMesh, look.blendMeshLight);
+        pModel->RenderMesh(pModel->FindMesh("Sea3Weaponshop08"), RENDER_BRIGHT | RENDER_CHROME, look.alpha,
+                           look.blendMesh, look.blendMeshLight);
     }
     else if (pObject->Type == 114)
     {
         pModel->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                            look.blendMeshV, look.hiddenMesh);
-        pModel->RenderMesh(9, RENDER_BRIGHT | RENDER_CHROME, look.alpha, look.blendMesh, look.blendMeshLight);
+        pModel->RenderMesh(pModel->FindMesh("Sea3Weaponshop11"), RENDER_BRIGHT | RENDER_CHROME, look.alpha,
+                           look.blendMesh, look.blendMeshLight);
     }
     else if (pObject->Type == 121)
     {
-        pModel->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-        pModel->RenderMesh(3, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-        pModel->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
+        pModel->RenderMesh(pModel->FindMesh("totem0451"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                           look.blendMeshLight);
+        pModel->RenderMesh(pModel->FindMesh("totem222"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                           look.blendMeshLight);
+        pModel->RenderMesh(pModel->FindMesh("totemeye"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                           look.blendMeshLight);
         float fLumi = (sinf(WorldTime * 0.002f) + 1.f) * 0.5f;
-        pModel->RenderMesh(1, RENDER_BRIGHT, look.alpha, 1, fLumi);
+        pModel->RenderMesh(pModel->FindMesh("totemeye"), RENDER_BRIGHT, look.alpha, pModel->FindMesh("totemeye"),
+                           fLumi);
         fLumi = (sinf(WorldTime * 0.0015f) + 1.0f) * 0.1f + 0.1f;
-        pModel->RenderMesh(0, RENDER_BRIGHT | RENDER_CHROME, fLumi, 0, fLumi);
+        pModel->RenderMesh(pModel->FindMesh("core3"), RENDER_BRIGHT | RENDER_CHROME, fLumi, pModel->FindMesh("core3"),
+                           fLumi);
     }
     // NPC
     else if (pObject->Type == MODEL_ELBELAND_MARCE)
@@ -850,9 +858,10 @@ void GMNewTown::RenderObjectAfterCharacter(const OBJECT* pObject, DrawLook& look
     }
     else if (pObject->Type == 110)
     {
-        pModel->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT | RENDER_CHROME2, look.alpha, look.blendMesh,
+        pModel->RenderMesh(pModel->FindMesh("crystal"), RENDER_TEXTURE | RENDER_BRIGHT | RENDER_CHROME2, look.alpha,
+                           look.blendMesh, look.blendMeshLight);
+        pModel->RenderMesh(pModel->FindMesh("corerune_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
                            look.blendMeshLight);
-        pModel->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight);
         pModel->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight);
     }
     else if (pObject->Type == 78)

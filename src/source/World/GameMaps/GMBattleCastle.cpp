@@ -1222,10 +1222,10 @@ namespace battleCastle
         if (o->Type == 12)
         {
             Vector(1.f, 1.f, 1.f, b->BodyLight);
-            b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV, BITMAP_INTERFACE_MAP);
+            b->RenderMesh(b->FindMesh("flag_pole"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("flag"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV, BITMAP_INTERFACE_MAP);
             return true;
         }
         else if (o->Type == 17)
@@ -1269,14 +1269,14 @@ namespace battleCastle
             if (IsBattleCastleStart())
             {
                 b->BeginRender(look.alpha);
-                b->RenderMesh(3, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                              look.blendMeshV);
+                b->RenderMesh(b->FindMesh("suhobody03"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                              look.blendMeshLight, look.blendMeshU, look.blendMeshV);
                 Vector(0.3f, 0.3f, 0.3f, b->BodyLight);
-                b->RenderMesh(3, RENDER_BRIGHT | RENDER_CHROME, look.alpha, look.blendMesh, look.blendMeshLight,
-                              look.blendMeshU, look.blendMeshV, BITMAP_CHROME);
+                b->RenderMesh(b->FindMesh("suhobody03"), RENDER_BRIGHT | RENDER_CHROME, look.alpha, look.blendMesh,
+                              look.blendMeshLight, look.blendMeshU, look.blendMeshV, BITMAP_CHROME);
                 Vector(0.2f, 0.2f, 0.5f, b->BodyLight);
-                b->RenderMesh(3, RENDER_BRIGHT | RENDER_METAL, look.alpha, look.blendMesh, look.blendMeshLight,
-                              look.blendMeshU, look.blendMeshV, BITMAP_CHROME);
+                b->RenderMesh(b->FindMesh("suhobody03"), RENDER_BRIGHT | RENDER_METAL, look.alpha, look.blendMesh,
+                              look.blendMeshLight, look.blendMeshU, look.blendMeshV, BITMAP_CHROME);
                 Vector(1.f, 1.f, 1.f, b->BodyLight);
                 b->EndRender();
             }

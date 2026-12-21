@@ -1382,13 +1382,17 @@ void Draw_RenderObject(const OBJECT* o, bool Translate, int Select, bool cloaked
             {
                 if (o->Type == 32)
                 {
-                    b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-                    b->RenderMesh(1, RENDER_TEXTURE | RENDER_CHROME, look.alpha, look.blendMesh, look.blendMeshLight);
+                    b->RenderMesh(b->FindMesh("EBuild08"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                                  look.blendMeshLight);
+                    b->RenderMesh(b->FindMesh("EBuild0801"), RENDER_TEXTURE | RENDER_CHROME, look.alpha, look.blendMesh,
+                                  look.blendMeshLight);
                     b->StreamMesh = 2;
-                    b->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                                  -(int)WorldTime % 4000 * 0.00025f, look.blendMeshV);
-                    b->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                                  -(int)WorldTime % 5000 * 0.0002f, look.blendMeshV);
+                    b->RenderMesh(b->FindMesh("EBuild0801_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                                  look.blendMesh, look.blendMeshLight, -(int)WorldTime % 4000 * 0.00025f,
+                                  look.blendMeshV);
+                    b->RenderMesh(b->FindMesh("EBuild0801_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                                  look.blendMesh, look.blendMeshLight, -(int)WorldTime % 5000 * 0.0002f,
+                                  look.blendMeshV);
                     b->StreamMesh = -1;
                 }
                 else if (o->Type == 39 || o->Type == 41)
@@ -1398,18 +1402,22 @@ void Draw_RenderObject(const OBJECT* o, bool Translate, int Select, bool cloaked
                 }
                 else if (o->Type == 46)
                 {
-                    b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-                    b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-                    b->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight);
+                    b->RenderMesh(b->FindMesh("chowall04"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                                  look.blendMeshLight);
+                    b->RenderMesh(b->FindMesh("chowallc01"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                                  look.blendMeshLight);
+                    b->RenderMesh(b->FindMesh("chowall04_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                                  look.blendMesh, look.blendMeshLight);
                 }
                 else if (o->Type == 62)
                 {
-                    b->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-                    b->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT | RENDER_CHROME, look.alpha, look.blendMesh,
+                    b->RenderMesh(b->FindMesh("drwt"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
+                    b->RenderMesh(b->FindMesh("drwt"), RENDER_TEXTURE | RENDER_BRIGHT | RENDER_CHROME, look.alpha,
+                                  look.blendMesh, look.blendMeshLight);
+                    b->RenderMesh(b->FindMesh("glass_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
                                   look.blendMeshLight);
-                    b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight);
-                    b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT | RENDER_CHROME, look.alpha, look.blendMesh,
-                                  look.blendMeshLight);
+                    b->RenderMesh(b->FindMesh("drwt_R"), RENDER_TEXTURE | RENDER_BRIGHT | RENDER_CHROME, look.alpha,
+                                  look.blendMesh, look.blendMeshLight);
                 }
                 else if (o->Type == 67)
                 {

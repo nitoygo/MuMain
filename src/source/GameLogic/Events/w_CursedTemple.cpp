@@ -994,8 +994,8 @@ bool CursedTemple::RenderObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
     {
         float fLumi = (sinf(WorldTime * 0.002f) + 1.f) * 0.4f;
         b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, fLumi + 0.3f, look.blendMeshU, look.blendMeshV, 2);
-        b->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, look.blendMeshV);
+        b->RenderMesh(b->FindMesh("bostar3_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV);
     }
     return true;
     }
