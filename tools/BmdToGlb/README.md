@@ -41,6 +41,18 @@ names a parent after two of its bones (43 and 44, no vertices, looked up by nobo
 the root. The files not converted are not models (no `BMD` header; `BMD::Open2` refuses them too: minimaps,
 gates, item tables).
 
+## Part names
+
+Each mesh is a part named by its glTF material (the texture's stem by default; `FORMAT.md`). Data may name a part
+instead of a mesh number, and a look several models share names it by a role (`Data/Models/PartRoles.json`):
+
+```
+python -I tools/BmdToGlb/glb_parts.py default src/bin/Data      # default names on converted files, re-runnable
+python -I tools/BmdToGlb/glb_parts.py rename <file> 1=glow       # give part 1 a role
+python -I tools/BmdToGlb/glb_parts.py check src/bin/Data        # ctest model_part_names_are_roles
+python -I tools/BmdToGlb/look_parts.py [report.json]             # the part each look's mesh numbers land on
+```
+
 ## Limits
 
 - A GLB beside its BMD, with its name, replaces that model; the monster list may name a GLB directly.

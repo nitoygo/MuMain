@@ -1,0 +1,21 @@
+{
+  "formatVersion": 1,
+  "roles": [
+    {"name": "body", "description": "The main surface of the model: a monster's or item's body, the case of a box."},
+    {"name": "glow", "description": "The part drawn glowing: a texture made to shine (often named *_R)."},
+    {"name": "weapon", "description": "A weapon a monster model carries in its own mesh: a sword, an axe."},
+    {"name": "armor", "description": "The armor piece of a set part, drawn without the character's skin."},
+    {"name": "cloth", "description": "Cloth hanging on the model: a robe, a skirt."},
+    {"name": "cape", "description": "A worn cape or mantle."},
+    {"name": "wing", "description": "A wing surface."},
+    {"name": "gem", "description": "A stone set in the model: a ring's or a staff's jewel."},
+    {"name": "flame", "description": "A flame or fire sheet."},
+    {"name": "mark", "description": "A sign or emblem on the model: a seal's mark."},
+    {"name": "horn", "description": "A horn."},
+    {"name": "overlay", "description": "A layer over the body drawn as an effect: a translucent shell."},
+    {"name": "effect", "description": "A part that is only an effect sheet: a light road, a flare."},
+    {"name": "branch", "description": "Branches of a tree-like monster."},
+    {"name": "leaves", "description": "Leaves of a tree-like monster."},
+    {"name": "prism", "description": "A crystal or prism shape."}
+  ]
+}

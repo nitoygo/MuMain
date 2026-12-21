@@ -114,10 +114,31 @@ The loader matches the file to the model's BMD. It refuses a file (see
   attribute (4 components, w = ±1 for the handedness). Classic lighting
   ignores it.
 
-A monster's head bone (`headBone` in `Data/Monsters/Models.json`, an index
-into the BMD's bones) is found in the file by that BMD bone's name, and the
-Yeti's breath bone by `Box03`. A name the model has no bone for falls back to
-the root bone, with one log line.
+A monster's head bone (`headBone` in `Data/Monsters/Models.json`) is a bone
+name, or an index into the BMD's bones that is found in the file by that BMD
+bone's name; the Yeti's breath bone is found by `Box03`. A name the model has
+no bone for falls back to the root bone, with one log line. Wherever data
+names a bone (a look's things on bones, a monster's link, named and spawn
+bones, a worn item's bone), it may give the bone's name instead of its number.
+
+### Part names and roles
+
+Each mesh is a part, named by its glTF material: by default the texture's file
+stem, unique in the model (`_2`, `_3`), which the converter writes. Data that
+names a mesh (a look's meshes, glow, hidden and scrolling mesh, an item's glow
+and none-blend meshes, a monster's glow, hidden and stream mesh, an effect
+type's blend and hidden mesh) may give the part name instead of the number; a
+name stands for every mesh of the part, or its first where one mesh is meant.
+A part the model lacks is logged and drawn as no mesh.
+
+A look that several models share names a part by a **role**, a name from
+`Data/Models/PartRoles.json` (`body`, `glow`, `weapon`, ...) that each of those
+models gives the part. `tools/BmdToGlb/glb_parts.py rename <file> <part>=<role>`
+sets it and refuses names that are not roles; `glb_parts.py check` fails on a
+name that is neither the default nor a role, is only digits, or is `none`, `all` or
+`allEvenHidden`. `tools/BmdToGlb/look_parts.py` lists, for each look, the part
+each of its mesh numbers is on in each model that uses it, and the numbers
+whose parts differ between models: those need a role.
 
 ## Logs
 
