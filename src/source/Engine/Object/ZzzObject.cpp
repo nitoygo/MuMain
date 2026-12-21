@@ -2302,13 +2302,13 @@ void UpdateRenderObjectEffects(OBJECT* o)
         vec3_t Position, Light, p, Angle;
         Vector(0.4f, 0.2f, 0.4f, Light);
         Vector(30.f, 40.f, 0.f, p);
-        b->TransformPosition(o->BoneTransform[3], p, Position);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Pelvis")], p, Position);
 
         VectorAdd(Position, o->Position, Position);
         CreateSprite(BITMAP_LIGHT, Position, Luminosity + 3.5f, Light, o, 50.f);
 
         Vector(0.f, 0.f, 0.f, p);
-        b->TransformPosition(o->BoneTransform[21], p, Position);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 L Thigh")], p, Position);
         VectorAdd(Position, o->Position, Position);
         CreateSprite(BITMAP_LIGHT, Position, Luminosity + 3.5f, Light, o, 50.f);
 
@@ -2375,11 +2375,11 @@ void UpdateRenderObjectEffects(OBJECT* o)
         Vector(0.f, 0.f, 0.f, vRelativePos);
         Vector(0.8f, 0.8f, 0.9f, Light);
 
-        b->TransformPosition(o->BoneTransform[7], vRelativePos, vWorldPos, true);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Head")], vRelativePos, vWorldPos, true);
         CreateSprite(BITMAP_LIGHT, vWorldPos, 6.0f, Light, o);
         CreateSprite(BITMAP_LIGHT, vWorldPos, 4.0f, Light, o);
 
-        b->TransformPosition(o->BoneTransform[34], vRelativePos, vWorldPos, true);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone20")], vRelativePos, vWorldPos, true);
         CreateParticleFpsChecked(BITMAP_SHINY, vWorldPos, o->Angle, Light, 7);
         Vector(1.0f, 0.8f, 0.2f, Light);
         CreateSprite(BITMAP_LIGHT, vWorldPos, 2.0f, Light, o);
@@ -2950,7 +2950,7 @@ void UpdateRenderObjectEffects(OBJECT* o)
             Vector(0.f, 0.f, 0.f, vRelativePos);
             vRelativePos[0] = -5 + (Random::Rand() % 1000 - 500) * 0.01f;
             vRelativePos[1] = (Random::Rand() % 300 - 150) * 0.01f;
-            b->TransformPosition(o->BoneTransform[127], vRelativePos, vWorldPos, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone43")], vRelativePos, vWorldPos, true);
             CreateParticle(BITMAP_LIGHT, vWorldPos, o->Angle, Light, 13, fScale, o);
             CreateParticle(BITMAP_LIGHT, vWorldPos, o->Angle, Light, 12, fScale * 0.1f, o);
         }
@@ -2958,7 +2958,7 @@ void UpdateRenderObjectEffects(OBJECT* o)
         Vector(0.f, 0.f, 0.f, vRelativePos);
         Vector(0.f, 0.f, 0.f, vWorldPos);
         Vector(1.0f, 1.0f, 1.0f, Light);
-        b->TransformPosition(o->BoneTransform[71], vRelativePos, vWorldPos, true);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone10")], vRelativePos, vWorldPos, true);
         CreateSprite(BITMAP_LIGHT, vWorldPos, 3.0f, Light, o);
 
         vec3_t vLight;

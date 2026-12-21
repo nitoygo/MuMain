@@ -632,7 +632,7 @@ bool CGM_Raklion::MoveMonsterVisual(OBJECT* o, BMD* b)
             if (o->AnimationFrame >= 8.0f && o->AnimationFrame < (8.0f + fActionSpeed))
             {
                 Vector(0.0f, 0.0f, 0.0f, EndRelative);
-                b->TransformPosition(o->BoneTransform[28], EndRelative, EndPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 L Thigh")], EndRelative, EndPos, true);
                 Vector(0.7f, 0.7f, 1.f, Light);
                 CreateParticle(BITMAP_CLUD64, EndPos, o->Angle, Light, 7, 2.0f);
                 CreateParticle(BITMAP_CLUD64, EndPos, o->Angle, Light, 7, 2.0f);
