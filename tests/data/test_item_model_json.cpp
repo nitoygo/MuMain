@@ -478,7 +478,7 @@ TEST_CASE("The items that name a shared model get its file, texture folders and 
     CHECK(models[0].model == "seedSphere1");
     CHECK(models[0].file == "Data/Item/s30_sphere01.bmd");
     CHECK(models[0].textureFolders == std::vector<std::string>{"Item", "Effect"});
-    CHECK(models[0].noneBlendMeshes == std::vector<int>{0, 2});
+    CHECK(models[0].noneBlendMeshes == std::vector<Data::MeshRef>{0, 2});
     CHECK(models[0].meshNames == MakeSeedSphere().meshNames);
     CHECK(models[2] == MakeDarkHorse());
 

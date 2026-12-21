@@ -454,6 +454,44 @@ void ReadBox(const OrderedJson& json, MonsterModelBody& body, ModelIssues& issue
                                       { issues.Warning(unknown, message); });
 }
 
+// A bone number from `low` to `high`, or the bone's name in the model.
+std::optional<Data::BoneRef> ReadBoneIn(const OrderedJson& json, long long low, long long high)
+{
+    if (json.is_string() && !json.get_ref<const std::string&>().empty())
+    {
+        return Data::BoneRef(json.get<std::string>());
+    }
+    const std::optional<int> number = ReadWholeIn(json, low, high);
+    return number ? std::optional<Data::BoneRef>(*number) : std::nullopt;
+}
+
+// A mesh number from `low` to `high`, or the name of a part of the model.
+std::optional<Data::MeshRef> ReadMeshIn(const OrderedJson& json, long long low, long long high)
+{
+    if (json.is_string())
+    {
+        const std::string& name = json.get_ref<const std::string&>();
+        return Data::IsPartName(name) ? std::optional<Data::MeshRef>(Data::MeshRef(name)) : std::nullopt;
+    }
+    const std::optional<int> number = ReadWholeIn(json, low, high);
+    return number ? std::optional<Data::MeshRef>(*number) : std::nullopt;
+}
+
+OrderedJson WriteMesh(const Data::MeshRef& mesh)
+{
+    return mesh.IsPart() ? OrderedJson(mesh.part) : OrderedJson(mesh.number);
+}
+
+std::string BoneText(long long low, long long high)
+{
+    return RangeText(low, high) + " or a bone name";
+}
+
+OrderedJson WriteBone(const Data::BoneRef& bone)
+{
+    return bone.IsName() ? OrderedJson(bone.name) : OrderedJson(bone.number);
+}
+
 void ReadLinkBones(const OrderedJson& json, MonsterModelBody& body, ModelIssues& issues)
 {
     if (!json.is_array() || json.size() > MaxLinkBones)
@@ -461,31 +499,19 @@ void ReadLinkBones(const OrderedJson& json, MonsterModelBody& body, ModelIssues&
         issues.Fatal(Keys::LinkBones, "must be a list of at most two bones");
         return;
     }
-    std::vector<int> linkBones;
     // Both hands may hang on one bone.
-    constexpr bool RepeatsAllowed = true;
-    if (ReadWholeList(json, Keys::LinkBones, 0, std::numeric_limits<unsigned char>::max(), linkBones, issues,
-                      RepeatsAllowed))
+    std::vector<Data::BoneRef> linkBones;
+    for (const OrderedJson& entry : json)
     {
-        body.linkBones = std::move(linkBones);
+        const std::optional<Data::BoneRef> bone = ReadBoneIn(entry, 0, std::numeric_limits<unsigned char>::max());
+        if (!bone)
+        {
+            issues.Fatal(Keys::LinkBones, BoneText(0, std::numeric_limits<unsigned char>::max()));
+            return;
+        }
+        linkBones.push_back(*bone);
     }
-}
-
-void ReadOptionalWhole(const OrderedJson& json, const char* key, long long low, long long high,
-                       std::optional<int>& value, ModelIssues& issues)
-{
-    const auto field = json.find(key);
-    if (field == json.end())
-    {
-        return;
-    }
-    const std::optional<int> number = ReadWholeIn(*field, low, high);
-    if (!number)
-    {
-        issues.Fatal(key, RangeText(low, high));
-        return;
-    }
-    value = number;
+    body.linkBones = std::move(linkBones);
 }
 
 // Format 2 has no sounds: they are in the sound sets of Sounds.json, which
@@ -601,7 +627,8 @@ void ReadTimers(const OrderedJson& json, std::vector<MonsterModelTimer>& timers,
 }
 
 // The names the code finds bones by, in the order they are registered.
-void ReadNamedBones(const OrderedJson& json, std::vector<std::pair<std::string, int>>& bones, ModelIssues& issues)
+void ReadNamedBones(const OrderedJson& json, std::vector<std::pair<std::string, Data::BoneRef>>& bones,
+                    ModelIssues& issues)
 {
     if (!json.is_object())
     {
@@ -616,10 +643,10 @@ void ReadNamedBones(const OrderedJson& json, std::vector<std::pair<std::string, 
             issues.Fatal(Keys::NamedBones, "a name must not be empty");
             return;
         }
-        const std::optional<int> bone = ReadWholeIn(value, 0, std::numeric_limits<int>::max());
+        const std::optional<Data::BoneRef> bone = ReadBoneIn(value, 0, std::numeric_limits<int>::max());
         if (!bone)
         {
-            issues.Fatal(key, RangeText(0, std::numeric_limits<int>::max()));
+            issues.Fatal(key, BoneText(0, std::numeric_limits<int>::max()));
             return;
         }
         bones.emplace_back(name, *bone);
@@ -638,12 +665,43 @@ void ReadModelFields(const OrderedJson& json, MonsterModelDefinition& model, Mod
     {
         ReadTextureNames(*names, model.textureNames, issues);
     }
-    ReadOptionalWhole(json, Keys::HeadBone, -1, std::numeric_limits<int>::max(), model.headBone, issues);
-    ReadOptionalWhole(json, Keys::StreamMesh, std::numeric_limits<char>::min(), std::numeric_limits<char>::max(),
-                      model.streamMesh, issues);
+    if (const auto head = json.find(Keys::HeadBone); head != json.end())
+    {
+        model.headBone = ReadBoneIn(*head, -1, std::numeric_limits<int>::max());
+        if (!model.headBone)
+        {
+            issues.Fatal(Keys::HeadBone, BoneText(-1, std::numeric_limits<int>::max()));
+        }
+    }
+    if (const auto stream = json.find(Keys::StreamMesh); stream != json.end())
+    {
+        model.streamMesh = ReadMeshIn(*stream, std::numeric_limits<char>::min(), std::numeric_limits<char>::max());
+        if (!model.streamMesh)
+        {
+            issues.Fatal(Keys::StreamMesh,
+                         RangeText(std::numeric_limits<char>::min(), std::numeric_limits<char>::max()) +
+                             " or a part name");
+        }
+    }
     if (const auto meshes = json.find(Keys::NoneBlendMeshes); meshes != json.end())
     {
-        ReadWholeList(*meshes, Keys::NoneBlendMeshes, 0, MaxMeshIndex, model.noneBlendMeshes, issues);
+        if (!meshes->is_array())
+        {
+            issues.Fatal(Keys::NoneBlendMeshes, "must be a list of meshes");
+        }
+        else
+        {
+            for (const OrderedJson& entry : *meshes)
+            {
+                const std::optional<Data::MeshRef> mesh = ReadMeshIn(entry, 0, MaxMeshIndex);
+                if (!mesh)
+                {
+                    issues.Fatal(Keys::NoneBlendMeshes, RangeText(0, MaxMeshIndex) + " or a part name");
+                    break;
+                }
+                model.noneBlendMeshes.push_back(*mesh);
+            }
+        }
     }
     // The looks of its monsters (MN8, ML1); a monster can name others.
     for (const auto& [key, name] :
@@ -804,7 +862,12 @@ void WriteBody(const MonsterModelBody& body, OrderedJson& json)
     }
     if (body.linkBones)
     {
-        json[Keys::LinkBones] = *body.linkBones;
+        OrderedJson bones = OrderedJson::array();
+        for (const Data::BoneRef& bone : *body.linkBones)
+        {
+            bones.push_back(WriteBone(bone));
+        }
+        json[Keys::LinkBones] = std::move(bones);
     }
 }
 
@@ -865,15 +928,20 @@ OrderedJson WriteModel(const MonsterModelDefinition& model)
     WriteAnimations(model.load, json);
     if (model.headBone)
     {
-        json[Keys::HeadBone] = *model.headBone;
+        json[Keys::HeadBone] = WriteBone(*model.headBone);
     }
     if (model.streamMesh)
     {
-        json[Keys::StreamMesh] = *model.streamMesh;
+        json[Keys::StreamMesh] = WriteMesh(*model.streamMesh);
     }
     if (!model.noneBlendMeshes.empty())
     {
-        json[Keys::NoneBlendMeshes] = model.noneBlendMeshes;
+        OrderedJson meshes = OrderedJson::array();
+        for (const Data::MeshRef& mesh : model.noneBlendMeshes)
+        {
+            meshes.push_back(WriteMesh(mesh));
+        }
+        json[Keys::NoneBlendMeshes] = std::move(meshes);
     }
     if (!model.renderStyle.empty())
     {
@@ -896,7 +964,7 @@ OrderedJson WriteModel(const MonsterModelDefinition& model)
         OrderedJson bones = OrderedJson::object();
         for (const auto& [name, bone] : model.namedBones)
         {
-            bones[name] = bone;
+            bones[name] = WriteBone(bone);
         }
         json[Keys::NamedBones] = std::move(bones);
     }

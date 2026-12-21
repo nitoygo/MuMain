@@ -66,7 +66,7 @@ TEST_CASE("Monster data: reads and writes the setup fields of a monster (D63) [d
 {
     const GroupsResult read = ReadGroups(File(R"({
         "name": "Magic Skeleton", "kind": "monster", "model": "MONSTER_MODEL_MAGIC_SKELETON",
-        "scale": 1.2, "outline": 1.5, "subType": 1, "lookLevel": 9, "glowMesh": 1, "glowLight": 0.5,
+        "scale": 1.2, "outline": 1.5, "subType": 1, "lookLevel": 9, "glowMesh": "eye", "glowLight": 0.5,
         "hiddenMesh": -2, "shadow": false, "hideShadow": false, "alphaTarget": 0.4, "light": false,
         "pkColor": "murderer2", "helperPlate": true,
         "equipment": {"weapons": [null, {"group": 5, "number": 0, "level": 11}],
@@ -89,7 +89,8 @@ TEST_CASE("Monster data: reads and writes the setup fields of a monster (D63) [d
     CHECK(setup.outline == 1.5f);
     CHECK(setup.subType == 1);
     CHECK(setup.lookLevel == 9);
-    CHECK(setup.glowMesh == 1);
+    // A mesh can be named by its part.
+    CHECK(setup.glowMesh == Data::MeshRef("eye"));
     CHECK(setup.glowLight == 0.5f);
     CHECK(setup.hiddenMesh == -2);
     CHECK(setup.shadow == false);
@@ -106,7 +107,7 @@ TEST_CASE("Monster data: reads and writes the setup fields of a monster (D63) [d
     CHECK(setup.selectable == false);
     REQUIRE(setup.spawnEffects.size() == 5);
     CHECK(setup.spawnEffects[0].kind == MonsterSpawnEffect::Kind::Eyes);
-    CHECK(setup.spawnEffects[0].bones == std::vector{16, 17});
+    CHECK(setup.spawnEffects[0].bones == std::vector<Data::BoneRef>{16, 17});
     CHECK(setup.spawnEffects[1] ==
           MonsterSpawnEffect{MonsterSpawnEffect::Kind::Joint, "BITMAP_JOINT_ENERGY", 2, 30.0f});
     CHECK(setup.spawnEffects[2].color == std::array<float, 3>{1.5f, 0.01f, 0.0f});
@@ -212,7 +213,7 @@ TEST_CASE("Monster data: a map variant changes the model and setup fields on its
 
     const GroupsResult wrong = ReadGroups(File(R"({
         "name": "Cursed Wizard", "kind": "monster",
-        "mapVariants": [{"maps": [9], "glowMesh": "one"}], "numbers": [{"number": 34}] })"));
+        "mapVariants": [{"maps": [9], "glowMesh": true}], "numbers": [{"number": 34}] })"));
     CHECK(Has(wrong.issues, ItemDataIssueSeverity::Fatal, "monster 34 mapVariants[0].glowMesh"));
     CHECK(wrong.monsters.empty());
     // Balram has another body on Crywolf 2nd: a variant may name its model.
@@ -558,7 +559,7 @@ TEST_CASE("Monster data: spawn effects at a bone, particles, counts and lights [
                          {"particle": "BITMAP_BLUE_BLUR", "subType": 1, "scale": 2, "color": [1, 0.2, 0.2],
                           "bone": 27, "count": 2},
                          {"effect": "BITMAP_SHOCK_WAVE", "subType": 8, "color": [1, 0.2, 0.2], "count": 5},
-                         {"joint": "BITMAP_JOINT_ENERGY", "bone": 3}],
+                         {"joint": "BITMAP_JOINT_ENERGY", "bone": "Bip01 Head"}],
         "numbers": [{"number": 412}] })"));
 
     CHECK_MESSAGE(read.issues.empty(), Messages(read.issues));
@@ -578,7 +579,8 @@ TEST_CASE("Monster data: spawn effects at a bone, particles, counts and lights [
     CHECK(effects[2].color == std::array<float, 3>{1.0f, 0.2f, 0.2f});
     CHECK_FALSE(effects[2].bone);
     CHECK(effects[2].count == 5);
-    CHECK(effects[3].bone == 3);
+    // A bone can be named by its name in the model.
+    CHECK(effects[3].bone == Data::BoneRef("Bip01 Head"));
 
     const std::string text = Data::Monsters::WriteMonstersJson(std::span<const MonsterGroup>(read.monsters));
     INFO(text);

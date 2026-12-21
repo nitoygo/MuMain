@@ -38,5 +38,6 @@ void Read(const Json::OrderedJson& json, ItemModelDefinition& model, const Model
 
 // Calls visit(field, mesh) for every mesh the glow names, with the field as
 // "glow.meshes", "glow.excellentMesh", ...
-void ForEachMesh(const ItemGlow& glow, const std::function<void(const std::string& field, int mesh)>& visit);
+void ForEachMesh(const ItemGlow& glow,
+                 const std::function<void(const std::string& field, const Data::MeshRef& mesh)>& visit);
 } // namespace Data::Items::GlowJson

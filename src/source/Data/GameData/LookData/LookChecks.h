@@ -25,17 +25,23 @@ struct RenderStyleCheckInput
     // The number of meshes of an item's model (by item type); 0 when the model is not loaded, which skips its mesh
     // checks.
     std::function<int(int itemType)> meshCount;
+    // The part names of an item's model, one per mesh (BMD::PartNames); none when the model is not loaded, which skips
+    // its part checks.
+    std::function<std::vector<std::string>(int itemType)> partNames;
     // Whether a monster or monster model names the look of that name and kind (MN8); none: no monster does.
     std::function<bool(const std::string& name, LookKind kind)> monsterUses;
     // Whether the effect catalogue has a type of this kind and name (things on bones); none skips the check.
     std::function<bool(BoneThingKind kind, const std::string& type)> typeExists;
     // The number of bones of an item's model; 0 when the model is not loaded, which skips its bone checks.
     std::function<int(int itemType)> boneCount;
+    // The bone names of an item's model, by bone number; none when the model is not loaded, which skips its bone name
+    // checks.
+    std::function<std::vector<std::string>(int itemType)> boneNames;
 };
 
 // Appends the problems of `looks`, the looks of `source` as read without a fatal problem (so looks[i] is the file's
-// look i): a texture that is no .jpg or .tga file or is not found (error: the game skips the layer), a mesh number an
-// item's model doesn't have (warning, about that item), a look no item or monster uses (warning).
+// look i): a texture that is no .jpg or .tga file or is not found (error: the game skips the layer), a mesh number or
+// part name an item's model doesn't have (warning, about that item), a look no item or monster uses (warning).
 void CheckRenderStyles(std::span<const LookDefinition> looks, const std::string& source,
                        const RenderStyleCheckInput& input, std::vector<Items::ItemDataIssue>& issues);
 

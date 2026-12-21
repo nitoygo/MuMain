@@ -127,7 +127,7 @@ TEST_CASE("Each effect of the gallery starts with a layer that reads as it [look
         const Layer layer = MakeEffectLayer(kind, {2});
         // A flowing texture and frames move their part's texture as its glowing mesh, as the moved looks do: they glow.
         CHECK(DescribeEffect(layer) == LayerEffect{.kind = kind, .glows = NeedsOnePart(kind)});
-        CHECK(layer.meshes.meshes == std::vector<int>{2});
+        CHECK(layer.meshes.meshes == std::vector<Data::Looks::MeshRef>{2});
         if (NeedsOnePart(kind))
         {
             CHECK(layer.glowMesh == GlowMesh(2));

@@ -508,17 +508,17 @@ TEST_CASE("A double click in pick mode takes back the pick of its first click, o
     // Nothing picked yet: nothing to take back.
     CHECK_FALSE(pick.TakeBack(places, from, 1.0, DoubleClick));
     CHECK(pick.Pick(places, false, from, 22, 1.0));
-    CHECK(places.bones == std::vector<int>{4, 22});
+    CHECK(places.bones == std::vector<Data::BoneRef>{4, 22});
     CHECK(pick.TakeBack(places, from, 1.2, DoubleClick));
-    CHECK(places.bones == std::vector<int>{4});
+    CHECK(places.bones == std::vector<Data::BoneRef>{4});
     // Only once.
     CHECK_FALSE(pick.TakeBack(places, from, 1.25, DoubleClick));
-    CHECK(places.bones == std::vector<int>{4});
+    CHECK(places.bones == std::vector<Data::BoneRef>{4});
 
     // A double click long after the pick is not its.
     pick.Pick(places, false, from, 22, 2.0);
     CHECK_FALSE(pick.TakeBack(places, from, 3.0, DoubleClick));
-    CHECK(places.bones == std::vector<int>{4, 22});
+    CHECK(places.bones == std::vector<Data::BoneRef>{4, 22});
 
     // Between bones the start of a pair comes back too.
     Data::Looks::BonePlaces pairs;
@@ -538,9 +538,9 @@ TEST_CASE("A click in pick mode adds a bone or takes it out, and picks lightning
     std::optional<int> from;
     CHECK(BoneMarks::PickBone(places, false, from, 22));
     CHECK(BoneMarks::PickBone(places, false, from, 25));
-    CHECK(places.bones == std::vector<int>{22, 25});
+    CHECK(places.bones == std::vector<Data::BoneRef>{22, 25});
     CHECK(BoneMarks::PickBone(places, false, from, 22));
-    CHECK(places.bones == std::vector<int>{25});
+    CHECK(places.bones == std::vector<Data::BoneRef>{25});
 
     Data::Looks::BonePlaces pairs;
     // The start waits for the end.
@@ -548,14 +548,14 @@ TEST_CASE("A click in pick mode adds a bone or takes it out, and picks lightning
     CHECK(from == 30);
     CHECK(BoneMarks::PickBone(pairs, true, from, 22));
     CHECK_FALSE(from.has_value());
-    CHECK(pairs.between == std::vector<std::pair<int, int>>{{30, 22}});
+    CHECK(pairs.between == std::vector<std::pair<Data::BoneRef, Data::BoneRef>>{{30, 22}});
     // The same pair again takes it out; the other way round is another pair.
     BoneMarks::PickBone(pairs, true, from, 22);
     CHECK(BoneMarks::PickBone(pairs, true, from, 30));
-    CHECK(pairs.between == std::vector<std::pair<int, int>>{{30, 22}, {22, 30}});
+    CHECK(pairs.between == std::vector<std::pair<Data::BoneRef, Data::BoneRef>>{{30, 22}, {22, 30}});
     BoneMarks::PickBone(pairs, true, from, 30);
     CHECK(BoneMarks::PickBone(pairs, true, from, 22));
-    CHECK(pairs.between == std::vector<std::pair<int, int>>{{22, 30}});
+    CHECK(pairs.between == std::vector<std::pair<Data::BoneRef, Data::BoneRef>>{{22, 30}});
     // A second click on the start lets it go.
     BoneMarks::PickBone(pairs, true, from, 5);
     CHECK_FALSE(BoneMarks::PickBone(pairs, true, from, 5));
@@ -665,7 +665,8 @@ TEST_CASE("The bone marks sit where a view creates its things on those bones (de
     Data::Looks::LookDefinition sprites = *shippedEffect;
     std::erase_if(sprites.onBones, [](const Data::Looks::OnBones& entry) { return entry.places.bones.empty(); });
     REQUIRE(sprites.onBones.size() == 1);
-    const std::vector<int> bones = sprites.onBones.front().places.bones;
+    // The bones as the look names them: by name, which the marks of the shown model answer.
+    const std::vector<Data::BoneRef>& bones = sprites.onBones.front().places.bones;
 
     for (const auto pose : {MuEditor::Effects::PreviewItemPose::Inventory, MuEditor::Effects::PreviewItemPose::Ground})
     {
@@ -697,8 +698,14 @@ TEST_CASE("The bone marks sit where a view creates its things on those bones (de
             REQUIRE(created.size() == bones.size());
             for (std::size_t i = 0; i < bones.size(); ++i)
             {
-                CAPTURE(bones[i]);
-                const auto& mark = marks[static_cast<std::size_t>(bones[i])].place;
+                CAPTURE(bones[i].name);
+                CAPTURE(bones[i].number);
+                const auto shown =
+                    bones[i].IsName()
+                        ? std::ranges::find(marks, bones[i].name, &MuEditor::Looks::BoneMarks::ShownBone::name)
+                        : std::ranges::find(marks, bones[i].number, &MuEditor::Looks::BoneMarks::ShownBone::number);
+                REQUIRE(shown != marks.end());
+                const auto& mark = shown->place;
                 for (std::size_t axis = 0; axis < 3; ++axis)
                 {
                     CHECK(created[i][axis] == doctest::Approx(mark[axis]).epsilon(0.001));
@@ -707,6 +714,30 @@ TEST_CASE("The bone marks sit where a view creates its things on those bones (de
             preview->RemoveAll();
         }
     }
+}
+
+TEST_CASE("A picked bone is written as the picker names it, and a pick of a bone placed by name takes it out "
+          "[looks][preview]")
+{
+    namespace BoneMarks = MuEditor::Looks::BoneMarks;
+    const BoneMarks::BoneRefOf refOf = [](int bone)
+    { return bone == 22 ? Data::BoneRef("Bip01 R Hand") : Data::BoneRef(bone); };
+    Data::Looks::BonePlaces places;
+    std::optional<int> from;
+    CHECK(BoneMarks::PickBone(places, false, from, 22, refOf));
+    CHECK(BoneMarks::PickBone(places, false, from, 4, refOf));
+    CHECK(places.bones == std::vector<Data::BoneRef>{Data::BoneRef("Bip01 R Hand"), 4});
+    // The same bone again, by number or as the picker names it, takes it out.
+    CHECK(BoneMarks::PickBone(places, false, from, 22, refOf));
+    CHECK(places.bones == std::vector<Data::BoneRef>{4});
+
+    Data::Looks::BonePlaces pairs;
+    BoneMarks::PickBone(pairs, true, from, 4, refOf);
+    CHECK(BoneMarks::PickBone(pairs, true, from, 22, refOf));
+    CHECK(pairs.between == std::vector<std::pair<Data::BoneRef, Data::BoneRef>>{{4, Data::BoneRef("Bip01 R Hand")}});
+    BoneMarks::PickBone(pairs, true, from, 4, refOf);
+    CHECK(BoneMarks::PickBone(pairs, true, from, 22, refOf));
+    CHECK(pairs.between.empty());
 }
 
 #endif // _EDITOR

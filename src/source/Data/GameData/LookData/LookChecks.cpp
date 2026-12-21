@@ -24,7 +24,7 @@ using Items::ItemDataIssueSeverity;
 struct NamedMesh
 {
     std::string field;
-    int mesh = 0;
+    MeshRef mesh;
 };
 
 std::string LookField(std::size_t look)
@@ -41,7 +41,7 @@ std::string LayerField(std::size_t look, std::size_t layer)
 struct NamedBone
 {
     std::string field;
-    int bone = 0;
+    BoneRef bone;
 };
 
 std::string OnBonesField(std::size_t look, std::size_t entry)
@@ -62,7 +62,7 @@ std::vector<NamedBone> NamedBones(const LookDefinition& look, std::size_t index)
     {
         const OnBones& entry = look.onBones[i];
         const std::string field = PlacesField(entry, index, i);
-        for (const int bone : entry.places.bones)
+        for (const BoneRef& bone : entry.places.bones)
         {
             named.push_back({field + ".bones", bone});
         }
@@ -107,9 +107,9 @@ void CheckBoneThingTypes(const LookDefinition& look, std::size_t index, const st
 std::vector<NamedMesh> NamedMeshes(const LookDefinition& look, std::size_t index)
 {
     std::vector<NamedMesh> named;
-    const auto add = [&named](std::string field, int mesh)
+    const auto add = [&named](std::string field, const MeshRef& mesh)
     {
-        if (mesh >= 0)
+        if (mesh.IsPart() || mesh.number >= 0)
         {
             named.push_back({std::move(field), mesh});
         }
@@ -118,11 +118,11 @@ std::vector<NamedMesh> NamedMeshes(const LookDefinition& look, std::size_t index
     {
         const Layer& layer = look.layers[i];
         const std::string field = LayerField(index, i);
-        for (const int mesh : layer.meshes.meshes)
+        for (const MeshRef& mesh : layer.meshes.meshes)
         {
             add(field + ".meshes", mesh);
         }
-        if (const int* glowMesh = std::get_if<int>(&layer.glowMesh))
+        if (const MeshRef* glowMesh = std::get_if<MeshRef>(&layer.glowMesh))
         {
             add(field + ".glowMesh", *glowMesh);
         }
@@ -269,34 +269,46 @@ void CheckUsers(const LookDefinition& look, std::size_t index, const std::string
             itemNamed = NamedMeshes(CheckItemValues(look, index, source, input, model, kind, issues), index);
         }
         const int itemType = Items::MakeItemType(model.group, model.number);
-        if (const int boneCount = input.boneCount ? input.boneCount(itemType) : 0; boneCount > 0)
+        const int boneCount = input.boneCount ? input.boneCount(itemType) : 0;
+        const std::vector<std::string> boneNames =
+            input.boneNames ? input.boneNames(itemType) : std::vector<std::string>{};
+        for (const NamedBone& bone : bones)
         {
-            for (const NamedBone& bone : bones)
+            if (bone.bone.IsName() && !boneNames.empty() &&
+                std::ranges::find(boneNames, bone.bone.name) == boneNames.end())
             {
-                if (bone.bone >= boneCount)
-                {
-                    issues.push_back({ItemDataIssueSeverity::Warning, source, model.group, model.number, bone.field,
-                                      "bone " + std::to_string(bone.bone) + " is not in this item's model, which has " +
-                                          std::to_string(boneCount) + (boneCount == 1 ? " bone" : " bones")});
-                }
+                issues.push_back({ItemDataIssueSeverity::Warning, source, model.group, model.number, bone.field,
+                                  "this item's model has no bone \"" + bone.bone.name + "\""});
+            }
+            else if (!bone.bone.IsName() && boneCount > 0 && bone.bone.number >= boneCount)
+            {
+                issues.push_back({ItemDataIssueSeverity::Warning, source, model.group, model.number, bone.field,
+                                  "bone " + std::to_string(bone.bone.number) +
+                                      " is not in this item's model, which has " + std::to_string(boneCount) +
+                                      (boneCount == 1 ? " bone" : " bones")});
             }
         }
         const int meshCount = input.meshCount ? input.meshCount(itemType) : 0;
-        if (meshCount <= 0)
-        {
-            continue;
-        }
+        const std::vector<std::string> partNames =
+            input.partNames ? input.partNames(itemType) : std::vector<std::string>{};
         for (const NamedMesh& mesh : itemNamed ? *itemNamed : named)
         {
-            if (mesh.mesh >= meshCount)
+            const bool fromItem =
+                std::ranges::none_of(named, [&mesh](const NamedMesh& other)
+                                     { return other.field == mesh.field && other.mesh == mesh.mesh; });
+            const std::string ofItem = fromItem ? " (a value of this item)" : "";
+            if (mesh.mesh.IsPart() && !partNames.empty() &&
+                std::ranges::find(partNames, mesh.mesh.part) == partNames.end())
             {
-                const bool fromItem =
-                    std::ranges::none_of(named, [&mesh](const NamedMesh& other)
-                                         { return other.field == mesh.field && other.mesh == mesh.mesh; });
                 issues.push_back({ItemDataIssueSeverity::Warning, source, model.group, model.number, mesh.field,
-                                  "mesh " + std::to_string(mesh.mesh) + " is not in this item's model, which has " +
-                                      std::to_string(meshCount) + (meshCount == 1 ? " mesh" : " meshes") +
-                                      (fromItem ? " (a value of this item)" : "")});
+                                  "this item's model has no part \"" + mesh.mesh.part + "\"" + ofItem});
+            }
+            else if (!mesh.mesh.IsPart() && meshCount > 0 && mesh.mesh.number >= meshCount)
+            {
+                issues.push_back({ItemDataIssueSeverity::Warning, source, model.group, model.number, mesh.field,
+                                  "mesh " + std::to_string(mesh.mesh.number) +
+                                      " is not in this item's model, which has " + std::to_string(meshCount) +
+                                      (meshCount == 1 ? " mesh" : " meshes") + ofItem});
             }
         }
     }

@@ -576,14 +576,18 @@ void MuMonsterModelUI::RenderMore(const MonsterModelDefinition& model)
     ImGui::TextDisabled("%s", I18N::Editor::TheseValuesAreEditedInTheFile);
     const auto line = [](const char* label, const std::string& value)
     { ImGui::BulletText("%s: %s", label, value.c_str()); };
-    const auto number = [](const std::optional<int>& value)
-    { return value ? std::to_string(*value) : std::string(I18N::Editor::AsTheFileHasIt); };
-    line(I18N::Editor::HeadBone, number(model.headBone));
-    line(I18N::Editor::StreamMesh, number(model.streamMesh));
+    const auto boneText = [](const Data::BoneRef& bone)
+    { return bone.IsName() ? bone.name : std::to_string(bone.number); };
+    line(I18N::Editor::HeadBone,
+         model.headBone ? boneText(*model.headBone) : std::string(I18N::Editor::AsTheFileHasIt));
+    line(I18N::Editor::StreamMesh,
+         model.streamMesh
+             ? (model.streamMesh->IsPart() ? model.streamMesh->part : std::to_string(model.streamMesh->number))
+             : std::string(I18N::Editor::AsTheFileHasIt));
     std::string meshes;
-    for (const int mesh : model.noneBlendMeshes)
+    for (const Data::MeshRef& mesh : model.noneBlendMeshes)
     {
-        meshes += (meshes.empty() ? "" : ", ") + std::to_string(mesh);
+        meshes += (meshes.empty() ? "" : ", ") + (mesh.IsPart() ? mesh.part : std::to_string(mesh.number));
     }
     line(I18N::Editor::MeshesWithoutBlending, meshes.empty() ? std::string("-") : meshes);
     line(I18N::Editor::PartModels, std::to_string(model.parts.size()));
@@ -605,9 +609,9 @@ void MuMonsterModelUI::RenderMore(const MonsterModelDefinition& model)
     std::string bones = model.body.linkBones ? std::string() : std::string(I18N::Editor::Default);
     if (model.body.linkBones)
     {
-        for (const int bone : *model.body.linkBones)
+        for (const Data::BoneRef& bone : *model.body.linkBones)
         {
-            bones += (bones.empty() ? "" : ", ") + std::to_string(bone);
+            bones += (bones.empty() ? "" : ", ") + boneText(bone);
         }
     }
     line(I18N::Editor::WeaponBones, bones.empty() ? std::string("-") : bones);

@@ -33,6 +33,7 @@
 #include "Render/Items/ItemRenderStyles.h"
 #include "Render/Models/Gltf/GlbLoader.h"
 #include "Render/Models/BmdModulusCipher.h"
+#include "Render/Models/ModelDraw.h"
 #include "Render/Models/ZzzBMD.h"
 #ifdef _EDITOR
 #include "UI/ItemTools/ItemHeldByCharacter.h"
@@ -1025,7 +1026,8 @@ TEST_CASE("Shipped item models keep the models of the old loading code [data][it
 
     const ItemModelDefinition* spear = FindModel(models, 3, 0);
     REQUIRE(spear != nullptr);
-    CHECK(spear->noneBlendMeshes == std::vector<int>{1});
+    // Its data names the part; on its model that is mesh 1.
+    CHECK(OpenModelFile(*spear)->MeshesOf(spear->noneBlendMeshes) == std::vector<int>{1});
 
     // Armor items use the player models.
     const ItemModelDefinition* bronzeHelm = FindModel(models, 7, 0);
@@ -1478,24 +1480,32 @@ TEST_CASE("Shipped item models keep the glow of the old drawing code [data][item
     };
 
     CHECK(glowOf(0, 0) == ItemGlow{});
+    // The meshes an item's glow names (by part), as the numbers of its model's meshes.
+    const auto meshOf = [&](int group, int number, const std::optional<Data::MeshRef>& mesh)
+    {
+        REQUIRE(mesh.has_value());
+        return OpenModelFile(*FindModel(models, group, number))->MeshOf(*mesh);
+    };
+    const auto meshesOf = [&](int group, int number, const std::vector<Data::MeshRef>& meshes)
+    { return OpenModelFile(*FindModel(models, group, number))->MeshesOf(meshes); };
 
     const ItemGlow& lightningSword = glowOf(0, 14);
     CHECK(lightningSword.color == "blue");
     CHECK(lightningSword.shineColor == "blue");
 
     // The glow leaves out one mesh, or is on some meshes only.
-    CHECK(glowOf(2, 7).meshes.hidden == 2);
+    CHECK(meshOf(2, 7, glowOf(2, 7).meshes.hidden) == 2);
     // The glow leaves out the mesh these draw as an effect of their own.
-    CHECK(glowOf(0, 31).meshes.hidden == 2);
-    CHECK(glowOf(3, 10).meshes.hidden == 1);
-    CHECK(glowOf(6, 16).meshes.hidden == 2);
-    CHECK(glowOf(3, 11).meshes.only == std::vector<int>{0, 1});
+    CHECK(meshOf(0, 31, glowOf(0, 31).meshes.hidden) == 2);
+    CHECK(meshOf(3, 10, glowOf(3, 10).meshes.hidden) == 1);
+    CHECK(meshOf(6, 16, glowOf(6, 16).meshes.hidden) == 2);
+    CHECK(meshesOf(3, 11, glowOf(3, 11).meshes.only) == std::vector<int>{0, 1});
 
     // Armor sets: the ancient shine is gold for some, the shine plain white.
     CHECK(glowOf(7, 3).ancientColor == "gold");
     CHECK(glowOf(7, 21).shineWhite);
-    CHECK(glowOf(7, 59).excellentMesh == 1);
-    CHECK(glowOf(7, 39).excellentMeshWithoutSkin == 2);
+    CHECK(meshOf(7, 59, glowOf(7, 59).excellentMesh) == 1);
+    CHECK(meshOf(7, 39, glowOf(7, 39).excellentMeshWithoutSkin) == 2);
 
     // Jewels glow like +8; wings and capes like +0 and without the excellent
     // glow.
@@ -1520,9 +1530,9 @@ TEST_CASE("The glow of shipped item models is on meshes the models have [data][i
 {
     for (const ItemModelDefinition& model : ShippedModels().models)
     {
-        std::vector<std::pair<std::string, int>> meshes;
-        GlowJson::ForEachMesh(model.glow,
-                              [&](const std::string& field, int mesh) { meshes.emplace_back(field, mesh); });
+        std::vector<std::pair<std::string, Data::MeshRef>> meshes;
+        GlowJson::ForEachMesh(model.glow, [&](const std::string& field, const Data::MeshRef& mesh)
+                              { meshes.emplace_back(field, mesh); });
         if (meshes.empty())
         {
             continue;
@@ -1531,8 +1541,8 @@ TEST_CASE("The glow of shipped item models is on meshes the models have [data][i
         const std::unique_ptr<BMD> bmd = OpenModelFile(model);
         for (const auto& [field, mesh] : meshes)
         {
-            INFO("(" << model.group << "," << model.number << ") " << field << " " << mesh);
-            CHECK(mesh < bmd->NumMeshs);
+            INFO("(" << model.group << "," << model.number << ") " << field << " " << mesh.number << mesh.part);
+            CHECK(bmd->MeshOf(mesh) < bmd->NumMeshs);
         }
     }
 }
@@ -1766,10 +1776,19 @@ TEST_CASE("The Deadly Staff glows again in white on its second mesh (design L30)
     g_ItemModelDatabase.Build(ShippedModels().models, Data::Effects::GlowColorList{});
     const ItemModelDefinition* staff = g_ItemModelDatabase.Find(ITEM_DEADLY_STAFF);
     REQUIRE(staff != nullptr);
-    CHECK(staff->glow.glowAgainInWhite == 1);
+    REQUIRE(staff->glow.glowAgainInWhite.has_value());
 
-    // The glow keeps the object blending that mesh, in white; other items glow with their "glow" values.
+    // The glow keeps the object blending that mesh, in white; other items glow with their "glow" values. The staff's
+    // own model, so the part its glow names is its mesh 1; the draws go nowhere, its textures aren't open.
     BMD model;
+    REQUIRE(OpenFileInto(model, ClientDirectory / staff->file));
+    CHECK(model.MeshOf(*staff->glow.glowAgainInWhite) == 1);
+    struct NoDraws final : Render::ModelDrawing::ModelDrawer
+    {
+        void DrawMesh(const Render::ModelDrawing::MeshDraw&) override {}
+        void DrawShadow(const Render::ModelDrawing::ShadowDraw&) override {}
+    } noDraws;
+    Render::ModelDrawing::SetModelDrawer(&noDraws);
     OBJECT object;
     DrawLook look;
     look.blendMesh = -1;
@@ -1781,7 +1800,61 @@ TEST_CASE("The Deadly Staff glows again in white on its second mesh (design L30)
     look.blendMesh = -1;
     Glow::RenderGlow(&model, &object, look, ToModelSlot(ITEM_KRIS), 1.f, RENDER_TEXTURE, BITMAP_CHROME);
     CHECK(look.blendMesh == -1);
+    Render::ModelDrawing::SetModelDrawer(nullptr);
 
+    g_ItemModelDatabase.Build({}, Data::Effects::GlowColorList{});
+}
+
+TEST_CASE("A glow whose part names all miss draws nothing [data][items]")
+{
+    using namespace Render::Items;
+    g_ItemModelDatabase.Build(ShippedModels().models, Data::Effects::GlowColorList{});
+    const ItemModelDefinition* shipped = g_ItemModelDatabase.Find(ITEM_DEADLY_STAFF);
+    REQUIRE(shipped != nullptr);
+    BMD model;
+    REQUIRE(OpenFileInto(model, ClientDirectory / shipped->file));
+    REQUIRE(model.NumMeshs == 2);
+    const int slot = ToModelSlot(ITEM_DEADLY_STAFF);
+
+    struct Recorder final : Render::ModelDrawing::ModelDrawer
+    {
+        std::vector<int> meshes;
+        void DrawMesh(const Render::ModelDrawing::MeshDraw& draw) override
+        {
+            meshes.push_back(draw.mesh);
+        }
+        void DrawShadow(const Render::ModelDrawing::ShadowDraw&) override {}
+    } recorder;
+    Render::ModelDrawing::SetModelDrawer(&recorder);
+    const auto drawnMeshes = [&]
+    {
+        std::vector<int> drawn;
+        for (const int mesh : recorder.meshes)
+            if (mesh >= 0 && mesh < model.NumMeshs)
+                drawn.push_back(mesh);
+        recorder.meshes.clear();
+        return drawn;
+    };
+    const auto build = [&](const auto& change)
+    {
+        ItemModelDefinition item = *shipped;
+        item.glow = {};
+        change(item.glow);
+        g_ItemModelDatabase.Build(std::vector<ItemModelDefinition>{item}, Data::Effects::GlowColorList{});
+    };
+    OBJECT object;
+    DrawLook look;
+    const std::vector<Data::MeshRef> missing{Data::MeshRef(std::string("missing"))};
+
+    build([&](ItemGlow& glow) { glow.meshes.only = missing; });
+    Glow::RenderGlow(&model, &object, look, slot, 1.f, RENDER_TEXTURE, BITMAP_CHROME);
+    CHECK(drawnMeshes().empty());
+
+    build([&](ItemGlow& glow) { glow.excellentMesh = missing[0]; });
+    Glow::RenderExcellentGlow(&model, &object, look, slot, 1.f);
+    CHECK(drawnMeshes().empty());
+
+    Render::ModelDrawing::SetModelDrawer(nullptr);
     g_ItemModelDatabase.Build({}, Data::Effects::GlowColorList{});
 }
 
@@ -1869,8 +1942,23 @@ TEST_CASE("Effects run before the model is drawn [data][items]")
     const ShippedRenderStylesScope looks;
     g_ItemModelDatabase.Build(ShippedModels().models, Data::Effects::GlowColorList{});
 
-    // A model without meshes draws nothing, so only the values change here.
+    // A model of empty meshes draws nothing, so only the values change here. Its parts are the siege potion's, which
+    // its effect names.
+    Mesh_t meshes[2]{};
     BMD model;
+    model.Meshs = meshes;
+    model.NumMeshs = 2;
+    model.SetPartNames({"SpecialPotion2", "SpecialPotion"});
+    // The meshes are this test's, not the model's to free.
+    struct Detach
+    {
+        BMD& model;
+        ~Detach()
+        {
+            model.Meshs = nullptr;
+            model.NumMeshs = 0;
+        }
+    } detach{model};
     OBJECT object;
     DrawLook look;
     float alpha = 1.f;

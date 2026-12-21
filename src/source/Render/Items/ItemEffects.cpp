@@ -105,6 +105,8 @@ EffectView EffectOfModel(int modelType)
 #ifdef _EDITOR
 PreviewEffect::PreviewEffect(int modelType, const Data::Looks::LookDefinition& effect)
 {
+    // The draft changes in place: its part names are turned into numbers again.
+    effect.meshNumbers.Clear();
     s_previewModel = modelType;
     s_previewEffect = &effect;
 }

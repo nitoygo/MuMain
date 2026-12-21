@@ -53,7 +53,8 @@ struct ItemModelProblem
     int meshCount = 0;
     // GlowMeshMissing: the glow value with the mesh, e.g. "glow.meshes".
     std::string field;
-    // RenderStyleUnknown, EffectUnknown: the name that does not exist.
+    // RenderStyleUnknown, EffectUnknown: the name that does not exist. NoneBlendMeshMissing, GlowMeshMissing: the part
+    // name the model lacks, empty for a mesh number.
     std::string name;
     // The shared model of the item, if it has one. A problem with the model
     // file, its textures or its meshes is then one of the shared model, which

@@ -201,7 +201,7 @@ void CItemSharedModelForm::RenderEdit()
     ImGui::SetNextItemWidth(FieldWidth);
     if (InputString(I18N::Editor::NoneBlendMeshes, m_meshesText))
     {
-        if (const std::optional<std::vector<int>> meshes = NumberList::Parse(m_meshesText))
+        if (const std::optional<std::vector<Data::MeshRef>> meshes = NumberList::ParseMeshes(m_meshesText))
         {
             m_edit.noneBlendMeshes = *meshes;
         }
@@ -235,7 +235,7 @@ void CItemSharedModelForm::RenderConfirm()
         m_loaded = m_edit;
         // As LoadEdit writes it: the applied copy is unchanged and follows an
         // undo or redo.
-        m_meshesText = NumberList::Format(m_edit.noneBlendMeshes);
+        m_meshesText = NumberList::FormatMeshes(m_edit.noneBlendMeshes);
         ImGui::CloseCurrentPopup();
     }
     ImGui::SameLine();
@@ -251,12 +251,12 @@ void CItemSharedModelForm::LoadEdit(const Data::Items::SharedItemModel& shared)
     m_edit = shared;
     m_loaded = shared;
     m_editOf = shared.name;
-    m_meshesText = NumberList::Format(shared.noneBlendMeshes);
+    m_meshesText = NumberList::FormatMeshes(shared.noneBlendMeshes);
 }
 
 bool CItemSharedModelForm::IsEditUnchanged() const
 {
-    return m_edit == m_loaded && m_meshesText == NumberList::Format(m_loaded.noneBlendMeshes);
+    return m_edit == m_loaded && m_meshesText == NumberList::FormatMeshes(m_loaded.noneBlendMeshes);
 }
 } // namespace MuEditor::Items
 

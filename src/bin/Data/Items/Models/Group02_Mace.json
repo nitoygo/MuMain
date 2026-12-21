@@ -62,7 +62,7 @@
         "rotation": [0, 270, -45]
       },
       "effect": "pulsingGlow",
-      "effectValues": {"glowStrength": {"shape": "wave", "from": 0.6, "to": 1, "seconds": 1.5707963}}
+      "effectValues": {"glowMesh": "maceB", "glowStrength": {"shape": "wave", "from": 0.6, "to": 1, "seconds": 1.5707963}}
     },
     {
       "number": 5,
@@ -76,13 +76,13 @@
         "rotation": [0, 270, -45]
       },
       "effect": "glowingMesh",
-      "effectValues": {"glowMesh": 0}
+      "effectValues": {"glowMesh": "ni99"}
     },
     {
       "number": 6,
       "file": "Data/Item/Mace07.glb",
       "textureFolders": ["Item"],
-      "noneBlendMeshes": [1],
+      "noneBlendMeshes": ["ft72"],
       "inventory": {
         "anchor": [0.8, 0.7],
         "rotation": [180, 270, 25]
@@ -90,7 +90,8 @@
       "ground": {
         "rotation": [0, 270, -45]
       },
-      "effect": "pulsingGlow"
+      "effect": "pulsingGlow",
+      "effectValues": {"glowMesh": "ft72"}
     },
     {
       "number": 7,
@@ -104,10 +105,11 @@
         "rotation": [0, 270, -45]
       },
       "glow": {
-        "hiddenMesh": 2
+        "hiddenMesh": "Estic2_R"
       },
       "renderStyle": "elementalMace",
-      "effect": "hideMesh2"
+      "effect": "hideOnePart",
+      "effectValues": {"hiddenMesh": "Estic2_R"}
     },
     {
       "number": 8,
@@ -281,7 +283,7 @@
       },
       "glow": {
         "color": "white",
-        "meshes": [0]
+        "meshes": ["GBctA"]
       },
       "renderStyle": "strikerScepter"
     }

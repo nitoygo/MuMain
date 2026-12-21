@@ -2,6 +2,7 @@
 
 #include <array>
 
+class BMD;
 class CHARACTER;
 class OBJECT;
 
@@ -31,6 +32,7 @@ std::array<float, 3> GetBoxMax(const Data::Monsters::MonsterModelBody* body);
 
 // The bones the weapons hang on: 33 and 42 where the entry names none. One
 // bone sets only the right hand's; none leaves both as the character slot
-// had them.
-void ApplyLinkBones(CHARACTER& character, const Data::Monsters::MonsterModelBody& body);
+// had them. A bone the entry names by name is the model's bone of that name; a
+// name the model lacks leaves that hand as the slot had it.
+void ApplyLinkBones(CHARACTER& character, const Data::Monsters::MonsterModelBody& body, const BMD& model);
 } // namespace Engine::Object::MonsterBody

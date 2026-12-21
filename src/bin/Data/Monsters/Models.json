@@ -5,22 +5,22 @@
       "slot": "MONSTER_MODEL_BULL_FIGHTER",
       "file": "Data/Monster/Monster01.glb",
       "textureFolders": ["Monster"],
-      "headBone": 20,
-      "linkBones": [42, 33]
+      "headBone": "Bip01 Head",
+      "linkBones": ["left_bone", "right_bone01"]
     },
     {
       "slot": "MONSTER_MODEL_HOUND",
       "file": "Data/Monster/Monster02.glb",
       "textureFolders": ["Monster"],
-      "headBone": 5,
-      "linkBones": [19, 14]
+      "headBone": "Bip01 Head",
+      "linkBones": ["Bone_left", "bone_right"]
     },
     {
       "slot": "MONSTER_MODEL_BUDGE_DRAGON",
       "file": "Data/Monster/Monster03.glb",
       "textureFolders": ["Monster"],
       "animations": {"walk": 0.7},
-      "headBone": 7,
+      "headBone": "Bip01 Head",
       "boundingBox": {"max": [50, 50, 80]}
     },
     {
@@ -28,23 +28,23 @@
       "file": "Data/Monster/Monster04.glb",
       "textureFolders": ["Monster"],
       "animations": {"stop1": 0.3, "stop2": 0.24000001, "walk": 0.40800002, "attack1": 0.39600003, "attack2": 0.39600003, "shock": 0.6},
-      "headBone": 16,
-      "linkBones": [26, 36]
+      "headBone": "Bip01 Head",
+      "linkBones": ["knife_gdf", "hand_bofdgne01"]
     },
     {
       "slot": "MONSTER_MODEL_LICH",
       "file": "Data/Monster/Monster05.glb",
       "textureFolders": ["Monster"],
-      "headBone": 20,
-      "linkBones": [41, 32]
+      "headBone": "Bip01 Head",
+      "linkBones": ["knife_gdf", "hand_bofdgne01"]
     },
     {
       "slot": "MONSTER_MODEL_GIANT",
       "file": "Data/Monster/Monster06.glb",
       "textureFolders": ["Monster"],
       "animations": {"stop1": 0.175, "stop2": 0.14, "walk": 0.238, "attack1": 0.231, "attack2": 0.231, "shock": 0.35},
-      "headBone": 20,
-      "linkBones": [41, 32]
+      "headBone": "Bip01 Head",
+      "linkBones": ["knife_bone", "hand_bone01"]
     },
     {
       "slot": "MONSTER_MODEL_LARVA",
@@ -57,15 +57,15 @@
       "slot": "MONSTER_MODEL_GHOST",
       "file": "Data/Monster/Monster08.glb",
       "textureFolders": ["Monster"],
-      "headBone": 20
+      "headBone": "Bip01 Head"
     },
     {
       "slot": "MONSTER_MODEL_HELL_SPIDER",
       "file": "Data/Monster/Monster09.glb",
       "textureFolders": ["Monster"],
       "animations": {"walk": 0.7},
-      "headBone": 16,
-      "linkBones": [29, 38]
+      "headBone": "Bip01 Head",
+      "linkBones": ["knife_gdf", "hand_bofdgne01"]
     },
     {
       "slot": "MONSTER_MODEL_SPIDER",
@@ -79,30 +79,30 @@
       "file": "Data/Monster/Monster11.glb",
       "textureFolders": ["Monster"],
       "animations": {"walk": 0.28},
-      "headBone": 20,
-      "linkBones": [41, 32]
+      "headBone": "Bip01 Head",
+      "linkBones": ["left_bone", "right_bone01"]
     },
     {
       "slot": "MONSTER_MODEL_GORGON",
       "file": "Data/Monster/Monster12.glb",
       "textureFolders": ["Monster"],
-      "headBone": 20,
+      "headBone": "Bip01 Head",
       "boundingBox": {"max": [70, 70, 250]},
-      "linkBones": [30, 39]
+      "linkBones": ["knife_gdf", "hand_bofdgne01"]
     },
     {
       "slot": "MONSTER_MODEL_YETI",
       "file": "Data/Monster/Monster13.glb",
       "textureFolders": ["Monster"],
       "animations": {"walk": 0.3},
-      "headBone": 20
+      "headBone": "Bip01 Head"
     },
     {
       "slot": "MONSTER_MODEL_ELITE_YETI",
       "file": "Data/Monster/Monster14.glb",
       "textureFolders": ["Monster"],
       "animations": {"walk": 0.28},
-      "headBone": 20
+      "headBone": "Bip01 Head"
     },
     {
       "slot": "MONSTER_MODEL_ASSASSIN",
@@ -110,19 +110,19 @@
       "textureFolders": ["Monster"],
       "animations": {"stop2": 0.35},
       "holdLastFrame": ["stop2", "die"],
-      "headBone": 20
+      "headBone": "Bip01 Head"
     },
     {
       "slot": "MONSTER_MODEL_ICE_MONSTER",
       "file": "Data/Monster/Monster16.glb",
       "textureFolders": ["Monster"],
-      "headBone": 19
+      "headBone": "Bip01 Head"
     },
     {
       "slot": "MONSTER_MODEL_HOMMERD",
       "file": "Data/Monster/Monster17.glb",
       "textureFolders": ["Monster"],
-      "linkBones": [30, 39]
+      "linkBones": ["knife_gdf", "hand_bofdgne01"]
     },
     {
       "slot": "MONSTER_MODEL_WORM",
@@ -135,17 +135,17 @@
       "slot": "MONSTER_MODEL_ICE_QUEEN",
       "file": "Data/Monster/Monster19.glb",
       "textureFolders": ["Monster"],
-      "headBone": 16,
-      "linkBones": [26, 35]
+      "headBone": "Bip01 Head",
+      "linkBones": ["knife_gdf", "hand_bofdgne01"]
     },
     {
       "slot": "MONSTER_MODEL_GOBLIN",
       "file": "Data/Monster/Monster20.glb",
       "textureFolders": ["Monster"],
       "animations": {"walk": 0.6},
-      "headBone": 6,
+      "headBone": "Bip01 Head",
       "boundingBox": {"max": [50, 50, 80]},
-      "linkBones": [31, 22]
+      "linkBones": ["knife", "shield"]
     },
     {
       "slot": "MONSTER_MODEL_CHAIN_SCORPION",
@@ -159,72 +159,72 @@
       "file": "Data/Monster/Monster22.glb",
       "textureFolders": ["Monster"],
       "animations": {"walk": 0.5},
-      "headBone": 5,
-      "linkBones": [24, 19]
+      "headBone": "Bip01 Head",
+      "linkBones": ["knife", "shield"]
     },
     {
       "slot": "MONSTER_MODEL_HUNTER",
       "file": "Data/Monster/Monster23.glb",
       "textureFolders": ["Monster"],
-      "headBone": 6,
-      "linkBones": [25, 16]
+      "headBone": "Bip01 Head",
+      "linkBones": ["knife", "shield"]
     },
     {
       "slot": "MONSTER_MODEL_FOREST_MONSTER",
       "file": "Data/Monster/Monster24.glb",
       "textureFolders": ["Monster"],
-      "headBone": 6
+      "headBone": "Bip01 Head"
     },
     {
       "slot": "MONSTER_MODEL_AGON",
       "file": "Data/Monster/Monster25.glb",
       "textureFolders": ["Monster"],
-      "headBone": 16,
-      "linkBones": [39, 30]
+      "headBone": "Bip01 Head",
+      "linkBones": ["knife", "shield"]
     },
     {
       "slot": "MONSTER_MODEL_STONE_GOLEM",
       "file": "Data/Monster/Monster26.glb",
       "textureFolders": ["Monster"],
       "animations": {"stop1": 0.175, "stop2": 0.14, "walk": 0.238, "attack1": 0.231, "attack2": 0.231, "shock": 0.35},
-      "headBone": 5
+      "headBone": "Bip01 Head"
     },
     {
       "slot": "MONSTER_MODEL_DEVIL",
       "file": "Data/Monster/Monster27.glb",
       "textureFolders": ["Monster"],
-      "headBone": 6,
+      "headBone": "Bip01 Head",
       "renderStyle": "devil",
-      "linkBones": [16, 25]
+      "linkBones": ["knife_gdf", "hand_bofdgne01"]
     },
     {
       "slot": "MONSTER_MODEL_BALROG",
       "file": "Data/Monster/Monster28.glb",
       "textureFolders": ["Monster"],
-      "headBone": 6,
-      "streamMesh": 1,
-      "linkBones": [17, 28]
+      "headBone": "Bip01 Head",
+      "streamMesh": "ho9_2",
+      "linkBones": ["knife_gdf", "hand_bofdgne01"]
     },
     {
       "slot": "MONSTER_MODEL_SHADOW",
       "file": "Data/Monster/Monster29.glb",
       "textureFolders": ["Monster"],
       "animations": {"walk": 0.3},
-      "headBone": 5
+      "headBone": "Bip01 Head"
     },
     {
       "slot": "MONSTER_MODEL_DEATH_KNIGHT",
       "file": "Data/Monster/Monster30.glb",
       "textureFolders": ["Monster"],
-      "headBone": 20,
-      "linkBones": [30, 39]
+      "headBone": "Bip01 Head",
+      "linkBones": ["knife_gdf", "hand_bofdgne01"]
     },
     {
       "slot": "MONSTER_MODEL_DEATH_COW",
       "file": "Data/Monster/Monster31.glb",
       "textureFolders": ["Monster"],
-      "headBone": 20,
-      "linkBones": [42, 33]
+      "headBone": "Bip01 Head",
+      "linkBones": ["left_bone", "right_bone01"]
     },
     {
       "slot": "MONSTER_MODEL_DRAGON",
@@ -239,7 +239,7 @@
       "file": "Data/Monster/Monster33.glb",
       "textureFolders": ["Monster"],
       "animations": {"appear": 0.4, "attack3": 0.4, "attack4": 0.4, "run": 0.4},
-      "headBone": 6
+      "headBone": "Bip01 Head"
     },
     {
       "slot": "MONSTER_MODEL_BAHAMUT",
@@ -251,22 +251,22 @@
       "file": "Data/Monster/Monster35.glb",
       "textureFolders": ["Monster"],
       "animations": {"attack1": 0.5, "attack2": 0.5},
-      "headBone": 20,
-      "linkBones": [30, 39]
+      "headBone": "Bip01 Head",
+      "linkBones": ["knife_gdf", "hand_bofdgne01"]
     },
     {
       "slot": "MONSTER_MODEL_VALKYRIE",
       "file": "Data/Monster/Monster36.glb",
       "textureFolders": ["Monster"],
-      "headBone": 19,
-      "linkBones": [30, 39]
+      "headBone": "Bip01 Neck",
+      "linkBones": ["knife_gdf", "hand_bofdgne01"]
     },
     {
       "slot": "MONSTER_MODEL_LIZARD",
       "file": "Data/Monster/Monster37.glb",
       "textureFolders": ["Monster"],
-      "headBone": 19,
-      "linkBones": [52, 65]
+      "headBone": "Bip01 Neck",
+      "linkBones": ["knife_gdf", "hand_bofdgne01"]
     },
     {
       "slot": "MONSTER_MODEL_HYDRA",
@@ -286,7 +286,7 @@
       "textureFolders": ["Monster"],
       "animations": {"walk": 0.22},
       "holdLastFrame": ["stop2", "die"],
-      "headBone": 19,
+      "headBone": "Bip01 Head",
       "boundingBox": {"max": [70, 70, 250]}
     },
     {
@@ -294,71 +294,71 @@
       "file": "Data/Monster/Monster41.glb",
       "textureFolders": ["Monster"],
       "holdLastFrame": ["stop2", "die"],
-      "headBone": 6,
-      "linkBones": [20, 33]
+      "headBone": "Bip01 Head",
+      "linkBones": ["attack01", "attack02"]
     },
     {
       "slot": "MONSTER_MODEL_GOLDEN_WHEEL",
       "file": "Data/Monster/Monster42.glb",
       "textureFolders": ["Monster"],
       "animations": {"walk": 0.18},
-      "headBone": 3,
-      "linkBones": [23]
+      "headBone": "Bip01 Spine",
+      "linkBones": ["Bone04"]
     },
     {
       "slot": "MONSTER_MODEL_TANTALLOS",
       "file": "Data/Monster/Monster43.glb",
       "textureFolders": ["Monster"],
       "animations": {"stop1": 0.1, "stop2": 0.080000006, "walk": 0.136, "attack1": 0.35, "attack2": 0.35, "shock": 0.2},
-      "headBone": 20,
+      "headBone": "Bip01 Head",
       "bitmaps": [
         {"file": "Monster/bv01_2.jpg", "slot": "BITMAP_MONSTER_SKIN", "filter": "linear", "wrap": "repeat"},
         {"file": "Monster/bv02_2.jpg", "slot": "BITMAP_MONSTER_SKIN+1", "filter": "linear", "wrap": "repeat"}
       ],
       "boundingBox": {"max": [70, 70, 250]},
-      "linkBones": [43]
+      "linkBones": ["Bone01"]
     },
     {
       "slot": "MONSTER_MODEL_BLOODY_WOLF",
       "file": "Data/Monster/Monster44.glb",
       "textureFolders": ["Monster"],
-      "headBone": 7
+      "headBone": "Bip01 Head"
     },
     {
       "slot": "MONSTER_MODEL_BEAM_KNIGHT",
       "file": "Data/Monster/Monster45.glb",
       "textureFolders": ["Monster"],
       "animations": {"die": 0.3},
-      "headBone": 6,
+      "headBone": "Bip01 Head",
       "boundingBox": {"max": [70, 70, 250]},
-      "linkBones": [55, 70]
+      "linkBones": ["Box03", "Box27"]
     },
     {
       "slot": "MONSTER_MODEL_MUTANT",
       "file": "Data/Monster/Monster46.glb",
       "textureFolders": ["Monster"],
-      "headBone": 6
+      "headBone": "Bip01 Head"
     },
     {
       "slot": "MONSTER_MODEL_ORC_ARCHER",
       "file": "Data/Monster/Monster47.glb",
       "textureFolders": ["Monster"],
-      "headBone": 7,
-      "linkBones": [39, 39]
+      "headBone": "Bip01 L Toe01",
+      "linkBones": ["hand_bofdgne01", "hand_bofdgne01"]
     },
     {
       "slot": "MONSTER_MODEL_ORC",
       "file": "Data/Monster/Monster48.glb",
       "textureFolders": ["Monster"],
-      "headBone": 20,
-      "linkBones": [27, 38]
+      "headBone": "Bip01 Head",
+      "linkBones": ["Bip01 R Finger01", 38]
     },
     {
       "slot": "MONSTER_MODEL_CURSED_KING",
       "file": "Data/Monster/Monster49.glb",
       "textureFolders": ["Monster"],
-      "headBone": 20,
-      "linkBones": [32, 43]
+      "headBone": "Bip01 Head",
+      "linkBones": ["hand_bofdgne01", "knife_gdf"]
     },
     {
       "slot": "MONSTER_MODEL_MOLT",
@@ -384,7 +384,7 @@
       "textureFolders": ["Monster"],
       "animations": {"die": 0.22},
       "renderStyle": "crust",
-      "linkBones": [36, 45]
+      "linkBones": ["knife_gdf", "hand_bofdgne01"]
     },
     {
       "slot": "MONSTER_MODEL_PHANTOM_KNIGHT",
@@ -392,14 +392,14 @@
       "textureFolders": ["Monster"],
       "animations": {"die": 0.22},
       "renderStyle": "phantomKnight",
-      "linkBones": [30, 39]
+      "linkBones": ["knife_gdf", "hand_bofdgne01"]
     },
     {
       "slot": "MONSTER_MODEL_DRAKAN",
       "file": "Data/Monster/Monster55.glb",
       "textureFolders": ["Monster"],
       "animations": {"die": 0.22},
-      "noneBlendMeshes": [0, 3, 4],
+      "noneBlendMeshes": ["drt02", "drt00", "drt03"],
       "renderStyle": "drakan"
     },
     {
@@ -407,8 +407,8 @@
       "file": "Data/Monster/Monster56.glb",
       "textureFolders": ["Monster"],
       "animations": {"die": 0.22},
-      "streamMesh": 0,
-      "linkBones": [27, 18]
+      "streamMesh": "Pnix",
+      "linkBones": ["Bip01 L Forearm", "Bip01 R Toe0Nub"]
     },
     {
       "slot": "MONSTER_MODEL_DARK_PHOENIX",
@@ -420,7 +420,7 @@
       "slot": "MONSTER_MODEL_RED_SKELETON_KNIGHT",
       "file": "Data/Monster/Monster58.glb",
       "textureFolders": ["Monster"],
-      "linkBones": [30, 39]
+      "linkBones": ["knife_gdf", "hand_bofdgne01"]
     },
     {
       "slot": "MONSTER_MODEL_GIANT_OGRE",
@@ -431,14 +431,14 @@
       "slot": "MONSTER_MODEL_DARK_SKULL_SOLDIER",
       "file": "Data/Monster/Monster60.glb",
       "textureFolders": ["Monster"],
-      "linkBones": [33, 20]
+      "linkBones": ["attack02", "attack01"]
     },
     {
       "slot": "MONSTER_MODEL_STATUE_OF_SAINT",
       "file": "Data/Monster/Monster61.glb",
       "textureFolders": ["Monster"],
       "boundingBox": {"min": [-90, -50, 0], "max": [90, 50, 200]},
-      "linkBones": [1, 1]
+      "linkBones": ["Bone01", "Bone01"]
     },
     {
       "slot": "MONSTER_MODEL_CASTLE_GATE",
@@ -533,7 +533,7 @@
           "maps": [24, 25, 26, 27, 28, 29, 36]
         }
       ],
-      "linkBones": [29, 49]
+      "linkBones": ["Lift Hand", "Right Hand"]
     },
     {
       "slot": "MONSTER_MODEL_BLOOD_SOLDIER",
@@ -545,27 +545,27 @@
       "file": "Data/Monster/Monster67.glb",
       "textureFolders": ["Monster"],
       "animations": {"die": 0.1},
-      "linkBones": [13, 14]
+      "linkBones": ["Bip01 L Forearm", "Bip01 L Hand"]
     },
     {
       "slot": "MONSTER_MODEL_DEATH_CENTURION",
       "file": "Data/Monster/monster68.glb",
       "textureFolders": ["Monster"],
       "animations": {"attack1": 0.2, "attack2": 0.3},
-      "linkBones": [56, 42]
+      "linkBones": ["Bone05", "Bone22"]
     },
     {
       "slot": "MONSTER_MODEL_NECRON",
       "file": "Data/Monster/monster69.glb",
       "textureFolders": ["Monster"],
-      "linkBones": [60, 60]
+      "linkBones": ["Bone12", "Bone12"]
     },
     {
       "slot": "MONSTER_MODEL_SHRIKER",
       "file": "Data/Monster/Monster70.glb",
       "textureFolders": ["Monster"],
       "animations": {"die": 0.1},
-      "linkBones": [41, 51]
+      "linkBones": ["sword01", "sword02"]
     },
     {
       "slot": "MONSTER_MODEL_CHAOSCASTLE_KNIGHT",
@@ -575,7 +575,7 @@
         {"maps": [18, 19, 20, 21, 22, 23, 53], "folders": ["NPC"]}
       ],
       "animations": {"walk": 0.3, "attack1": 0.5, "attack2": 0.5},
-      "headBone": 20,
+      "headBone": "Bip01 Head",
       "boundingBox": {"max": [40, 40, 120]}
     },
     {
@@ -586,7 +586,7 @@
         {"maps": [18, 19, 20, 21, 22, 23, 53], "folders": ["NPC"]}
       ],
       "animations": {"walk": 0.3, "attack1": 0.5, "attack2": 0.5},
-      "headBone": 20,
+      "headBone": "Bip01 Head",
       "boundingBox": {"max": [40, 40, 120]}
     },
     {
@@ -597,7 +597,7 @@
         {"maps": [18, 19, 20, 21, 22, 23, 53], "folders": ["NPC"]}
       ],
       "animations": {"walk": 0.3, "attack1": 0.4, "attack2": 0.4},
-      "headBone": 20,
+      "headBone": "Bip01 Head",
       "boundingBox": {"max": [40, 40, 120]}
     },
     {
@@ -640,35 +640,35 @@
       "file": "Data/Monster/Monster82.glb",
       "textureFolders": ["Monster"],
       "renderStyle": "lizardWarrior",
-      "namedBones": {"Monster81_EyeRight": 29, "Monster81_EyeLeft": 30}
+      "namedBones": {"Monster81_EyeRight": "eyebone02", "Monster81_EyeLeft": "eyebone01"}
     },
     {
       "slot": "MONSTER_MODEL_FIRE_GOLEM",
       "file": "Data/Monster/Monster83.glb",
       "textureFolders": ["Monster"],
       "renderStyle": "fireGolem",
-      "namedBones": {"Monster82_RHand": 45, "Monster82_LHand": 34, "Monster82_Eye": 48, "Monster82_Back": 46}
+      "namedBones": {"Monster82_RHand": "knife_gdf", "Monster82_LHand": "hand_bofdgne01", "Monster82_Eye": "Box01", "Monster82_Back": "Bone03"}
     },
     {
       "slot": "MONSTER_MODEL_QUEEN_BEE",
       "file": "Data/Monster/Monster84.glb",
       "textureFolders": ["Monster"],
       "renderStyle": "queenBee",
-      "namedBones": {"Monster83_Tail": 62}
+      "namedBones": {"Monster83_Tail": "Bip01 TailNub"}
     },
     {
       "slot": "MONSTER_MODEL_POISON_GOLEM",
       "file": "Data/Monster/Monster85.glb",
       "textureFolders": ["Monster"],
       "renderStyle": "poisonGolem",
-      "namedBones": {"Monster84_PoisonTop": 53, "Monster84_PoisonRight": 54, "Monster84_PoisonLeft": 55, "Monster84_LeftHand": 37, "Monster84_RightHand": 50}
+      "namedBones": {"Monster84_PoisonTop": "poison01", "Monster84_PoisonRight": "poison03", "Monster84_PoisonLeft": "poison02", "Monster84_LeftHand": "hand_bofdgne01", "Monster84_RightHand": "knife_gdf"}
     },
     {
       "slot": "MONSTER_MODEL_AXE_HERO",
       "file": "Data/Monster/Monster86.glb",
       "textureFolders": ["Monster"],
       "renderStyle": "axeWarrior",
-      "namedBones": {"Monster85_LeftEye": 18, "Monster85_RightEye": 19}
+      "namedBones": {"Monster85_LeftEye": "Bone03", "Monster85_RightEye": "Bone02"}
     },
     {
       "slot": "MONSTER_MODEL_LIFE_STONE",
@@ -681,7 +681,7 @@
       "file": "Data/Monster/Monster88.glb",
       "textureFolders": ["Monster"],
       "renderStyle": "erohim",
-      "namedBones": {"Monster87_LeftEye": 8, "Monster87_RightEye": 9, "Monster87_LeftHand": 16}
+      "namedBones": {"Monster87_LeftEye": "eyeL", "Monster87_RightEye": "eyeR", "Monster87_LeftHand": "Bip01 L Hand"}
     },
     {
       "slot": "MONSTER_MODEL_BALGASS",
@@ -705,14 +705,14 @@
       "file": "Data/Monster/Monster93.glb",
       "textureFolders": ["Monster"],
       "animations": {"appear": 0.33, "attack3": 0.33},
-      "namedBones": {"Left_Hand": 17}
+      "namedBones": {"Left_Hand": "Bip01 L Hand"}
     },
     {
       "slot": "MONSTER_MODEL_DEATH_SPIRIT",
       "file": "Data/Monster/Monster94.glb",
       "textureFolders": ["Monster"],
       "renderStyle": "deathSpirit",
-      "namedBones": {"Monster94_zx": 27, "Monster94_zx01": 28}
+      "namedBones": {"Monster94_zx": "zx", "Monster94_zx01": "zx01"}
     },
     {
       "slot": "MONSTER_MODEL_SORAM",
@@ -725,13 +725,13 @@
       "slot": "MONSTER_MODEL_WEREWOLF_HERO",
       "file": "Data/Monster/Monster96.glb",
       "textureFolders": ["Monster"],
-      "namedBones": {"Monster95_Head": 6}
+      "namedBones": {"Monster95_Head": "Bip01 Neck"}
     },
     {
       "slot": "MONSTER_MODEL_VALAM",
       "file": "Data/Monster/Monster97.glb",
       "textureFolders": ["Monster"],
-      "namedBones": {"Monster96_Top": 27, "Monster96_Center": 28, "Monster96_Bottom": 29}
+      "namedBones": {"Monster96_Top": "zx02", "Monster96_Center": "zx01", "Monster96_Bottom": "zx03"}
     },
     {
       "slot": "MONSTER_MODEL_SOLAM",
@@ -768,7 +768,7 @@
       "file": "Data/Monster/monster101.glb",
       "textureFolders": ["Monster"],
       "animations": {"die": 0.2},
-      "namedBones": {"Monster100_Footstepst": 0, "Monster100_L_Hand": 76, "Monster100_R_Hand": 94, "Monster100_Pelvis": 2, "Monster100_Head": 57, "Monster100_z02": 107, "Monster100_z03": 108, "Monster100_z04": 109, "Monster100_z05": 110}
+      "namedBones": {"Monster100_Footstepst": "Bip01", "Monster100_L_Hand": "Bip01 L Hand", "Monster100_R_Hand": "Bip01 R Finger0", "Monster100_Pelvis": "Bip01 Pelvis", "Monster100_Head": "Bip01 Head", "Monster100_z02": "zx", "Monster100_z03": "zx01", "Monster100_z04": "zx02", "Monster100_z05": "zx04"}
     },
     {
       "slot": "MONSTER_MODEL_GOLDEN_STONE_GOLEM",
@@ -776,7 +776,7 @@
       "textureFolders": ["Monster"],
       "animations": {"stop1": 0.15, "stop2": 0.15, "walk": 0.3, "attack1": 0.23, "attack2": 0.23, "die": 0.2},
       "renderStyle": "stoneGolem",
-      "namedBones": {"Monster101_L_Arm": 12, "Monster101_R_Arm": 20, "Monster101_Head": 6}
+      "namedBones": {"Monster101_L_Arm": "Bip01 L Hand", "Monster101_R_Arm": "Bip01 R Hand", "Monster101_Head": "Bip01 Head"}
     },
     {
       "slot": "MONSTER_MODEL_DEATH_RIDER",
@@ -784,7 +784,7 @@
       "textureFolders": ["Monster"],
       "animations": {"stop1": 0.15, "stop2": 0.15, "walk": 0.3, "attack1": 0.23, "attack2": 0.23, "die": 0.15},
       "renderStyle": "deathRider",
-      "namedBones": {"Monster102_Footstepst": 0, "Monster102_Head": 6}
+      "namedBones": {"Monster102_Footstepst": "Bip02", "Monster102_Head": "Bip02 Neck"}
     },
     {
       "slot": "MONSTER_MODEL_FOREST_ORC",
@@ -796,7 +796,7 @@
       "file": "Data/Monster/monster105.glb",
       "textureFolders": ["Monster"],
       "animations": {"die": 0.2},
-      "namedBones": {"Monster104_Horn0": 37, "Monster104_Horn1": 38, "Monster104_Horn2": 39, "Monster104_Horn3": 40, "Monster104_Horn4": 44, "Monster104_Horn5": 45, "Monster104_Footsteps": 1}
+      "namedBones": {"Monster104_Horn0": "e04", "Monster104_Horn1": "e1", "Monster104_Horn2": "e05", "Monster104_Horn3": "e02", "Monster104_Horn4": "e06", "Monster104_Horn5": "e03", "Monster104_Footsteps": "Bip01 Footsteps"}
     },
     {
       "slot": "MONSTER_MODEL_HELL_MAINE",
@@ -804,7 +804,7 @@
       "textureFolders": ["Monster"],
       "animations": {"walk": 0.15},
       "renderStyle": "hellMaine",
-      "namedBones": {"Monster105_R_Eye": 9, "Monster105_L_Eye": 10, "Monster105_L_Arm00": 33, "Monster105_L_Arm01": 34, "Monster105_L_Arm02": 35, "Monster105_L_Hand": 20, "Monster105_R_Hand": 39}
+      "namedBones": {"Monster105_R_Eye": "Bone02", "Monster105_L_Eye": "Bone03", "Monster105_L_Arm00": "zx04", "Monster105_L_Arm01": "zx03", "Monster105_L_Arm02": "zx08", "Monster105_L_Hand": "Bip01 L Hand", "Monster105_R_Hand": "Bip01 R Hand"}
     },
     {
       "slot": "MONSTER_MODEL_BERSERK",
@@ -812,7 +812,7 @@
       "textureFolders": ["Monster"],
       "animations": {"stop2": 0.25, "walk": 0.23, "attack1": 0.28, "attack2": 0.28, "die": 0.19},
       "renderStyle": "berserk",
-      "namedBones": {"BERSERK_MOUTH": 9}
+      "namedBones": {"BERSERK_MOUTH": "Bone08"}
     },
     {
       "slot": "MONSTER_MODEL_SPLINTER_WOLF",
@@ -820,14 +820,14 @@
       "textureFolders": ["Monster"],
       "animations": {"stop2": 0.25, "walk": 0.27, "attack1": 0.3, "attack2": 0.3, "die": 0.3},
       "renderStyle": "splinterWolf",
-      "namedBones": {"SPL_WOLF_EYE_26": 16, "SPL_WOLF_EYE_25": 17}
+      "namedBones": {"SPL_WOLF_EYE_26": "Bone26", "SPL_WOLF_EYE_25": "Bone25"}
     },
     {
       "slot": "MONSTER_MODEL_IRON_RIDER",
       "file": "Data/Monster/monster109.glb",
       "textureFolders": ["Monster"],
       "animations": {"stop2": 0.25, "walk": 0.27, "attack1": 0.25, "attack2": 0.25, "die": 0.25},
-      "namedBones": {"IRON_RIDER_BIP01": 2, "IRON_RIDER_BOW_6": 42, "IRON_RIDER_BOW_15": 52, "IRON_RIDER_BOW_16": 47}
+      "namedBones": {"IRON_RIDER_BIP01": "Bip01", "IRON_RIDER_BOW_6": "Bone06", "IRON_RIDER_BOW_15": "Bone15", "IRON_RIDER_BOW_16": "Bone16"}
     },
     {
       "slot": "MONSTER_MODEL_SATYROS",
@@ -841,7 +841,7 @@
       "textureFolders": ["Monster"],
       "animations": {"attack1": 0.23, "attack2": 0.23, "die": 0.2},
       "renderStyle": "bladeHunter",
-      "namedBones": {"BLADE_L_HAND": 12, "BOX1": 54, "BOX2": 55}
+      "namedBones": {"BLADE_L_HAND": "Bip01 L Hand", "BOX1": "Box01", "BOX2": "Box02"}
     },
     {
       "slot": "MONSTER_MODEL_KENTAUROS",
@@ -849,7 +849,7 @@
       "textureFolders": ["Monster"],
       "animations": {"stop2": 0.25, "walk": 0.27, "attack1": 0.27, "attack2": 0.27, "die": 0.25},
       "renderStyle": "kentauros",
-      "namedBones": {"KENTAUROS_BIP_23": 27, "KENTAUROS_BIP_24": 28, "KENTAUROS_BIP_25": 29, "KENTAUROS_BIP_26": 30, "KENTAUROS_BIP_18": 34, "KENTAUROS_BIP_19": 35, "KENTAUROS_BIP_20": 36, "KENTAUROS_BIP_21": 37, "KENTAUROS_BIP_TAIL": 81, "KENTAUROS_BIP_TAIL_1": 82, "KENTAUROS_BIP_TAIL_2": 83, "KENTAUROS_BIP_SPAIN_1": 4, "KENTAUROS_BIP_SPAIN_2": 5, "KENTAUROS_BIP_SPAIN_3": 6}
+      "namedBones": {"KENTAUROS_BIP_23": "Bone23", "KENTAUROS_BIP_24": "Bone24", "KENTAUROS_BIP_25": "Bone25", "KENTAUROS_BIP_26": "Bone26", "KENTAUROS_BIP_18": "Bone18", "KENTAUROS_BIP_19": "Bone19", "KENTAUROS_BIP_20": "Bone20", "KENTAUROS_BIP_21": "Bone21", "KENTAUROS_BIP_TAIL": "Bip01 Tail", "KENTAUROS_BIP_TAIL_1": "Bip01 Tail1", "KENTAUROS_BIP_TAIL_2": "Bip01 Tail2", "KENTAUROS_BIP_SPAIN_1": "Bip01 Spine1", "KENTAUROS_BIP_SPAIN_2": "Bip01 Spine2", "KENTAUROS_BIP_SPAIN_3": "Bip01 Spine3"}
     },
     {
       "slot": "MONSTER_MODEL_GIGANTIS",
@@ -863,7 +863,7 @@
       "file": "Data/Monster/Monster114.glb",
       "textureFolders": ["Monster"],
       "animations": {"stop2": 0.25, "walk": 0.25, "attack1": 0.3, "attack2": 0.3, "die": 0.3},
-      "namedBones": {"GENO_WP": 47}
+      "namedBones": {"GENO_WP": "Bone12"}
     },
     {
       "slot": "MONSTER_MODEL_PERSONA",
@@ -871,7 +871,7 @@
       "textureFolders": ["Monster"],
       "animations": {"stop2": 0.25, "die": 0.23},
       "renderStyle": "persona",
-      "namedBones": {"PRSona_A1": 73, "PRSona_Tail": 76, "PRSona_Tail1": 77}
+      "namedBones": {"PRSona_A1": "a1", "PRSona_Tail": "Bip01 Tail", "PRSona_Tail1": "Bip01 Tail1"}
     },
     {
       "slot": "MONSTER_MODEL_TWIN_TAIL",
@@ -882,7 +882,7 @@
       "timers": [
         {"name": "hair swing", "animation": "walk", "everyMs": 500}
       ],
-      "namedBones": {"Twintail_Hair24": 16, "Twintail_Hair32": 24}
+      "namedBones": {"Twintail_Hair24": "Bone24", "Twintail_Hair32": "Bone32"}
     },
     {
       "slot": "MONSTER_MODEL_DREADFEAR",
@@ -892,7 +892,7 @@
       "cues": [
         {"name": "attack2 sound", "animation": "attack2", "frames": [0, 2.001]}
       ],
-      "namedBones": {"Dreadfear_Wing32": 71, "Dreadfear_Wing34": 68, "Dreadfear_Wing51": 50, "Dreadfear_Wing53": 47, "Dreadfear_Eye52": 9, "Dreadfear_Eye54": 10}
+      "namedBones": {"Dreadfear_Wing32": "Bone32", "Dreadfear_Wing34": "Bone34", "Dreadfear_Wing51": "Bone51", "Dreadfear_Wing53": "Bone53", "Dreadfear_Eye52": "Bone52", "Dreadfear_Eye54": "Bone54"}
     },
     {
       "slot": "MONSTER_MODEL_RED_SKELETON_KNIGHT_4",
@@ -905,7 +905,7 @@
       "textureFolders": ["Monster"],
       "animations": {"die": 0.12, "appear": 0.12},
       "renderStyle": "mayaHandLeft",
-      "namedBones": {"L_Hand01": 7, "L_Hand02": 13, "L_Hand03": 19, "L_Hand04": 25, "L_Hand05": 31, "L_Hand11": 11, "L_Hand12": 17, "L_Hand13": 23, "L_Hand14": 29, "L_Hand15": 5, "L_Hand21": 12, "L_Hand22": 18, "L_Hand23": 24, "L_Hand24": 30, "L_Hand25": 6}
+      "namedBones": {"L_Hand01": "Bone38", "L_Hand02": "Bone39", "L_Hand03": "Bone40", "L_Hand04": "Bone41", "L_Hand05": "Bone42", "L_Hand11": "Bone14", "L_Hand12": "Bone06", "L_Hand13": "Bone18", "L_Hand14": "Bone22", "L_Hand15": "Bone10", "L_Hand21": "Bone43", "L_Hand22": "Bone44", "L_Hand23": "Bone45", "L_Hand24": "Bone46", "L_Hand25": "Bone37"}
     },
     {
       "slot": "MONSTER_MODEL_MAYA_HAND_RIGHT",
@@ -913,7 +913,7 @@
       "textureFolders": ["Monster"],
       "animations": {"die": 0.12, "appear": 0.12},
       "renderStyle": "mayaHandRight",
-      "namedBones": {"R_Hand01": 59, "R_Hand02": 48, "R_Hand03": 11, "R_Hand04": 37, "R_Hand05": 26, "R_Hand11": 54, "R_Hand12": 43, "R_Hand13": 32, "R_Hand14": 6, "R_Hand15": 21, "R_Hand21": 5, "R_Hand22": 53, "R_Hand23": 42, "R_Hand24": 20, "R_Hand25": 31}
+      "namedBones": {"R_Hand01": "Bone27", "R_Hand02": "Bone28", "R_Hand03": "Bone29", "R_Hand04": "Bone30", "R_Hand05": "Bone35", "R_Hand11": "Bone31", "R_Hand12": "Bone32", "R_Hand13": "Bone34", "R_Hand14": "Bone33", "R_Hand15": "Bone36", "R_Hand21": "Bone06", "R_Hand22": "Bone18", "R_Hand23": "Bone14", "R_Hand24": "Bone10", "R_Hand25": "Bone22"}
     },
     {
       "slot": "MONSTER_MODEL_DARK_SKULL_SOLDIER_5",
@@ -921,7 +921,7 @@
       "textureFolders": ["Monster"],
       "animations": {"stop1": 0.22, "stop2": 0.22, "walk": 0.25, "attack1": 0.25, "attack2": 0.25, "die": 0.12, "appear": 0.22, "attack3": 0.25, "attack4": 0.25},
       "renderStyle": "nightmareSoldier",
-      "namedBones": {"Body_Bone1": 61, "Body_Bone2": 62, "Body_Bone3": 54, "Body_Bone4": 55, "Body_Bone5": 21, "Body_Bone6": 22, "Body_Bone7": 25, "Body_Bone8": 26, "Body_Bone9": 71, "Body_Bone10": 70, "Body_Bone11": 43, "Body_Bone12": 44, "LHand_Bone": 14, "Body_Bone13": 63, "Sword_Bone1": 39, "Sword_Bone2": 40, "Eye_Bone1": 9, "Eye_Bone2": 10, "Windmill_Bone1": 47}
+      "namedBones": {"Body_Bone1": "Bone28", "Body_Bone2": "Bone27", "Body_Bone3": "Bone30", "Body_Bone4": "Bone29", "Body_Bone5": "Bone23", "Body_Bone6": "Bone20", "Body_Bone7": "Bone26", "Body_Bone8": "Bone25", "Body_Bone9": "Bone19", "Body_Bone10": "Bone18", "Body_Bone11": "Bone22", "Body_Bone12": "Bone21", "LHand_Bone": "Bip01 L Hand", "Body_Bone13": "Bone24", "Sword_Bone1": "Bone33", "Sword_Bone2": "Bone34", "Eye_Bone1": "Bone31", "Eye_Bone2": "Bone32", "Windmill_Bone1": "Bone13"}
     },
     {
       "slot": "MONSTER_MODEL_POUCH_OF_BLESSING",
@@ -949,14 +949,14 @@
       "file": "Data/Monster/Monster127.glb",
       "textureFolders": ["Monster"],
       "renderStyle": "darkElfTrainee",
-      "namedBones": {"Left_Hand": 17}
+      "namedBones": {"Left_Hand": "Bip01 L Hand"}
     },
     {
       "slot": "MONSTER_MODEL_LUNAR_RABBIT",
       "file": "Data/Monster/Monster128.glb",
       "textureFolders": ["Monster"],
       "animations": {"stop1": 0.4, "stop2": 0.4, "walk": 0.4, "shock": 0.4, "die": 0.5},
-      "namedBones": {"Rabbit_1": 3, "Rabbit_2": 16, "Rabbit_3": 15, "Rabbit_4": 2}
+      "namedBones": {"Rabbit_1": "Bip01 Spine", "Rabbit_2": "Bip01 Head", "Rabbit_3": "Bip01 Neck1", "Rabbit_4": "Bip01 Pelvis"}
     },
     {
       "slot": "MONSTER_MODEL_RABBIT",
@@ -1276,7 +1276,7 @@
       "slot": "MONSTER_MODEL_GIANT_MAMMOTH",
       "file": "Data/Monster/Monster147.glb",
       "textureFolders": ["Monster"],
-      "namedBones": {"GIANT_MAMUD_BIP_TAIL": 45, "GIANT_MAMUD_BIP_TAIL_1": 6, "GIANT_MAMUD_BIP_TAIL_2": 7, "GIANT_MAMUD_BIP_SPAIN_1": 3, "GIANT_MAMUD_BIP_SPAIN_2": 4, "GIANT_MAMUD_BIP_SPAIN_3": 5}
+      "namedBones": {"GIANT_MAMUD_BIP_TAIL": "Bip01 Tail", "GIANT_MAMUD_BIP_TAIL_1": "Bip01 Neck", "GIANT_MAMUD_BIP_TAIL_2": "Bip01 Head", "GIANT_MAMUD_BIP_SPAIN_1": "Bip01 Spine", "GIANT_MAMUD_BIP_SPAIN_2": "Bip01 Spine1", "GIANT_MAMUD_BIP_SPAIN_3": "Bip01 Spine2"}
     },
     {
       "slot": "MONSTER_MODEL_ICE_GIANT",
@@ -1383,7 +1383,7 @@
       "file": "Data/Monster/MONSTER159.glb",
       "textureFolders": ["Monster"],
       "animations": {"walk": 0.3, "attack1": 0.28, "shock": 0.2, "die": 0.18},
-      "renderStyle": "zombieFighter",
+      "renderStyle": "gladiator",
       "boundingBox": {"min": [-100, -100, 50], "max": [100, 100, 150]}
     },
     {
@@ -1518,7 +1518,7 @@
         {"name": "step 1", "animation": "walk", "frames": [1, 2]},
         {"name": "step 2", "animation": "walk", "frames": [7, 8]}
       ],
-      "namedBones": {"node_eyes01": 14, "node_eyes02": 15, "node_blade01": 71, "node_blade05": 72, "node_blade04": 73, "node_blade02": 74}
+      "namedBones": {"node_eyes01": "node_eyes01", "node_eyes02": "node_eyes02", "node_blade01": "node_blade01", "node_blade05": "node_blade05", "node_blade04": "node_blade04", "node_blade02": "node_blade02"}
     },
     {
       "slot": "MONSTER_MODEL_HAMMERIZE",
@@ -1683,7 +1683,7 @@
       "textureFolders": ["Monster"],
       "animations": {"stop1": 0.15, "stop2": 0.15, "walk": 0.3, "attack1": 0.23, "attack2": 0.23, "die": 0.15},
       "renderStyle": "deathRider",
-      "namedBones": {"Monster102_Footstepst": 0, "Monster102_Head": 6}
+      "namedBones": {"Monster102_Footstepst": "Bip02", "Monster102_Head": "Bip02 Neck"}
     },
     {
       "slot": "MONSTER_MODEL_BLOODY_GOLEM",
@@ -1691,14 +1691,14 @@
       "textureFolders": ["Monster"],
       "animations": {"die": 0.2},
       "renderStyle": "stoneGolem",
-      "namedBones": {"Monster101_L_Arm": 12, "Monster101_R_Arm": 20, "Monster101_Head": 6}
+      "namedBones": {"Monster101_L_Arm": "Bip01 L Hand", "Monster101_R_Arm": "Bip01 R Hand", "Monster101_Head": "Bip01 Head"}
     },
     {
       "slot": "MONSTER_MODEL_BLOODY_WITCH_QUEEN",
       "file": "Data/Monster/monster197.glb",
       "textureFolders": ["Monster"],
       "animations": {"die": 0.2},
-      "namedBones": {"Monster100_Footstepst": 0, "Monster100_L_Hand": 76, "Monster100_R_Hand": 94, "Monster100_Pelvis": 2, "Monster100_Head": 57, "Monster100_z02": 107, "Monster100_z03": 108, "Monster100_z04": 109, "Monster100_z05": 110}
+      "namedBones": {"Monster100_Footstepst": "Bip01", "Monster100_L_Hand": "Bip01 L Hand", "Monster100_R_Hand": "Bip01 R Finger0", "Monster100_Pelvis": "Bip01 Pelvis", "Monster100_Head": "Bip01 Head", "Monster100_z02": "zx", "Monster100_z03": "zx01", "Monster100_z04": "zx02", "Monster100_z05": "zx04"}
     },
     {
       "slot": "MONSTER_MODEL_BERSERKER_WARRIOR",
@@ -1706,7 +1706,7 @@
       "textureFolders": ["Monster"],
       "animations": {"stop2": 0.25, "walk": 0.23, "attack1": 0.28, "attack2": 0.28, "die": 0.19},
       "renderStyle": "berserk",
-      "namedBones": {"BERSERK_MOUTH": 9}
+      "namedBones": {"BERSERK_MOUTH": "Bone08"}
     },
     {
       "slot": "MONSTER_MODEL_KENTAUROS_WARRIOR",
@@ -1714,7 +1714,7 @@
       "textureFolders": ["Monster"],
       "animations": {"stop2": 0.25, "walk": 0.27, "attack1": 0.27, "attack2": 0.27, "die": 0.25},
       "renderStyle": "kentauros",
-      "namedBones": {"KENTAUROS_BIP_23": 27, "KENTAUROS_BIP_24": 28, "KENTAUROS_BIP_25": 29, "KENTAUROS_BIP_26": 30, "KENTAUROS_BIP_18": 34, "KENTAUROS_BIP_19": 35, "KENTAUROS_BIP_20": 36, "KENTAUROS_BIP_21": 37, "KENTAUROS_BIP_TAIL": 81, "KENTAUROS_BIP_TAIL_1": 82, "KENTAUROS_BIP_TAIL_2": 83, "KENTAUROS_BIP_SPAIN_1": 4, "KENTAUROS_BIP_SPAIN_2": 5, "KENTAUROS_BIP_SPAIN_3": 6}
+      "namedBones": {"KENTAUROS_BIP_23": "Bone23", "KENTAUROS_BIP_24": "Bone24", "KENTAUROS_BIP_25": "Bone25", "KENTAUROS_BIP_26": "Bone26", "KENTAUROS_BIP_18": "Bone18", "KENTAUROS_BIP_19": "Bone19", "KENTAUROS_BIP_20": "Bone20", "KENTAUROS_BIP_21": "Bone21", "KENTAUROS_BIP_TAIL": "Bip01 Tail", "KENTAUROS_BIP_TAIL_1": "Bip01 Tail1", "KENTAUROS_BIP_TAIL_2": "Bip01 Tail2", "KENTAUROS_BIP_SPAIN_1": "Bip01 Spine1", "KENTAUROS_BIP_SPAIN_2": "Bip01 Spine2", "KENTAUROS_BIP_SPAIN_3": "Bip01 Spine3"}
     },
     {
       "slot": "MONSTER_MODEL_GIGANTIS_WARRIOR",
@@ -1728,7 +1728,7 @@
       "file": "Data/Monster/Monster201.glb",
       "textureFolders": ["Monster"],
       "animations": {"stop2": 0.25, "walk": 0.25, "attack1": 0.3, "attack2": 0.3, "die": 0.3},
-      "namedBones": {"GENO_WP": 47}
+      "namedBones": {"GENO_WP": "Bone12"}
     },
     {
       "slot": "MONSTER_MODEL_SAPI_QUEEN",
@@ -1808,7 +1808,7 @@
       "slot": "MONSTER_MODEL_DARK_MAMMOTH",
       "file": "Data/Monster/Monster206.glb",
       "textureFolders": ["Monster"],
-      "namedBones": {"GIANT_MAMUD_BIP_TAIL": 45, "GIANT_MAMUD_BIP_TAIL_1": 6, "GIANT_MAMUD_BIP_TAIL_2": 7, "GIANT_MAMUD_BIP_SPAIN_1": 3, "GIANT_MAMUD_BIP_SPAIN_2": 4, "GIANT_MAMUD_BIP_SPAIN_3": 5}
+      "namedBones": {"GIANT_MAMUD_BIP_TAIL": 45, "GIANT_MAMUD_BIP_TAIL_1": "Bip01 Neck", "GIANT_MAMUD_BIP_TAIL_2": "Bip01 Head", "GIANT_MAMUD_BIP_SPAIN_1": "Bip01 Spine", "GIANT_MAMUD_BIP_SPAIN_2": "Bip01 Spine1", "GIANT_MAMUD_BIP_SPAIN_3": "Bip01 Spine2"}
     },
     {
       "slot": "MONSTER_MODEL_DARK_GIANT",
@@ -2374,7 +2374,7 @@
       "file": "Data/NPC/to3gate.glb",
       "textureFolders": ["NPC"],
       "renderStyle": "kanturuGate",
-      "namedBones": {"KANTURU2ND_ENTER_NPC_1": 37, "KANTURU2ND_ENTER_NPC_2": 38, "KANTURU2ND_ENTER_NPC_3": 39, "KANTURU2ND_ENTER_NPC_4": 40, "KANTURU2ND_ENTER_NPC_5": 41, "KANTURU2ND_ENTER_NPC_6": 42, "KANTURU2ND_ENTER_NPC_7": 43, "KANTURU2ND_ENTER_NPC_8": 6, "KANTURU2ND_ENTER_NPC_9": 7, "KANTURU2ND_ENTER_NPC_10": 8, "KANTURU2ND_ENTER_NPC_11": 15, "KANTURU2ND_ENTER_NPC_12": 16, "KANTURU2ND_ENTER_NPC_13": 17, "KANTURU2ND_ENTER_NPC_14": 10}
+      "namedBones": {"KANTURU2ND_ENTER_NPC_1": "zx05", "KANTURU2ND_ENTER_NPC_2": "zx01", "KANTURU2ND_ENTER_NPC_3": "zx03", "KANTURU2ND_ENTER_NPC_4": "zx08", "KANTURU2ND_ENTER_NPC_5": "zx02", "KANTURU2ND_ENTER_NPC_6": "zx06", "KANTURU2ND_ENTER_NPC_7": "zx04", "KANTURU2ND_ENTER_NPC_8": "zx11", "KANTURU2ND_ENTER_NPC_9": "zx10", "KANTURU2ND_ENTER_NPC_10": "zx09", "KANTURU2ND_ENTER_NPC_11": "zx14", "KANTURU2ND_ENTER_NPC_12": "zx13", "KANTURU2ND_ENTER_NPC_13": "zx12", "KANTURU2ND_ENTER_NPC_14": "Box38"}
     },
     {
       "slot": "MODEL_SMELTING_NPC",

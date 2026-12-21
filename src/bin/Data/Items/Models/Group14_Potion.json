@@ -80,7 +80,8 @@
         "anchor": [0.5, 0.5]
       },
       "renderStyle": "siegePotion",
-      "effect": "hiddenMeshByLevel"
+      "effect": "hiddenMeshByLevel",
+      "effectValues": {"hiddenMeshAtLevel0": "SpecialPotion", "hiddenMeshAtLevel1": "SpecialPotion2"}
     },
     {
       "number": 8,
@@ -775,7 +776,7 @@
       },
       "glow": {
         "level": 0,
-        "shineHiddenMesh": 0,
+        "shineHiddenMesh": "songko2_R",
         "shineBelowPlus3": "cursedCastleWater"
       },
       "renderStyle": "cursedCastleWater",

@@ -21,6 +21,7 @@
 #include "Render/Items/ItemEffects.h"
 #include "Render/Items/ItemRenderStyles.h"
 #include "Render/Models/ModelDraw.h"
+#include "Render/Models/Gltf/GlbLoader.h"
 #include "Render/Models/ZzzBMD.h"
 #include "Render/Terrain/ZzzLodTerrain.h"
 #include "Render/Textures/ZzzOpenglUtil.h"
@@ -42,9 +43,11 @@
 #include <array>
 #include <cstring>
 #include <cwchar>
+#include <filesystem>
 #include <functional>
 #include <memory>
 #include <new>
+#include <string>
 #include <vector>
 
 extern float BoneScale;
@@ -265,6 +268,29 @@ struct DyingStatueScope : CharacterScope
     }
 };
 } // namespace
+
+// The shipped model file in a model slot, as the game loads it, so the part and bone names the looks give resolve;
+// the slot is emptied when it ends.
+class ShippedModelSlot
+{
+public:
+    ShippedModelSlot(int slot, const char* file) : m_model(Models[slot])
+    {
+        std::string reason;
+        REQUIRE_MESSAGE(
+            Render::Models::Gltf::LoadGlbAsModel(m_model, std::filesystem::path(MU_TEST_DATA_DIR) / file, reason),
+            reason);
+    }
+    ~ShippedModelSlot()
+    {
+        m_model.Release();
+    }
+    ShippedModelSlot(const ShippedModelSlot&) = delete;
+    ShippedModelSlot& operator=(const ShippedModelSlot&) = delete;
+
+private:
+    BMD& m_model;
+};
 
 TEST_CASE("A camera shake the monster effects request reaches the camera after the next damping [gamelogic]")
 {
@@ -690,12 +716,11 @@ TEST_CASE("A wing's effect spawns its lights on the bones it is given, and its d
     Data::Items::ItemModelDefinition eternal;
     eternal.group = 12;
     eternal.number = 37;
-    eternal.file = "Data/Item/Wing37.bmd";
+    eternal.file = "Data/Item/wing09.glb";
     eternal.effect = "wingOfEternal";
     g_ItemModelDatabase.Build(std::vector<Data::Items::ItemModelDefinition>{eternal}, Data::Effects::GlowColorList{});
+    const ShippedModelSlot file(MODEL_WING_OF_ETERNAL, "Item/wing09.glb");
     BMD* b = &Models[MODEL_WING_OF_ETERNAL];
-    // The scope's models aren't loaded: the wing has as many bones as its pose holds.
-    b->NumBones = MAX_BONES;
     b->BodyScale = 1.f;
     Vector(0.f, 0.f, 0.f, b->BodyOrigin);
     OBJECT wing;
@@ -1222,17 +1247,19 @@ TEST_CASE("A cycling item look comes from the clock: every pass of a frame shows
     Data::Items::ItemModelDefinition storm;
     storm.group = 12;
     storm.number = 36;
-    storm.file = "Data/Item/Wing36.bmd";
+    storm.file = "Data/Item/wing08.glb";
     storm.renderStyle = "wingOfStorm";
     Data::Items::ItemModelDefinition symbol;
     symbol.group = 14;
     symbol.number = 29;
-    symbol.file = "Data/Item/Symbol.bmd";
+    symbol.file = "Data/Item/HELLASITEM01.glb";
     symbol.renderStyle = "symbolOfKundun";
     g_ItemModelDatabase.Build(std::vector<Data::Items::ItemModelDefinition>{storm, symbol},
                               Data::Effects::GlowColorList{});
     const int stormModel = Data::Items::ToModelSlot(Data::Items::MakeItemType(12, 36));
     const int symbolModel = Data::Items::ToModelSlot(Data::Items::MakeItemType(14, 29));
+    const ShippedModelSlot stormFile(stormModel, "Item/wing08.glb");
+    const ShippedModelSlot symbolFile(symbolModel, "Item/HELLASITEM01.glb");
     const double previousTime = WorldTime;
 
     // The value each style gives its cycling mesh in three passes at one time.
@@ -1445,24 +1472,31 @@ TEST_CASE("Cursed Castle Water lights the bone it is given from the update, and 
     Data::Items::ItemModelDefinition water;
     water.group = 14;
     water.number = 64;
-    water.file = "Data/Item/Water.bmd";
+    water.file = "Data/Item/songss.glb";
     water.renderStyle = "cursedCastleWater";
     water.effect = "cursedCastleWater";
     g_ItemModelDatabase.Build(std::vector<Data::Items::ItemModelDefinition>{water}, Data::Effects::GlowColorList{});
     const int model = Data::Items::ToModelSlot(Data::Items::MakeItemType(14, 64));
+    const ShippedModelSlot file(model, "Item/songss.glb");
     BMD* b = &Models[model];
-    // The scope's models aren't loaded: the water has as many bones as its pose holds.
-    b->NumBones = MAX_BONES;
     b->BodyScale = 1.f;
     Vector(0.f, 0.f, 0.f, b->BodyOrigin);
     OBJECT item;
     item.Type = model;
 
+    // The draws go to a recorder: the slot's textures aren't open.
+    struct NoDraws final : Render::ModelDrawing::ModelDrawer
+    {
+        void DrawMesh(const Render::ModelDrawing::MeshDraw&) override {}
+        void DrawShadow(const Render::ModelDrawing::ShadowDraw&) override {}
+    } noDraws;
     CheckDrawSpawnsNone(
         [&]
         {
+            Render::ModelDrawing::SetModelDrawer(&noDraws);
             DrawLook look = DrawLook::Of(item);
             Render::Items::Styles::Render(b, &item, look, model, 1.f, RENDER_TEXTURE);
+            Render::ModelDrawing::SetModelDrawer(nullptr);
         });
     for (int i = 0; i < MAX_SPRITES; ++i)
         CHECK_FALSE(Sprites[i].Live);

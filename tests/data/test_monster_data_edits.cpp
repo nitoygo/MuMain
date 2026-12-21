@@ -211,7 +211,7 @@ TEST_CASE("Monster data: a model edit makes the living monsters take their looks
     {
         MonstersChangedListener listener;
         // A value no look depends on: the model is reopened, the living monsters are not told.
-        model.headBone = model.headBone.value_or(0) + 1;
+        model.headBone = model.headBone.value_or(Data::BoneRef(0)).number + 1;
         restore(model);
         CHECK(g_toldNumbers.empty());
         model.renderStyle = model.renderStyle == "phantomKnight" ? "quarrel" : "phantomKnight";

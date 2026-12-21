@@ -173,7 +173,7 @@ void CItemMeshList::RenderTable(ItemModelDefinition& entry, ItemEditDraft<ItemMo
     const bool scrollToKept = g_ItemMeshFocus.TakePicked();
     for (std::size_t index = 0; index < m_rows.size(); ++index)
     {
-        RenderRow(index, FindMeshUses(entry, m_rows[index].mesh), scrollToKept, entry, draft);
+        RenderRow(index, FindMeshUses(entry, m_rows[index].mesh, m_rows[index].part), scrollToKept, entry, draft);
     }
     ImGui::EndTable();
 }

@@ -12667,7 +12667,7 @@ void CreateCharacterPointer(CHARACTER* c, int Type, unsigned char PositionX, uns
     battleCastle::ResetCastleGateAttackCount(c, Type);
     if (modelEntry != nullptr)
     {
-        Engine::Object::MonsterBody::ApplyLinkBones(*c, modelEntry->body);
+        Engine::Object::MonsterBody::ApplyLinkBones(*c, modelEntry->body, Models[Type]);
         return;
     }
     c->Weapon[0].LinkBone = 33;

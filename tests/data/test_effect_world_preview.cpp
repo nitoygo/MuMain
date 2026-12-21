@@ -115,8 +115,12 @@ std::optional<int> FindEffect(int type, const OBJECT* owner, std::optional<int> 
 class TestHero
 {
 public:
-    TestHero() : m_character(std::make_unique<CHARACTER>()), m_previous(Hero)
+    TestHero()
+        : m_character(std::make_unique<CHARACTER>()), m_previous(Hero), m_models(new BMD[MAX_MODELS]),
+          m_previousModels(Models)
     {
+        // An effect's values name meshes of its model, looked up in the world's models: these, empty.
+        Models = m_models.get();
         OBJECT& o = m_character->Object;
         o.Live = true;
         Vector(1000.0f, 1000.0f, 0.0f, o.Position);
@@ -127,6 +131,7 @@ public:
     ~TestHero()
     {
         Hero = m_previous;
+        Models = m_previousModels;
     }
 
     TestHero(const TestHero&) = delete;
@@ -140,6 +145,8 @@ public:
 private:
     std::unique_ptr<CHARACTER> m_character;
     CHARACTER* m_previous;
+    std::unique_ptr<BMD[]> m_models;
+    BMD* m_previousModels;
 };
 } // namespace
 

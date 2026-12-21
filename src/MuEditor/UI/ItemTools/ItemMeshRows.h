@@ -6,6 +6,7 @@
 
 #include <cstdint>
 #include <string>
+#include <string_view>
 #include <vector>
 
 class BMD;
@@ -16,6 +17,8 @@ namespace MuEditor::Items
 struct ItemMeshRow
 {
     int mesh = 0;
+    // The model's part name of the mesh (BMD::PartNames), which the item's data may name it by.
+    std::string part;
     std::string texture;
     // Never drawn: its texture name starts with "hid", or the _H script.
     bool hidden = false;
@@ -54,7 +57,8 @@ using MeshUses = std::uint8_t;
 // The rows of the model's meshes, in mesh order.
 [[nodiscard]] std::vector<ItemMeshRow> DescribeMeshes(const BMD& model);
 // The fields of `entry` that name `mesh`.
-[[nodiscard]] MeshUses FindMeshUses(const Data::Items::ItemModelDefinition& entry, int mesh);
+[[nodiscard]] MeshUses FindMeshUses(const Data::Items::ItemModelDefinition& entry, int mesh,
+                                    std::string_view part = {});
 } // namespace MuEditor::Items
 
 #endif // _EDITOR

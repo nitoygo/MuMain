@@ -249,6 +249,13 @@ int LodOf(const cgltf_data* data, const cgltf_node* node)
     return lod != extras->end() && lod->is_number_integer() ? lod->get<int>() : 0;
 }
 
+// A primitive's part name: its material's name, empty without one.
+std::string_view MaterialNameOf(const cgltf_primitive& primitive)
+{
+    return primitive.material && primitive.material->name ? std::string_view(primitive.material->name)
+                                                          : std::string_view();
+}
+
 std::string TextureNameOf(const cgltf_data* data, const cgltf_primitive& primitive)
 {
     for (const cgltf_extras* extras :
@@ -350,6 +357,26 @@ struct MeshPart
     std::vector<std::array<int, 3>> triangles; // mesh vertices
 };
 
+// The part name of each mesh: its primitive's material name, else the default from its texture (DefaultPartNames).
+std::vector<std::string> PartNamesOf(const std::vector<MeshPart>& parts)
+{
+    std::vector<std::string> textures;
+    textures.reserve(parts.size());
+    for (const MeshPart& part : parts)
+    {
+        textures.push_back(part.texture);
+    }
+    std::vector<std::string> names = DefaultPartNames(textures);
+    for (std::size_t i = 0; i < parts.size(); ++i)
+    {
+        if (const std::string_view material = MaterialNameOf(*parts[i].primitive); !material.empty())
+        {
+            names[i] = material;
+        }
+    }
+    return names;
+}
+
 // A primitive's vertex data, read once.
 struct PrimitiveData
 {
@@ -423,6 +450,15 @@ private:
             {
                 cgltf_decode_string(data->nodes[i].name);
                 ToBmdBytes(data->nodes[i].name);
+            }
+        }
+        // Material names are part names, held as texture names are.
+        for (cgltf_size i = 0; i < data->materials_count; ++i)
+        {
+            if (data->materials[i].name)
+            {
+                cgltf_decode_string(data->materials[i].name);
+                ToBmdBytes(data->materials[i].name);
             }
         }
         // The file is self-contained: no buffer is read from another file or a data URI.
@@ -1405,6 +1441,7 @@ private:
         model_.Textures = textures;
         model_.IndexTexture = textureIndices;
         model_.NumMeshs = static_cast<short>(meshCount);
+        model_.SetPartNames(PartNamesOf(parts_));
         model_.CreateBoundingBox();
         ApplyCoarserLods(imageIndices);
         skinned_->ComputeRestBounds();

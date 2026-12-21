@@ -5,6 +5,7 @@
 #include "Data/GameData/ColorFolders/ColorFolder.h"
 #include "Data/GameData/ItemData/ItemJsonCommon.h"
 #include "Data/GameData/LookData/LookJson.h"
+#include "Data/GameData/LookData/LookNames.h"
 
 #include <algorithm>
 #include <filesystem>
@@ -246,7 +247,7 @@ TEST_CASE("An effect's things on bones are read, single and in groups, and writt
 
     const OnBones& lightning = onBones[0];
     CHECK(lightning.together);
-    CHECK(lightning.places.between == std::vector<std::pair<int, int>>{{30, 22}, {29, 21}});
+    CHECK(lightning.places.between == std::vector<std::pair<Data::BoneRef, Data::BoneRef>>{{30, 22}, {29, 21}});
     REQUIRE(lightning.chance);
     CHECK(lightning.chance->oneIn == 1);
     CHECK_FALSE(lightning.chance->once);
@@ -260,7 +261,7 @@ TEST_CASE("An effect's things on bones are read, single and in groups, and writt
 
     const OnBones& flares = onBones[1];
     CHECK_FALSE(flares.together);
-    CHECK(flares.places.bones == std::vector<int>{22, 21});
+    CHECK(flares.places.bones == std::vector<Data::BoneRef>{22, 21});
     CHECK_FALSE(flares.chance);
     REQUIRE(flares.things.size() == 1);
     CHECK(flares.things[0].color[1] == Number{0.3f});
@@ -346,8 +347,9 @@ TEST_CASE("Things on bones that can't be created as written are fatal and name t
         {R"({"onBones": [{"sprite": "light", "bones": [1], "at": "origin"}]})", "looks[0].onBones[0]"},
         {R"({"onBones": [{"sprite": "light", "bones": []}]})", "looks[0].onBones[0].bones"},
         {R"({"onBones": [{"sprite": "light", "bones": [-1]}]})", "looks[0].onBones[0].bones[0]"},
-        {R"({"onBones": [{"sprite": "light", "bones": [200]}]})", "looks[0].onBones[0].bones[0]"},
-        {R"({"onBones": [{"joint": "jointThunder", "between": [[1, 200]]}]})", "looks[0].onBones[0].between[0][1]"},
+        // One past Data::MaxModelBones.
+        {R"({"onBones": [{"sprite": "light", "bones": [256]}]})", "looks[0].onBones[0].bones[0]"},
+        {R"({"onBones": [{"joint": "jointThunder", "between": [[1, 256]]}]})", "looks[0].onBones[0].between[0][1]"},
         {R"({"onBones": [{"sprite": "light", "at": "hand"}]})", "looks[0].onBones[0].at"},
         {R"({"onBones": [{"sprite": "light", "between": [[1, 2]]}]})", "looks[0].onBones[0]"},
         {R"({"onBones": [{"joint": "jointThunder", "bones": [1]}]})", "looks[0].onBones[0]"},
@@ -588,7 +590,7 @@ TEST_CASE("A field each item sets reads its default and keeps its name, and writ
     CHECK(result.issues.empty());
     REQUIRE(result.looks.size() == 1);
     const LookDefinition& look = result.looks[0];
-    CHECK(look.layers[0].meshes.meshes == std::vector<int>{1});
+    CHECK(look.layers[0].meshes.meshes == std::vector<Data::Looks::MeshRef>{1});
     CHECK(look.layers[0].eachItem == EachItemFields{{"meshes", "glassMeshes"}});
     // Without a default the field is the item's, as when it isn't written.
     CHECK_FALSE(look.layers[1].light);
@@ -627,11 +629,12 @@ TEST_CASE("An item's values take the place of the fields each item sets, and a v
         ResolveForItem(look, {{"color", "[0.9, 0.1, 0.2]"}, {"glassMeshes", "[0, 2]"}}, "Data/Items/Models", issues);
     INFO(Describe(issues));
     CHECK(issues.empty());
-    CHECK(fire.layers[0].meshes.meshes == std::vector<int>{0, 2});
+    CHECK(fire.layers[0].meshes.meshes == std::vector<Data::Looks::MeshRef>{0, 2});
     REQUIRE(fire.layers[1].light);
     CHECK(fire.layers[1].light->color == std::array<Number, 3>{0.9f, 0.1f, 0.2f});
     // A value the item doesn't set keeps the look's.
-    CHECK(ResolveForItem(look, {{"color", "[1, 1, 1]"}}, "", issues).layers[0].meshes.meshes == std::vector<int>{1});
+    CHECK(ResolveForItem(look, {{"color", "[1, 1, 1]"}}, "", issues).layers[0].meshes.meshes ==
+          std::vector<Data::Looks::MeshRef>{1});
     // Without values the item draws the look itself.
     CHECK(ResolveForItem(look, {}, "", issues) == look);
     // null leaves the field out: every mesh, as a layer that names none.
@@ -678,7 +681,7 @@ TEST_CASE("Problems that make a render style file unusable are fatal [looks][fil
         {R"([{"name": "a", "layers": [{"kind": "texture", "texture": ""}]}])", "looks[0].layers[0].texture"},
         {R"([{"name": "a", "layers": [], "itemValuesAfter": {"hiddenMesh": "all"}}])",
          "looks[0].itemValuesAfter.hiddenMesh"},
-        {R"([{"name": "a", "layers": [{"kind": "texture", "glowMesh": "every"}]}])", "looks[0].layers[0].glowMesh"},
+        {R"([{"name": "a", "layers": [{"kind": "texture", "glowMesh": true}]}])", "looks[0].layers[0].glowMesh"},
         {R"([{"name": "a", "layers": [{"kind": "texture", "opacity": {"from": 0}}]}])",
          "looks[0].layers[0].opacity.shape"},
         {R"([{"name": "a", "layers": [{"kind": "texture", "opacity": {"shape": "spiral"}}]}])",
@@ -866,4 +869,79 @@ TEST_CASE("A field of another shape is a warning [looks][files]")
     INFO(Describe(result.issues));
     CHECK_FALSE(Data::Items::HasFatal(result.issues));
     CHECK(Find(result.issues, ItemDataIssueSeverity::Warning, "looks[0].layers[0].glowStrength.seconds") != nullptr);
+}
+
+TEST_CASE("A look can name a mesh by its part wherever it names one by number, and writes the name back "
+          "[looks][files]")
+{
+    const ReadResult result = Read(File(R"([{"name": "a", "layers": [{"kind": "texture", "meshes": ["body", 2],
+        "glowMesh": "gem", "scrollingMesh": "cape", "onlyWhen": {"hiddenMesh": "visor"}},
+        {"kind": "texture", "meshes": {"allBut": ["cape"]}}],
+        "itemValuesAfter": {"glowMesh": "gem", "hiddenMesh": "visor", "scrollingMesh": "cape"}}])"));
+    INFO(Describe(result.issues));
+    CHECK(result.issues.empty());
+    REQUIRE(result.looks.size() == 1);
+    const LookDefinition& look = result.looks[0];
+    CHECK(look.layers[0].meshes.meshes == std::vector<MeshRef>{MeshRef("body"), 2});
+    CHECK(look.layers[0].glowMesh == GlowMesh{MeshRef("gem")});
+    CHECK(look.layers[0].scrollingMesh == MeshRef("cape"));
+    CHECK(look.layers[0].onlyWhen.hiddenMesh == MeshRef("visor"));
+    CHECK(look.layers[1].meshes.allBut);
+    CHECK(look.itemValuesAfter.hiddenMesh == MeshRef("visor"));
+    CHECK(NamesByName(look));
+    CHECK_FALSE(NamesByName({"numbers", {Layer{.meshes = {{0, 1}}, .glowMesh = 1}}, {.hiddenMesh = 2}}));
+
+    const std::string text = WriteRenderStylesJson(result.looks);
+    CHECK(text.find(R"("meshes": ["body", 2])") != std::string::npos);
+    CHECK(Read(text).looks == result.looks);
+    // An empty name is no part.
+    CHECK(Find(Read(File(R"([{"name": "a", "layers": [{"kind": "texture", "meshes": [""]}]}])")).issues,
+               ItemDataIssueSeverity::Fatal, "looks[0].layers[0].meshes") != nullptr);
+}
+
+TEST_CASE("A look's part names become the numbers of a model's meshes: every mesh of a part in a list, its first "
+          "alone, and a part the model lacks draws nothing [looks]")
+{
+    const std::vector<std::string> parts{"blade", "blade", "gem", "guard"};
+    const LookDefinition look{"a",
+                              {Layer{.meshes = {{MeshRef("guard"), MeshRef("wing"), MeshRef("blade")}},
+                                     .glowMesh = MeshRef("blade"),
+                                     .scrollingMesh = MeshRef("wing")},
+                               Layer{.meshes = {{MeshRef("wing")}}}},
+                              {.hiddenMesh = MeshRef("gem")}};
+    UnknownNames unknown;
+    const LookDefinition numbered = WithModelNumbers(look, {.parts = parts}, unknown);
+    CHECK(numbered.layers[0].meshes.meshes == std::vector<MeshRef>{3, 0, 1});
+    CHECK(numbered.layers[0].glowMesh == GlowMesh{MeshRef(0)});
+    CHECK(numbered.layers[0].scrollingMesh == NoSuchMesh);
+    // A list of only unknown parts stays a list, of no mesh, not every mesh.
+    CHECK(numbered.layers[1].meshes.meshes == std::vector<MeshRef>{NoSuchMesh});
+    CHECK_FALSE(numbered.layers[1].meshes.IsAll());
+    CHECK(numbered.itemValuesAfter.hiddenMesh == 2);
+    CHECK(unknown.parts == std::vector<std::string>{"wing"});
+    CHECK_FALSE(NamesByName(numbered));
+}
+
+TEST_CASE("A thing on bones can name its bones, and the names become the bone numbers of the model [looks][files]")
+{
+    const ReadResult result = ReadEffects(EffectFile(R"([{"name": "a", "onBones": [
+        {"sprite": "light", "bones": ["Bip01 R Hand", 3]},
+        {"joint": "thunder", "between": [["tip", "Bip01 R Hand"]]}]}])"));
+    INFO(Describe(result.issues));
+    CHECK(result.issues.empty());
+    REQUIRE(result.looks.size() == 1);
+    const LookDefinition& look = result.looks[0];
+    CHECK(look.onBones[0].places.bones == std::vector<Data::BoneRef>{Data::BoneRef("Bip01 R Hand"), 3});
+    CHECK(NamesByName(look));
+    const ReadResult again = ReadEffects(WriteLookFileJson(LookKind::Effect, result.looks));
+    CHECK(again.looks == result.looks);
+
+    const ModelNames names{.bone = [](std::string_view name) { return name == "tip" ? 7 : -1; }};
+    UnknownNames unknown;
+    const LookDefinition numbered = WithModelNumbers(look, names, unknown);
+    CHECK(numbered.onBones[0].places.bones == std::vector<Data::BoneRef>{Data::NoSuchBone, 3});
+    CHECK(numbered.onBones[1].places.between ==
+          std::vector<std::pair<Data::BoneRef, Data::BoneRef>>{{7, Data::NoSuchBone}});
+    CHECK(unknown.bones == std::vector<std::string>{"Bip01 R Hand"});
+    CHECK_FALSE(NamesByName(numbered));
 }

@@ -9,6 +9,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include "Data/GameData/Common/MeshRef.h"
 #include "Render/Sprites/TextureScript.h"
 
 namespace Render::ModelDrawing
@@ -35,7 +36,8 @@ extern const float (*g_pActiveBoneTransform)[3][4];
 extern unsigned int g_BoneTransformVersion;
 void SetActiveBoneTransform(const float (*ptr)[3][4]);
 
-#define MAX_BONES    200
+// skinned_textured.vert reads joints as bytes (SkinnedVertexPacking.cpp)
+#define MAX_BONES 256
 #define MAX_MESH     50
 #define MAX_VERTICES 15000
 
@@ -236,6 +238,13 @@ public:
     // The Biped's ponytail root (Bip01 Ponytail1, -1: none), found when the model loads: Animation's PonytailLag
     // swings it about the head's upright, so the hair trails behind a turn.
     short PonytailBone = -1;
+    // The name of each mesh (a part), set when the model loads: a glTF file's material names, else the defaults of
+    // DefaultPartNames. A primitive split into several meshes gives each of them its name. Data names parts by them.
+    std::vector<std::string> PartNames;
+    // Which part names these are: a number of their own for each set the game makes, shared by the models that share
+    // the data; 0 without names. What data keeps for a model's names (a look's mesh numbers) is found by it.
+    std::uint32_t NamesId = 0;
+    void SetPartNames(std::vector<std::string> names);
 
     int           BoneFoot[4];
     float         BodyScale;
@@ -357,6 +366,14 @@ public:
     // FindBone, or the root bone 0 when the model has no bone of that name;
     // the first miss of a name per model logs one line.
     int FindBoneOrRoot(std::string_view name) const;
+    // The meshes of the part named `name` (exactly a PartNames entry), in mesh order; none when the model has no such
+    // part. Data resolves its part names with it once per model, not per draw.
+    std::vector<int> MeshesOfPart(std::string_view name) const;
+    // The mesh data names: its number, or the first mesh of the part it names (Data::NoSuchMesh when the model has
+    // no such part). For values read once, when the model loads or the value is first used.
+    int MeshOf(const Data::MeshRef& mesh) const;
+    // The meshes data lists, a part standing for each of its meshes; a part the model lacks is left out.
+    std::vector<int> MeshesOf(std::span<const Data::MeshRef> meshes) const;
 
     bool PlayAnimation(float* AnimationFrame, float* PriorAnimationFrame, unsigned short* PriorAction, float Speed, vec3_t Origin, vec3_t Angle);
     // BoneMatrixCapacity: element count of the caller's BoneTransform buffer. The DXP-24 stale-slot
@@ -549,6 +566,10 @@ private:
 
 extern BMD* Models;
 extern BMD* ModelsDump;
+
+// The default name of each mesh from its texture file name: the file stem ("Deye" for "Deye.jpg"), "part" for none,
+// made unique in the model with the first free "_2", "_3", ... in mesh order. tools/BmdToGlb writes the same names.
+std::vector<std::string> DefaultPartNames(std::span<const std::string> textures);
 extern float BoneTransform[MAX_BONES][3][4];
 extern vec3_t VertexTransform[MAX_MESH][MAX_VERTICES];
 extern vec3_t NormalTransform[MAX_MESH][MAX_VERTICES];

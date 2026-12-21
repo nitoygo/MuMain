@@ -101,7 +101,7 @@ MonsterModelDefinition FullModel()
     model.parts = {part, clothes};
     model.body.boxMin = std::array<float, 3>{-60.0f, -60.5f, 0.0f};
     model.body.boxMax = std::array<float, 3>{50.0f, 50.0f, 150.0f};
-    model.body.linkBones = std::vector<int>{43};
+    model.body.linkBones = std::vector<Data::BoneRef>{43};
     return model;
 }
 } // namespace
@@ -335,7 +335,7 @@ TEST_CASE("Monster models: both weapons may hang on one bone [data][monsters]")
     INFO(Messages(read.issues));
     CHECK(read.issues.empty());
     REQUIRE(read.models.size() == 1);
-    CHECK(read.models[0].body.linkBones == std::vector<int>{39, 39});
+    CHECK(read.models[0].body.linkBones == std::vector<Data::BoneRef>{39, 39});
 }
 
 TEST_CASE("Monster models: unknown fields are warnings and are ignored [data][monsters]")
@@ -412,4 +412,22 @@ TEST_CASE("Monster models: animations have names, later ones go by their number 
     // An animation with a name is not written by its number.
     CHECK_FALSE(Data::Monsters::FindMonsterAnimation("6"));
     CHECK_FALSE(Data::Monsters::FindMonsterAnimation("-1"));
+}
+
+TEST_CASE("Monster models: the head, weapon and named bones can be bone names, written back as read [data][monsters]")
+{
+    const ReadResult read = Read(ModelsFile(
+        Model("MONSTER_MODEL_HOUND",
+              R"("headBone": "Bip01 Head", "linkBones": ["Bip01 R Hand", 42], "namedBones": {"Hound_Eye": "eye"})")));
+    INFO(Messages(read.issues));
+    CHECK(read.issues.empty());
+    REQUIRE(read.models.size() == 1);
+    const MonsterModelDefinition& model = read.models[0];
+    CHECK(model.headBone == Data::BoneRef("Bip01 Head"));
+    CHECK(model.body.linkBones == std::vector<Data::BoneRef>{Data::BoneRef("Bip01 R Hand"), 42});
+    REQUIRE(model.namedBones.size() == 1);
+    CHECK(model.namedBones[0].second == Data::BoneRef("eye"));
+    const ReadResult again = Read(Data::Monsters::WriteMonsterModelsJson(std::vector<MonsterModelDefinition>{model}));
+    REQUIRE(again.models.size() == 1);
+    CHECK(again.models[0] == model);
 }

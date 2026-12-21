@@ -11,6 +11,11 @@
 #include "Render/Models/ZzzBMD.h"
 
 #include <algorithm>
+#include <cstdint>
+#include <optional>
+#include <span>
+#include <unordered_map>
+#include <vector>
 
 namespace Render::Items::Glow
 {
@@ -73,7 +78,68 @@ const Colors& GetItemColors(int itemType)
     return colors != nullptr ? *colors : OtherModelColors;
 }
 
-void RenderMeshes(BMD* b, const OBJECT* o, DrawLook& look, const ItemGlowMeshes& meshes, float alpha, int renderType,
+// An item's glow meshes as the numbers of its model (part names turned into numbers).
+struct MeshNumbers
+{
+    std::vector<int> only;
+    int hidden = -1;
+};
+
+struct GlowNumbers
+{
+    MeshNumbers meshes;
+    MeshNumbers shine;
+    std::optional<int> again;
+    std::optional<int> excellent;
+    std::optional<int> excellentWithoutSkin;
+};
+
+// The meshes a list names on this model; a list whose names all miss draws nothing, never the whole model.
+std::vector<int> ListOf(const BMD& b, std::span<const Data::MeshRef> meshes)
+{
+    std::vector<int> numbers = b.MeshesOf(meshes);
+    if (numbers.empty() && !meshes.empty())
+    {
+        numbers.push_back(Data::NoSuchMesh);
+    }
+    return numbers;
+}
+
+MeshNumbers NumbersOf(const BMD& b, const ItemGlowMeshes& meshes)
+{
+    return {ListOf(b, meshes.only), meshes.hidden ? b.MeshOf(*meshes.hidden) : -1};
+}
+
+std::optional<int> NumberOf(const BMD& b, const std::optional<Data::MeshRef>& mesh)
+{
+    return mesh ? std::optional<int>(b.MeshOf(*mesh)) : std::nullopt;
+}
+
+// The item's glow meshes on this model, turned into numbers once for each item model and model load.
+const GlowNumbers& NumbersOf(int modelType, const BMD& b)
+{
+    struct Kept
+    {
+        int version = -1;
+        std::uint32_t names = 0;
+        GlowNumbers numbers;
+    };
+    static std::unordered_map<int, Kept> kept;
+    Kept& entry = kept[modelType];
+    const int version = g_ItemModelDatabase.GetVersion();
+    if (entry.version == version && entry.names == b.NamesId)
+    {
+        return entry.numbers;
+    }
+    const ItemGlow& glow = Get(modelType);
+    entry.numbers = {NumbersOf(b, glow.meshes), NumbersOf(b, glow.shineMeshes), NumberOf(b, glow.glowAgainInWhite),
+                     NumberOf(b, glow.excellentMesh), NumberOf(b, glow.excellentMeshWithoutSkin)};
+    entry.version = version;
+    entry.names = b.NamesId;
+    return entry.numbers;
+}
+
+void RenderMeshes(BMD* b, const OBJECT* o, DrawLook& look, const MeshNumbers& meshes, float alpha, int renderType,
                   int texture)
 {
     if (!meshes.only.empty())
@@ -87,7 +153,7 @@ void RenderMeshes(BMD* b, const OBJECT* o, DrawLook& look, const ItemGlowMeshes&
         return;
     }
     b->RenderBody(renderType, alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU, look.blendMeshV,
-                  meshes.hidden.value_or(-1), texture);
+                  meshes.hidden, texture);
 }
 } // namespace
 
@@ -173,11 +239,11 @@ void RenderGlow(BMD* b, const OBJECT* o, DrawLook& look, int modelType, float al
                                        (renderType & RENDER_METAL) ? PhoenixSoulInventoryMetalDraws : 1);
         return;
     }
-    const ItemGlow& glow = Get(modelType);
+    const GlowNumbers& glow = NumbersOf(modelType, *b);
     RenderMeshes(b, o, look, glow.meshes, alpha, renderType, texture);
-    if (glow.glowAgainInWhite)
+    if (glow.again)
     {
-        const int mesh = *glow.glowAgainInWhite;
+        const int mesh = *glow.again;
         look.blendMesh = mesh;
         Vector(1.f, 1.f, 1.f, b->BodyLight);
         b->RenderMesh(mesh, renderType, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
@@ -192,7 +258,7 @@ void RenderShine(BMD* b, const OBJECT* o, DrawLook& look, int modelType, float a
         RenderPhoenixSoulInventoryMesh(b, o, look, alpha, renderType, 1);
         return;
     }
-    RenderMeshes(b, o, look, Get(modelType).shineMeshes, alpha, renderType, texture);
+    RenderMeshes(b, o, look, NumbersOf(modelType, *b).shine, alpha, renderType, texture);
 }
 
 void RenderExcellentGlow(BMD* b, const OBJECT* o, DrawLook& look, int modelType, float alpha)
@@ -206,11 +272,11 @@ void RenderExcellentGlow(BMD* b, const OBJECT* o, DrawLook& look, int modelType,
     std::optional<int> mesh;
     if (b->HideSkin)
     {
-        mesh = Get(o->Type).excellentMeshWithoutSkin;
+        mesh = NumbersOf(o->Type, *b).excellentWithoutSkin;
     }
     if (!mesh)
     {
-        mesh = Get(modelType).excellentMesh;
+        mesh = NumbersOf(modelType, *b).excellent;
     }
 
     if (mesh)

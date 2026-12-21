@@ -178,7 +178,7 @@ TEST_CASE("Effect entries are read with their creation values [data][effects]")
 {
     const ReadResult result = Read(R"({"formatVersion": 1, "kind": "effect", "types": [
         {"name": "ghost", "code": "MODEL_CUNDUN_GHOST", "create": {"lifeTime": 200, "scale": 1.8, "velocity": 0.08,
-         "gravity": -2, "hiddenMesh": 1, "blendMesh": -2, "blendMeshLight": 0.5, "alpha": 0,
+         "gravity": -2, "hiddenMesh": "cape", "blendMesh": -2, "blendMeshLight": 0.5, "alpha": 0,
          "light": [0.5, 1, 0.25], "copy": {"direction": "light"}}},
         {"name": "dragon", "code": "MODEL_DRAGON"}]})",
                                    EffectKind::Effect);
@@ -190,7 +190,8 @@ TEST_CASE("Effect entries are read with their creation values [data][effects]")
     CHECK(params.scale == 1.8);
     CHECK(params.velocity == 0.08);
     CHECK(params.gravity == -2.0);
-    CHECK(params.hiddenMesh == 1);
+    // A mesh can be named by its part.
+    CHECK(params.hiddenMesh == Data::MeshRef("cape"));
     CHECK(params.blendMesh == -2);
     CHECK(params.blendMeshLight == 0.5);
     CHECK(params.alpha == 0.0);

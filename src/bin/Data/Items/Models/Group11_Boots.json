@@ -899,9 +899,9 @@
       },
       "glow": {
         "color": "ice",
-        "meshes": [0],
-        "shineMeshes": [0],
-        "excellentMesh": 0
+        "meshes": ["Boot74"],
+        "shineMeshes": ["Boot74"],
+        "excellentMesh": "Boot74"
       },
       "renderStyle": "phoenixSoulBoots"
     }

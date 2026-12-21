@@ -5,6 +5,7 @@
 #include "ItemModelDisplayJson.h"
 #include "ItemModelGlowJson.h"
 #include "ItemModelMaterialJson.h"
+#include "ItemModelValueReader.h"
 #include "ItemTextureFiles.h"
 
 #include "Data/GameData/ColorFolders/ColorFolders.h"
@@ -68,7 +69,7 @@ using Data::Paths::FindPathProblem;
 
 // The file, texture folders, none-blend meshes and mesh names of a model entry or a shared model.
 void WriteModelFile(const std::string& file, const std::vector<std::string>& textureFolders,
-                    const std::vector<int>& noneBlendMeshes, const std::map<int, std::string>& meshNames,
+                    const std::vector<Data::MeshRef>& noneBlendMeshes, const std::map<int, std::string>& meshNames,
                     OrderedJson& json)
 {
     json[Keys::File] = file;
@@ -78,7 +79,7 @@ void WriteModelFile(const std::string& file, const std::vector<std::string>& tex
     }
     if (!noneBlendMeshes.empty())
     {
-        json[Keys::NoneBlendMeshes] = noneBlendMeshes;
+        json[Keys::NoneBlendMeshes] = ModelJson::WriteMeshes(noneBlendMeshes);
     }
     if (!meshNames.empty())
     {
@@ -177,7 +178,7 @@ private:
     }
     bool ReadFile(const OrderedJson& json, std::string& file);
     void ReadTextureFolders(const OrderedJson& json, std::vector<std::string>& folders);
-    void ReadNoneBlendMeshes(const OrderedJson& json, std::vector<int>& meshes);
+    void ReadNoneBlendMeshes(const OrderedJson& json, std::vector<Data::MeshRef>& meshes);
     void ReadMeshNames(const OrderedJson& json, std::map<int, std::string>& names);
     void ReadLookName(const OrderedJson& json, const char* key, std::string& name);
     void ReadLookValues(const OrderedJson& json, const char* key, std::map<std::string, std::string>& values);
@@ -255,7 +256,7 @@ void ItemModelReader::ReadTextureFolders(const OrderedJson& json, std::vector<st
     }
 }
 
-void ItemModelReader::ReadNoneBlendMeshes(const OrderedJson& json, std::vector<int>& meshes)
+void ItemModelReader::ReadNoneBlendMeshes(const OrderedJson& json, std::vector<Data::MeshRef>& meshes)
 {
     const auto list = json.find(Keys::NoneBlendMeshes);
     if (list == json.end())
@@ -264,19 +265,24 @@ void ItemModelReader::ReadNoneBlendMeshes(const OrderedJson& json, std::vector<i
     }
     if (!list->is_array())
     {
-        AddFatal(Keys::NoneBlendMeshes, "must be a list of mesh indexes");
+        AddFatal(Keys::NoneBlendMeshes, "must be a list of mesh indexes or part names");
         return;
     }
 
     for (const OrderedJson& entry : *list)
     {
+        if (entry.is_string() && Data::IsPartName(entry.get_ref<const std::string&>()))
+        {
+            meshes.emplace_back(entry.get<std::string>());
+            continue;
+        }
         long long mesh = 0;
         if (!Json::ReadWholeNumber(entry, mesh) || mesh < 0 || mesh > std::numeric_limits<int>::max())
         {
-            AddFatal(Keys::NoneBlendMeshes, entry.dump() + " is not a mesh index");
+            AddFatal(Keys::NoneBlendMeshes, entry.dump() + " is not a mesh index or a part name");
             continue;
         }
-        meshes.push_back(static_cast<int>(mesh));
+        meshes.emplace_back(static_cast<int>(mesh));
     }
 }
 

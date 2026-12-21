@@ -54,6 +54,23 @@ int MeshCount(int itemType)
     return Models[Data::Items::ToModelSlot(itemType)].NumMeshs;
 }
 
+std::vector<std::string> PartNames(int itemType)
+{
+    return Models[Data::Items::ToModelSlot(itemType)].PartNames;
+}
+
+std::vector<std::string> BoneNames(int itemType)
+{
+    const BMD& model = Models[Data::Items::ToModelSlot(itemType)];
+    std::vector<std::string> names;
+    for (int bone = 0; bone < model.NumBones; ++bone)
+    {
+        const char* name = model.Bones[bone].Name;
+        names.emplace_back(name, strnlen(name, sizeof(model.Bones[bone].Name)));
+    }
+    return names;
+}
+
 int BoneCount(int itemType)
 {
     return Models[Data::Items::ToModelSlot(itemType)].NumBones;
@@ -194,9 +211,11 @@ Data::Looks::RenderStyleCheckInput MakeEditorCheckInput()
             .partModels = g_ItemModelDatabase.GetPartModels(),
             .textureExists = TextureFileExists,
             .meshCount = MeshCount,
+            .partNames = PartNames,
             .monsterUses = MonsterUses,
             .typeExists = EffectTypeExists,
-            .boneCount = BoneCount};
+            .boneCount = BoneCount,
+            .boneNames = BoneNames};
 }
 
 std::unique_ptr<DataChecks::DataCheckArea> CreateRenderStyleCheckArea()

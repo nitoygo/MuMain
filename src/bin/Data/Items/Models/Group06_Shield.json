@@ -133,7 +133,8 @@
       "ground": {
         "rotation": [0, 270, 225]
       },
-      "effect": "pulsingGlow"
+      "effect": "pulsingGlow",
+      "effectValues": {"glowMesh": "shield082"}
     },
     {
       "number": 12,
@@ -145,7 +146,8 @@
       "ground": {
         "rotation": [0, 270, 225]
       },
-      "effect": "pulsingGlow"
+      "effect": "pulsingGlow",
+      "effectValues": {"glowMesh": "shield092"}
     },
     {
       "number": 13,
@@ -157,7 +159,8 @@
       "ground": {
         "rotation": [0, 270, 225]
       },
-      "effect": "pulsingGlow"
+      "effect": "pulsingGlow",
+      "effectValues": {"glowMesh": "shield102"}
     },
     {
       "number": 14,
@@ -197,10 +200,11 @@
       },
       "glow": {
         "color": "lime",
-        "hiddenMesh": 2
+        "hiddenMesh": "wdn_r"
       },
       "renderStyle": "elementalShield",
-      "effect": "hideMesh2"
+      "effect": "hideOnePart",
+      "effectValues": {"hiddenMesh": "wdn_r"}
     },
     {
       "number": 17,
@@ -238,8 +242,8 @@
       },
       "glow": {
         "color": "emerald",
-        "meshes": [0],
-        "shineMeshes": [0]
+        "meshes": ["PBshield_a"],
+        "shineMeshes": ["PBshield_a"]
       },
       "renderStyle": "frostBarrier"
     },
@@ -255,7 +259,7 @@
       },
       "glow": {
         "color": "periwinkle",
-        "meshes": [0]
+        "meshes": ["GDshield_a"]
       },
       "renderStyle": "guardianShield"
     },
@@ -272,7 +276,7 @@
       },
       "glow": {
         "color": "rust",
-        "meshes": [0]
+        "meshes": ["crossshield_body"]
       },
       "renderStyle": "crossShield"
     }

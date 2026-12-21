@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Data/GameData/Common/BoneRef.h"
+#include "Data/GameData/Common/MeshRef.h"
 #include "Data/GameData/ItemData/ItemModelJsonValues.h"
 
 #include <array>
@@ -22,6 +24,12 @@ public:
     bool ReadNumbers(const char* key, std::span<double> values, size_t minCount);
     // Reads a whole number from 0 to maxValue.
     bool ReadIndex(const char* key, int& value, int maxValue);
+    // Reads a mesh: a whole number from 0 to maxValue, or the name of a part of the model.
+    bool ReadMesh(const char* key, Data::MeshRef& value, int maxValue);
+    // Reads a list of at least one mesh, each a number from 0 to maxValue or a part name.
+    bool ReadMeshes(const char* key, std::vector<Data::MeshRef>& values, int maxValue);
+    // Reads a bone: a whole number from 0 to maxValue, or the bone's name.
+    bool ReadBone(const char* key, Data::BoneRef& value, int maxValue);
     // Reads a whole number from minValue to maxValue.
     bool ReadInteger(const char* key, int& value, int minValue, int maxValue);
     // Reads a list of at least one whole number from 0 to maxValue.
@@ -49,4 +57,7 @@ private:
     const ReportIssue& m_report;
     std::set<std::string, std::less<>> m_knownKeys;
 };
+// A mesh as the file writes it: its number, or its part name.
+Json::OrderedJson WriteMesh(const Data::MeshRef& mesh);
+Json::OrderedJson WriteMeshes(std::span<const Data::MeshRef> meshes);
 } // namespace Data::Items::ModelJson

@@ -23,6 +23,20 @@ namespace
 using Items::ItemDataIssueSeverity;
 using Items::Json::OrderedJson;
 
+// A bone: a whole number from 0, or the bone's name in the model.
+std::optional<Data::BoneRef> ReadBone(const OrderedJson& json)
+{
+    if (json.is_string() && !json.get_ref<const std::string&>().empty())
+        return Data::BoneRef(json.get<std::string>());
+    const std::optional<int> number = Json::ReadWholeIn(json, 0, std::numeric_limits<int>::max());
+    return number ? std::optional<Data::BoneRef>(*number) : std::nullopt;
+}
+
+OrderedJson WriteBone(const Data::BoneRef& bone)
+{
+    return bone.IsName() ? OrderedJson(bone.name) : OrderedJson(bone.number);
+}
+
 constexpr const char* CharacterScale = "character";
 constexpr const char* WeaponsKey = "weapons";
 constexpr const char* JointKey = "joint";
@@ -119,6 +133,19 @@ struct Reader
             return;
         }
         field = number;
+    }
+    // A mesh: a whole number, or the name of a part of the model.
+    void Mesh(const OrderedJson& value, const std::string& key, std::optional<Data::MeshRef>& field)
+    {
+        if (value.is_string() && Data::IsPartName(value.get_ref<const std::string&>()))
+        {
+            field = Data::MeshRef(value.get<std::string>());
+            return;
+        }
+        std::optional<int> number;
+        Whole(value, key, number);
+        if (number)
+            field = Data::MeshRef(*number);
     }
     void WholeIn(const OrderedJson& value, const std::string& key, int low, int high, std::optional<int>& field)
     {
@@ -284,10 +311,10 @@ struct Reader
                 }
                 for (const OrderedJson& bone : bones)
                 {
-                    const std::optional<int> number = Json::ReadWholeIn(bone, 0, std::numeric_limits<int>::max());
+                    const std::optional<Data::BoneRef> number = ReadBone(bone);
                     if (!number)
                     {
-                        Fatal(rowKey + "." + EyesKey, "must be bones: whole numbers from 0");
+                        Fatal(rowKey + "." + EyesKey, "must be bones: whole numbers from 0 or bone names");
                         break;
                     }
                     effect.bones.push_back(*number);
@@ -362,9 +389,9 @@ struct Reader
                 }
                 if (const auto bone = row.find(BoneKey); bone != row.end())
                 {
-                    effect.bone = Json::ReadWholeIn(*bone, 0, std::numeric_limits<int>::max());
+                    effect.bone = ReadBone(*bone);
                     if (!effect.bone)
-                        Fatal(rowKey + "." + BoneKey, "must be a bone: a whole number from 0");
+                        Fatal(rowKey + "." + BoneKey, "must be a bone: a whole number from 0 or a bone name");
                 }
                 if (const auto count = row.find(CountKey); count != row.end())
                 {
@@ -616,11 +643,11 @@ struct Reader
             (key == "renderStyle" ? setup.renderStyle : setup.effect) = value.get<std::string>();
         }
         else if (key == "glowMesh")
-            Whole(value, name, setup.glowMesh);
+            Mesh(value, name, setup.glowMesh);
         else if (key == "glowLight")
             Float(value, name, setup.glowLight);
         else if (key == "hiddenMesh")
-            Whole(value, name, setup.hiddenMesh);
+            Mesh(value, name, setup.hiddenMesh);
         else if (key == "shadow")
             Bool(value, name, setup.shadow);
         else if (key == "hideShadow")
@@ -1238,7 +1265,7 @@ OrderedJson WriteSpawnEffects(const std::vector<MonsterSpawnEffect>& effects)
                     OrderedJson::array({Json::WriteFloat((*effect.color)[0]), Json::WriteFloat((*effect.color)[1]),
                                         Json::WriteFloat((*effect.color)[2])});
             if (effect.bone)
-                row[BoneKey] = *effect.bone;
+                row[BoneKey] = WriteBone(*effect.bone);
             if (effect.count != 1)
                 row[CountKey] = effect.count;
             const auto point = [](const std::array<float, 3>& value)
@@ -1287,8 +1314,13 @@ OrderedJson WriteSpawnEffects(const std::vector<MonsterSpawnEffect>& effects)
                 row[AngleKey] = Json::WriteFloat(*effect.angle);
             break;
         case MonsterSpawnEffect::Kind::Eyes:
-            row[EyesKey] = effect.bones;
+        {
+            OrderedJson bones = OrderedJson::array();
+            for (const Data::BoneRef& bone : effect.bones)
+                bones.push_back(WriteBone(bone));
+            row[EyesKey] = std::move(bones);
             break;
+        }
         }
         list.push_back(std::move(row));
     }
@@ -1319,6 +1351,8 @@ template <typename T> OrderedJson WriteOptional(const std::optional<T>& value)
 {
     if constexpr (std::is_same_v<T, float>)
         return Json::WriteFloat(*value);
+    else if constexpr (std::is_same_v<T, Data::MeshRef>)
+        return value->IsPart() ? OrderedJson(value->part) : OrderedJson(value->number);
     else
         return *value;
 }

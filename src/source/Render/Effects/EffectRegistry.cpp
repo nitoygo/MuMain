@@ -54,9 +54,9 @@ void ApplyValues(OBJECT* o, const CreateParams& params)
     if (params.gravity)
         o->Gravity = *params.gravity;
     if (params.hiddenMesh)
-        o->HiddenMesh = *params.hiddenMesh;
+        o->HiddenMesh = Models[o->Type].MeshOf(*params.hiddenMesh);
     if (params.blendMesh)
-        o->BlendMesh = *params.blendMesh;
+        o->BlendMesh = Models[o->Type].MeshOf(*params.blendMesh);
     if (params.blendMeshLight)
         o->BlendMeshLight = *params.blendMeshLight;
     if (params.alpha)

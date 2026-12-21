@@ -378,7 +378,7 @@ TEST_CASE("glb_model: extra joints are appended after the BMD's bones, parents f
     CHECK_FALSE(model->Bones[YetiBones].Dummy);
 }
 
-TEST_CASE("glb_model: swapping model slots moves the skin and refreshes each bone lookup")
+TEST_CASE("glb_model: swapping model slots moves the skin, the part names and each bone lookup")
 {
     Glb fileModel = Glb::Read(YetiGlb);
     fileModel.AddSkinJoint(fileModel.AddNode("Extra", fileModel.NodeNamed("Bip01 Spine")));
@@ -391,9 +391,18 @@ TEST_CASE("glb_model: swapping model slots moves the skin and refreshes each bon
     REQUIRE(skin != nullptr);
     REQUIRE(bmd->FindBone("Extra") == -1);
     REQUIRE(glb->FindBone("Extra") == YetiBones);
+    bmd->SetPartNames({"body"});
+    glb->SetPartNames({"glow"});
+    const std::uint32_t bmdNames = bmd->NamesId;
+    const std::uint32_t glbNames = glb->NamesId;
 
     bmd->SwapData(*glb);
     CHECK(bmd->GltfModel == skin);
+    // The part names, and the id the name caches key on, go with the meshes they name.
+    CHECK(bmd->PartNames == std::vector<std::string>{"glow"});
+    CHECK(glb->PartNames == std::vector<std::string>{"body"});
+    CHECK(bmd->NamesId == glbNames);
+    CHECK(glb->NamesId == bmdNames);
     CHECK(glb->GltfModel == nullptr);
     CHECK(bmd->NumBones == YetiBones + 1);
     CHECK(glb->NumBones == YetiBones);
@@ -428,6 +437,48 @@ TEST_CASE("glb_model: a model opened from its own file is replaced once by a mod
     CHECK(reason.find("not yet replaced") != std::string::npos);
 }
 
+TEST_CASE("glb_model: a part's default name is its texture's stem, made unique in the model")
+{
+    const std::vector<std::string> textures{"Deye.jpg", "Deye.jpg", "a.b.tga", "", "Deye_2.jpg", "x"};
+    CHECK(DefaultPartNames(textures) == std::vector<std::string>{"Deye", "Deye_2", "a.b", "part", "Deye_2_2", "x"});
+}
+
+TEST_CASE("glb_model: a model names its parts: a BMD by its textures, a glTF file by its materials")
+{
+    const auto bmd = OpenYetiBmd();
+    REQUIRE(bmd->PartNames == std::vector<std::string>{"snowman02"});
+    CHECK(bmd->MeshesOfPart("snowman02") == std::vector<int>{0});
+    CHECK(bmd->MeshesOfPart("snowman02.jpg").empty());
+
+    Glb glb = Glb::Read(YetiGlb);
+    glb.json["materials"][0]["name"] = "body";
+    TemporaryFile file;
+    glb.Write(file.Path());
+    auto model = std::make_unique<BMD>();
+    std::string reason;
+    REQUIRE(Render::Models::Gltf::LoadGlbAsModel(*model, file.Path(), reason));
+    CHECK(model->PartNames == std::vector<std::string>{"body"});
+    CHECK(model->MeshesOfPart("body") == std::vector<int>{0});
+    // Data's mesh references: a number as it is, a part as its meshes; a part the model lacks is none.
+    CHECK(model->MeshOf(Data::MeshRef("body")) == 0);
+    CHECK(model->MeshOf(Data::MeshRef(3)) == 3);
+    CHECK(model->MeshOf(Data::MeshRef("wing")) == Data::NoSuchMesh);
+    const std::vector<Data::MeshRef> listed{Data::MeshRef("wing"), Data::MeshRef("body"), 2};
+    CHECK(model->MeshesOf(listed) == std::vector<int>{0, 2});
+
+    // Without a material name the part takes the default, as its BMD would.
+    glb.json["materials"][0].erase("name");
+    glb.Write(file.Path());
+    auto unnamed = std::make_unique<BMD>();
+    REQUIRE(Render::Models::Gltf::LoadGlbAsModel(*unnamed, file.Path(), reason));
+    CHECK(unnamed->PartNames == std::vector<std::string>{"snowman02"});
+
+    // A slot sharing the model's data shares its part names.
+    BMD shared;
+    shared.ShareFrom(*model);
+    CHECK(shared.PartNames == model->PartNames);
+}
+
 TEST_CASE("glb_model: a file with more than MAX_BONES joints is refused")
 {
     Glb glb = Glb::Read(YetiGlb);
@@ -437,7 +488,7 @@ TEST_CASE("glb_model: a file with more than MAX_BONES joints is refused")
     REQUIRE(glb.json["skins"][0]["joints"].size() == MAX_BONES + 1);
     TemporaryFile file;
     glb.Write(file.Path());
-    RequireRefused(file.Path(), "201 joints, at most 200");
+    RequireRefused(file.Path(), std::to_string(MAX_BONES + 1) + " joints, at most " + std::to_string(MAX_BONES));
 }
 
 TEST_CASE("glb_model: refusals name their reason")

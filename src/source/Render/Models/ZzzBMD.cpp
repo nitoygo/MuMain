@@ -3422,6 +3422,8 @@ void BMD::ShareFrom(BMD& owner)
     GltfModel = owner.GltfModel;
     std::copy(std::begin(owner.HeadTurnBones), std::end(owner.HeadTurnBones), std::begin(HeadTurnBones));
     PonytailBone = owner.PonytailBone;
+    PartNames = owner.PartNames;
+    NamesId = owner.NamesId;
     m_bSharedData = true;
     // What Init sets for this slot; the bounding boxes of the bones are the owner's.
     renderCount = 0;
@@ -3450,6 +3452,8 @@ void BMD::SwapData(BMD& other)
     std::swap(Textures, other.Textures);
     std::swap(IndexTexture, other.IndexTexture);
     std::swap(GltfModel, other.GltfModel);
+    std::swap(PartNames, other.PartNames);
+    std::swap(NamesId, other.NamesId);
     std::swap(HeadTurnBones, other.HeadTurnBones);
     std::swap(PonytailBone, other.PonytailBone);
     m_boneLookup.clear();
@@ -3505,6 +3509,8 @@ void BMD::Release()
         NumBones = 0;
         NumActions = 0;
         NumMeshs = 0;
+        PartNames.clear();
+        NamesId = 0;
         m_bSharedData = false;
         m_bCompletedAlloc = false;
         return;
@@ -3594,6 +3600,8 @@ void BMD::Release()
     NumBones = 0;
     NumActions = 0;
     NumMeshs = 0;
+    PartNames.clear();
+    NamesId = 0;
     m_bSharedData = false;
     m_bCompletedAlloc = false;
 }
@@ -3940,7 +3948,7 @@ bool BMD::Open2(const wchar_t* DirName, const wchar_t* ModelFileName, bool bReAl
     NumActions = *reinterpret_cast<short*>(data + ptr);
     ptr += sizeof(short);
 
-    assert(NumBones <= MAX_BONES && "Bones 200");
+    assert(NumBones <= MAX_BONES && "more bones than MAX_BONES");
     //// wprintf(L"[Open2] Model: %.32hs | Meshes: %d | Bones: %d | Actions: %d\n", Name, NumMeshs, NumBones, NumActions);
 
     const int meshCount = NumMeshs > 0 ? NumMeshs : 1;
@@ -4080,6 +4088,12 @@ bool BMD::Open2(const wchar_t* DirName, const wchar_t* ModelFileName, bool bReAl
     }
 
     FindNamedBones();
+    std::vector<std::string> textureNames;
+    for (int i = 0; i < NumMeshs; ++i)
+    {
+        textureNames.emplace_back(Textures[i].FileName, strnlen(Textures[i].FileName, sizeof(Textures[i].FileName)));
+    }
+    SetPartNames(DefaultPartNames(textureNames));
     Init(false);
 
     m_bCompletedAlloc = true;
@@ -4239,6 +4253,76 @@ int BMD::FindBoneOrRoot(std::string_view name) const
                     std::string_view(Name, strnlen(Name, sizeof(Name))), name);
     }
     return 0;
+}
+
+std::vector<int> BMD::MeshesOfPart(std::string_view name) const
+{
+    std::vector<int> meshes;
+    for (std::size_t i = 0; i < PartNames.size() && i < static_cast<std::size_t>(NumMeshs); ++i)
+    {
+        if (PartNames[i] == name)
+        {
+            meshes.push_back(static_cast<int>(i));
+        }
+    }
+    return meshes;
+}
+
+int BMD::MeshOf(const Data::MeshRef& mesh) const
+{
+    if (!mesh.IsPart())
+    {
+        return mesh.number;
+    }
+    const std::vector<int> meshes = MeshesOfPart(mesh.part);
+    return meshes.empty() ? Data::NoSuchMesh : meshes.front();
+}
+
+std::vector<int> BMD::MeshesOf(std::span<const Data::MeshRef> meshes) const
+{
+    std::vector<int> numbers;
+    for (const Data::MeshRef& mesh : meshes)
+    {
+        if (!mesh.IsPart())
+        {
+            numbers.push_back(mesh.number);
+            continue;
+        }
+        const std::vector<int> part = MeshesOfPart(mesh.part);
+        numbers.insert(numbers.end(), part.begin(), part.end());
+    }
+    return numbers;
+}
+
+void BMD::SetPartNames(std::vector<std::string> names)
+{
+    static std::uint32_t s_lastId = 0;
+    PartNames = std::move(names);
+    NamesId = ++s_lastId;
+}
+
+std::vector<std::string> DefaultPartNames(std::span<const std::string> textures)
+{
+    std::vector<std::string> names;
+    names.reserve(textures.size());
+    std::set<std::string, std::less<>> taken;
+    for (const std::string& texture : textures)
+    {
+        const std::size_t dot = texture.rfind('.');
+        std::string stem = dot == std::string::npos ? texture : texture.substr(0, dot);
+        if (stem.empty())
+        {
+            stem = "part";
+        }
+        std::string name = stem;
+        for (int n = 2; taken.contains(name); ++n)
+        {
+            name = stem + "_" + std::to_string(n);
+        }
+        taken.insert(name);
+        names.push_back(std::move(name));
+    }
+    return names;
 }
 
 void BMD::CreateBoundingBox()

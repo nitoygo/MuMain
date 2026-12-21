@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Data/GameData/Common/MeshRef.h"
 #include <map>
 #include <string>
 #include <vector>
@@ -19,7 +20,7 @@ struct SharedItemModel
     // Folders below Data/ with the textures of the model.
     std::vector<std::string> textureFolders;
     // Indexes of the meshes that are drawn without blending.
-    std::vector<int> noneBlendMeshes;
+    std::vector<Data::MeshRef> noneBlendMeshes;
     // A name for each mesh by its number, for the editor's lists (ItemModelDefinition::meshNames).
     std::map<int, std::string> meshNames;
 

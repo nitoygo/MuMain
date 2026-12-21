@@ -33,11 +33,11 @@ void WriteMeshes(const ItemGlowMeshes& meshes, const char* meshesKey, const char
 {
     if (!meshes.only.empty())
     {
-        json[meshesKey] = meshes.only;
+        json[meshesKey] = ModelJson::WriteMeshes(meshes.only);
     }
     if (meshes.hidden)
     {
-        json[hiddenMeshKey] = *meshes.hidden;
+        json[hiddenMeshKey] = ModelJson::WriteMesh(*meshes.hidden);
     }
 }
 
@@ -57,7 +57,7 @@ OrderedJson WriteGlow(const ItemGlow& glow)
     WriteMeshes(glow.meshes, MeshesKey, HiddenMeshKey, json);
     if (glow.glowAgainInWhite)
     {
-        json[GlowAgainInWhiteKey] = *glow.glowAgainInWhite;
+        json[GlowAgainInWhiteKey] = ModelJson::WriteMesh(*glow.glowAgainInWhite);
     }
     if (glow.shineColor != ItemGlow::DefaultShineColor)
     {
@@ -82,11 +82,11 @@ OrderedJson WriteGlow(const ItemGlow& glow)
     }
     if (glow.excellentMesh)
     {
-        json[ExcellentMeshKey] = *glow.excellentMesh;
+        json[ExcellentMeshKey] = ModelJson::WriteMesh(*glow.excellentMesh);
     }
     if (glow.excellentMeshWithoutSkin)
     {
-        json[ExcellentMeshWithoutSkinKey] = *glow.excellentMeshWithoutSkin;
+        json[ExcellentMeshWithoutSkinKey] = ModelJson::WriteMesh(*glow.excellentMeshWithoutSkin);
     }
     return json;
 }
@@ -104,13 +104,12 @@ void ReadLevels(ModelJson::ItemModelValueReader& reader,
     }
 }
 
-void ReadOptionalIndex(ModelJson::ItemModelValueReader& reader, const char* key, std::optional<int>& value,
-                       int maxValue)
+void ReadOptionalMesh(ModelJson::ItemModelValueReader& reader, const char* key, std::optional<Data::MeshRef>& value)
 {
-    int index = 0;
-    if (reader.ReadIndex(key, index, maxValue))
+    Data::MeshRef mesh;
+    if (reader.ReadMesh(key, mesh, MaxMesh))
     {
-        value = index;
+        value = std::move(mesh);
     }
 }
 
@@ -121,8 +120,8 @@ void ReadMeshes(ModelJson::ItemModelValueReader& reader, const char* meshesKey, 
     {
         reader.Fatal(meshesKey, std::string("cannot be used together with ") + hiddenMeshKey);
     }
-    reader.ReadIndexes(meshesKey, meshes.only, MaxMesh);
-    ReadOptionalIndex(reader, hiddenMeshKey, meshes.hidden, MaxMesh);
+    reader.ReadMeshes(meshesKey, meshes.only, MaxMesh);
+    ReadOptionalMesh(reader, hiddenMeshKey, meshes.hidden);
 }
 } // namespace
 
@@ -135,9 +134,10 @@ void Write(const ItemModelDefinition& model, OrderedJson& json)
     }
 }
 
-void ForEachMesh(const ItemGlow& glow, const std::function<void(const std::string& field, int mesh)>& visit)
+void ForEachMesh(const ItemGlow& glow,
+                 const std::function<void(const std::string& field, const Data::MeshRef& mesh)>& visit)
 {
-    const auto visitIndex = [&](const char* key, const std::optional<int>& mesh)
+    const auto visitIndex = [&](const char* key, const std::optional<Data::MeshRef>& mesh)
     {
         if (mesh)
         {
@@ -146,7 +146,7 @@ void ForEachMesh(const ItemGlow& glow, const std::function<void(const std::strin
     };
     const auto visitMeshes = [&](const char* meshesKey, const char* hiddenMeshKey, const ItemGlowMeshes& meshes)
     {
-        for (const int mesh : meshes.only)
+        for (const Data::MeshRef& mesh : meshes.only)
         {
             visit(std::string(GlowKey) + "." + meshesKey, mesh);
         }
@@ -173,15 +173,15 @@ void Read(const OrderedJson& json, ItemModelDefinition& model, const ModelJson::
     ReadLevels(reader, glow.levels);
     reader.ReadName(ColorKey, glow.color);
     ReadMeshes(reader, MeshesKey, HiddenMeshKey, glow.meshes);
-    ReadOptionalIndex(reader, GlowAgainInWhiteKey, glow.glowAgainInWhite, MaxMesh);
+    ReadOptionalMesh(reader, GlowAgainInWhiteKey, glow.glowAgainInWhite);
     reader.ReadName(ShineColorKey, glow.shineColor);
     reader.ReadBool(ShineWhiteKey, glow.shineWhite);
     ReadMeshes(reader, ShineMeshesKey, ShineHiddenMeshKey, glow.shineMeshes);
     reader.ReadName(ShineBelowPlus3Key, glow.shineBelowPlus3);
     reader.ReadName(AncientColorKey, glow.ancientColor);
     reader.ReadBool(ExcellentKey, glow.excellent);
-    ReadOptionalIndex(reader, ExcellentMeshKey, glow.excellentMesh, MaxMesh);
-    ReadOptionalIndex(reader, ExcellentMeshWithoutSkinKey, glow.excellentMeshWithoutSkin, MaxMesh);
+    ReadOptionalMesh(reader, ExcellentMeshKey, glow.excellentMesh);
+    ReadOptionalMesh(reader, ExcellentMeshWithoutSkinKey, glow.excellentMeshWithoutSkin);
     reader.WarnAboutUnknownKeys();
 }
 } // namespace Data::Items::GlowJson

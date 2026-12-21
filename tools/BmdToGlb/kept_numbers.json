@@ -1,0 +1,7 @@
+{
+  "formatVersion": 1,
+  "comment": "Numbers name_data.py keeps although the models that use them name the mesh differently, each with why. A number not listed here that can't be a name fails the check (name_data.py check).",
+  "kept": [
+    {"file": "Effects/RenderStyles.json", "look": "crywolfGreenChrome", "why": "Draws each of the first three meshes of four monster models in turn (texture, then chrome), whose meshes 0 to 2 are different parts; a name per position would be a number in disguise. Needs layers drawn mesh by mesh in a look to go."}
+  ]
+}

@@ -458,6 +458,17 @@ endforeach()
 add_test(NAME model_files_are_readable
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tests/check_model_files.py" "${CMAKE_SOURCE_DIR}/src/bin/Data")
 
+# Every part of a shipped model is named by its default (its texture) or a role of Data/Models/PartRoles.json, never
+# by a word the look files give a meaning (docs/glb-models.md, "Part names and roles").
+add_test(NAME model_part_names_are_roles
+    COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_SOURCE_DIR}/tools/BmdToGlb/glb_parts.py" check
+        "${CMAKE_SOURCE_DIR}/src/bin/Data")
+
+# No shipped data names a mesh or a bone by number where a part or bone name stands for it on every model that uses
+# the value; the numbers kept are listed with why (tools/BmdToGlb/name_data.py report, kept_numbers.json).
+add_test(NAME data_names_meshes_and_bones_by_name
+    COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_SOURCE_DIR}/tools/BmdToGlb/name_data.py" check)
+
 # The camera zoom file (Data/Camera/PlayerZoom.json).
 mu_add_test(
     NAME player_zoom_data_tests

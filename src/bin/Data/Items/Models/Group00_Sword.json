@@ -74,7 +74,8 @@
       "ground": {
         "rotation": [60, 0, -45]
       },
-      "effect": "glowingMesh"
+      "effect": "glowingMesh",
+      "effectValues": {"glowMesh": "sword07_2"}
     },
     {
       "number": 6,
@@ -128,7 +129,7 @@
       "number": 10,
       "file": "Data/Item/Sword11.glb",
       "textureFolders": ["Item"],
-      "noneBlendMeshes": [1],
+      "noneBlendMeshes": ["sword12_2"],
       "inventory": {
         "anchor": [0.8, 0.85],
         "rotation": [180, 270, 25]
@@ -136,7 +137,8 @@
       "ground": {
         "rotation": [60, 0, -45]
       },
-      "effect": "pulsingGlow"
+      "effect": "pulsingGlow",
+      "effectValues": {"glowMesh": "sword12_2"}
     },
     {
       "number": 11,
@@ -173,7 +175,8 @@
       "ground": {
         "rotation": [60, 0, -45]
       },
-      "effect": "glowingMesh"
+      "effect": "glowingMesh",
+      "effectValues": {"glowMesh": "sword015_2"}
     },
     {
       "number": 14,
@@ -267,8 +270,8 @@
       },
       "glow": {
         "color": "sand",
-        "hiddenMesh": 1,
-        "shineHiddenMesh": 1
+        "hiddenMesh": "nks03",
+        "shineHiddenMesh": "nks03"
       },
       "renderStyle": "knightBlade"
     },
@@ -285,8 +288,8 @@
       },
       "glow": {
         "color": "white",
-        "hiddenMesh": 0,
-        "shineHiddenMesh": 0
+        "hiddenMesh": "nds01",
+        "shineHiddenMesh": "nds01"
       },
       "renderStyle": "darkReignBlade"
     },
@@ -369,8 +372,8 @@
         "rotation": [60, 0, -45]
       },
       "glow": {
-        "hiddenMesh": 5,
-        "shineHiddenMesh": 5
+        "hiddenMesh": "flamestani",
+        "shineHiddenMesh": "flamestani"
       },
       "renderStyle": "flamberge"
     },
@@ -386,7 +389,7 @@
         "rotation": [60, 0, -45]
       },
       "glow": {
-        "meshes": [0]
+        "meshes": ["soketnight_sword01"]
       },
       "renderStyle": "swordBreaker"
     },
@@ -404,7 +407,7 @@
       },
       "glow": {
         "color": "paleBlue",
-        "meshes": [2]
+        "meshes": ["gra"]
       },
       "renderStyle": "runeBastardSword"
     },
@@ -421,10 +424,11 @@
       },
       "glow": {
         "color": "sand",
-        "hiddenMesh": 2
+        "hiddenMesh": "MMsSs_r"
       },
       "renderStyle": "runeBlade",
-      "effect": "hideMesh2"
+      "effect": "hideOnePart",
+      "effectValues": {"hiddenMesh": "MMsSs_r"}
     },
     {
       "number": 32,
