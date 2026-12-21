@@ -682,6 +682,50 @@ TEST_CASE("the legacy and modern character windows have room for each attribute 
     }
 }
 
+TEST_CASE("the command window's buttons stay clear of its title rail and exit button in every theme [ui][styling]")
+{
+    // Rows laid out for legacy's frame ran over modern's header rail at the top and its exit button at the bottom.
+    constexpr int CommandCount = 12;
+    UI::Tests::RmlLayoutFixture fixture;
+    const std::pair<Rml::Vector2i, int> screens[] = {
+        {{1024, 768}, 75}, {{1024, 768}, 100}, {{1920, 1080}, 100}, {{1920, 1080}, 150}};
+    Rml::String rows;
+    for (int row = 0; row < CommandCount; ++row)
+        rows += R"(<div class="cmd-btn"></div>)";
+    for (const std::string theme : {"classic", "legacy", "modern"})
+    {
+        for (const auto& [viewport, percent] : screens)
+        {
+            CAPTURE(theme);
+            CAPTURE(viewport.x);
+            CAPTURE(percent);
+            fixture.Configure(viewport, percent);
+            auto* document = fixture.Load(theme, "command_window");
+            REQUIRE(document);
+            UI::RmlBridge::SlotPlacement placement;
+            placement.Set(0.f, 0.f, UI::Scaling::DockRightTransform(viewport.x, viewport.y).scaleX);
+            placement.Apply(document, "panel");
+            Rml::Element& buttons = Required(*document, "#buttons");
+            buttons.SetInnerRML(rows);
+            fixture.Refresh();
+            REQUIRE(buttons.GetNumChildren() == CommandCount);
+
+            for (int row = 1; row < CommandCount; ++row)
+            {
+                CAPTURE(row);
+                CHECK(Drawn(*buttons.GetChild(row - 1)).bottom < Drawn(*buttons.GetChild(row)).top);
+            }
+            CHECK(Drawn(*buttons.GetLastChild()).bottom < Drawn(Required(*document, "#btn_exit")).top);
+            // Only modern has a rail; the others draw the title on the frame's art.
+            if (Rml::Element* rail = document->QuerySelector(".modern-header-rail-px"))
+                CHECK(Drawn(*rail).bottom < Drawn(*buttons.GetFirstChild()).top);
+
+            fixture.context->UnloadDocument(document);
+            fixture.Refresh();
+        }
+    }
+}
+
 TEST_CASE("the legacy options tabs each paint their own tab, so a separator sits between every two [ui][styling]")
 {
     // One 3-tab strip stretched under the whole row put its two separators across the labels. Each
