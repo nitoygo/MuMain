@@ -200,10 +200,11 @@ void CGMKarutan1::RenderAfterObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
     switch (o->Type)
     {
     case 1:
-        b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-        b->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-        b->RenderMesh(3, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-        b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight);
+        b->RenderMesh(b->FindMesh("walld031"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
+        b->RenderMesh(b->FindMesh("walld051"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
+        b->RenderMesh(b->FindMesh("walld041"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
+        b->RenderMesh(b->FindMesh("lstone_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight);
         break;
     case 3:
     case 56:
@@ -214,7 +215,8 @@ void CGMKarutan1::RenderAfterObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
     case 54:
     {
         float fLumi = (sinf(WorldTime * 0.002f) + 0.5f) * 0.5f + 1.0f;
-        b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 0, fLumi);
+        b->RenderMesh(b->FindMesh("sokep04_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, b->FindMesh("sokep04_R"),
+                      fLumi);
     }
     break;
     case 55:
@@ -227,24 +229,29 @@ void CGMKarutan1::RenderAfterObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
     case 58:
     {
         float fLumi = (sinf(WorldTime * 0.001f) + 1.f) * 0.5f;
-        b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-        b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 1, fLumi);
-        b->RenderMesh(3, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-        b->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight);
+        b->RenderMesh(b->FindMesh("so_livea02"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
+        b->RenderMesh(b->FindMesh("solivea02_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                      b->FindMesh("solivea02_R"), fLumi);
+        b->RenderMesh(b->FindMesh("so_livea03"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
+        b->RenderMesh(b->FindMesh("livea05_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight);
     }
     break;
     case 63:
     {
         float fLumi = (sinf(WorldTime * 0.001f) + 1.f) * 0.5f;
-        b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 0, look.blendMeshLight);
-        b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-        b->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 2, fLumi);
-        b->RenderMesh(3, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
+        b->RenderMesh(b->FindMesh("soliveb03_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                      b->FindMesh("soliveb03_R"), look.blendMeshLight);
+        b->RenderMesh(b->FindMesh("so_liveb01"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
+        b->RenderMesh(b->FindMesh("soliveb02_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                      b->FindMesh("soliveb02_R"), fLumi);
+        b->RenderMesh(b->FindMesh("so_liveb02"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
     }
     break;
     case 66:
-        b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-        b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight);
+        b->RenderMesh(b->FindMesh("so_livec01"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
+        b->RenderMesh(b->FindMesh("solivec02_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight);
         break;
     case 119:
     {

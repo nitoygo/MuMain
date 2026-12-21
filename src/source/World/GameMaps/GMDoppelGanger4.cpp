@@ -302,10 +302,10 @@ bool CGMDoppelGanger4::RenderObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
         SendAfterCharacter(o);
         return true;
     case 142:
-        b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV, look.hiddenMesh);
-        b->RenderMesh(0, RENDER_BRIGHT | RENDER_CHROME, look.alpha, look.blendMesh, look.blendMeshLight,
+        b->RenderMesh(b->FindMesh("icescarp0301"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
                       look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("icescarp0301_R"), RENDER_BRIGHT | RENDER_CHROME, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
         return true;
     }
 
@@ -614,8 +614,8 @@ void CGMDoppelGanger4::RenderAfterObjectMesh(const OBJECT* o, DrawLook& look, BM
         break;
     case 33:
         b->StreamMesh = 0;
-        b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, (int)WorldTime % 10000 * 0.0001f);
+        b->RenderMesh(b->FindMesh("Lightbim_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, (int)WorldTime % 10000 * 0.0001f);
         b->StreamMesh = -1;
         break;
     case 76:
@@ -633,10 +633,10 @@ void CGMDoppelGanger4::RenderAfterObjectMesh(const OBJECT* o, DrawLook& look, BM
     {
         b->BeginRender(look.alpha);
 
-        b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, look.blendMeshV);
-        b->RenderMesh(0, RENDER_CHROME | RENDER_DARK, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV, BITMAP_CHROME);
+        b->RenderMesh(b->FindMesh("songk3crystal_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV);
+        b->RenderMesh(b->FindMesh("songk3crystal_R"), RENDER_CHROME | RENDER_DARK, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, BITMAP_CHROME);
         b->EndRender();
     }
     break;

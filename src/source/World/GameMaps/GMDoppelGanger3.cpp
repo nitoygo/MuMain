@@ -253,10 +253,10 @@ bool CGMDoppelGanger3::RenderObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
         return true;
     case 43:
     {
-        b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV);
-        b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+        b->RenderMesh(b->FindMesh("so_seaho01"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
                       look.blendMeshU, look.blendMeshV);
+        b->RenderMesh(b->FindMesh("soseaho01_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV);
     }
         return true;
     }
@@ -389,8 +389,8 @@ void CGMDoppelGanger3::RenderAfterObjectMesh(const OBJECT* o, DrawLook& look, BM
         break;
     case 33:
         b->StreamMesh = 0;
-        b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, (int)WorldTime % 10000 * 0.0001f);
+        b->RenderMesh(b->FindMesh("Lightbim_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, (int)WorldTime % 10000 * 0.0001f);
         b->StreamMesh = -1;
         break;
     case 38:

@@ -444,10 +444,11 @@ bool CGM_PK_Field::RenderObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
         b->StreamMesh = -1;
         vec3_t light;
         Vector(1.0f, 0.0f, 0.0f, light);
-        b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV);
+        b->RenderMesh(b->FindMesh("MagmaFish01"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                      look.blendMeshU, look.blendMeshV);
         VectorCopy(light, b->BodyLight);
-        b->RenderMesh(0, RENDER_BRIGHT | RENDER_CHROME, 0.2f, 0, 0.2f, look.blendMeshU, look.blendMeshV);
+        b->RenderMesh(b->FindMesh("MagmaFish01"), RENDER_BRIGHT | RENDER_CHROME, 0.2f, b->FindMesh("MagmaFish01"), 0.2f,
+                      look.blendMeshU, look.blendMeshV);
 
         return true;
     }
@@ -460,10 +461,11 @@ bool CGM_PK_Field::RenderObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
 
         vec3_t light;
         Vector(1.0f, 0.0f, 0.0f, light);
-        b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV);
+        b->RenderMesh(b->FindMesh("MagmaFish01"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                      look.blendMeshU, look.blendMeshV);
         VectorCopy(light, b->BodyLight);
-        b->RenderMesh(0, RENDER_BRIGHT | RENDER_CHROME, 0.2f, 0, 0.2f, look.blendMeshU, look.blendMeshV);
+        b->RenderMesh(b->FindMesh("MagmaFish01"), RENDER_BRIGHT | RENDER_CHROME, 0.2f, b->FindMesh("MagmaFish01"), 0.2f,
+                      look.blendMeshU, look.blendMeshV);
 
         return true;
     }

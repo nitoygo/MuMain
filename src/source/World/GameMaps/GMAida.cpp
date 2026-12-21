@@ -317,7 +317,7 @@ bool M33Aida::RenderAidaObjectVisual(const OBJECT* pObject, DrawLook& look, BMD*
         pModel->BeginRender(1.0f);
 
         pModel->StreamMesh = 0;
-        pModel->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+        pModel->RenderMesh(pModel->FindMesh("snake"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
                            -(int)WorldTime % 100000 * 0.00005f, look.blendMeshV);
         pModel->StreamMesh = -1;
 

@@ -419,7 +419,8 @@ bool M38Kanturu2nd::Render_Kanturu2nd_ObjectMesh(const OBJECT* o, DrawLook& look
             look.hiddenMesh = 1;
             b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                           look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(1, RENDER_TEXTURE, look.alpha, 1, fLumi, look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("cho_scarp_01_r"), RENDER_TEXTURE, look.alpha, b->FindMesh("cho_scarp_01_r"),
+                          fLumi, look.blendMeshU, look.blendMeshV);
 
             return true;
         }
@@ -430,7 +431,8 @@ bool M38Kanturu2nd::Render_Kanturu2nd_ObjectMesh(const OBJECT* o, DrawLook& look
             look.hiddenMesh = 1;
             b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                           look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(1, RENDER_TEXTURE, look.alpha, 1, fLumi, look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("cho_scarp_01_r"), RENDER_TEXTURE, look.alpha, b->FindMesh("cho_scarp_01_r"),
+                          fLumi, look.blendMeshU, look.blendMeshV);
 
             return true;
         }
@@ -442,10 +444,10 @@ bool M38Kanturu2nd::Render_Kanturu2nd_ObjectMesh(const OBJECT* o, DrawLook& look
             b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                           -(int)WorldTime % 2000 * 0.0005f, look.hiddenMesh);
             b->StreamMesh = -1;
-            b->RenderMesh(0, RENDER_TEXTURE, look.alpha, 0, look.blendMeshLight, (int)WorldTime % 2000 * 0.0005f,
-                          (int)WorldTime % 2000 * 0.0005f);
-            b->RenderMesh(0, RENDER_CHROME | RENDER_DARK, look.alpha, look.blendMesh, look.blendMeshLight,
-                          look.blendMeshU, look.blendMeshV, BITMAP_CHROME);
+            b->RenderMesh(b->FindMesh("song_k21magma02"), RENDER_TEXTURE, look.alpha, b->FindMesh("song_k21magma02"),
+                          look.blendMeshLight, (int)WorldTime % 2000 * 0.0005f, (int)WorldTime % 2000 * 0.0005f);
+            b->RenderMesh(b->FindMesh("song_k21magma02"), RENDER_CHROME | RENDER_DARK, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV, BITMAP_CHROME);
 
             return true;
         }
@@ -488,8 +490,8 @@ bool M38Kanturu2nd::Render_Kanturu2nd_ObjectMesh(const OBJECT* o, DrawLook& look
             b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                           -(int)WorldTime % 2000 * 0.0005f, look.hiddenMesh);
             b->StreamMesh = -1;
-            b->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("handd2_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV);
 
             return true;
         }

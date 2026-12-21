@@ -648,13 +648,13 @@ bool M34CryWolf1st::RenderCryWolf1stObjectMesh(const OBJECT* o, DrawLook& look, 
             b->BodyLight[2] = m_StatueHP / 20.0f - 0.5f;
 
             b->StreamMesh = 0;
-            b->RenderMesh(0, RENDER_BRIGHT | RENDER_CHROME, look.alpha, look.blendMesh, look.blendMeshLight,
-                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("cr_stonewolf"), RENDER_BRIGHT | RENDER_CHROME, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV);
             b->StreamMesh = -1;
 
             b->StreamMesh = 1;
-            b->RenderMesh(0, RENDER_BRIGHT | RENDER_CHROME2, look.alpha, look.blendMesh, look.blendMeshLight,
-                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("cr_stonewolf"), RENDER_BRIGHT | RENDER_CHROME2, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV);
             b->StreamMesh = -1;
         }
     }

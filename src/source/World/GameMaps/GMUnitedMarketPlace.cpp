@@ -377,14 +377,15 @@ void GMUnitedMarketPlace::RenderAfterObjectMesh(const OBJECT* o, DrawLook& look,
     {
     case 8:
     {
-        b->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-        b->RenderMesh(3, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-        b->RenderMesh(4, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
+        b->RenderMesh(b->FindMesh("chofountain01"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
+        b->RenderMesh(b->FindMesh("chofountain02"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
+        b->RenderMesh(b->FindMesh("chofountain03"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
         float fFlow_u = sinf(WorldTime * 0.0007f) * 0.05f;
         float fFlow_v = sinf(WorldTime * 0.001f) * 0.05f;
-        b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 1, 0.3f, look.blendMeshU,
-                      -(int)WorldTime % 10000 * 0.001f);
-        b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 0, 0.3f, fFlow_u, fFlow_v);
+        b->RenderMesh(b->FindMesh("waterfall_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                      b->FindMesh("waterfall_R"), 0.3f, look.blendMeshU, -(int)WorldTime % 10000 * 0.001f);
+        b->RenderMesh(b->FindMesh("chowater01_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                      b->FindMesh("chowater01_R"), 0.3f, fFlow_u, fFlow_v);
     }
     break;
     case 30:

@@ -905,7 +905,8 @@ void GMEmpireGuardian2::RenderAfterObjectMesh(const OBJECT* o, DrawLook& look, B
                       look.blendMeshV);
         b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                       look.blendMeshV);
-        b->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 2, fLumi, look.blendMeshU, look.blendMeshV);
+        b->RenderMesh(b->FindMesh("chocolumn04_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                      b->FindMesh("chocolumn04_R"), fLumi, look.blendMeshU, look.blendMeshV);
     }
     break;
 
