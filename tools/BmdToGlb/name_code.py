@@ -1,13 +1,15 @@
-"""Names the bones C++ code reaches by number, where the code shows which models it runs for.
+"""Names the bones and meshes C++ code reaches by number, where the code shows which models it runs for.
 
   python -I tools/BmdToGlb/name_code.py report <file.cpp>...   # every bone number: the name it can take, or why not
   python -I tools/BmdToGlb/name_code.py write <file.cpp>...    # rewrite the ones that can take a name
 
-A site is `o->BoneTransform[20]` or `b->Bones[20]` where `b` is `&Models[o->Type]` in its function. The models it runs
+A site is `o->BoneTransform[20]` or `b->Bones[20]`, or the mesh of `b->RenderMesh(3, ...)`, where `b` is
+`&Models[o->Type]` in its function (or a parameter every caller passes so). The models it runs
 for come from the condition around it: a `case` group of a `switch` on `o->Type` or `c->MonsterIndex`, or an
 `if (o->Type == MODEL_X || ...)` block; conditions on other things inside are passed through. Monster and NPC models
 are found through Data/Monsters/Monsters.json and Models.json. The number becomes `b->FindBoneOrRoot("name")` only when
 name_data.name_for finds one name for it on every one of those models (and none where the number reaches nothing);
+a mesh becomes `b->FindMesh("name")`, and so does a blend mesh argument of the same number;
 everything else stays and the report says why. The game looks the name up in the model it draws, so a later model
 with the bones in another order keeps the same bone.
 """
@@ -25,7 +27,7 @@ DATA = os.path.join(ROOT, 'src', 'bin', 'Data')
 ENUM_FILE = os.path.join(ROOT, 'src', 'source', 'Core', 'Globals', '_enum.h')
 DEFINE_FILE = os.path.join(ROOT, 'src', 'source', 'Core', 'Globals', '_define.h')
 
-SITE = re.compile(r'\b(\w+)->(BoneTransform|Bones)\s*\[\s*(\d+)\s*\]')
+SITE = re.compile(r'\b(\w+)->(?:(BoneTransform|Bones)\s*\[\s*(\d+)\s*\]|(RenderMesh)\s*\(\s*(\d+)\s*(?=,))')
 CASE = re.compile(r'\bcase\s+([^:;]+?)\s*:(?!:)')
 CONTROL = re.compile(r'^(?:else\s+)?(if|switch|for|while)\s*\((.*)\)$', re.S)
 
@@ -233,22 +235,6 @@ def mentions_model(text):
     return re.search(r'(->|\.)(Type|MonsterIndex)\b', text) is not None
 
 
-def chain_tests_model(code, closer, brace):
-    """Whether an `else` / `else if` block's earlier ifs in its chain test the model."""
-    opener = {c: o for o, c in closer.items()}
-    at = code.rfind('else', 0, brace)
-    while True:
-        close = len(code[:at].rstrip()) - 1
-        if close < 0 or code[close] != '}' or close not in opener:
-            return True  # an if without braces before the else: can't read it, so don't trust it
-        head = header(code, opener[close])
-        if mentions_model(head):
-            return True
-        if not head.startswith('else'):
-            return False
-        at = code.rfind('else', 0, opener[close])
-
-
 def context(code, closer, at):
     """(kind, owner, labels) of the model condition a site runs under, or (None, why)."""
     stack = enclosing(code, closer, at)
@@ -258,9 +244,9 @@ def context(code, closer, at):
     if re.search(r'\b(if|else)\b', statement) and mentions_model(statement):
         return None, 'under an if without braces that tests the model'
     for brace in stack:
+        # An else (or else if) only narrows the models of the conditions around its chain, so reading those, or the
+        # else if's own test, gives every model it can run for and maybe more: a name holding for all of them holds.
         head = header(code, brace)
-        if head.startswith('else') and chain_tests_model(code, closer, brace):
-            return None, 'in an else of an if chain that tests the model'
         m = CONTROL.match(head)
         if not m:
             if head.endswith(')') or head.endswith('const') or head.endswith('noexcept'):
@@ -448,7 +434,8 @@ def sites(path, values, by_slot, by_monster):
     code = code_only(text)
     closer = blocks(code)
     for m in SITE.finditer(code):
-        owner, field, number = m.group(1), m.group(2), int(m.group(3))
+        owner, field = m.group(1), m.group(2) or m.group(4)
+        number = int(m.group(3) or m.group(5))
         line = code.count('\n', 0, m.start()) + 1
         where = function_start(code, closer, m.start())
         if field == 'BoneTransform':
@@ -463,12 +450,16 @@ def sites(path, values, by_slot, by_monster):
             obj = owner
         else:
             model_var = owner
-            bound = binding(code, where, m.start(), owner) or ''
-            bm = re.fullmatch(r'&Models\[(\w+)->Type\]', bound)
-            if not bm:
+            bound = binding(code, where, m.start(), owner)
+            bm = re.fullmatch(r'&Models\[(\w+)->Type\]', bound or '')
+            obj = bm.group(1) if bm else None
+            if bound is None and owner in params(header(code, where)):
+                # A parameter: the object whose model every caller passes in it.
+                obj = next((o for o in re.findall(r'\bOBJECT\s*\*\s*(\w+)\s*[,)]', header(code, where))
+                            if model_of(path, code, closer, where, owner, o)), None)
+            if obj is None:
                 yield m, line, None, f'{owner} is not &Models[o->Type] in its function'
                 continue
-            obj = bm.group(1)
         found = context(code, closer, m.start())
         if found[0] is None:
             yield m, line, None, found[1]
@@ -498,8 +489,24 @@ def sites(path, values, by_slot, by_monster):
         if None in files:
             yield m, line, None, f'{"/".join(labels)}: a model of it has no file'
             continue
-        name, why = name_for('bone', number, sorted(files))
+        name, why = name_for('mesh' if field == 'RenderMesh' else 'bone', number, sorted(files))
         yield m, line, (name, model_var) if name else None, why or ''
+
+
+def rename_mesh(text, m, expr):
+    """RenderMesh's mesh argument becomes expr, and so does its blend mesh (the fourth) when it is the same number."""
+    code = code_only(text)
+    open_at = code.index('(', m.start(4))
+    close = matching_paren(code, open_at)
+    spans, start = [], open_at + 1
+    for arg in split_args(code[open_at + 1:close]):
+        spans.append((start, start + len(arg)))
+        start += len(arg) + 1
+    if len(spans) >= 4 and code[spans[3][0]:spans[3][1]].strip() == m.group(5):
+        lead = len(code[spans[3][0]:spans[3][1]]) - len(code[spans[3][0]:spans[3][1]].lstrip())
+        at = spans[3][0] + lead
+        text = text[:at] + expr + text[at + len(m.group(5)):]
+    return text[:m.start(5)] + expr + text[m.end(5):]
 
 
 def self_check():
@@ -541,6 +548,10 @@ void Draw(CHARACTER* c, OBJECT* o)
     assert context(code, closer, at[3])[0] is None, context(code, closer, at[3])
     assert context(code, closer, at[4]) == ('type', 'o', ['MODEL_H']), context(code, closer, at[4])
     assert evaluate('(MODEL_X + 2) * 3', {'MODEL_X': 1}) == 9 and evaluate('MODEL_Y + 1', {}) is None
+    drawn = 'b->RenderMesh(2, RENDER_TEXTURE, a, 2, 1.f); b->RenderMesh(3, F, a, 4, 1.f);'
+    first, second = list(SITE.finditer(drawn))
+    assert rename_mesh(drawn, first, 'X')[:44] == 'b->RenderMesh(X, RENDER_TEXTURE, a, X, 1.f);', rename_mesh(drawn, first, 'X')
+    assert rename_mesh(drawn, second, 'Y').endswith('b->RenderMesh(Y, F, a, 4, 1.f);')
     check_callers()
 
 
@@ -602,10 +613,13 @@ def main(argv):
             if result:
                 named += 1
                 name, model_var = result
-                text = text[:m.start(3)] + f'{model_var}->FindBoneOrRoot("{name}")' + text[m.end(3):]
+                if m.group(4):
+                    text = rename_mesh(text, m, f'{model_var}->FindMesh("{name}")')
+                else:
+                    text = text[:m.start(3)] + f'{model_var}->FindBoneOrRoot("{name}")' + text[m.end(3):]
         if argv[0] == 'write':
             open(path, 'w', encoding='utf-8', newline='').write(text)
-    print(f'{named} of {total} bone numbers can take a name' + (' (written)' if argv[0] == 'write' else ''))
+    print(f'{named} of {total} bone and mesh numbers can take a name' + (' (written)' if argv[0] == 'write' else ''))
     return 0
 
 
