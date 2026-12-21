@@ -361,11 +361,13 @@ _raw = {}
 
 
 def uses(name):
-    """Every (path, match) where `name` appears in code of src/source."""
+    """Every (path, match) where `name` appears in code of src/source, member calls (`->name(`, `.name(`) included:
+    a virtual is reached through its base's name, and a call of another class's method of that name is only one more
+    caller to check."""
     if name in _uses:
         return _uses[name]
     found = _uses[name] = []
-    pattern = re.compile(r'(?<![\w.>:])' + name + r'\b')
+    pattern = re.compile(r'(?<![\w])' + name + r'\b')
     for path in sources():
         if path not in _raw:
             _raw[path] = open(path, encoding='utf-8', errors='replace').read()
@@ -376,14 +378,29 @@ def uses(name):
     return found
 
 
-def model_of(path, code, closer, func, model_var, obj, depth=0, pattern='&Models[{}->Type]'):
+_model_of = {}
+
+
+def model_of(path, code, closer, func, model_var, obj, depth=0, pattern='&Models[{}->Type]', following=None):
     """Whether a function's parameter `model_var` is always pattern.format(obj) (by default &Models[obj->Type]): every
-    call, in any file, passes a value bound so, or its own caller's parameter that is (followed a few calls up). A
-    function whose name is used other than in a call (a function pointer) can't be followed."""
+    call, in any file, passes a value bound so, or its own caller's parameter that is (followed up the callers). A
+    function whose name is used other than in a call (a function pointer) can't be followed. A caller already being
+    followed (a dispatcher calling the virtual of its own name) adds no new way in, so it holds."""
+    key = (os.path.normcase(path), func, model_var, obj, pattern)
+    if following is None:
+        # Only a whole answer is kept: one found while a caller up the chain was assumed to hold may not stand alone.
+        if key not in _model_of:
+            _model_of[key] = model_of(path, code, closer, func, model_var, obj, depth, pattern, set())
+        return _model_of[key]
+    if key in following:
+        return True
+    following = following | {key}
     head = header(code, func)
     m = re.search(r'(\w+)\s*\(', head)
     names = params(head)
-    if depth > 4 or not m or model_var not in names or obj not in names:
+    inside = head[head.index('(') + 1:head.rindex(')')] if '(' in head else ''
+    required = sum(1 for p in split_args(inside) if p.strip() and '=' not in p)
+    if not m or model_var not in names or obj not in names:
         return False
     name = m.group(1)
     calls = 0
@@ -397,14 +414,15 @@ def model_of(path, code, closer, func, model_var, obj, depth=0, pattern='&Models
             return False  # passed as a function pointer, or stored
         open_at = use_code.index('(', use.end())
         args = [' '.join(a.split()) for a in split_args(use_code[open_at + 1:matching_paren(use_code, open_at)])]
-        if len(args) != len(names):
-            return False
+        if not required <= len(args) <= len(names):
+            continue  # another function of that name: this one can't take that many arguments
         arg_b, arg_o = args[names.index(model_var)], args[names.index(obj)]
         if not re.fullmatch(r'\w+', arg_b) or not re.fullmatch(r'\w+', arg_o):
             return False
         bound = binding(use_code, caller, use.start(), arg_b)
         if bound != pattern.format(arg_o) and not (
-                bound is None and model_of(use_path, use_code, use_closer, caller, arg_b, arg_o, depth + 1, pattern)):
+                bound is None and model_of(use_path, use_code, use_closer, caller, arg_b, arg_o, depth + 1, pattern,
+                                                  following)):
             return False
         calls += 1
     return calls > 0
@@ -510,6 +528,46 @@ void Draw(CHARACTER* c, OBJECT* o)
     assert context(code, closer, at[2]) == ('type', 'o', ['MODEL_E', 'MODEL_F']), context(code, closer, at[2])
     assert context(code, closer, at[3])[0] is None, context(code, closer, at[3])
     assert evaluate('(MODEL_X + 2) * 3', {'MODEL_X': 1}) == 9 and evaluate('MODEL_Y + 1', {}) is None
+    check_callers()
+
+
+def check_callers():
+    """model_of on a made-up source set: a hook reached through its base's virtual and a dispatcher of its own name,
+    beside another class's hook of that name taking more arguments, holds; one called with another object's model
+    does not."""
+    global _sources
+    fake = {
+        'selfcheck_a.cpp': """
+bool Base::Hook(OBJECT* o, BMD* b) { return false; }
+bool MapA::Hook(OBJECT* o, BMD* b) { X(o->BoneTransform[1]); return true; }
+bool Process::Hook(OBJECT* o, BMD* b) { return base->Hook(o, b); }
+bool Other::Hook(CHARACTER* c, OBJECT* o, BMD* b) { return false; }
+void Draw(CHARACTER* c, OBJECT* o) { BMD* b = &Models[o->Type]; proc.Hook(o, b); g_Other.Hook(c, o, b); }
+bool Lone(OBJECT* o, BMD* b) { X(o->BoneTransform[2]); return true; }
+void Bad(OBJECT* o, OBJECT* p) { BMD* b = &Models[p->Type]; Lone(o, b); }
+"""}
+    saved = _sources
+    _sources = [os.path.join(ROOT, name) for name in fake]
+    for name, text in fake.items():
+        path = os.path.join(ROOT, name)
+        _raw[path] = text
+        code = code_only(text)
+        _files[os.path.normcase(os.path.abspath(path))] = (code, blocks(code))
+    try:
+        path = _sources[0]
+        code, closer = parsed(path)
+        hook = function_start(code, closer, code.index('o->BoneTransform[1]'))
+        lone = function_start(code, closer, code.index('o->BoneTransform[2]'))
+        assert model_of(path, code, closer, hook, 'b', 'o')
+        assert not model_of(path, code, closer, lone, 'b', 'o')
+    finally:
+        _sources = saved
+        for name in fake:
+            path = os.path.join(ROOT, name)
+            _raw.pop(path, None)
+            _files.pop(os.path.normcase(os.path.abspath(path)), None)
+        _uses.clear()
+        _model_of.clear()
 
 
 def main(argv):
