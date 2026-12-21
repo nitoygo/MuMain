@@ -11,6 +11,7 @@ MuMain's loader rules (space, joints, clips, meshes, LODs, textures) are in `doc
 | node `mu_root` | rotation −90° about X | Turns MU (x, y, z) into glTF (x, z, −y). Bones, vertices and bind matrices below it stay in MU space | yes |
 | joint node *i* + 1 | name, TRS | BMD bone *i*; a dummy bone is `dummy<i>` at the root, with no TRS (read back as a dummy when the file stands without a BMD); rest pose = key 0 of action 0 | yes |
 | primitive *i* | `extras.texture`, `bmd_mesh` | Texture name and BMD mesh index; one vertex per distinct corner (BMD vertex, normal, UV), so a mesh stays within `MAX_VERTICES` like its BMD | texture: yes |
+| material *i* | name | The part's name (BMD mesh *i*): the texture's file stem, unique in the model with the first free `_2`, `_3` (`bmd.part_names`; `BMD::PartNames` gives a BMD the same). Data names parts by it; a role (`body`, `blade`) replaces it where a shared look needs one. `glb_parts.py` sets and renames them | yes |
 | primitive | `extras.bmd_texture` | `Mesh_t.Texture`, the index MU's BlendMesh compares | no |
 | mesh node | `extras.lod` | 0, 1 or 2 | yes |
 | clip `actionNN` | Every MU key of the action as the BMD holds it, 25 keys per second; a repeating action (not `--held`) adds a closing key 0 so viewers play it round | The game samples the keys its playback rule picks (`AnimationSampling.h`: held, locked, wrap), by `source_keys` | yes |

@@ -428,6 +428,42 @@ TEST_CASE("glb_model: a model opened from its own file is replaced once by a mod
     CHECK(reason.find("not yet replaced") != std::string::npos);
 }
 
+TEST_CASE("glb_model: a part's default name is its texture's stem, made unique in the model")
+{
+    const std::vector<std::string> textures{"Deye.jpg", "Deye.jpg", "a.b.tga", "", "Deye_2.jpg", "x"};
+    CHECK(DefaultPartNames(textures) == std::vector<std::string>{"Deye", "Deye_2", "a.b", "part", "Deye_2_2", "x"});
+}
+
+TEST_CASE("glb_model: a model names its parts: a BMD by its textures, a glTF file by its materials")
+{
+    const auto bmd = OpenYetiBmd();
+    REQUIRE(bmd->PartNames == std::vector<std::string>{"snowman02"});
+    CHECK(bmd->MeshesOfPart("snowman02") == std::vector<int>{0});
+    CHECK(bmd->MeshesOfPart("snowman02.jpg").empty());
+
+    Glb glb = Glb::Read(YetiGlb);
+    glb.json["materials"][0]["name"] = "body";
+    TemporaryFile file;
+    glb.Write(file.Path());
+    auto model = std::make_unique<BMD>();
+    std::string reason;
+    REQUIRE(Render::Models::Gltf::LoadGlbAsModel(*model, file.Path(), reason));
+    CHECK(model->PartNames == std::vector<std::string>{"body"});
+    CHECK(model->MeshesOfPart("body") == std::vector<int>{0});
+
+    // Without a material name the part takes the default, as its BMD would.
+    glb.json["materials"][0].erase("name");
+    glb.Write(file.Path());
+    auto unnamed = std::make_unique<BMD>();
+    REQUIRE(Render::Models::Gltf::LoadGlbAsModel(*unnamed, file.Path(), reason));
+    CHECK(unnamed->PartNames == std::vector<std::string>{"snowman02"});
+
+    // A slot sharing the model's data shares its part names.
+    BMD shared;
+    shared.ShareFrom(*model);
+    CHECK(shared.PartNames == model->PartNames);
+}
+
 TEST_CASE("glb_model: a file with more than MAX_BONES joints is refused")
 {
     Glb glb = Glb::Read(YetiGlb);

@@ -12,6 +12,7 @@ loader opens it from the model's texture folders); with it, OZT textures are emb
 import argparse, json, math, os, struct, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bmd
+from bmd import part_names
 
 KEY_SECONDS = 0.04  # one MU key per 25 fps reference frame; the loader samples clips by phase, so only the ratio counts
 F32 = struct.Struct('<f')
@@ -225,6 +226,7 @@ def convert(src, dst, held=(), model=None, embed=None):
     # one bone at weight 1. Shared corners keep a mesh within MAX_VERTICES as the BMD is, so the loader keeps it
     # one mesh and mesh indices stay the BMD's.
     materials, images, prims = [], [], []
+    names = part_names([mesh['texture'] for mesh in m['meshes']])
     def on_bone(node):  # BMD::Open2 puts a vertex on bone 0 when its bone is out of range (shipped files use -8888)
         return node if 0 <= node < len(bones) else 0
 
@@ -245,7 +247,7 @@ def convert(src, dst, held=(), model=None, embed=None):
                 nrm.append(apply(rest[nnode], n, 0.0))
                 uv.append(list(mesh['uvs'][ti[c]]))
                 jnt.append([node, 0, 0, 0]); wgt.append([1.0, 0.0, 0.0, 0.0])
-        material = {'name': mesh['texture'], 'pbrMetallicRoughness': {'metallicFactor': 0.0, 'roughnessFactor': 1.0},
+        material = {'name': names[mi], 'pbrMetallicRoughness': {'metallicFactor': 0.0, 'roughnessFactor': 1.0},
                     'doubleSided': True, 'alphaMode': 'OPAQUE', 'extras': {'texture': mesh['texture']}}
         image = find_texture(embed, mesh['texture']) if embed else None
         if image:

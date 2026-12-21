@@ -25,6 +25,21 @@ def payload(data):
 def cstr(b):
     return b.split(b'\0', 1)[0].decode('latin-1')
 
+def part_names(textures):
+    """The default name of each mesh (a part): its texture's file stem, `part` without one, made unique in the model
+    with the first free `_2`, `_3`, ... in mesh order. BMD::PartNames gives the same names to a model opened from its
+    BMD."""
+    names, taken = [], set()
+    for texture in textures:
+        stem = (texture.rsplit('.', 1)[0] if '.' in texture else texture) or 'part'
+        name, n = stem, 1
+        while name in taken:
+            n += 1
+            name = f'{stem}_{n}'
+        taken.add(name)
+        names.append(name)
+    return names
+
 def parse(data, keep_anim=False):
     v, d = payload(data)
     p = 0
