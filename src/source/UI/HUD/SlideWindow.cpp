@@ -3,12 +3,14 @@
 
 #include "UI/HUD/SlideWindow.h"
 #include "UI/Core/WindowManager.h"
+#include "UI/Core/WindowSystem.h"
 #include "Core/Utilities/StringUtils.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
 #include "UI/RmlBridge/RmlNativeTextSize.h"
 #include "UI/RmlBridge/RmlSyncField.h"
 #include "UI/RmlBridge/RmlTheme.h"
+#include "UI/Options/OptionWindow.h"
 #include "UI/Scaling/UITransform.h"
 #include <RmlUi/Core/Context.h>
 #include <RmlUi/Core/ElementDocument.h>
@@ -65,7 +67,8 @@ void mu::ui::window::CSlideWindow::SyncRmlModel()
     if (!m_RmlView.Document() || !m_pSlideMgr)
         return;
 
-    const UI::HUD::SlideDisplay d = m_pSlideMgr->Display();
+    // Slide help off in the options hides both lanes, the server's notices too, and holds them where they are.
+    const UI::HUD::SlideDisplay d = g_pOption->IsSlideHelp() ? m_pSlideMgr->Display() : UI::HUD::SlideDisplay{};
     auto& model = m_RmlView.GetModel();
 
     // The ticker runs in the screen's W/640 x H/480 stretch, scaled by its height.

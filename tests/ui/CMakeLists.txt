@@ -534,3 +534,12 @@ mu_add_test(
         ${CMAKE_SOURCE_DIR}/src/source/UI/HUD/Skills/SkillHotkeyAssign.cpp
         ${CMAKE_SOURCE_DIR}/src/source/UI/HUD/Skills/HotkeySetFlip.cpp
 )
+
+# The notice ticker at the top of the screen: which line shows.
+mu_add_test(
+    NAME slide_ticker_tests
+    SOURCES
+        test_slide_ticker.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
+    LINK_LIBS MuClient
+)
