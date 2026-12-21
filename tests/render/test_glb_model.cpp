@@ -378,7 +378,7 @@ TEST_CASE("glb_model: extra joints are appended after the BMD's bones, parents f
     CHECK_FALSE(model->Bones[YetiBones].Dummy);
 }
 
-TEST_CASE("glb_model: swapping model slots moves the skin and refreshes each bone lookup")
+TEST_CASE("glb_model: swapping model slots moves the skin, the part names and each bone lookup")
 {
     Glb fileModel = Glb::Read(YetiGlb);
     fileModel.AddSkinJoint(fileModel.AddNode("Extra", fileModel.NodeNamed("Bip01 Spine")));
@@ -391,9 +391,18 @@ TEST_CASE("glb_model: swapping model slots moves the skin and refreshes each bon
     REQUIRE(skin != nullptr);
     REQUIRE(bmd->FindBone("Extra") == -1);
     REQUIRE(glb->FindBone("Extra") == YetiBones);
+    bmd->SetPartNames({"body"});
+    glb->SetPartNames({"glow"});
+    const std::uint32_t bmdNames = bmd->NamesId;
+    const std::uint32_t glbNames = glb->NamesId;
 
     bmd->SwapData(*glb);
     CHECK(bmd->GltfModel == skin);
+    // The part names, and the id the name caches key on, go with the meshes they name.
+    CHECK(bmd->PartNames == std::vector<std::string>{"glow"});
+    CHECK(glb->PartNames == std::vector<std::string>{"body"});
+    CHECK(bmd->NamesId == glbNames);
+    CHECK(glb->NamesId == bmdNames);
     CHECK(glb->GltfModel == nullptr);
     CHECK(bmd->NumBones == YetiBones + 1);
     CHECK(glb->NumBones == YetiBones);

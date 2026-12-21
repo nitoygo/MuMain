@@ -1803,6 +1803,59 @@ TEST_CASE("The Deadly Staff glows again in white on its second mesh (design L30)
     g_ItemModelDatabase.Build({}, Data::Effects::GlowColorList{});
 }
 
+TEST_CASE("A glow whose part names all miss draws nothing [data][items]")
+{
+    using namespace Render::Items;
+    g_ItemModelDatabase.Build(ShippedModels().models, Data::Effects::GlowColorList{});
+    const ItemModelDefinition* shipped = g_ItemModelDatabase.Find(ITEM_DEADLY_STAFF);
+    REQUIRE(shipped != nullptr);
+    BMD model;
+    REQUIRE(OpenFileInto(model, ClientDirectory / shipped->file));
+    REQUIRE(model.NumMeshs == 2);
+    const int slot = ToModelSlot(ITEM_DEADLY_STAFF);
+
+    struct Recorder final : Render::ModelDrawing::ModelDrawer
+    {
+        std::vector<int> meshes;
+        void DrawMesh(const Render::ModelDrawing::MeshDraw& draw) override
+        {
+            meshes.push_back(draw.mesh);
+        }
+        void DrawShadow(const Render::ModelDrawing::ShadowDraw&) override {}
+    } recorder;
+    Render::ModelDrawing::SetModelDrawer(&recorder);
+    const auto drawnMeshes = [&]
+    {
+        std::vector<int> drawn;
+        for (const int mesh : recorder.meshes)
+            if (mesh >= 0 && mesh < model.NumMeshs)
+                drawn.push_back(mesh);
+        recorder.meshes.clear();
+        return drawn;
+    };
+    const auto build = [&](const auto& change)
+    {
+        ItemModelDefinition item = *shipped;
+        item.glow = {};
+        change(item.glow);
+        g_ItemModelDatabase.Build(std::vector<ItemModelDefinition>{item}, Data::Effects::GlowColorList{});
+    };
+    OBJECT object;
+    DrawLook look;
+    const std::vector<Data::MeshRef> missing{Data::MeshRef(std::string("missing"))};
+
+    build([&](ItemGlow& glow) { glow.meshes.only = missing; });
+    Glow::RenderGlow(&model, &object, look, slot, 1.f, RENDER_TEXTURE, BITMAP_CHROME);
+    CHECK(drawnMeshes().empty());
+
+    build([&](ItemGlow& glow) { glow.excellentMesh = missing[0]; });
+    Glow::RenderExcellentGlow(&model, &object, look, slot, 1.f);
+    CHECK(drawnMeshes().empty());
+
+    Render::ModelDrawing::SetModelDrawer(nullptr);
+    g_ItemModelDatabase.Build({}, Data::Effects::GlowColorList{});
+}
+
 TEST_CASE("Render styles follow the item model database when it is built again [data][items]")
 {
     using namespace Render::Items;

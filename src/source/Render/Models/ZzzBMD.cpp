@@ -3452,6 +3452,8 @@ void BMD::SwapData(BMD& other)
     std::swap(Textures, other.Textures);
     std::swap(IndexTexture, other.IndexTexture);
     std::swap(GltfModel, other.GltfModel);
+    std::swap(PartNames, other.PartNames);
+    std::swap(NamesId, other.NamesId);
     std::swap(HeadTurnBones, other.HeadTurnBones);
     std::swap(PonytailBone, other.PonytailBone);
     m_boneLookup.clear();
