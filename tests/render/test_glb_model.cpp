@@ -459,6 +459,9 @@ TEST_CASE("glb_model: a model names its parts: a BMD by its textures, a glTF fil
     REQUIRE(Render::Models::Gltf::LoadGlbAsModel(*model, file.Path(), reason));
     CHECK(model->PartNames == std::vector<std::string>{"body"});
     CHECK(model->MeshesOfPart("body") == std::vector<int>{0});
+    // Code naming the mesh it draws: a part the model lacks is no mesh, which draws nothing.
+    CHECK(model->FindMesh("body") == 0);
+    CHECK(model->FindMesh("wing") == -1);
     // Data's mesh references: a number as it is, a part as its meshes; a part the model lacks is none.
     CHECK(model->MeshOf(Data::MeshRef("body")) == 0);
     CHECK(model->MeshOf(Data::MeshRef(3)) == 3);

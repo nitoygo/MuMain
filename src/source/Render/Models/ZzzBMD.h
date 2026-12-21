@@ -369,6 +369,9 @@ public:
     // The meshes of the part named `name` (exactly a PartNames entry), in mesh order; none when the model has no such
     // part. Data resolves its part names with it once per model, not per draw.
     std::vector<int> MeshesOfPart(std::string_view name) const;
+    // The first mesh of the part named `name`, -1 when the model has no such part (a mesh that draws nothing). It
+    // allocates nothing, for code that names the mesh it draws.
+    int FindMesh(std::string_view name) const;
     // The mesh data names: its number, or the first mesh of the part it names (Data::NoSuchMesh when the model has
     // no such part). For values read once, when the model loads or the value is first used.
     int MeshOf(const Data::MeshRef& mesh) const;

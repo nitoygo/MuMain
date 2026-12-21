@@ -4268,14 +4268,26 @@ std::vector<int> BMD::MeshesOfPart(std::string_view name) const
     return meshes;
 }
 
+int BMD::FindMesh(std::string_view name) const
+{
+    for (std::size_t i = 0; i < PartNames.size() && i < static_cast<std::size_t>(NumMeshs); ++i)
+    {
+        if (PartNames[i] == name)
+        {
+            return static_cast<int>(i);
+        }
+    }
+    return -1;
+}
+
 int BMD::MeshOf(const Data::MeshRef& mesh) const
 {
     if (!mesh.IsPart())
     {
         return mesh.number;
     }
-    const std::vector<int> meshes = MeshesOfPart(mesh.part);
-    return meshes.empty() ? Data::NoSuchMesh : meshes.front();
+    const int found = FindMesh(mesh.part);
+    return found < 0 ? Data::NoSuchMesh : found;
 }
 
 std::vector<int> BMD::MeshesOf(std::span<const Data::MeshRef> meshes) const
