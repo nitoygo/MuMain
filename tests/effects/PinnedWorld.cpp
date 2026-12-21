@@ -85,9 +85,12 @@ void World::ResetModels()
         model.CurrentAnimation = 0.f;
         model.CurrentAnimationFrame = 0;
     }
-    // The owners' models have as many bones as the owners' bone arrays, for code that picks a bone.
-    models[MODEL_PLAYER].NumBones = MAX_BONES;
-    models[MonsterModel].NumBones = MAX_BONES;
+    // The owners' models have a fixed bone count within the owners' bone arrays, for code that picks a random
+    // bone: the recorded picks stay the same when the arrays grow.
+    constexpr short OwnerBones = 200;
+    static_assert(OwnerBones <= MAX_BONES);
+    models[MODEL_PLAYER].NumBones = OwnerBones;
+    models[MonsterModel].NumBones = OwnerBones;
     // The effect models the catalogue names parts of resolve those names as in the game; MeshOf reads no more names
     // than the model has meshes.
     for (const EffectTestData::EffectModelParts& parts : EffectTestData::ShippedEffectModelParts())
