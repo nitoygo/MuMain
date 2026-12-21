@@ -119,6 +119,21 @@ TEST_CASE("a theme restacks documents through [Stacking], inherited like any set
     CHECK_FALSE(ThemedStackingDepth(theme, "no_such_document.rml"));
 }
 
+TEST_CASE("the modern theme's top-right buttons lie over the notice ticker's band [ui][rml-theme]")
+{
+    // Both are at the top of the screen; a band over the buttons covers them while a notice runs.
+    const ThemeInheritance modern(std::filesystem::path(MU_RMLUI_DIR) / "themes/modern");
+    REQUIRE(modern.IsValid());
+    const auto ticker = ThemedStackingDepth(modern, "slide_notice.rml");
+    const auto buttons = ThemedStackingDepth(modern, "main_frame_top.rml");
+    REQUIRE(ticker);
+    REQUIRE(buttons);
+    CHECK(*ticker < *buttons);
+    // Still under the windows, which dock over the buttons' corner.
+    CHECK(*buttons < *StackingDepthForDocument("quick_command.rml"));
+    CHECK(*buttons < *StackingDepthForDocument("trade.rml"));
+}
+
 TEST_CASE("the classic theme stacks its chat input over the HUD and under the tooltips [ui][rml-theme]")
 {
     const ThemeInheritance classic(std::filesystem::path(MU_RMLUI_DIR) / "themes/classic");

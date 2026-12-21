@@ -17,7 +17,7 @@
 	<!-- The scroll position is this element's whole reason to move: it travels right to left every
 	     frame, so its left is bound rather than themed. -->
 	<div id="slide_text" data-if="shown"
-	     data-style-left="(text_x * root_scale) + 'px'"
+	     data-style-left="(text_x * scale_x) + 'px'"
 	     data-style-top="(text_top * root_scale) + 'px'"
 	     data-style-font-size="text_px + 'px'"
 	     data-style-color="text_color">{{text}}</div>

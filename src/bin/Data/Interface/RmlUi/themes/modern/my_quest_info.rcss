@@ -12,9 +12,9 @@
 
 .tab-row {
 	position: absolute;
-	left: 10px;
+	left: 9px;
 	top: 27px;
-	width: 166px;
+	width: 172px;
 	height: 22px;
 	background-color: token(surface-panel);
 	border-radius: token(radius-sm)dp;
@@ -25,7 +25,9 @@
 	height: 22px;
 	text-align: center;
 	line-height: 22px;
-	font-size: calc(12px * var(--text-scale, 1));
+	/* The two long labels fill their tabs at 11px: capped there, the three keep one size at a larger
+	   text size. */
+	font-size: min(11px, calc(10px * var(--text-scale, 1)));
 	color: token(text-secondary);
 	cursor: pointer;
 	pointer-events: auto;

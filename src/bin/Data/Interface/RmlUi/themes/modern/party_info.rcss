@@ -22,11 +22,15 @@
 	top: 60px;
 	width: 160px;
 	color: token(text-primary);
-	font-size: calc(12px * var(--text-scale, 1));
+	/* The longest line fills the box at 9px, so a larger text size leaves the hint as it is: only that
+	   line would stay small. */
+	font-size: min(9px, calc(9px * var(--text-scale, 1)));
 	font-family: "token(font-body)";
 	text-align: left;
 }
-.party-empty-msg span { display: block; line-height: 15px; }
+/* The hint is the original's own lines, one per row: .text-fit (party_info.rml) shrinks one a language
+   makes wider than the box, which would wrap in the middle of its sentence. */
+.party-empty-msg span { display: block; line-height: 15px; white-space: nowrap; }
 .party-empty-msg span.paragraph { margin-top: calc(5px * var(--root-scale)); }
 
 .party-list { position: absolute; left: 10px; top: 40px; width: 170px; }

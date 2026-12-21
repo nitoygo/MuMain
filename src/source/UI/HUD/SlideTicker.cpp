@@ -163,9 +163,6 @@ void SlideLane::Render(BOOL bForceFadeOut)
 // Render()'s state half: the alpha ramp, the scroll step and the wrap, with nothing drawn.
 void SlideLane::Advance(BOOL bForceFadeOut)
 {
-    if (g_pOption->IsSlideHelp() == false)
-        return;
-
     const BOOL bFadeOut = (m_pszSlideText[0] == '\0' || (int)wcslen(m_pszSlideText) < m_iCutLength
                            || bForceFadeOut == TRUE);
 
@@ -202,7 +199,7 @@ void SlideLane::Advance(BOOL bForceFadeOut)
 SlideDisplay SlideLane::Display(BOOL bForceFadeOut) const
 {
     SlideDisplay out;
-    if (g_pOption->IsSlideHelp() == false || m_iAlphaRate <= 0)
+    if (m_iAlphaRate <= 0)
         return out;
 
     const BOOL bFadeOut = (m_pszSlideText[0] == '\0' || (int)wcslen(m_pszSlideText) < m_iCutLength
@@ -308,7 +305,8 @@ void SlideLane::SetScrollSpeed(float fSpeed)
         fSpeed = 2.5f;
     }
 
-    m_fMaxMoveSpeed = fSpeed * g_fScreenRate_x;
+    // Unscaled, as the position is: the document scales that to the window, so a scale here would count twice.
+    m_fMaxMoveSpeed = fSpeed;
 }
 
 void SlideLane::AddSlide(int iLoopCount, int iLoopDelay, const wchar_t* pszText, int iType, float fSpeed, DWORD dwTextColor)
@@ -425,30 +423,25 @@ void SlideTicker::Init()
     CreateSlideText();
 }
 
-// The lane precedence Render() applies: the help lane force-fades while the notice lane holds
-// text, and the notice lane only shows once the help lane has faded out, so at most one is
-// visible at a time.
+// One lane at a time: a waiting notice fades the help line out and then scrolls, and the help line goes on
+// once the notice has passed.
 SlideDisplay SlideTicker::Display()
 {
-    if (m_NoticeSlide.HaveText() == FALSE)
+    const bool noticeWaits = m_NoticeSlide.HaveText() == FALSE; // HaveText() is TRUE for a lane without text
+    if (noticeWaits && m_HelpSlide.GetAlphaRate() > 0)
     {
         m_HelpSlide.Advance(TRUE);
         return m_HelpSlide.Display(TRUE);
     }
 
-    if (m_NoticeSlide.GetAlphaRate() <= 0)
-    {
-        m_HelpSlide.Advance();
-        return m_HelpSlide.Display();
-    }
-
-    if (m_HelpSlide.GetAlphaRate() <= 0)
+    if (noticeWaits || m_NoticeSlide.GetAlphaRate() > 0)
     {
         m_NoticeSlide.Advance();
         return m_NoticeSlide.Display();
     }
 
-    return {};
+    m_HelpSlide.Advance();
+    return m_HelpSlide.Display();
 }
 
 void SlideTicker::Render()

@@ -68,12 +68,13 @@
 .gi-line { text-align: center; }
 
 #gi_hint_title { left: 0; top: 15px; font-weight: bold; }
-#gi_hint_1 { left: 25px; top: 46px; }
-#gi_hint_2 { left: 25px; top: 61px; }
-#gi_hint_3 { left: 25px; top: 76px; }
+/* Under the header rail (its border ends at 47). */
+#gi_hint_1 { left: 25px; top: 52px; }
+#gi_hint_2 { left: 25px; top: 67px; }
+#gi_hint_3 { left: 25px; top: 82px; }
 
 #gi_title { left: 0; top: 12px; }
-#gi_name { left: 35px; top: 48px; }
+#gi_name { left: 35px; top: 51px; }
 /* The three tab labels, one TAB_WIDTH apart from TAB_START_X + 1. */
 .gi-tab-label { top: 76px; }
 #gi_tab_info { left: 13px; }
@@ -184,6 +185,7 @@
 #btn_union_out { left: 100px; top: 230px; }
 
 .gi-line, .gi-note, .gi-figure, .gi-header, .gi-cell { color: token(text-primary); }
+#gi_title, #gi_hint_title { color: token(text-warm); }
 #gi_name { color: token(semantic-success); }
 #gi_notice_label { color: token(accent-gold); }
 .gi-cell { color: token(text-secondary); }

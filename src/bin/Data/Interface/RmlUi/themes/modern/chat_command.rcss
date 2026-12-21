@@ -39,20 +39,22 @@
 }
 #btn_exit:hover { border-color: token(accent-steel-hover); image-color: token(text-primary); }
 
-/* The original's grid: the rows start at CONTENT_TOP, one ROW_HEIGHT apart; on the parameter page a
-   blank row comes before the parameters (35 apart: name, value box, gap) and before the actions. */
-.cc-page, .cc-rows { display: block; position: absolute; left: 22px; top: 36px; width: 146px; }
+/* The original's rows, one ROW_HEIGHT apart, started under the header rail (its border ends at 47)
+   instead of at CONTENT_TOP. On the parameter page a gap comes before the parameters (35 apart: name,
+   value box, gap) and before the actions: 5 each instead of the original's blank row, so the longest
+   page still ends above the buttons. */
+.cc-page, .cc-rows { display: block; position: absolute; left: 22px; top: 52px; width: 146px; }
 .cc-title, .cc-line, .cc-cell, .cc-row-line, .cc-param-label, .cc-param-value, .cc-param-name, .cc-own-value-text, .cc-remove-mark {
 	position: absolute;
 }
 .cc-title { left: 0; top: 12px; text-align: center; font-weight: bold; }
-#cc_empty { left: 22px; top: 36px; }
+#cc_empty { left: 22px; top: 52px; }
 
 .cc-row, .cc-line-box { display: block; position: relative; height: 15px; }
 .cc-row { pointer-events: auto; }
 .cc-row-line, .cc-cell { left: 0; top: 0; }
 
-.cc-parameters, .cc-actions { display: block; padding-top: 15px; }
+.cc-parameters, .cc-actions { display: block; padding-top: 5px; }
 .cc-parameter { display: block; position: relative; height: 35px; }
 .cc-param-label { left: 0; top: 0; }
 .cc-value-box { position: absolute; left: 0; top: 15px; width: 146px; height: 16px; pointer-events: auto; }
@@ -70,7 +72,7 @@
 .cc-template-remove { position: absolute; left: 131px; top: 0; width: 15px; height: 15px; pointer-events: auto; }
 .cc-remove-mark { left: 0; text-align: center; }
 
-.cc-title { color: token(accent-gold); }
+.cc-title { color: token(text-warm); }
 .cc-line, .cc-cell, .cc-param-label { color: token(text-primary); }
 .cc-row.favourite .cc-cell { color: token(accent-gold); }
 .cc-row-line { color: token(text-secondary); }
