@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Data/GameData/Common/BoneRef.h"
 #include <array>
 #include <map>
 #include <optional>

@@ -23,6 +23,20 @@ namespace
 using Items::ItemDataIssueSeverity;
 using Items::Json::OrderedJson;
 
+// A bone: a whole number from 0, or the bone's name in the model.
+std::optional<Data::BoneRef> ReadBone(const OrderedJson& json)
+{
+    if (json.is_string() && !json.get_ref<const std::string&>().empty())
+        return Data::BoneRef(json.get<std::string>());
+    const std::optional<int> number = Json::ReadWholeIn(json, 0, std::numeric_limits<int>::max());
+    return number ? std::optional<Data::BoneRef>(*number) : std::nullopt;
+}
+
+OrderedJson WriteBone(const Data::BoneRef& bone)
+{
+    return bone.IsName() ? OrderedJson(bone.name) : OrderedJson(bone.number);
+}
+
 constexpr const char* CharacterScale = "character";
 constexpr const char* WeaponsKey = "weapons";
 constexpr const char* JointKey = "joint";
@@ -284,10 +298,10 @@ struct Reader
                 }
                 for (const OrderedJson& bone : bones)
                 {
-                    const std::optional<int> number = Json::ReadWholeIn(bone, 0, std::numeric_limits<int>::max());
+                    const std::optional<Data::BoneRef> number = ReadBone(bone);
                     if (!number)
                     {
-                        Fatal(rowKey + "." + EyesKey, "must be bones: whole numbers from 0");
+                        Fatal(rowKey + "." + EyesKey, "must be bones: whole numbers from 0 or bone names");
                         break;
                     }
                     effect.bones.push_back(*number);
@@ -362,9 +376,9 @@ struct Reader
                 }
                 if (const auto bone = row.find(BoneKey); bone != row.end())
                 {
-                    effect.bone = Json::ReadWholeIn(*bone, 0, std::numeric_limits<int>::max());
+                    effect.bone = ReadBone(*bone);
                     if (!effect.bone)
-                        Fatal(rowKey + "." + BoneKey, "must be a bone: a whole number from 0");
+                        Fatal(rowKey + "." + BoneKey, "must be a bone: a whole number from 0 or a bone name");
                 }
                 if (const auto count = row.find(CountKey); count != row.end())
                 {
@@ -1238,7 +1252,7 @@ OrderedJson WriteSpawnEffects(const std::vector<MonsterSpawnEffect>& effects)
                     OrderedJson::array({Json::WriteFloat((*effect.color)[0]), Json::WriteFloat((*effect.color)[1]),
                                         Json::WriteFloat((*effect.color)[2])});
             if (effect.bone)
-                row[BoneKey] = *effect.bone;
+                row[BoneKey] = WriteBone(*effect.bone);
             if (effect.count != 1)
                 row[CountKey] = effect.count;
             const auto point = [](const std::array<float, 3>& value)
@@ -1287,8 +1301,13 @@ OrderedJson WriteSpawnEffects(const std::vector<MonsterSpawnEffect>& effects)
                 row[AngleKey] = Json::WriteFloat(*effect.angle);
             break;
         case MonsterSpawnEffect::Kind::Eyes:
-            row[EyesKey] = effect.bones;
+        {
+            OrderedJson bones = OrderedJson::array();
+            for (const Data::BoneRef& bone : effect.bones)
+                bones.push_back(WriteBone(bone));
+            row[EyesKey] = std::move(bones);
             break;
+        }
         }
         list.push_back(std::move(row));
     }

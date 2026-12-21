@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Data/GameData/Common/BoneRef.h"
 #include "Data/GameData/ItemData/ItemModelJsonValues.h"
 
 #include <array>
@@ -22,6 +23,8 @@ public:
     bool ReadNumbers(const char* key, std::span<double> values, size_t minCount);
     // Reads a whole number from 0 to maxValue.
     bool ReadIndex(const char* key, int& value, int maxValue);
+    // Reads a bone: a whole number from 0 to maxValue, or the bone's name.
+    bool ReadBone(const char* key, Data::BoneRef& value, int maxValue);
     // Reads a whole number from minValue to maxValue.
     bool ReadInteger(const char* key, int& value, int minValue, int maxValue);
     // Reads a list of at least one whole number from 0 to maxValue.

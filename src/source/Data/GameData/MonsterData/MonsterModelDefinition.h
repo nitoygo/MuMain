@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Data/GameData/Common/BoneRef.h"
 #include "Data/GameData/MapData/MapRef.h"
 #include "Core/Utilities/Random.h"
 
@@ -134,8 +135,8 @@ struct MonsterModelBody
     std::optional<std::array<float, 3>> boxMax;
     // The bones its weapons hang on (right, left); nullopt: 33 and 42. One
     // bone sets only the right hand's, none leaves both as the character
-    // slot had them.
-    std::optional<std::vector<int>> linkBones;
+    // slot had them. A bone is a number or the bone's name in the model.
+    std::optional<std::vector<Data::BoneRef>> linkBones;
 
     bool operator==(const MonsterModelBody&) const = default;
 };
@@ -150,8 +151,8 @@ struct MonsterModelDefinition
     // share one file and have one texture each).
     std::vector<std::pair<int, std::string>> textureNames;
     std::vector<MonsterModelMapFolders> mapTextureFolders;
-    // nullopt: as the file has it.
-    std::optional<int> headBone;
+    // nullopt: as the file has it. A number or the bone's name in the model.
+    std::optional<Data::BoneRef> headBone;
     std::optional<int> streamMesh;
     // Meshes drawn without blending.
     std::vector<int> noneBlendMeshes;
@@ -168,7 +169,7 @@ struct MonsterModelDefinition
     std::vector<MonsterModelTimer> timers;
     // Names for bones that the code finds by name (BoneManager), registered in
     // this order when one of its monsters appears (Q-MN37).
-    std::vector<std::pair<std::string, int>> namedBones;
+    std::vector<std::pair<std::string, Data::BoneRef>> namedBones;
     std::vector<MonsterModelBitmap> bitmaps;
     std::vector<MonsterModelPart> parts;
     MonsterModelBody body;

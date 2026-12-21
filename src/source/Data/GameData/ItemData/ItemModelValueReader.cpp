@@ -106,6 +106,28 @@ bool ItemModelValueReader::ReadIndex(const char* key, int& value, int maxValue)
     return ReadInteger(key, value, 0, maxValue);
 }
 
+bool ItemModelValueReader::ReadBone(const char* key, Data::BoneRef& value, int maxValue)
+{
+    const OrderedJson* field = Find(key);
+    if (field == nullptr)
+    {
+        return false;
+    }
+    if (field->is_string() && !field->get_ref<const std::string&>().empty())
+    {
+        value = Data::BoneRef(field->get<std::string>());
+        return true;
+    }
+    const std::optional<int> number = ToInteger(*field, 0, maxValue);
+    if (!number)
+    {
+        Fatal(key, "must be a whole number from 0 to " + std::to_string(maxValue) + " or a bone name");
+        return false;
+    }
+    value = *number;
+    return true;
+}
+
 bool ItemModelValueReader::ReadInteger(const char* key, int& value, int minValue, int maxValue)
 {
     const OrderedJson* field = Find(key);

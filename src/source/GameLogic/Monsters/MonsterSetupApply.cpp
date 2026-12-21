@@ -185,9 +185,15 @@ bool HasBone(const BMD& model, int bone)
     return bone >= 0 && bone < model.NumBones;
 }
 
+// The model's number of a bone the data names by number or by name; -1 for a name it lacks.
+int BoneOf(const BMD& model, const Data::BoneRef& bone)
+{
+    return bone.IsName() ? model.FindBone(bone.name) : bone.number;
+}
+
 // A named bone of Models.json the model lacks: left out, logged once a slot
 // and name.
-void LogMissingBone(int slot, const std::string& name, int bone)
+void LogMissingBone(int slot, const std::string& name, const std::string& bone)
 {
     static std::set<std::pair<int, std::string>> logged;
     if (!logged.emplace(slot, name).second)
@@ -207,10 +213,11 @@ void Spawn(OBJECT& object, const MonsterSpawnEffect& effect, bool owned = true)
     if (effect.bone)
     {
         BMD& model = Models[object.Type];
-        if (object.BoneTransform == nullptr || !HasBone(model, *effect.bone))
+        const int bone = BoneOf(model, *effect.bone);
+        if (object.BoneTransform == nullptr || !HasBone(model, bone))
             return;
         vec3_t relative{0.0f, 0.0f, 0.0f};
-        model.TransformPosition(object.BoneTransform[*effect.bone], relative, position, true);
+        model.TransformPosition(object.BoneTransform[bone], relative, position, true);
         owner = nullptr;
     }
     if (effect.offset)
@@ -280,10 +287,11 @@ void Spawn(OBJECT& object, const MonsterSpawnEffect& effect, bool owned = true)
         break;
     case MonsterSpawnEffect::Kind::Eyes:
     {
-        const auto bone = [&](size_t i) { return i < effect.bones.size() ? effect.bones[i] : -1; };
         BMD& model = Models[object.Type];
+        const auto bone = [&](size_t i) { return i < effect.bones.size() ? BoneOf(model, effect.bones[i]) : -1; };
         const bool posed = object.BoneTransform != nullptr && effect.bones.size() >= 2 &&
-                           std::ranges::all_of(effect.bones, [&](int each) { return HasBone(model, each); });
+                           std::ranges::all_of(effect.bones, [&](const Data::BoneRef& each)
+                                               { return HasBone(model, BoneOf(model, each)); });
         if (posed)
             MoveEye(&object, &model, bone(0), bone(1), bone(2), bone(3), bone(4), bone(5));
         break;
@@ -968,13 +976,15 @@ CHARACTER* Create(const MonsterDefinition& entry, int positionX, int positionY, 
         Data::Monsters::ModelLoader::IsFileMissing(*slot) ? nullptr : g_MonsterModelDatabase.Find(*slot);
     if (model != nullptr)
     {
-        for (const auto& [name, bone] : model->namedBones)
+        for (const auto& [name, boneRef] : model->namedBones)
         {
+            const BMD& bmd = Models[*slot];
+            const int bone = boneRef.IsName() ? bmd.FindBone(boneRef.name) : boneRef.number;
             // A bone the model lacks would be read outside its pose.
-            if (HasBone(Models[*slot], bone))
+            if (HasBone(bmd, bone))
                 BoneManager::RegisterBone(character, Core::Text::FromUtf8(name), bone);
             else
-                LogMissingBone(*slot, name, bone);
+                LogMissingBone(*slot, name, boneRef.IsName() ? boneRef.name : std::to_string(bone));
         }
     }
     for (const Data::Monsters::MonsterHook& hook : setup.hooks)

@@ -181,7 +181,8 @@ void SetMeshValues(BMD& target, const MonsterModelDefinition& model)
 {
     if (model.headBone)
     {
-        target.BoneHead = *model.headBone;
+        target.BoneHead =
+            model.headBone->IsName() ? target.FindBoneOrRoot(model.headBone->name) : model.headBone->number;
     }
     if (model.streamMesh)
     {
@@ -249,11 +250,12 @@ bool Open(int slot)
     // A monster model the model file table names is drawn from its glTF binary (with the BMD's actions);
     // otherwise, or when the file is refused, from the BMD.
     const Data::Models::ModelFiles& modelFiles = Data::Models::GetModelFileTable();
-    // The file may order its bones differently, so the head bone is found by the BMD bone's name.
+    // The file may order its bones differently, so a head bone by number is found by the BMD bone's name.
     std::string headBoneName;
-    if (model->headBone && *model->headBone >= 0 && *model->headBone < target.NumBones)
+    if (model->headBone && !model->headBone->IsName() && model->headBone->number >= 0 &&
+        model->headBone->number < target.NumBones)
     {
-        const char* name = target.Bones[*model->headBone].Name;
+        const char* name = target.Bones[model->headBone->number].Name;
         headBoneName.assign(name, strnlen(name, sizeof(target.Bones[0].Name)));
     }
     const bool fromModelFile = monsterRange && Data::Models::ApplyModelFile(target, slot, modelFiles);

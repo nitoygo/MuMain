@@ -578,7 +578,10 @@ void MuMonsterModelUI::RenderMore(const MonsterModelDefinition& model)
     { ImGui::BulletText("%s: %s", label, value.c_str()); };
     const auto number = [](const std::optional<int>& value)
     { return value ? std::to_string(*value) : std::string(I18N::Editor::AsTheFileHasIt); };
-    line(I18N::Editor::HeadBone, number(model.headBone));
+    const auto boneText = [](const Data::BoneRef& bone)
+    { return bone.IsName() ? bone.name : std::to_string(bone.number); };
+    line(I18N::Editor::HeadBone,
+         model.headBone ? boneText(*model.headBone) : std::string(I18N::Editor::AsTheFileHasIt));
     line(I18N::Editor::StreamMesh, number(model.streamMesh));
     std::string meshes;
     for (const int mesh : model.noneBlendMeshes)
@@ -605,9 +608,9 @@ void MuMonsterModelUI::RenderMore(const MonsterModelDefinition& model)
     std::string bones = model.body.linkBones ? std::string() : std::string(I18N::Editor::Default);
     if (model.body.linkBones)
     {
-        for (const int bone : *model.body.linkBones)
+        for (const Data::BoneRef& bone : *model.body.linkBones)
         {
-            bones += (bones.empty() ? "" : ", ") + std::to_string(bone);
+            bones += (bones.empty() ? "" : ", ") + boneText(bone);
         }
     }
     line(I18N::Editor::WeaponBones, bones.empty() ? std::string("-") : bones);

@@ -227,13 +227,15 @@ bool EffectFields(MonsterSpawnEffect& effect, const AfterField& afterField, Effe
         // out of the row, and the warning says why while it is typed in.
         static ImGuiID s_refused = 0;
         const ImGuiID field = ImGui::GetID(I18N::Editor::Bones);
-        std::string bones = FormatNumbers(effect.bones);
+        std::string bones;
+        for (const Data::BoneRef& bone : effect.bones)
+            bones += (bones.empty() ? "" : ", ") + (bone.IsName() ? bone.name : std::to_string(bone.number));
         ImGui::SetNextItemWidth(Width(2.0f));
         if (Items::InputString(I18N::Editor::Bones, bones))
         {
             const std::optional<std::vector<int>> parsed = ParseEyeBones(bones);
             if (parsed)
-                effect.bones = *parsed;
+                effect.bones.assign(parsed->begin(), parsed->end());
             s_refused = parsed ? 0 : field;
         }
         if (s_refused == field && !ImGui::IsItemActive())
@@ -272,12 +274,18 @@ bool EffectFields(MonsterSpawnEffect& effect, const AfterField& afterField, Effe
             intField(I18N::Editor::Key, effect.key, std::numeric_limits<short>::min(),
                      std::numeric_limits<short>::max());
         }
-        changed |= Optional(I18N::Editor::Bone, effect.bone, 0,
-                            [&](int& bone)
+        changed |= Optional(I18N::Editor::Bone, effect.bone, Data::BoneRef(0),
+                            [&](Data::BoneRef& bone)
                             {
+                                // A bone named by name shows its name.
+                                if (bone.IsName())
+                                {
+                                    ImGui::TextUnformatted(bone.name.c_str());
+                                    return;
+                                }
                                 ImGui::SetNextItemWidth(Width(0.8f));
-                                if (ImGui::InputInt("##Value", &bone, 0))
-                                    bone = std::max(bone, 0);
+                                if (ImGui::InputInt("##Value", &bone.number, 0))
+                                    bone.number = std::max(bone.number, 0);
                                 afterField();
                             });
         changed |= Optional(I18N::Editor::Colour, effect.color, std::array<float, 3>{1.0f, 1.0f, 1.0f},
