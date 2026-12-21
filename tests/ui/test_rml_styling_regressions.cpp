@@ -682,6 +682,143 @@ TEST_CASE("the legacy and modern character windows have room for each attribute 
     }
 }
 
+TEST_CASE("the command window's buttons stay clear of its title rail and exit button in every theme [ui][styling]")
+{
+    // Rows laid out for legacy's frame ran over modern's header rail at the top and its exit button at the bottom.
+    constexpr int CommandCount = 12;
+    UI::Tests::RmlLayoutFixture fixture;
+    const std::pair<Rml::Vector2i, int> screens[] = {
+        {{1024, 768}, 75}, {{1024, 768}, 100}, {{1920, 1080}, 100}, {{1920, 1080}, 150}};
+    Rml::String rows;
+    for (int row = 0; row < CommandCount; ++row)
+        rows += R"(<div class="cmd-btn"></div>)";
+    for (const std::string theme : {"classic", "legacy", "modern"})
+    {
+        for (const auto& [viewport, percent] : screens)
+        {
+            CAPTURE(theme);
+            CAPTURE(viewport.x);
+            CAPTURE(percent);
+            fixture.Configure(viewport, percent);
+            auto* document = fixture.Load(theme, "command_window");
+            REQUIRE(document);
+            UI::RmlBridge::SlotPlacement placement;
+            placement.Set(0.f, 0.f, UI::Scaling::DockRightTransform(viewport.x, viewport.y).scaleX);
+            placement.Apply(document, "panel");
+            Rml::Element& buttons = Required(*document, "#buttons");
+            buttons.SetInnerRML(rows);
+            fixture.Refresh();
+            REQUIRE(buttons.GetNumChildren() == CommandCount);
+
+            for (int row = 1; row < CommandCount; ++row)
+            {
+                CAPTURE(row);
+                CHECK(Drawn(*buttons.GetChild(row - 1)).bottom < Drawn(*buttons.GetChild(row)).top);
+            }
+            CHECK(Drawn(*buttons.GetLastChild()).bottom < Drawn(Required(*document, "#btn_exit")).top);
+            // Only modern has a rail; the others draw the title on the frame's art.
+            if (Rml::Element* rail = document->QuerySelector(".modern-header-rail-px"))
+                CHECK(Drawn(*rail).bottom < Drawn(*buttons.GetFirstChild()).top);
+
+            fixture.context->UnloadDocument(document);
+            fixture.Refresh();
+        }
+    }
+}
+
+TEST_CASE("the modern docked windows that share legacy's markup have the header rail above their content [ui][styling]")
+{
+    // Their markup has legacy's frame pieces, which draw this theme's rail under the title.
+    // CChatCommandWindow's fullest pages: VISIBLE_ROWS commands, and what GetVisibleDescriptionLineCount()
+    // leaves room for beside four parameters.
+    constexpr int CommandRows = 20;
+    constexpr int DescriptionLines = 8;
+    constexpr int Parameters = 4;
+    const auto repeated = [](const char* markup, int count)
+    {
+        Rml::String all;
+        for (int i = 0; i < count; ++i)
+            all += markup;
+        return all;
+    };
+    UI::Tests::RmlLayoutFixture fixture;
+    fixture.Configure({1920, 1080}, 100);
+    const std::pair<const char*, std::vector<const char*>> windows[] = {
+        {"guild_info", {"#gi_name", "#gi_hint_1"}},
+        {"chat_command", {"#cc_empty", ".cc-rows", ".cc-page"}},
+        {"castle_window", {".cw-tab"}},
+        {"guild_make", {"#info"}},
+        {"gate_switch", {"#gs_line_1"}},
+        {"united_market_place", {".market-line"}},
+        {"duel_watch", {"#subtitle"}},
+    };
+    for (const auto& [name, contents] : windows)
+    {
+        CAPTURE(std::string(name));
+        auto* document = fixture.Load("modern", name);
+        REQUIRE(document);
+        UI::RmlBridge::SlotPlacement placement;
+        placement.Set(0.f, 0.f, UI::Scaling::DockRightTransform(1920, 1080).scaleX);
+        placement.Apply(document, "panel");
+        fixture.Refresh();
+
+        const DrawnRect rail = Drawn(Required(*document, ".frame-top"));
+        const DrawnRect panel = Drawn(Required(*document, "#panel"));
+        CHECK(rail.top > panel.top);
+        CHECK(rail.bottom > rail.top);
+        for (const char* content : contents)
+        {
+            CAPTURE(std::string(content));
+            // The fixture drops the bound texts, and an empty element has no box.
+            Required(*document, content).SetInnerRML("Text");
+            fixture.Refresh();
+            CHECK(rail.bottom < Drawn(Required(*document, content)).top);
+        }
+        if (std::string(name) == "chat_command")
+        {
+            const float buttonsTop = Drawn(Required(*document, "#btn_left")).top;
+            Rml::Element& list = Required(*document, ".cc-rows");
+            list.SetInnerRML(repeated(R"(<div class="cc-row"></div>)", CommandRows));
+            Rml::Element& page = Required(*document, ".cc-page");
+            page.SetInnerRML(repeated(R"(<div class="cc-line-box"></div>)", DescriptionLines) +
+                             R"(<div class="cc-parameters">)" +
+                             repeated(R"(<div class="cc-parameter"></div>)", Parameters) +
+                             R"(</div><div class="cc-actions">)" + repeated(R"(<div class="cc-row"></div>)", 2) + "</div>");
+            fixture.Refresh();
+            CHECK(Drawn(*list.GetLastChild()).bottom < buttonsTop);
+            CHECK(Drawn(*page.GetLastChild()).bottom < buttonsTop);
+        }
+        fixture.context->UnloadDocument(document);
+        fixture.Refresh();
+    }
+}
+
+TEST_CASE("the modern buff icons and login warning are centred [ui][styling]")
+{
+    constexpr float Tolerance = 1.f;
+    UI::Tests::RmlLayoutFixture fixture;
+    fixture.Configure({1920, 1080}, 100);
+    const auto centre = [](Rml::Element& element)
+    {
+        Rml::Vector2f offset, size;
+        REQUIRE(UI::RmlBridge::DrawnBox(element, Rml::BoxArea::Border, offset, size));
+        return offset.x + size.x * 0.5f;
+    };
+    // A single buff, in a row wide enough for eight.
+    auto* buffs = fixture.Load("modern", "buff_strip");
+    REQUIRE(buffs);
+    CHECK(std::abs(centre(Required(*buffs, ".buff-slot")) - centre(Required(*buffs, "#panel"))) <= Tolerance);
+    fixture.context->UnloadDocument(buffs);
+
+    auto* login = fixture.Load("modern", "login");
+    REQUIRE(login);
+    Rml::Element& warning = Required(*login, ".trust-warning");
+    warning.SetInnerRML("Text");
+    fixture.Refresh();
+    CHECK(std::abs(centre(warning) - centre(Required(*login, "#panel"))) <= Tolerance);
+    fixture.context->UnloadDocument(login);
+}
+
 TEST_CASE("the legacy options tabs each paint their own tab, so a separator sits between every two [ui][styling]")
 {
     // One 3-tab strip stretched under the whole row put its two separators across the labels. Each

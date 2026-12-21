@@ -269,9 +269,10 @@ body {
    below it. */
 .trust-warning {
 	position: absolute;
-	left: 21dp;
+	left: 0;
 	top: 179.9dp;
-	width: 196dp;
+	width: 100%;
+	text-align: center;
 	font-size: calc(7dp * var(--text-scale, 1));
 	font-effect: shadow(0dp 1dp #000000);
 	color: token(semantic-warning);

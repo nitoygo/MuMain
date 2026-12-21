@@ -11,6 +11,8 @@
 @spritesheet cw-money-sheet { src: "../../../newui_item_money2.tga"; cw-money: 0px 0px 170px 24px; }
 
 #panel { pointer-events: none; }
+/* The tabs start at 32: a lower rail than the other docked windows'. */
+.frame-top { height: 21px; }
 
 .cw-tabs { position: static; }
 .cw-tab { position: absolute; top: 32px; width: 40px; height: 22px; pointer-events: auto; background-color: token(surface-recessed); border-radius: token(radius-sm)px; }

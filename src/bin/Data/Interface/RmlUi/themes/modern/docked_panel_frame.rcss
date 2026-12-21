@@ -29,12 +29,33 @@
 		inset 0 0 0 3px rgba(120, 115, 90, 190);
 }
 
-.frame-piece { display: none; }
+/* A document shared by the themes carries legacy's four frame pieces instead of the classes above.
+   Here they are the same chrome: the outer edge (left), the inner groove (right), the header rail
+   (top) and the rail's rivet (bottom). The edge and the groove come after the rail in the document
+   but lie under it, as in the windows with this theme's own markup. */
+.frame-piece { position: absolute; pointer-events: none; }
+.frame-top { left: 8px; right: 8px; top: 7px; height: 38px; }
+.frame-left, .frame-right { z-index: -1; }
+.frame-left { background-color: transparent; border-color: rgba(31, 31, 26, 242); }
+.frame-right { border-color: #24261f; }
+/* .modern-joint-px, placed from the panel: the rail's child in the other windows. */
+.frame-bottom {
+	left: 50%;
+	top: 0;
+	width: 13px;
+	height: 13px;
+	margin-left: -6.5px;
+	background-color: token(metal-groove);
+	border-width: 1px;
+	border-color: #484638;
+	transform: rotate(45deg);
+	box-shadow: inset 0 0 0 2px #0c0d0b;
+}
 
 /* Header-rail paint -- position comes from base.rcss's .modern-header-rail-px, applied alongside
    this class in the RML; each window's own class (e.g. .chainfo-header-rail) only needs to override
    top/height when it differs from this default (38px tall, matching CMyInventory/CSysMenuWin). */
-.docked-header-rail-fill {
+.docked-header-rail-fill, .frame-top {
 	background-color: token(metal-dark);
 	decorator:
 		linear-gradient(to bottom, rgba(205, 184, 129, 13), transparent 31%),
@@ -68,7 +89,7 @@
    .inv-shell-edge/.inv-groove): this panel is scaled as a whole, so base.rcss's dp lengths were
    scaled a second time and the edge stood about twice as far out, which made these windows read
    larger than the inventory beside them. */
-#panel .modern-shell-edge {
+#panel .modern-shell-edge, #panel .frame-left {
 	left: -3px;
 	right: -3px;
 	top: -3px;
@@ -81,7 +102,7 @@
 		inset 0 1px 0 rgba(151, 139, 101, 90),
 		inset 0 -1px 0 rgba(0, 0, 0, 230);
 }
-#panel .modern-groove {
+#panel .modern-groove, #panel .frame-right {
 	left: 4px;
 	right: 4px;
 	top: 4px;

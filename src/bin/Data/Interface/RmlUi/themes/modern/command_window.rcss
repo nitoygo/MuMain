@@ -1,6 +1,7 @@
 /* Modern theme for CCommandWindow: docked_panel_frame.rcss's forged panel (linked first) at this
    window's own height, the twelve commands as base.rcss-style modern buttons, the armed command in
-   the gold selected accent. Geometry is the legacy one (reference px under the dock transform). */
+   the gold selected accent. The title, the target box and the buttons' width are the legacy ones
+   (reference px under the dock transform); the rows are this theme's own. */
 
 #panel { height: 432px; pointer-events: auto; }
 
@@ -16,12 +17,14 @@
 	pointer-events: none;
 }
 
-#buttons { position: absolute; left: 41px; top: 33px; width: 108px; }
+/* The twelve rows have to fit between the header rail (its border ends at 47) and the exit button
+   (from 395). */
+#buttons { position: absolute; left: 41px; top: 53px; width: 108px; }
 .cmd-btn {
 	display: block;
 	position: relative;
 	width: 108px;
-	height: 28px;
+	height: 24px;
 	margin-bottom: 2px;
 	background-color: token(surface-raised);
 	border: 1px token(border-frame);

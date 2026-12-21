@@ -12,6 +12,7 @@
 	width: 200dp;
 	display: flex;
 	flex-wrap: wrap;
+	justify-content: center;
 	column-gap: 5dp;
 	row-gap: 5dp;
 	font-family: "token(font-body)";
