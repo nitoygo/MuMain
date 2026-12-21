@@ -437,7 +437,7 @@ TEST_CASE("glb_model: a file with more than MAX_BONES joints is refused")
     REQUIRE(glb.json["skins"][0]["joints"].size() == MAX_BONES + 1);
     TemporaryFile file;
     glb.Write(file.Path());
-    RequireRefused(file.Path(), "201 joints, at most 200");
+    RequireRefused(file.Path(), std::to_string(MAX_BONES + 1) + " joints, at most " + std::to_string(MAX_BONES));
 }
 
 TEST_CASE("glb_model: refusals name their reason")

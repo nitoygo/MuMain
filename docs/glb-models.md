@@ -80,7 +80,7 @@ The loader matches the file to the model's BMD. It refuses a file (see
 [Logs](#logs)) that does not follow these rules:
 
 - **Self-contained:** one `.glb` with its buffers inside, no external URIs.
-- **One skin** with a FLOAT MAT4 inverse bind matrix per joint, at most 200
+- **One skin** with a FLOAT MAT4 inverse bind matrix per joint, at most 256
   joints (`MAX_BONES`).
 - **The BMD's bones by name:** every bone of the BMD is a joint of the same
   name (a dummy bone, which has no name in the BMD, is `dummy<index>`), under

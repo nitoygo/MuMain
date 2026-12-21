@@ -3940,7 +3940,7 @@ bool BMD::Open2(const wchar_t* DirName, const wchar_t* ModelFileName, bool bReAl
     NumActions = *reinterpret_cast<short*>(data + ptr);
     ptr += sizeof(short);
 
-    assert(NumBones <= MAX_BONES && "Bones 200");
+    assert(NumBones <= MAX_BONES && "more bones than MAX_BONES");
     //// wprintf(L"[Open2] Model: %.32hs | Meshes: %d | Bones: %d | Actions: %d\n", Name, NumMeshs, NumBones, NumActions);
 
     const int meshCount = NumMeshs > 0 ? NumMeshs : 1;

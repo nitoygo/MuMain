@@ -346,8 +346,9 @@ TEST_CASE("Things on bones that can't be created as written are fatal and name t
         {R"({"onBones": [{"sprite": "light", "bones": [1], "at": "origin"}]})", "looks[0].onBones[0]"},
         {R"({"onBones": [{"sprite": "light", "bones": []}]})", "looks[0].onBones[0].bones"},
         {R"({"onBones": [{"sprite": "light", "bones": [-1]}]})", "looks[0].onBones[0].bones[0]"},
-        {R"({"onBones": [{"sprite": "light", "bones": [200]}]})", "looks[0].onBones[0].bones[0]"},
-        {R"({"onBones": [{"joint": "jointThunder", "between": [[1, 200]]}]})", "looks[0].onBones[0].between[0][1]"},
+        // One past Data::MaxModelBones.
+        {R"({"onBones": [{"sprite": "light", "bones": [256]}]})", "looks[0].onBones[0].bones[0]"},
+        {R"({"onBones": [{"joint": "jointThunder", "between": [[1, 256]]}]})", "looks[0].onBones[0].between[0][1]"},
         {R"({"onBones": [{"sprite": "light", "at": "hand"}]})", "looks[0].onBones[0].at"},
         {R"({"onBones": [{"sprite": "light", "between": [[1, 2]]}]})", "looks[0].onBones[0]"},
         {R"({"onBones": [{"joint": "jointThunder", "bones": [1]}]})", "looks[0].onBones[0]"},

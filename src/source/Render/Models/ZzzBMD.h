@@ -35,7 +35,7 @@ extern const float (*g_pActiveBoneTransform)[3][4];
 extern unsigned int g_BoneTransformVersion;
 void SetActiveBoneTransform(const float (*ptr)[3][4]);
 
-#define MAX_BONES    200
+#define MAX_BONES    256 // skinned_textured.vert reads joints as bytes (SkinnedVertexPacking.cpp)
 #define MAX_MESH     50
 #define MAX_VERTICES 15000
 
