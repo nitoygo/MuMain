@@ -612,7 +612,7 @@
         "excellentMeshWithoutSkin": 2
       },
       "renderStyle": "violentWindToEternalWingHelm",
-      "renderStyleValues": {"inventoryMesh": [2]}
+      "renderStyleValues": {"inventoryMesh": ["SkinClass106_headhelmet"]}
     },
     {
       "number": 40,
@@ -636,7 +636,7 @@
         "excellentMeshWithoutSkin": 1
       },
       "renderStyle": "violentWindToEternalWingHelm",
-      "renderStyleValues": {"inventoryMesh": [1]}
+      "renderStyleValues": {"inventoryMesh": ["Skinclass206_headhelmet"]}
     },
     {
       "number": 41,
@@ -660,7 +660,7 @@
         "excellentMeshWithoutSkin": 0
       },
       "renderStyle": "violentWindToEternalWingHelm",
-      "renderStyleValues": {"inventoryMesh": [0]}
+      "renderStyleValues": {"inventoryMesh": ["SkinClass306_headhelmet"]}
     },
     {
       "number": 42,
@@ -684,7 +684,7 @@
         "excellentMeshWithoutSkin": 2
       },
       "renderStyle": "violentWindToEternalWingHelm",
-      "renderStyleValues": {"inventoryMesh": [2]}
+      "renderStyleValues": {"inventoryMesh": ["SkinClass406_headhelmet"]}
     },
     {
       "number": 43,
@@ -708,7 +708,7 @@
         "excellentMeshWithoutSkin": 1
       },
       "renderStyle": "violentWindToEternalWingHelm",
-      "renderStyleValues": {"inventoryMesh": [1]}
+      "renderStyleValues": {"inventoryMesh": ["SkinClass506_headhelmet"]}
     },
     {
       "number": 44,
@@ -732,7 +732,7 @@
         "excellentMeshWithoutSkin": 2
       },
       "renderStyle": "violentWindToEternalWingHelm",
-      "renderStyleValues": {"inventoryMesh": [2]}
+      "renderStyleValues": {"inventoryMesh": ["SkinClass606_headhelmet"]}
     },
     {
       "number": 45,
@@ -986,7 +986,7 @@
         "bodyHeight": -160
       },
       "renderStyle": "luckyItem",
-      "renderStyleValues": {"inventoryMeshes": [2], "meshes": [2]}
+      "renderStyleValues": {"inventoryMeshes": ["head helmet Luck 40"], "meshes": ["head helmet Luck 40"]}
     },
     {
       "number": 66,
@@ -1063,7 +1063,7 @@
         "bodyHeight": -160
       },
       "renderStyle": "luckyItem",
-      "renderStyleValues": {"inventoryMeshes": [1], "meshes": [1]}
+      "renderStyleValues": {"inventoryMeshes": ["head helmet Luck 40"], "meshes": ["head helmet Luck 40"]}
     },
     {
       "number": 72,

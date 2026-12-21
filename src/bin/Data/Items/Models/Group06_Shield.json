@@ -133,7 +133,8 @@
       "ground": {
         "rotation": [0, 270, 225]
       },
-      "effect": "pulsingGlow"
+      "effect": "pulsingGlow",
+      "effectValues": {"glowMesh": "shield082"}
     },
     {
       "number": 12,
@@ -145,7 +146,8 @@
       "ground": {
         "rotation": [0, 270, 225]
       },
-      "effect": "pulsingGlow"
+      "effect": "pulsingGlow",
+      "effectValues": {"glowMesh": "shield092"}
     },
     {
       "number": 13,
@@ -157,7 +159,8 @@
       "ground": {
         "rotation": [0, 270, 225]
       },
-      "effect": "pulsingGlow"
+      "effect": "pulsingGlow",
+      "effectValues": {"glowMesh": "shield102"}
     },
     {
       "number": 14,
@@ -200,7 +203,8 @@
         "hiddenMesh": 2
       },
       "renderStyle": "elementalShield",
-      "effect": "hideMesh2"
+      "effect": "hideOnePart",
+      "effectValues": {"hiddenMesh": "wdn_r"}
     },
     {
       "number": 17,

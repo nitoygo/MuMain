@@ -88,7 +88,7 @@
         "shineHiddenMesh": 1
       },
       "effect": "shimmeringGlow",
-      "effectValues": {"glowMesh": 2}
+      "effectValues": {"glowMesh": "shield11_a"}
     },
     {
       "number": 6,
@@ -150,7 +150,8 @@
       "glow": {
         "color": "white"
       },
-      "effect": "glowingMesh"
+      "effect": "glowingMesh",
+      "effectValues": {"glowMesh": "Ds_B"}
     },
     {
       "number": 10,

@@ -18,7 +18,6 @@ from collections import defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DATA = os.path.join(ROOT, 'src', 'bin', 'Data')
-OUT = sys.argv[1] if len(sys.argv) > 1 else None
 
 
 def load(path):
@@ -47,51 +46,53 @@ def parts_of(rel):
     return result
 
 
-users = defaultdict(list)  # (kind, look) -> [(user, file)]
-shared = {m['name']: m['file'] for m in load(os.path.join(DATA, 'Items/Models/SharedModels.json')).get('sharedModels', [])}
-for f in glob.glob(os.path.join(DATA, 'Items/Models/Group*.json')):
-    g = load(f)
-    for m in g['models']:
-        file = m.get('file') or shared.get(m.get('model', ''))
-        meshNames = m.get('meshNames')
-        for kind, key in (('renderStyle', 'renderStyle'), ('effect', 'effect')):
-            if m.get(key):
-                users[(kind, m[key])].append((f"item {g['group']},{m['number']}", file, meshNames))
-for m in load(os.path.join(DATA, 'Items/Models/PartModels.json'))['partModels']:
-    if m.get('renderStyle'):
-        users[('renderStyle', m['renderStyle'])].append((f"part {m['name']}", m.get('file'), None))
-for m in load(os.path.join(DATA, 'Monsters/Models.json'))['models']:
-    for kind in ('renderStyle', 'effect'):
-        if m.get(kind):
-            users[(kind, m[kind])].append((f"monster {m['slot']}", m.get('file'), None))
-slot_file = {m['slot']: m.get('file') for m in load(os.path.join(DATA, 'Monsters/Models.json'))['models']}
+def find_users():
+    """(kind, look) -> [(user, model file, meshNames)]: every model that draws each look."""
+    users = defaultdict(list)
+    shared = {m['name']: m['file']
+              for m in load(os.path.join(DATA, 'Items/Models/SharedModels.json'))['models']}
+    for f in glob.glob(os.path.join(DATA, 'Items/Models/Group*.json')):
+        g = load(f)
+        for m in g['models']:
+            file = m.get('file') or shared.get(m.get('model', ''))
+            for kind in ('renderStyle', 'effect'):
+                if m.get(kind):
+                    users[(kind, m[kind])].append((f"item {g['group']},{m['number']}", file, m.get('meshNames')))
+    for m in load(os.path.join(DATA, 'Items/Models/PartModels.json'))['partModels']:
+        if m.get('renderStyle'):
+            users[('renderStyle', m['renderStyle'])].append((f"part {m['name']}", m.get('file'), None))
+    models = load(os.path.join(DATA, 'Monsters/Models.json'))['models']
+    for m in models:
+        for kind in ('renderStyle', 'effect'):
+            if m.get(kind):
+                users[(kind, m[kind])].append((f"monster {m['slot']}", m.get('file'), None))
+    slot_file = {m['slot']: m.get('file') for m in models}
 
+    def monster_users(entry, model, label):
+        for kind in ('renderStyle', 'effect'):
+            if entry.get(kind) and entry[kind] != 'none':
+                users[(kind, entry[kind])].append((label, slot_file.get(model), None))
 
-def monster_users(entry, model, label):
-    for kind in ('renderStyle', 'effect'):
-        if entry.get(kind) and entry[kind] != 'none':
-            users[(kind, entry[kind])].append((label, slot_file.get(model), None))
-
-
-for g in load(os.path.join(DATA, 'Monsters/Monsters.json'))['monsters']:
-    gm = g.get('model')
-    for n in g.get('numbers', []):
-        model = n.get('model', gm)
-        merged = {k: n.get(k, g.get(k)) for k in ('renderStyle', 'effect')}
-        monster_users(merged, model, f"monster {n.get('number')}")
-        for v in n.get('randomVariants', []) + g.get('randomVariants', []):
-            vm = v.get('model', model)
-            monster_users({k: v.get(k, merged[k]) for k in merged}, vm, f"monster {n.get('number')} variant")
-# effect models named in code
-code = open(os.path.join(ROOT, 'src/source/Engine/Object/ZzzOpenData.cpp'), encoding='utf-8', errors='replace').read()
-access = {}
-for mm in re.finditer(r'AccessModel\((MODEL_\w+),\s*L"([^"]+)",\s*L"([^"]+)"(?:,\s*(\d+))?\)', code):
-    sym, folder, name, num = mm.groups()
-    fn = name + (f'{int(num):02d}' if num else '')
-    access[sym] = (folder.replace('\\\\', '/').replace('\\', '/') + fn + '.glb')
-for t in load(os.path.join(DATA, 'Effects/EffectTypes.json'))['types']:
-    if t.get('renderStyle'):
-        users[('renderStyle', t['renderStyle'])].append((f"effectType {t['name']}", access.get(t.get('code', '')), None))
+    for g in load(os.path.join(DATA, 'Monsters/Monsters.json'))['monsters']:
+        for n in g.get('numbers', []):
+            model = n.get('model', g.get('model'))
+            merged = {k: n.get(k, g.get(k)) for k in ('renderStyle', 'effect')}
+            monster_users(merged, model, f"monster {n.get('number')}")
+            # Random variants and the looks a monster has on some maps.
+            for v in (n.get('randomVariants', []) + g.get('randomVariants', []) + n.get('mapVariants', []) +
+                      g.get('mapVariants', [])):
+                monster_users({k: v.get(k, merged[k]) for k in merged}, v.get('model', model),
+                              f"monster {n.get('number')} variant")
+    # Effect models are named in code (ZzzOpenData.cpp, AccessModel).
+    code = open(os.path.join(ROOT, 'src/source/Engine/Object/ZzzOpenData.cpp'), encoding='utf-8', errors='replace').read()
+    access = {}
+    for mm in re.finditer(r'AccessModel\((MODEL_\w+),\s*L"([^"]+)",\s*L"([^"]+)"(?:,\s*(\d+))?\)', code):
+        sym, folder, name, num = mm.groups()
+        access[sym] = folder.replace('\\\\', '/').replace('\\', '/') + name + (f'{int(num):02d}' if num else '') + '.glb'
+    for t in load(os.path.join(DATA, 'Effects/EffectTypes.json'))['types']:
+        if t.get('renderStyle'):
+            users[('renderStyle', t['renderStyle'])].append((f"effectType {t['name']}", access.get(t.get('code', '')), None))
+    return users
 
 
 def mesh_picks(look):
@@ -128,48 +129,54 @@ def mesh_picks(look):
     return picks
 
 
-report = []
-stats = defaultdict(int)
-for kind, file in (('renderStyle', 'Effects/RenderStyles.json'), ('effect', 'Effects/Effects.json')):
-    for look in load(os.path.join(DATA, file))['looks']:
-        picks = mesh_picks(look)
-        us = users.get((kind, look['name']), [])
-        stats['looks'] += 1
-        if not picks:
-            continue
-        stats['looks with mesh numbers'] += 1
-        models = {}
-        for user, f, meshNames in us:
-            models[user] = (f, parts_of(f) if f else None, meshNames)
-        if len(models) > 1:
-            stats['shared looks with mesh numbers'] += 1
-        for field, n in sorted(set(picks)):
-            stats['picks'] += 1
-            landing = {}
-            for user, (f, parts, meshNames) in models.items():
-                if parts is None:
-                    landing[user] = '?no file'
-                elif n >= len(parts):
-                    landing[user] = '!missing'
-                else:
-                    landing[user] = parts[n]
-            distinct = {v for v in landing.values() if not v.startswith(('?', '!'))}
-            state = 'unused' if not landing else 'one model' if len(landing) == 1 else 'agree' if len(distinct) <= 1 else 'conflict'
-            stats['picks ' + state] += 1
-            labels = {u: (models[u][2] or {}).get(str(n)) for u in models if models[u][2]}
-            report.append({'kind': kind, 'look': look['name'], 'field': field, 'mesh': n, 'state': state,
-                           'landing': landing, 'labels': {u: l for u, l in labels.items() if l}})
+def main(out):
+    users = find_users()
+    report = []
+    stats = defaultdict(int)
+    for kind, file in (('renderStyle', 'Effects/RenderStyles.json'), ('effect', 'Effects/Effects.json')):
+        for look in load(os.path.join(DATA, file))['looks']:
+            picks = mesh_picks(look)
+            us = users.get((kind, look['name']), [])
+            stats['looks'] += 1
+            if not picks:
+                continue
+            stats['looks with mesh numbers'] += 1
+            models = {}
+            for user, f, meshNames in us:
+                models[user] = (f, parts_of(f) if f else None, meshNames)
+            if len(models) > 1:
+                stats['shared looks with mesh numbers'] += 1
+            for field, n in sorted(set(picks)):
+                stats['picks'] += 1
+                landing = {}
+                for user, (f, parts, meshNames) in models.items():
+                    if parts is None:
+                        landing[user] = '?no file'
+                    elif n >= len(parts):
+                        landing[user] = '!missing'
+                    else:
+                        landing[user] = parts[n]
+                distinct = {v for v in landing.values() if not v.startswith(('?', '!'))}
+                state = 'unused' if not landing else 'one model' if len(landing) == 1 else 'agree' if len(distinct) <= 1 else 'conflict'
+                stats['picks ' + state] += 1
+                labels = {u: (models[u][2] or {}).get(str(n)) for u in models if models[u][2]}
+                report.append({'kind': kind, 'look': look['name'], 'field': field, 'mesh': n, 'state': state,
+                               'landing': landing, 'labels': {u: l for u, l in labels.items() if l}})
 
-if OUT:
-    with open(OUT, 'w', encoding='utf-8') as f:
-        json.dump(report, f, indent=1, ensure_ascii=False)
-for k, v in sorted(stats.items()):
-    print(f'{k}: {v}')
-conflicts = defaultdict(dict)
-for r in report:
-    if r['state'] == 'conflict':
-        conflicts[r['look']][r['mesh']] = sorted(set(r['landing'].values()))
-print(f'conflict looks: {len(conflicts)}')
-for look, meshes in sorted(conflicts.items()):
-    for mesh, parts in sorted(meshes.items()):
-        print(f'  {look} mesh {mesh}: {", ".join(parts)}')
+    if out:
+        with open(out, 'w', encoding='utf-8') as f:
+            json.dump(report, f, indent=1, ensure_ascii=False)
+    for k, v in sorted(stats.items()):
+        print(f'{k}: {v}')
+    conflicts = defaultdict(dict)
+    for r in report:
+        if r['state'] == 'conflict':
+            conflicts[r['look']][r['mesh']] = sorted(set(r['landing'].values()))
+    print(f'conflict looks: {len(conflicts)}')
+    for look, meshes in sorted(conflicts.items()):
+        for mesh, parts in sorted(meshes.items()):
+            print(f'  {look} mesh {mesh}: {", ".join(parts)}')
+
+
+if __name__ == '__main__':
+    main(sys.argv[1] if len(sys.argv) > 1 else None)

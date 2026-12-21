@@ -1869,8 +1869,23 @@ TEST_CASE("Effects run before the model is drawn [data][items]")
     const ShippedRenderStylesScope looks;
     g_ItemModelDatabase.Build(ShippedModels().models, Data::Effects::GlowColorList{});
 
-    // A model without meshes draws nothing, so only the values change here.
+    // A model of empty meshes draws nothing, so only the values change here. Its parts are the siege potion's, which
+    // its effect names.
+    Mesh_t meshes[2]{};
     BMD model;
+    model.Meshs = meshes;
+    model.NumMeshs = 2;
+    model.SetPartNames({"SpecialPotion2", "SpecialPotion"});
+    // The meshes are this test's, not the model's to free.
+    struct Detach
+    {
+        BMD& model;
+        ~Detach()
+        {
+            model.Meshs = nullptr;
+            model.NumMeshs = 0;
+        }
+    } detach{model};
     OBJECT object;
     DrawLook look;
     float alpha = 1.f;

@@ -62,7 +62,7 @@
         "rotation": [0, 270, -45]
       },
       "effect": "pulsingGlow",
-      "effectValues": {"glowStrength": {"shape": "wave", "from": 0.6, "to": 1, "seconds": 1.5707963}}
+      "effectValues": {"glowMesh": "maceB", "glowStrength": {"shape": "wave", "from": 0.6, "to": 1, "seconds": 1.5707963}}
     },
     {
       "number": 5,
@@ -76,7 +76,7 @@
         "rotation": [0, 270, -45]
       },
       "effect": "glowingMesh",
-      "effectValues": {"glowMesh": 0}
+      "effectValues": {"glowMesh": "ni99"}
     },
     {
       "number": 6,
@@ -90,7 +90,8 @@
       "ground": {
         "rotation": [0, 270, -45]
       },
-      "effect": "pulsingGlow"
+      "effect": "pulsingGlow",
+      "effectValues": {"glowMesh": "ft72"}
     },
     {
       "number": 7,
@@ -107,7 +108,8 @@
         "hiddenMesh": 2
       },
       "renderStyle": "elementalMace",
-      "effect": "hideMesh2"
+      "effect": "hideOnePart",
+      "effectValues": {"hiddenMesh": "Estic2_R"}
     },
     {
       "number": 8,

@@ -74,7 +74,8 @@
       "ground": {
         "rotation": [60, 0, -45]
       },
-      "effect": "glowingMesh"
+      "effect": "glowingMesh",
+      "effectValues": {"glowMesh": "sword07_2"}
     },
     {
       "number": 6,
@@ -136,7 +137,8 @@
       "ground": {
         "rotation": [60, 0, -45]
       },
-      "effect": "pulsingGlow"
+      "effect": "pulsingGlow",
+      "effectValues": {"glowMesh": "sword12_2"}
     },
     {
       "number": 11,
@@ -173,7 +175,8 @@
       "ground": {
         "rotation": [60, 0, -45]
       },
-      "effect": "glowingMesh"
+      "effect": "glowingMesh",
+      "effectValues": {"glowMesh": "sword015_2"}
     },
     {
       "number": 14,
@@ -424,7 +427,8 @@
         "hiddenMesh": 2
       },
       "renderStyle": "runeBlade",
-      "effect": "hideMesh2"
+      "effect": "hideOnePart",
+      "effectValues": {"hiddenMesh": "MMsSs_r"}
     },
     {
       "number": 32,

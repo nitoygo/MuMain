@@ -6,25 +6,25 @@
       "name": "abyssalEye",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "meshes": [1], "texture": "Item/Deye_R.jpg", "opacity": "drawing", "glowMesh": 1, "glowStrength": {"shape": "wave", "from": 0.2, "to": 1, "seconds": 4.1887902}},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [1], "opacity": 0.2, "glowMesh": "none"}
+        {"kind": "texture", "blend": "glow", "meshes": ["Deye"], "texture": "Item/Deye_R.jpg", "opacity": "drawing", "glowMesh": "Deye", "glowStrength": {"shape": "wave", "from": 0.2, "to": 1, "seconds": 4.1887902}},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["Deye"], "opacity": 0.2, "glowMesh": "none"}
       ]
     },
     {
       "name": "accountServiceItem",
       "layers": [
-        {"kind": "texture", "meshes": [0], "texture": "Item/InGameShop/mebership_3items_green.jpg", "glowMesh": "none"}
+        {"kind": "texture", "meshes": ["mebership_3items_red"], "texture": "Item/InGameShop/mebership_3items_green.jpg", "glowMesh": "none"}
       ]
     },
     {
       "name": "albatrossBow",
       "layers": [
-        {"kind": "texture", "meshes": {"allBut": [1]}},
-        {"kind": "texture", "meshes": [1], "opacity": 1, "glowMesh": 1},
-        {"kind": "texture", "blend": "glow", "meshes": [2], "opacity": 1, "glowMesh": "none"},
-        {"kind": "reflection", "motion": "strongSwirl", "blend": "glow", "meshes": [2], "opacity": 0.5, "glowMesh": "none"}
+        {"kind": "texture", "meshes": {"allBut": ["elfw_06"]}},
+        {"kind": "texture", "meshes": ["elfw_06"], "opacity": 1, "glowMesh": "elfw_06"},
+        {"kind": "texture", "blend": "glow", "meshes": ["elfw2_06"], "opacity": 1, "glowMesh": "none"},
+        {"kind": "reflection", "motion": "strongSwirl", "blend": "glow", "meshes": ["elfw2_06"], "opacity": 0.5, "glowMesh": "none"}
       ],
-      "itemValuesAfter": {"hiddenMesh": 1}
+      "itemValuesAfter": {"hiddenMesh": "elfw_06"}
     },
     {
       "name": "alphaCrust",
@@ -43,56 +43,56 @@
     {
       "name": "archangelStaff",
       "layers": [
-        {"kind": "reflection", "motion": "stillShine", "meshes": [0], "opacity": "drawing", "glowMesh": 0},
-        {"kind": "texture", "meshes": [0], "texture": "Effect/Chrome01.jpg", "opacity": 1, "glowMesh": 0, "scrollV": {"shape": "scroll", "perSecond": -0.1}},
-        {"kind": "texture", "meshes": [1], "opacity": "drawing", "glowMesh": "none"}
+        {"kind": "reflection", "motion": "stillShine", "meshes": ["glow"], "opacity": "drawing", "glowMesh": "glow"},
+        {"kind": "texture", "meshes": ["glow"], "texture": "Effect/Chrome01.jpg", "opacity": 1, "glowMesh": "glow", "scrollV": {"shape": "scroll", "perSecond": -0.1}},
+        {"kind": "texture", "meshes": ["body"], "opacity": "drawing", "glowMesh": "none"}
       ]
     },
     {
       "name": "arrowViperBow",
       "layers": [
-        {"kind": "texture", "meshes": [0, 1, 2, 6], "opacity": 1, "glowMesh": "none"},
-        {"kind": "texture", "meshes": [3], "opacity": 1, "glowMesh": 3, "glowStrength": {"shape": "wave", "from": 0.2, "to": 0.8, "seconds": 3.1415925}},
-        {"kind": "texture", "meshes": [4], "opacity": 1, "glowMesh": 4, "glowStrength": {"shape": "wave", "from": 0.2, "to": 0.8, "seconds": 3.1415925}},
-        {"kind": "texture", "meshes": [5], "opacity": 1, "glowMesh": "none"}
+        {"kind": "texture", "meshes": ["bow01", "bow05", "nfb", "nfb4"], "opacity": 1, "glowMesh": "none"},
+        {"kind": "texture", "meshes": ["nfb2_R"], "opacity": 1, "glowMesh": "nfb2_R", "glowStrength": {"shape": "wave", "from": 0.2, "to": 0.8, "seconds": 3.1415925}},
+        {"kind": "texture", "meshes": ["nfb_R"], "opacity": 1, "glowMesh": "nfb_R", "glowStrength": {"shape": "wave", "from": 0.2, "to": 0.8, "seconds": 3.1415925}},
+        {"kind": "texture", "meshes": ["Ebow4"], "opacity": 1, "glowMesh": "none"}
       ]
     },
     {
       "name": "ashSlaughterer",
       "layers": [
-        {"kind": "texture", "meshes": [1]},
-        {"kind": "texture", "meshes": [2]},
-        {"kind": "texture", "meshes": [0]},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "texture": "Effect/Bugbear_R.jpg", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 2.0943951023931953}}
+        {"kind": "texture", "meshes": ["Bugbearweapon"]},
+        {"kind": "texture", "meshes": ["BugbearWood"]},
+        {"kind": "texture", "meshes": ["Bugbear"]},
+        {"kind": "texture", "blend": "glow", "meshes": ["Bugbear"], "texture": "Effect/Bugbear_R.jpg", "glowMesh": "Bugbear", "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 2.0943951023931953}}
       ]
     },
     {
       "name": "axeHero",
       "layers": [
-        {"kind": "texture", "meshes": [0], "light": [0.5, 0.6, 0.8]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [0], "texture": "Effect/Chrome01.jpg"},
-        {"kind": "texture", "meshes": [1], "light": [0.5, 0.8, 0.6]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [1], "texture": "Effect/Chrome01.jpg"}
+        {"kind": "texture", "meshes": ["Mon_05"], "light": [0.5, 0.6, 0.8]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["Mon_05"], "texture": "Effect/Chrome01.jpg"},
+        {"kind": "texture", "meshes": ["Mon_01"], "light": [0.5, 0.8, 0.6]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["Mon_01"], "texture": "Effect/Chrome01.jpg"}
       ]
     },
     {
       "name": "axeWarrior",
       "layers": [
-        {"kind": "texture", "meshes": [0], "light": {"tint": [0.5, 0.6, 0.8]}},
-        {"kind": "texture", "meshes": [1], "light": [0.5, 0.8, 0.6]}
+        {"kind": "texture", "meshes": ["Mon_05"], "light": {"tint": [0.5, 0.6, 0.8]}},
+        {"kind": "texture", "meshes": ["Mon_01"], "light": [0.5, 0.8, 0.6]}
       ]
     },
     {
       "name": "balgass",
       "layers": [
-        {"kind": "texture", "meshes": [0], "light": [1, 1, 1]},
-        {"kind": "reflection", "motion": "fastSweep", "blend": "glow", "meshes": [0], "texture": "Effect/Chrome03.jpg"},
-        {"kind": "texture", "meshes": [1]},
-        {"kind": "reflection", "motion": "fastSweep", "blend": "glow", "meshes": [1], "texture": "Effect/Chrome03.jpg"},
-        {"kind": "texture", "meshes": [2]},
-        {"kind": "reflection", "motion": "fastSweep", "blend": "glow", "meshes": [2], "texture": "Effect/Chrome03.jpg"},
-        {"kind": "texture", "meshes": [3]},
-        {"kind": "reflection", "motion": "fastSweep", "blend": "glow", "meshes": [3], "texture": "Effect/Chrome03.jpg"}
+        {"kind": "texture", "meshes": ["b4"], "light": [1, 1, 1]},
+        {"kind": "reflection", "motion": "fastSweep", "blend": "glow", "meshes": ["b4"], "texture": "Effect/Chrome03.jpg"},
+        {"kind": "texture", "meshes": ["manto"]},
+        {"kind": "reflection", "motion": "fastSweep", "blend": "glow", "meshes": ["manto"], "texture": "Effect/Chrome03.jpg"},
+        {"kind": "texture", "meshes": ["m1"]},
+        {"kind": "reflection", "motion": "fastSweep", "blend": "glow", "meshes": ["m1"], "texture": "Effect/Chrome03.jpg"},
+        {"kind": "texture", "meshes": ["ar1"]},
+        {"kind": "reflection", "motion": "fastSweep", "blend": "glow", "meshes": ["ar1"], "texture": "Effect/Chrome03.jpg"}
       ]
     },
     {
@@ -106,7 +106,7 @@
       "name": "battleScepter",
       "layers": [
         {"kind": "texture", "opacity": "drawing", "glowStrength": {"shape": "wave", "from": -0.2, "to": 1, "seconds": 6.283185}},
-        {"kind": "texture", "meshes": [0], "opacity": "drawing", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": -0.2, "to": 1, "seconds": 6.283185}}
+        {"kind": "texture", "meshes": ["sep01"], "opacity": "drawing", "glowMesh": "sep01", "glowStrength": {"shape": "wave", "from": -0.2, "to": 1, "seconds": 6.283185}}
       ],
       "itemValuesAfter": {"glowStrength": {"shape": "wave", "from": -0.2, "to": 1, "seconds": 6.283185}}
     },
@@ -114,14 +114,14 @@
       "name": "berserk",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "onlyWhen": {"notAnimation": "die"}, "texture": "Monster/buserbody_r.jpg", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0, "to": 2, "seconds": 3.141592653589793}},
-        {"kind": "texture", "blend": "glow", "meshes": [1], "onlyWhen": {"notAnimation": "die"}, "texture": "Monster/busersword_r.jpg", "glowMesh": 1, "glowStrength": {"shape": "wave", "from": 0, "to": 2, "seconds": 3.141592653589793}}
+        {"kind": "texture", "blend": "glow", "meshes": ["body"], "onlyWhen": {"notAnimation": "die"}, "texture": "Monster/buserbody_r.jpg", "glowMesh": "body", "glowStrength": {"shape": "wave", "from": 0, "to": 2, "seconds": 3.141592653589793}},
+        {"kind": "texture", "blend": "glow", "meshes": ["weapon"], "onlyWhen": {"notAnimation": "die"}, "texture": "Monster/busersword_r.jpg", "glowMesh": "weapon", "glowStrength": {"shape": "wave", "from": 0, "to": 2, "seconds": 3.141592653589793}}
       ]
     },
     {
       "name": "billOfBalrog",
       "layers": [
-        {"kind": "texture", "texture": "Effect/Chrome01.jpg", "light": [0.5, 0.5, 1.5], "scrollingMesh": 0},
+        {"kind": "texture", "texture": "Effect/Chrome01.jpg", "light": [0.5, 0.5, 1.5], "scrollingMesh": "af"},
         {"kind": "texture", "blend": "asDrawing", "opacity": "drawing", "light": {"tint": [1, 1, 1]}}
       ]
     },
@@ -129,29 +129,29 @@
       "name": "bladeHunter",
       "layers": [
         {"kind": "texture", "onlyWhen": {"notAnimation": "die"}},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "onlyWhen": {"notAnimation": "die"}, "texture": "Monster/bladeeff2_r.jpg", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0, "to": 2, "seconds": 3.141592653589793}},
+        {"kind": "texture", "blend": "glow", "meshes": ["BladeHunter"], "onlyWhen": {"notAnimation": "die"}, "texture": "Monster/bladeeff2_r.jpg", "glowMesh": "BladeHunter", "glowStrength": {"shape": "wave", "from": 0, "to": 2, "seconds": 3.141592653589793}},
         {"kind": "texture", "onlyWhen": {"animation": "die", "opacityAbove": 0.8}},
         {"kind": "texture", "blend": "glow", "onlyWhen": {"animation": "die", "opacityAtMost": 0.8}},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [0], "onlyWhen": {"animation": "die"}, "texture": "Effect/Chrome01.jpg"}
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["BladeHunter"], "onlyWhen": {"animation": "die"}, "texture": "Effect/Chrome01.jpg"}
       ]
     },
     {
       "name": "bloodAssassin",
       "layers": [
-        {"kind": "texture", "meshes": [0], "onlyWhen": {"notAnimation": "die"}},
-        {"kind": "texture", "meshes": [1], "onlyWhen": {"notAnimation": "die"}},
-        {"kind": "texture", "meshes": [1], "onlyWhen": {"notAnimation": "die"}, "texture": "Effect/pk_mon03_red.jpg", "glowMesh": 1, "glowStrength": {"shape": "wave", "from": 0.3, "to": 0.9, "seconds": 1.2566370614359172}},
-        {"kind": "texture", "meshes": [3], "onlyWhen": {"notAnimation": "die"}},
-        {"kind": "texture", "meshes": [3], "onlyWhen": {"notAnimation": "die"}, "texture": "Effect/pk_mon02_fire.jpg", "glowMesh": 3, "glowStrength": {"shape": "wave", "from": 0.3, "to": 0.9, "seconds": 1.2566370614359172}},
-        {"kind": "texture", "blend": "glow", "meshes": [2], "onlyWhen": {"notAnimation": "die"}, "light": {"fromRed": [0.65, 0.4225, 0.4225]}},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [2], "onlyWhen": {"notAnimation": "die"}, "light": {"fromRed": [1.3, 1.3, 0.52]}}
+        {"kind": "texture", "meshes": ["pk_mon04"], "onlyWhen": {"notAnimation": "die"}},
+        {"kind": "texture", "meshes": ["pk_mon03"], "onlyWhen": {"notAnimation": "die"}},
+        {"kind": "texture", "meshes": ["pk_mon03"], "onlyWhen": {"notAnimation": "die"}, "texture": "Effect/pk_mon03_red.jpg", "glowMesh": "pk_mon03", "glowStrength": {"shape": "wave", "from": 0.3, "to": 0.9, "seconds": 1.2566370614359172}},
+        {"kind": "texture", "meshes": ["pk_mon02"], "onlyWhen": {"notAnimation": "die"}},
+        {"kind": "texture", "meshes": ["pk_mon02"], "onlyWhen": {"notAnimation": "die"}, "texture": "Effect/pk_mon02_fire.jpg", "glowMesh": "pk_mon02", "glowStrength": {"shape": "wave", "from": 0.3, "to": 0.9, "seconds": 1.2566370614359172}},
+        {"kind": "texture", "blend": "glow", "meshes": ["pk_mon01"], "onlyWhen": {"notAnimation": "die"}, "light": {"fromRed": [0.65, 0.4225, 0.4225]}},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["pk_mon01"], "onlyWhen": {"notAnimation": "die"}, "light": {"fromRed": [1.3, 1.3, 0.52]}}
       ]
     },
     {
       "name": "bloodBone",
       "layers": [
         {"kind": "texture", "scrollU": 0, "scrollV": {"shape": "scroll", "perSecond": -0.5}, "light": {"tint": [0.9, 0.9, 0.9]}},
-        {"kind": "texture", "blend": "glow", "texture": "Effect/Chrome01.jpg", "scrollU": 0, "scrollV": {"shape": "scroll", "perSecond": -0.5}, "light": [0.9, 0.1, 0.1], "scrollingMesh": 0}
+        {"kind": "texture", "blend": "glow", "texture": "Effect/Chrome01.jpg", "scrollU": 0, "scrollV": {"shape": "scroll", "perSecond": -0.5}, "light": [0.9, 0.1, 0.1], "scrollingMesh": "bone02"}
       ],
       "itemValuesAfter": {"scrollU": 0, "scrollV": {"shape": "scroll", "perSecond": -0.5}, "light": {"tint": [1, 1, 1]}}
     },
@@ -159,33 +159,33 @@
       "name": "boneScorpion",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "onlyWhen": {"notAnimation": "die"}, "texture": "Monster/BoneSE.jpg", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": -0.5, "to": 1.5, "seconds": 3.141592653589793}}
+        {"kind": "texture", "blend": "glow", "meshes": ["BoneS"], "onlyWhen": {"notAnimation": "die"}, "texture": "Monster/BoneSE.jpg", "glowMesh": "BoneS", "glowStrength": {"shape": "wave", "from": -0.5, "to": 1.5, "seconds": 3.141592653589793}}
       ]
     },
     {
       "name": "boostAura",
       "layers": [
         {"kind": "texture"},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [0], "opacity": 0.2, "glowMesh": 0}
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["body"], "opacity": 0.2, "glowMesh": "body"}
       ]
     },
     {
       "name": "brova",
       "layers": [
-        {"kind": "texture", "meshes": [2, 3, 4, 5]},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "glowMesh": 0, "glowStrength": 0.4},
-        {"kind": "texture", "blend": "glow", "meshes": [1], "glowMesh": 1, "glowStrength": 0.8}
+        {"kind": "texture", "meshes": ["GBnotA", 3, 4, 5]},
+        {"kind": "texture", "blend": "glow", "meshes": ["GBnotB"], "glowMesh": "GBnotB", "glowStrength": 0.4},
+        {"kind": "texture", "blend": "glow", "meshes": ["gra"], "glowMesh": "gra", "glowStrength": 0.8}
       ]
     },
     {
       "name": "burningLavaGiant",
       "layers": [
-        {"kind": "texture", "meshes": [1, 2]},
-        {"kind": "texture", "meshes": [0]},
-        {"kind": "texture", "meshes": [0], "onlyWhen": {"cycleHalf": {"seconds": 6.283185307179586, "half": "second"}}, "texture": "Effect/lavagiantAa_e.jpg", "opacity": 1, "glowMesh": 0, "glowStrength": {"shape": "bounce", "from": 0, "to": 1, "seconds": 3.141592653589793}},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "onlyWhen": {"cycleHalf": {"seconds": 6.283185307179586, "half": "first"}}, "texture": "Effect/lavagiantAa_e.jpg", "opacity": 1, "glowMesh": 0, "glowStrength": {"shape": "bounce", "from": 0, "to": 1, "seconds": 3.141592653589793}},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "onlyWhen": {"cycleHalf": {"seconds": 6.283185307179586, "half": "first"}}, "texture": "Effect/lavagiantAa_e.jpg", "opacity": 1, "glowMesh": 0, "glowStrength": {"shape": "bounce", "from": 0, "to": 1, "seconds": 3.141592653589793}},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "onlyWhen": {"cycleHalf": {"seconds": 6.283185307179586, "half": "first"}}, "texture": "Effect/lavagiantAa_e.jpg", "opacity": 1, "glowMesh": 0, "glowStrength": {"shape": "bounce", "from": 0, "to": 1, "seconds": 3.141592653589793}}
+        {"kind": "texture", "meshes": ["lavagiantAc", "lavagiantAb"]},
+        {"kind": "texture", "meshes": ["lavagiantAa"]},
+        {"kind": "texture", "meshes": ["lavagiantAa"], "onlyWhen": {"cycleHalf": {"seconds": 6.283185307179586, "half": "second"}}, "texture": "Effect/lavagiantAa_e.jpg", "opacity": 1, "glowMesh": "lavagiantAa", "glowStrength": {"shape": "bounce", "from": 0, "to": 1, "seconds": 3.141592653589793}},
+        {"kind": "texture", "blend": "glow", "meshes": ["lavagiantAa"], "onlyWhen": {"cycleHalf": {"seconds": 6.283185307179586, "half": "first"}}, "texture": "Effect/lavagiantAa_e.jpg", "opacity": 1, "glowMesh": "lavagiantAa", "glowStrength": {"shape": "bounce", "from": 0, "to": 1, "seconds": 3.141592653589793}},
+        {"kind": "texture", "blend": "glow", "meshes": ["lavagiantAa"], "onlyWhen": {"cycleHalf": {"seconds": 6.283185307179586, "half": "first"}}, "texture": "Effect/lavagiantAa_e.jpg", "opacity": 1, "glowMesh": "lavagiantAa", "glowStrength": {"shape": "bounce", "from": 0, "to": 1, "seconds": 3.141592653589793}},
+        {"kind": "texture", "blend": "glow", "meshes": ["lavagiantAa"], "onlyWhen": {"cycleHalf": {"seconds": 6.283185307179586, "half": "first"}}, "texture": "Effect/lavagiantAa_e.jpg", "opacity": 1, "glowMesh": "lavagiantAa", "glowStrength": {"shape": "bounce", "from": 0, "to": 1, "seconds": 3.141592653589793}}
       ]
     },
     {
@@ -201,61 +201,61 @@
       "name": "chaosCard",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "meshes": {"allBut": [1]}, "opacity": 1, "glowMesh": 0},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "texture": "Item/partCharge1/juju_R.jpg", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0.08, "to": 0.88, "seconds": 4.1887902}}
+        {"kind": "texture", "blend": "glow", "meshes": {"allBut": [1]}, "opacity": 1, "glowMesh": "juju"},
+        {"kind": "texture", "blend": "glow", "meshes": ["juju"], "texture": "Item/partCharge1/juju_R.jpg", "glowMesh": "juju", "glowStrength": {"shape": "wave", "from": 0.08, "to": 0.88, "seconds": 4.1887902}}
       ]
     },
     {
       "name": "chaosCardGold",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "meshes": {"allBut": [1]}, "opacity": 1, "glowMesh": 0},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "texture": "Item/partCharge3/jujug_R.jpg", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0.08, "to": 0.88, "seconds": 4.1887902}}
+        {"kind": "texture", "blend": "glow", "meshes": {"allBut": [1]}, "opacity": 1, "glowMesh": "juju"},
+        {"kind": "texture", "blend": "glow", "meshes": ["juju"], "texture": "Item/partCharge3/jujug_R.jpg", "glowMesh": "juju", "glowStrength": {"shape": "wave", "from": 0.08, "to": 0.88, "seconds": 4.1887902}}
       ]
     },
     {
       "name": "chaosCardMini",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "meshes": {"allBut": [1]}, "opacity": 1, "glowMesh": 0},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "texture": "Item/partCharge3/jujum_R.jpg", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0.08, "to": 0.88, "seconds": 4.1887902}}
+        {"kind": "texture", "blend": "glow", "meshes": {"allBut": [1]}, "opacity": 1, "glowMesh": "juju"},
+        {"kind": "texture", "blend": "glow", "meshes": ["juju"], "texture": "Item/partCharge3/jujum_R.jpg", "glowMesh": "juju", "glowStrength": {"shape": "wave", "from": 0.08, "to": 0.88, "seconds": 4.1887902}}
       ]
     },
     {
       "name": "chaosCardRare",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "meshes": {"allBut": [1]}, "opacity": 1, "glowMesh": 0},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "texture": "Item/partCharge3/jujul_R.jpg", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0.08, "to": 0.88, "seconds": 4.1887902}}
+        {"kind": "texture", "blend": "glow", "meshes": {"allBut": [1]}, "opacity": 1, "glowMesh": "juju"},
+        {"kind": "texture", "blend": "glow", "meshes": ["juju"], "texture": "Item/partCharge3/jujul_R.jpg", "glowMesh": "juju", "glowStrength": {"shape": "wave", "from": 0.08, "to": 0.88, "seconds": 4.1887902}}
       ]
     },
     {
       "name": "characterCard",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "texture": {"eachItem": "glowTexture", "default": "Item/partCharge3/alicecard_R.tga"}, "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0.08, "to": 0.88, "seconds": 4.1887902}}
+        {"kind": "texture", "blend": "glow", "meshes": ["kacard"], "texture": {"eachItem": "glowTexture", "default": "Item/partCharge3/alicecard_R.tga"}, "glowMesh": "kacard", "glowStrength": {"shape": "wave", "from": 0.08, "to": 0.88, "seconds": 4.1887902}}
       ]
     },
     {
       "name": "cherryBlossomSpirit",
       "layers": [
-        {"kind": "texture", "meshes": [0], "glowStrength": 2},
-        {"kind": "reflection", "motion": "verySlowDrift", "meshes": [0], "opacity": 0.25, "glowStrength": 1},
-        {"kind": "texture", "meshes": {"allBut": [0]}, "opacity": 0.8, "glowStrength": 2}
+        {"kind": "texture", "meshes": ["cherryspirit"], "glowStrength": 2},
+        {"kind": "reflection", "motion": "verySlowDrift", "meshes": ["cherryspirit"], "opacity": 0.25, "glowStrength": 1},
+        {"kind": "texture", "meshes": {"allBut": ["cherryspirit"]}, "opacity": 0.8, "glowStrength": 2}
       ]
     },
     {
       "name": "chromeMesh0",
       "layers": [
         {"kind": "texture"},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [0], "glowMesh": 0}
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["body"], "glowMesh": "body"}
       ]
     },
     {
       "name": "chromeMesh1",
       "layers": [
         {"kind": "texture"},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [1], "glowMesh": 0}
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["gem"], "glowMesh": "body"}
       ]
     },
     {
@@ -274,71 +274,71 @@
     {
       "name": "condra",
       "layers": [
-        {"kind": "texture", "meshes": [0], "onlyWhen": {"notAnimation": "die"}},
-        {"kind": "texture", "meshes": [1], "onlyWhen": {"notAnimation": "die"}},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "onlyWhen": {"notAnimation": "die"}, "texture": "Monster/bora_golem_effect.jpg", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0, "to": 2, "seconds": 3.141592653589793}},
-        {"kind": "texture", "blend": "glow", "meshes": [1], "onlyWhen": {"notAnimation": "die"}, "texture": "Monster/bora_golem2_effect.jpg", "glowMesh": 1, "glowStrength": {"shape": "wave", "from": 0, "to": 2, "seconds": 3.141592653589793}},
-        {"kind": "texture", "blend": "glow", "meshes": [3], "onlyWhen": {"notAnimation": "die"}, "glowMesh": 3, "glowStrength": 0.9, "scrollU": {"shape": "scroll", "perSecond": 1}},
-        {"kind": "texture", "blend": "glow", "meshes": [2], "onlyWhen": {"notAnimation": "die"}, "glowMesh": 2, "glowStrength": 0.3, "scrollU": {"shape": "scroll", "perSecond": 1.5}, "light": [0.4, 0.95, 1]}
+        {"kind": "texture", "meshes": ["bora_golem"], "onlyWhen": {"notAnimation": "die"}},
+        {"kind": "texture", "meshes": ["bora_golem2"], "onlyWhen": {"notAnimation": "die"}},
+        {"kind": "texture", "blend": "glow", "meshes": ["bora_golem"], "onlyWhen": {"notAnimation": "die"}, "texture": "Monster/bora_golem_effect.jpg", "glowMesh": "bora_golem", "glowStrength": {"shape": "wave", "from": 0, "to": 2, "seconds": 3.141592653589793}},
+        {"kind": "texture", "blend": "glow", "meshes": ["bora_golem2"], "onlyWhen": {"notAnimation": "die"}, "texture": "Monster/bora_golem2_effect.jpg", "glowMesh": "bora_golem2", "glowStrength": {"shape": "wave", "from": 0, "to": 2, "seconds": 3.141592653589793}},
+        {"kind": "texture", "blend": "glow", "meshes": ["maginc_text"], "onlyWhen": {"notAnimation": "die"}, "glowMesh": "maginc_text", "glowStrength": 0.9, "scrollU": {"shape": "scroll", "perSecond": 1}},
+        {"kind": "texture", "blend": "glow", "meshes": ["JointSpirit01"], "onlyWhen": {"notAnimation": "die"}, "glowMesh": "JointSpirit01", "glowStrength": 0.3, "scrollU": {"shape": "scroll", "perSecond": 1.5}, "light": [0.4, 0.95, 1]}
       ]
     },
     {
       "name": "contractSummon",
       "layers": [
-        {"kind": "texture", "meshes": [0], "onlyWhen": {"hiddenMesh": 1}, "opacity": 1, "light": [1, 1, 1]},
-        {"kind": "texture", "meshes": [1], "onlyWhen": {"hiddenMesh": 0}, "opacity": 1, "light": [1, 1, 1]}
+        {"kind": "texture", "meshes": ["Cove_spear"], "onlyWhen": {"hiddenMesh": "Cove_bow"}, "opacity": 1, "light": [1, 1, 1]},
+        {"kind": "texture", "meshes": ["Cove_bow"], "onlyWhen": {"hiddenMesh": "Cove_spear"}, "opacity": 1, "light": [1, 1, 1]}
       ]
     },
     {
       "name": "crimsonGlory",
       "layers": [
         {"kind": "texture", "meshes": "allEvenHidden", "opacity": "drawing"},
-        {"kind": "texture", "blend": "glow", "meshes": [1]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [2]}
+        {"kind": "texture", "blend": "glow", "meshes": ["flareRed"]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["gra"]}
       ]
     },
     {
       "name": "crossShield",
       "layers": [
-        {"kind": "texture", "meshes": [0]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [1], "scrollV": {"shape": "ramp", "from": 0, "to": -1, "seconds": 2}, "scrollingMesh": 1},
-        {"kind": "texture", "blend": "glow", "meshes": [2]}
+        {"kind": "texture", "meshes": ["crossshield_body"]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["gra"], "scrollV": {"shape": "ramp", "from": 0, "to": -1, "seconds": 2}, "scrollingMesh": "gra"},
+        {"kind": "texture", "blend": "glow", "meshes": ["crossshield_cross"]}
       ],
-      "itemValuesAfter": {"scrollingMesh": 1}
+      "itemValuesAfter": {"scrollingMesh": "gra"}
     },
     {
       "name": "cruelBloodAssassin",
       "layers": [
-        {"kind": "texture", "meshes": [0], "onlyWhen": {"notAnimation": "die"}},
-        {"kind": "texture", "meshes": [1], "onlyWhen": {"notAnimation": "die"}},
-        {"kind": "texture", "meshes": [1], "onlyWhen": {"notAnimation": "die"}, "texture": "Effect/pk_mon03_green.jpg", "glowMesh": 1, "glowStrength": {"shape": "wave", "from": 0.3, "to": 0.9, "seconds": 1.2566370614359172}},
-        {"kind": "texture", "meshes": [3], "onlyWhen": {"notAnimation": "die"}},
-        {"kind": "texture", "meshes": [3], "onlyWhen": {"notAnimation": "die"}, "texture": "Effect/pk_mon02_green.jpg", "glowMesh": 3, "glowStrength": {"shape": "wave", "from": 0.3, "to": 0.9, "seconds": 1.2566370614359172}},
-        {"kind": "texture", "blend": "glow", "meshes": [2], "onlyWhen": {"notAnimation": "die"}, "light": {"fromRed": [0.65, 0.4225, 0.4225]}},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [2], "onlyWhen": {"notAnimation": "die"}, "light": {"fromRed": [1.3, 1.3, 0.52]}}
+        {"kind": "texture", "meshes": ["pk_mon04"], "onlyWhen": {"notAnimation": "die"}},
+        {"kind": "texture", "meshes": ["pk_mon03"], "onlyWhen": {"notAnimation": "die"}},
+        {"kind": "texture", "meshes": ["pk_mon03"], "onlyWhen": {"notAnimation": "die"}, "texture": "Effect/pk_mon03_green.jpg", "glowMesh": "pk_mon03", "glowStrength": {"shape": "wave", "from": 0.3, "to": 0.9, "seconds": 1.2566370614359172}},
+        {"kind": "texture", "meshes": ["pk_mon02"], "onlyWhen": {"notAnimation": "die"}},
+        {"kind": "texture", "meshes": ["pk_mon02"], "onlyWhen": {"notAnimation": "die"}, "texture": "Effect/pk_mon02_green.jpg", "glowMesh": "pk_mon02", "glowStrength": {"shape": "wave", "from": 0.3, "to": 0.9, "seconds": 1.2566370614359172}},
+        {"kind": "texture", "blend": "glow", "meshes": ["pk_mon01_green"], "onlyWhen": {"notAnimation": "die"}, "light": {"fromRed": [0.65, 0.4225, 0.4225]}},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["pk_mon01_green"], "onlyWhen": {"notAnimation": "die"}, "light": {"fromRed": [1.3, 1.3, 0.52]}}
       ]
     },
     {
       "name": "crust",
       "layers": [
-        {"kind": "texture", "texture": "Monster/iui03.jpg", "light": [0.4, 0.3, 0.5], "scrollingMesh": 0},
+        {"kind": "texture", "texture": "Monster/iui03.jpg", "light": [0.4, 0.3, 0.5], "scrollingMesh": "iui01"},
         {"kind": "texture", "light": [0.5, 0.5, 0.5]}
       ]
     },
     {
       "name": "crypos",
       "layers": [
-        {"kind": "texture", "meshes": [0]},
-        {"kind": "texture", "meshes": [1]},
-        {"kind": "texture", "meshes": [2]},
-        {"kind": "texture", "blend": "glow", "meshes": [3], "glowMesh": 0, "glowStrength": 1, "light": [1, 1, 1]}
+        {"kind": "texture", "meshes": ["tuls_bug"]},
+        {"kind": "texture", "meshes": ["king_bug01"]},
+        {"kind": "texture", "meshes": ["king_bug02"]},
+        {"kind": "texture", "blend": "glow", "meshes": ["king_bug03"], "glowMesh": "tuls_bug", "glowStrength": 1, "light": [1, 1, 1]}
       ]
     },
     {
       "name": "crypta",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "onlyWhen": {"notAnimation": "die"}, "texture": "Monster/KryptaBall2.jpg", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0, "to": 2, "seconds": 3.141592653589793}}
+        {"kind": "texture", "blend": "glow", "meshes": ["KryptaBall"], "onlyWhen": {"notAnimation": "die"}, "texture": "Monster/KryptaBall2.jpg", "glowMesh": "KryptaBall", "glowStrength": {"shape": "wave", "from": 0, "to": 2, "seconds": 3.141592653589793}}
       ]
     },
     {
@@ -356,18 +356,18 @@
       "name": "cursedCastleWater",
       "layers": [
         {"kind": "texture", "blend": "asDrawing", "meshes": "allEvenHidden", "opacity": "drawing", "glowStrength": {"itemTimes": 1.5}},
-        {"kind": "texture", "blend": "glow", "meshes": {"allBut": [0]}, "opacity": "drawing", "glowStrength": {"itemTimes": 0.25}, "scrollU": {"shape": "scroll", "perSecond": 5}, "scrollV": {"shape": "scroll", "perSecond": -5}}
+        {"kind": "texture", "blend": "glow", "meshes": {"allBut": ["songko2_R"]}, "opacity": "drawing", "glowStrength": {"itemTimes": 0.25}, "scrollU": {"shape": "scroll", "perSecond": 5}, "scrollV": {"shape": "scroll", "perSecond": -5}}
       ]
     },
     {
       "name": "darkElfTrainee",
       "layers": [
-        {"kind": "texture", "meshes": [0]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [0]},
-        {"kind": "reflection", "motion": "stripes", "blend": "glow", "meshes": [0]},
-        {"kind": "texture", "meshes": [1]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [1]},
-        {"kind": "reflection", "motion": "stripes", "blend": "glow", "meshes": [1]}
+        {"kind": "texture", "meshes": ["seta1"]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["seta1"]},
+        {"kind": "reflection", "motion": "stripes", "blend": "glow", "meshes": ["seta1"]},
+        {"kind": "texture", "meshes": ["setb"]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["setb"]},
+        {"kind": "reflection", "motion": "stripes", "blend": "glow", "meshes": ["setb"]}
       ]
     },
     {
@@ -381,145 +381,145 @@
       "name": "darkLordScroll",
       "drawsAlone": true,
       "layers": [
-        {"kind": "texture", "meshes": [0], "opacity": "drawing", "glowMesh": "none", "glowStrength": 1},
-        {"kind": "texture", "blend": "glow", "meshes": [1], "opacity": "drawing", "glowMesh": 1, "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 6.283185}},
-        {"kind": "texture", "blend": "glow", "meshes": [2], "opacity": "drawing", "glowMesh": 2, "glowStrength": {"shape": "wave", "from": 1, "to": 0, "seconds": 6.283185}}
+        {"kind": "texture", "meshes": ["dkScroll"], "opacity": "drawing", "glowMesh": "none", "glowStrength": 1},
+        {"kind": "texture", "blend": "glow", "meshes": ["dkScroll_R"], "opacity": "drawing", "glowMesh": "dkScroll_R", "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 6.283185}},
+        {"kind": "texture", "blend": "glow", "meshes": ["dkScroll2_R"], "opacity": "drawing", "glowMesh": "dkScroll2_R", "glowStrength": {"shape": "wave", "from": 1, "to": 0, "seconds": 6.283185}}
       ]
     },
     {
       "name": "darkPhoenixFeather",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "texture": "Item/phoenixfeather_R.tga", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0.2, "to": 1, "seconds": 4.1887902}}
+        {"kind": "texture", "blend": "glow", "meshes": ["phoenixfeather"], "texture": "Item/phoenixfeather_R.tga", "glowMesh": "phoenixfeather", "glowStrength": {"shape": "wave", "from": 0.2, "to": 1, "seconds": 4.1887902}}
       ]
     },
     {
       "name": "darkRaven",
       "layers": [
         {"kind": "texture", "blend": "asDrawing", "meshes": "allEvenHidden", "opacity": "drawing"},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [0], "opacity": "drawing", "light": [0.3, 0.8, 1]}
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["dkshelmet"], "opacity": "drawing", "light": [0.3, 0.8, 1]}
       ]
     },
     {
       "name": "darkReignBlade",
       "layers": [
         {"kind": "texture", "opacity": "drawing"},
-        {"kind": "texture", "meshes": [0], "opacity": 1, "glowMesh": 0, "scrollU": {"shape": "scroll", "perSecond": 0.5}, "scrollV": {"shape": "scroll", "perSecond": 0.5}},
-        {"kind": "texture", "meshes": [1], "opacity": 1, "glowMesh": "none", "scrollV": {"shape": "scroll", "perSecond": 0.5}, "scrollingMesh": 1}
+        {"kind": "texture", "meshes": ["nds01"], "opacity": 1, "glowMesh": "nds01", "scrollU": {"shape": "scroll", "perSecond": 0.5}, "scrollV": {"shape": "scroll", "perSecond": 0.5}},
+        {"kind": "texture", "meshes": ["nds03"], "opacity": 1, "glowMesh": "none", "scrollV": {"shape": "scroll", "perSecond": 0.5}, "scrollingMesh": "nds03"}
       ],
-      "itemValuesAfter": {"hiddenMesh": 0, "scrollingMesh": 1}
+      "itemValuesAfter": {"hiddenMesh": "nds01", "scrollingMesh": "nds03"}
     },
     {
       "name": "dayPass",
       "layers": [
-        {"kind": "texture", "meshes": [0], "texture": "Item/InGameShop/mebership_3items_red.jpg", "glowMesh": "none"}
+        {"kind": "texture", "meshes": ["mebership_3items_red"], "texture": "Item/InGameShop/mebership_3items_red.jpg", "glowMesh": "none"}
       ]
     },
     {
       "name": "deadlyStaff",
       "layers": [
         {"kind": "texture", "meshes": "allEvenHidden", "opacity": "drawing"},
-        {"kind": "texture", "blend": "glow", "meshes": [1], "glowMesh": 1, "glowStrength": 1, "light": [1, 0.5, 0.5]}
+        {"kind": "texture", "blend": "glow", "meshes": ["GRA"], "glowMesh": "GRA", "glowStrength": 1, "light": [1, 0.5, 0.5]}
       ],
-      "itemValuesAfter": {"glowMesh": 1, "glowStrength": 1}
+      "itemValuesAfter": {"glowMesh": "GRA", "glowStrength": 1}
     },
     {
       "name": "deathBeamKnightFlame",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "texture": "Item/deathbeamstone_R.jpg", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0.2, "to": 1, "seconds": 4.1887902}}
+        {"kind": "texture", "blend": "glow", "meshes": ["deathbeamstone"], "texture": "Item/deathbeamstone_R.jpg", "glowMesh": "deathbeamstone", "glowStrength": {"shape": "wave", "from": 0.2, "to": 1, "seconds": 4.1887902}}
       ]
     },
     {
       "name": "deathRider",
       "layers": [
-        {"kind": "texture", "meshes": [0], "light": [0.9, 0.9, 0.9]},
-        {"kind": "texture", "meshes": [1]},
-        {"kind": "texture", "meshes": [2]},
-        {"kind": "texture", "meshes": [3], "scrollU": {"shape": "ramp", "from": 0, "to": -6, "seconds": 10}, "scrollV": {"shape": "ramp", "from": 0, "to": -6, "seconds": 10}, "scrollingMesh": 0},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [3], "scrollingMesh": 0}
+        {"kind": "texture", "meshes": ["branch"], "light": [0.9, 0.9, 0.9]},
+        {"kind": "texture", "meshes": ["leaves"]},
+        {"kind": "texture", "meshes": ["body"]},
+        {"kind": "texture", "meshes": ["prism"], "scrollU": {"shape": "ramp", "from": 0, "to": -6, "seconds": 10}, "scrollV": {"shape": "ramp", "from": 0, "to": -6, "seconds": 10}, "scrollingMesh": "branch"},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["prism"], "scrollingMesh": "branch"}
       ]
     },
     {
       "name": "deathSpirit",
       "layers": [
-        {"kind": "texture", "meshes": [0, 1], "glowMesh": "none", "scrollU": {"shape": "ramp", "from": 0, "to": 5, "seconds": 10}},
-        {"kind": "texture", "meshes": [2], "onlyWhen": {"opacityAbove": 0.3}, "opacity": 0.3, "glowMesh": "all", "scrollU": {"shape": "ramp", "from": 0, "to": 5, "seconds": 10}, "scrollingMesh": 2},
-        {"kind": "texture", "meshes": [2], "onlyWhen": {"opacityAtMost": 0.3}, "glowMesh": "all", "scrollU": {"shape": "ramp", "from": 0, "to": 5, "seconds": 10}, "scrollingMesh": 2}
+        {"kind": "texture", "meshes": ["monx01", "monx02"], "glowMesh": "none", "scrollU": {"shape": "ramp", "from": 0, "to": 5, "seconds": 10}},
+        {"kind": "texture", "meshes": ["blast_r"], "onlyWhen": {"opacityAbove": 0.3}, "opacity": 0.3, "glowMesh": "all", "scrollU": {"shape": "ramp", "from": 0, "to": 5, "seconds": 10}, "scrollingMesh": "blast_r"},
+        {"kind": "texture", "meshes": ["blast_r"], "onlyWhen": {"opacityAtMost": 0.3}, "glowMesh": "all", "scrollU": {"shape": "ramp", "from": 0, "to": 5, "seconds": 10}, "scrollingMesh": "blast_r"}
       ]
     },
     {
       "name": "demonicStick",
       "layers": [
         {"kind": "texture", "blend": "asDrawing", "meshes": "allEvenHidden", "opacity": "drawing"},
-        {"kind": "texture", "blend": "glow", "meshes": [1], "opacity": "drawing", "glowMesh": 1, "glowStrength": 1}
+        {"kind": "texture", "blend": "glow", "meshes": ["wandlight01"], "opacity": "drawing", "glowMesh": "wandlight01", "glowStrength": 1}
       ]
     },
     {
       "name": "devil",
       "layers": [
         {"kind": "texture", "light": [1, 1, 1]},
-        {"kind": "texture", "blend": "glow", "texture": "Effect/Chrome01.jpg", "light": [0.4, 0.6, 1], "scrollingMesh": 0}
+        {"kind": "texture", "blend": "glow", "texture": "Effect/Chrome01.jpg", "light": [0.4, 0.6, 1], "scrollingMesh": "satan_a"}
       ]
     },
     {
       "name": "divineAndSuccubusSkin",
       "layers": [
-        {"kind": "texture", "meshes": [0], "onlyWhen": {"place": "inventoryAndGround"}, "texture": {"eachItem": "inventoryTexture", "default": "Player/Item312_Armoritem.tga"}},
-        {"kind": "texture", "meshes": {"allBut": [0]}, "onlyWhen": {"place": "inventoryAndGround"}},
+        {"kind": "texture", "meshes": ["armor"], "onlyWhen": {"place": "inventoryAndGround"}, "texture": {"eachItem": "inventoryTexture", "default": "Player/Item312_Armoritem.tga"}},
+        {"kind": "texture", "meshes": {"allBut": ["armor"]}, "onlyWhen": {"place": "inventoryAndGround"}},
         {"kind": "texture", "onlyWhen": {"place": "worn"}}
       ]
     },
     {
       "name": "divineScepterOfArchangel",
       "layers": [
-        {"kind": "texture", "meshes": [0], "opacity": "drawing", "glowMesh": "none"},
-        {"kind": "texture", "meshes": [0], "texture": "Effect/Chrome01.jpg", "opacity": "drawing", "glowMesh": 0, "scrollV": {"shape": "scroll", "perSecond": -0.1}}
+        {"kind": "texture", "meshes": ["saint"], "opacity": "drawing", "glowMesh": "none"},
+        {"kind": "texture", "meshes": ["saint"], "texture": "Effect/Chrome01.jpg", "opacity": "drawing", "glowMesh": "saint", "scrollV": {"shape": "scroll", "perSecond": -0.1}}
       ]
     },
     {
       "name": "divineSwordOfArchangel",
       "layers": [
-        {"kind": "reflection", "motion": "stillShine", "meshes": [0], "opacity": "drawing", "glowMesh": 0},
-        {"kind": "texture", "meshes": [0], "texture": "Effect/Chrome01.jpg", "opacity": "drawing", "glowMesh": 0, "scrollV": {"shape": "scroll", "perSecond": 0.1}},
-        {"kind": "texture", "meshes": [1], "opacity": "drawing", "glowMesh": 0}
+        {"kind": "reflection", "motion": "stillShine", "meshes": ["sword44_R"], "opacity": "drawing", "glowMesh": "sword44_R"},
+        {"kind": "texture", "meshes": ["sword44_R"], "texture": "Effect/Chrome01.jpg", "opacity": "drawing", "glowMesh": "sword44_R", "scrollV": {"shape": "scroll", "perSecond": 0.1}},
+        {"kind": "texture", "meshes": ["sword442"], "opacity": "drawing", "glowMesh": "sword44_R"}
       ]
     },
     {
       "name": "doppelganger",
       "layers": [
-        {"kind": "texture", "blend": "glow", "meshes": [0]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [0], "opacity": 0.3}
+        {"kind": "texture", "blend": "glow", "meshes": ["slime_R"]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["slime_R"], "opacity": 0.3}
       ]
     },
     {
       "name": "doppelgangerIceWalker",
       "layers": [
-        {"kind": "texture", "meshes": [0], "texture": "Monster/DGicewalker_body.jpg"},
-        {"kind": "texture", "blend": "glow", "meshes": [1], "texture": "Monster/DGicewalker_R.jpg"}
+        {"kind": "texture", "meshes": ["icewalker_body"], "texture": "Monster/DGicewalker_body.jpg"},
+        {"kind": "texture", "blend": "glow", "meshes": ["icewalker_R"], "texture": "Monster/DGicewalker_R.jpg"}
       ]
     },
     {
       "name": "doppelgangerLarva",
       "layers": [
-        {"kind": "texture", "meshes": [0], "texture": "Monster/Snake1.jpg"},
-        {"kind": "texture", "meshes": [1]}
+        {"kind": "texture", "meshes": ["snake"], "texture": "Monster/Snake1.jpg"},
+        {"kind": "texture", "meshes": ["snake02"]}
       ]
     },
     {
       "name": "doppelgangerSlaughterer",
       "layers": [
-        {"kind": "texture", "meshes": [0]},
-        {"kind": "texture", "meshes": [1]},
-        {"kind": "texture", "meshes": [2]},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "texture": "Effect/Bugbear_R.jpg", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0, "to": 0.8, "seconds": 2.0943951023931953}}
+        {"kind": "texture", "meshes": ["body"]},
+        {"kind": "texture", "meshes": ["Bugbearweapon"]},
+        {"kind": "texture", "meshes": ["BugbearWood"]},
+        {"kind": "texture", "blend": "glow", "meshes": ["body"], "texture": "Effect/Bugbear_R.jpg", "glowMesh": "body", "glowStrength": {"shape": "wave", "from": 0, "to": 0.8, "seconds": 2.0943951023931953}}
       ]
     },
     {
       "name": "dragonSpear",
       "layers": [
         {"kind": "texture", "blend": "asDrawing", "opacity": "drawing"},
-        {"kind": "texture", "meshes": [1], "opacity": 1, "glowMesh": 1, "scrollU": {"shape": "scroll", "perSecond": 0.1}, "scrollV": {"shape": "scroll", "perSecond": 0.5}}
+        {"kind": "texture", "meshes": ["Drax_R"], "opacity": 1, "glowMesh": "Drax_R", "scrollU": {"shape": "scroll", "perSecond": 0.1}, "scrollV": {"shape": "scroll", "perSecond": 0.5}}
       ]
     },
     {
@@ -534,109 +534,109 @@
       "name": "elementalMace",
       "layers": [
         {"kind": "texture", "blend": "asDrawing", "opacity": "drawing"},
-        {"kind": "texture", "meshes": [2], "opacity": 1, "glowMesh": 2, "scrollU": {"shape": "scroll", "perSecond": 1}, "scrollV": {"shape": "scroll", "perSecond": -0.5}, "light": {"tint": [{"shape": "wave", "from": -0.2, "to": 0.8, "seconds": 6.283185}, {"shape": "wave", "from": -0.2, "to": 0.8, "seconds": 6.283185}, {"shape": "wave", "from": -0.2, "to": 0.8, "seconds": 6.283185}]}}
+        {"kind": "texture", "meshes": ["Estic2_R"], "opacity": 1, "glowMesh": "Estic2_R", "scrollU": {"shape": "scroll", "perSecond": 1}, "scrollV": {"shape": "scroll", "perSecond": -0.5}, "light": {"tint": [{"shape": "wave", "from": -0.2, "to": 0.8, "seconds": 6.283185}, {"shape": "wave", "from": -0.2, "to": 0.8, "seconds": 6.283185}, {"shape": "wave", "from": -0.2, "to": 0.8, "seconds": 6.283185}]}}
       ]
     },
     {
       "name": "elementalShield",
       "layers": [
-        {"kind": "texture", "meshes": [1], "opacity": 0.8, "glowMesh": "none"},
-        {"kind": "texture", "meshes": [3], "opacity": 0.5, "glowMesh": "none"},
-        {"kind": "texture", "meshes": [0], "opacity": 1, "glowMesh": "none"},
-        {"kind": "texture", "meshes": [2], "opacity": 1, "glowMesh": 2, "scrollU": {"shape": "scroll", "perSecond": 0.5}},
-        {"kind": "texture", "meshes": [3], "opacity": 1, "glowMesh": 3, "scrollU": {"shape": "random", "from": 0, "to": 0.9, "step": 0.1}, "scrollV": {"shape": "random", "from": 0, "to": 0.9, "step": 0.1}}
+        {"kind": "texture", "meshes": ["WD_R"], "opacity": 0.8, "glowMesh": "none"},
+        {"kind": "texture", "meshes": ["WD_a"], "opacity": 0.5, "glowMesh": "none"},
+        {"kind": "texture", "meshes": ["WDn"], "opacity": 1, "glowMesh": "none"},
+        {"kind": "texture", "meshes": ["wdn_r"], "opacity": 1, "glowMesh": "wdn_r", "scrollU": {"shape": "scroll", "perSecond": 0.5}},
+        {"kind": "texture", "meshes": ["WD_a"], "opacity": 1, "glowMesh": "WD_a", "scrollU": {"shape": "random", "from": 0, "to": 0.9, "step": 0.1}, "scrollV": {"shape": "random", "from": 0, "to": 0.9, "step": 0.1}}
       ]
     },
     {
       "name": "elitePotion",
       "layers": [
         {"kind": "texture", "meshes": "allEvenHidden"},
-        {"kind": "reflection", "motion": "swirl", "meshes": [0]}
+        {"kind": "reflection", "motion": "swirl", "meshes": ["body"]}
       ]
     },
     {
       "name": "erkanne",
       "layers": [
-        {"kind": "texture", "meshes": [0]},
-        {"kind": "texture", "meshes": [1]},
-        {"kind": "texture", "meshes": [2]},
-        {"kind": "texture", "meshes": [3]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [3]},
-        {"kind": "texture", "meshes": [4]}
+        {"kind": "texture", "meshes": ["subcommander_ercane_body"]},
+        {"kind": "texture", "meshes": ["subcommander_ercane_wing"]},
+        {"kind": "texture", "meshes": ["subcommander_ercane_weapon"]},
+        {"kind": "texture", "meshes": ["subcommander_ercane_back"]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["subcommander_ercane_back"]},
+        {"kind": "texture", "meshes": ["subcommander_ercane_R"]}
       ]
     },
     {
       "name": "erohim",
       "layers": [
-        {"kind": "texture", "meshes": {"allBut": [5]}},
-        {"kind": "texture", "meshes": [5], "texture": "Monster/bosswing.tga", "opacity": 1, "glowMesh": "none"},
-        {"kind": "texture", "meshes": [5], "opacity": 1, "glowMesh": "none"},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [4], "opacity": 1, "light": [1, 0.5, 0]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [0], "opacity": 1, "light": [0.75, 0.65, 0.5]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [1], "opacity": 1},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [3], "opacity": 1},
-        {"kind": "texture", "meshes": [0], "texture": "Monster/bossmap1_R.jpg", "opacity": 1, "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0.3, "to": 0.9, "seconds": 5.235987755982989}}
+        {"kind": "texture", "meshes": {"allBut": ["bosswing"]}},
+        {"kind": "texture", "meshes": ["bosswing"], "texture": "Monster/bosswing.tga", "opacity": 1, "glowMesh": "none"},
+        {"kind": "texture", "meshes": ["bosswing"], "opacity": 1, "glowMesh": "none"},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["bossseptormap2"], "opacity": 1, "light": [1, 0.5, 0]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["bossmap1"], "opacity": 1, "light": [0.75, 0.65, 0.5]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["bosswingbone"], "opacity": 1},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["bossmap2"], "opacity": 1},
+        {"kind": "texture", "meshes": ["bossmap1"], "texture": "Monster/bossmap1_R.jpg", "opacity": 1, "glowMesh": "bossmap1", "glowStrength": {"shape": "wave", "from": 0.3, "to": 0.9, "seconds": 5.235987755982989}}
       ]
     },
     {
       "name": "eventTicket",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "texture": "Item/partCharge1/entrance_R.jpg", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0.06, "to": 0.66, "seconds": 4.1887902}}
+        {"kind": "texture", "blend": "glow", "meshes": ["body"], "texture": "Item/partCharge1/entrance_R.jpg", "glowMesh": "body", "glowStrength": {"shape": "wave", "from": 0.06, "to": 0.66, "seconds": 4.1887902}}
       ]
     },
     {
       "name": "explosionBlade",
       "layers": [
         {"kind": "texture", "meshes": "allEvenHidden", "opacity": "drawing"},
-        {"kind": "texture", "meshes": [0], "glowMesh": 0},
-        {"kind": "texture", "meshes": [2], "glowMesh": "all", "light": [{"shape": "wave", "from": 0.27, "to": 0.33, "seconds": 4.1887902}, {"shape": "wave", "from": 0.27, "to": 0.33, "seconds": 4.1887902}, {"shape": "wave", "from": 0.37, "to": 0.43, "seconds": 4.1887902}]},
-        {"kind": "texture", "meshes": [1], "opacity": 0.5, "glowMesh": "all", "light": [0.4, 0.4, 0.8]}
+        {"kind": "texture", "meshes": ["BB"], "glowMesh": "BB"},
+        {"kind": "texture", "meshes": ["CC"], "glowMesh": "all", "light": [{"shape": "wave", "from": 0.27, "to": 0.33, "seconds": 4.1887902}, {"shape": "wave", "from": 0.27, "to": 0.33, "seconds": 4.1887902}, {"shape": "wave", "from": 0.37, "to": 0.43, "seconds": 4.1887902}]},
+        {"kind": "texture", "meshes": ["aa"], "opacity": 0.5, "glowMesh": "all", "light": [0.4, 0.4, 0.8]}
       ]
     },
     {
       "name": "fireGolem",
       "layers": [
-        {"kind": "texture", "meshes": [0], "scrollU": {"shape": "ramp", "from": 0, "to": 2, "seconds": 10}, "scrollV": {"shape": "ramp", "from": 0, "to": 2, "seconds": 10}, "light": {"tint": [{"shape": "wave", "from": 0.5, "to": 2.1, "seconds": 5.235987755982989, "atMost": 1.3}, {"shape": "wave", "from": 0.5, "to": 2.1, "seconds": 5.235987755982989, "atMost": 1.3}, {"shape": "wave", "from": 0.5, "to": 2.1, "seconds": 5.235987755982989, "atMost": 1.3}]}, "scrollingMesh": 0},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "scrollingMesh": 0},
-        {"kind": "texture", "meshes": [1], "light": {"tint": [1, 1, 1]}}
+        {"kind": "texture", "meshes": ["fireeffect"], "scrollU": {"shape": "ramp", "from": 0, "to": 2, "seconds": 10}, "scrollV": {"shape": "ramp", "from": 0, "to": 2, "seconds": 10}, "light": {"tint": [{"shape": "wave", "from": 0.5, "to": 2.1, "seconds": 5.235987755982989, "atMost": 1.3}, {"shape": "wave", "from": 0.5, "to": 2.1, "seconds": 5.235987755982989, "atMost": 1.3}, {"shape": "wave", "from": 0.5, "to": 2.1, "seconds": 5.235987755982989, "atMost": 1.3}]}, "scrollingMesh": "fireeffect"},
+        {"kind": "texture", "blend": "glow", "meshes": ["fireeffect"], "scrollingMesh": "fireeffect"},
+        {"kind": "texture", "meshes": ["stonegolem"], "light": {"tint": [1, 1, 1]}}
       ]
     },
     {
       "name": "firecracker",
       "drawsAlone": true,
       "layers": [
-        {"kind": "texture", "meshes": [0], "glowStrength": 1, "light": [1, 1, 1], "scrollingMesh": 0},
-        {"kind": "texture", "meshes": [1], "glowMesh": "none", "glowStrength": 1, "light": [1, 0, 0], "scrollingMesh": 0},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [1], "glowMesh": "none", "glowStrength": 1, "scrollingMesh": 0}
+        {"kind": "texture", "meshes": ["puckitemz"], "glowStrength": 1, "light": [1, 1, 1], "scrollingMesh": "puckitemz"},
+        {"kind": "texture", "meshes": ["youmuk01aeff"], "glowMesh": "none", "glowStrength": 1, "light": [1, 0, 0], "scrollingMesh": "puckitemz"},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["youmuk01aeff"], "glowMesh": "none", "glowStrength": 1, "scrollingMesh": "puckitemz"}
       ],
       "itemValuesAfter": {"glowStrength": 1, "scrollingMesh": "none"}
     },
     {
       "name": "flamberge",
       "layers": [
-        {"kind": "texture", "meshes": [0, 2]},
-        {"kind": "texture", "blend": "glow", "meshes": [1], "glowMesh": 1, "light": [1, 0, 0.2]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [1], "glowMesh": 1, "light": [1, 1, 1]},
-        {"kind": "texture", "blend": "glow", "meshes": [3, 4], "glowMesh": 1},
-        {"kind": "texture", "blend": "glow", "meshes": [5], "glowMesh": 5, "scrollV": {"shape": "frames", "count": 4, "step": 0.25, "secondsEach": 0.08}}
+        {"kind": "texture", "meshes": ["soketnight_mulagzuberuzu", "RingPenOfLordEvent"]},
+        {"kind": "texture", "blend": "glow", "meshes": ["gra"], "glowMesh": "gra", "light": [1, 0, 0.2]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["gra"], "glowMesh": "gra", "light": [1, 1, 1]},
+        {"kind": "texture", "blend": "glow", "meshes": ["gold", "a_2"], "glowMesh": "gra"},
+        {"kind": "texture", "blend": "glow", "meshes": ["flamestani"], "glowMesh": "flamestani", "scrollV": {"shape": "frames", "count": 4, "step": 0.25, "secondsEach": 0.08}}
       ],
-      "itemValuesAfter": {"glowMesh": 1}
+      "itemValuesAfter": {"glowMesh": "gra"}
     },
     {
       "name": "frostBarrier",
       "layers": [
-        {"kind": "texture", "meshes": [0]},
-        {"kind": "texture", "blend": "glow", "meshes": [1]},
-        {"kind": "texture", "blend": "glow", "meshes": [2], "glowMesh": 2, "glowStrength": {"shape": "bounce", "from": 0, "to": 1, "seconds": 3.1415925}}
+        {"kind": "texture", "meshes": ["PBshield_a"]},
+        {"kind": "texture", "blend": "glow", "meshes": ["a_2"]},
+        {"kind": "texture", "blend": "glow", "meshes": ["PBshield_b"], "glowMesh": "PBshield_b", "glowStrength": {"shape": "bounce", "from": 0, "to": 1, "seconds": 3.1415925}}
       ],
-      "itemValuesAfter": {"glowMesh": 2, "glowStrength": {"shape": "bounce", "from": 0, "to": 1, "seconds": 3.1415925}}
+      "itemValuesAfter": {"glowMesh": "PBshield_b", "glowStrength": {"shape": "bounce", "from": 0, "to": 1, "seconds": 3.1415925}}
     },
     {
       "name": "frostMace",
       "layers": [
-        {"kind": "texture", "blend": "asDrawing", "meshes": {"allBut": [1]}, "opacity": "drawing"},
-        {"kind": "texture", "blend": "glow", "meshes": [1, 3, 2]}
+        {"kind": "texture", "blend": "asDrawing", "meshes": {"allBut": ["GRA"]}, "opacity": "drawing"},
+        {"kind": "texture", "blend": "glow", "meshes": ["GRA", 3, "bloodbone02"]}
       ]
     },
     {
@@ -654,38 +654,46 @@
     {
       "name": "galia",
       "layers": [
-        {"kind": "texture", "meshes": [0]},
-        {"kind": "texture", "meshes": [1]},
-        {"kind": "texture", "meshes": [3]},
-        {"kind": "texture", "blend": "glow", "meshes": [2]},
-        {"kind": "reflection", "motion": "swirl", "meshes": [2]}
+        {"kind": "texture", "meshes": ["gallia_mainbody"]},
+        {"kind": "texture", "meshes": ["gallia_dragon_wing"]},
+        {"kind": "texture", "meshes": ["gallia_spear"]},
+        {"kind": "texture", "blend": "glow", "meshes": ["gra"]},
+        {"kind": "reflection", "motion": "swirl", "meshes": ["gra"]}
       ]
     },
     {
       "name": "gambleItem",
       "layers": [
-        {"kind": "texture", "blend": "glow", "meshes": [0], "glowMesh": 0, "glowStrength": 0.35},
-        {"kind": "texture", "blend": "glow", "meshes": [1], "glowMesh": 1, "glowStrength": {"shape": "turn", "from": 0.2, "to": 0}},
-        {"kind": "texture", "meshes": [2], "glowMesh": 2, "glowStrength": {"shape": "turn", "from": 0.2, "to": 0}}
+        {"kind": "texture", "blend": "glow", "meshes": ["gold_tree"], "glowMesh": "gold_tree", "glowStrength": 0.35},
+        {"kind": "texture", "blend": "glow", "meshes": ["body"], "glowMesh": "body", "glowStrength": {"shape": "turn", "from": 0.2, "to": 0}},
+        {"kind": "texture", "meshes": ["glow"], "glowMesh": "glow", "glowStrength": {"shape": "turn", "from": 0.2, "to": 0}}
       ]
     },
     {
       "name": "gigantis",
       "layers": [
-        {"kind": "texture", "meshes": [0]},
-        {"kind": "texture", "blend": "glow", "meshes": [1], "onlyWhen": {"notAnimation": "die"}},
-        {"kind": "texture", "meshes": [2]}
+        {"kind": "texture", "meshes": ["body"]},
+        {"kind": "texture", "blend": "glow", "meshes": ["horn"], "onlyWhen": {"notAnimation": "die"}},
+        {"kind": "texture", "meshes": ["weapon"]}
       ]
     },
     {
       "name": "gigasGolem",
       "layers": [
-        {"kind": "texture", "meshes": [1], "scrollU": {"shape": "ramp", "from": 0, "to": 2, "seconds": 10}, "scrollV": {"shape": "ramp", "from": 0, "to": 2, "seconds": 10}, "light": [{"shape": "wave", "from": 0.05, "to": 0.21, "seconds": 5.235987755982989, "atMost": 0.13}, {"shape": "wave", "from": 0.5, "to": 2.1, "seconds": 5.235987755982989, "atMost": 1.3}, {"shape": "wave", "from": 0.05, "to": 0.21, "seconds": 5.235987755982989, "atMost": 0.13}], "scrollingMesh": 1},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [1], "texture": "Effect/Chrome01.jpg", "scrollingMesh": 1},
-        {"kind": "texture", "meshes": [0], "opacity": {"shape": "wave", "from": 0.6, "to": 1, "seconds": 5.235987755982989}, "light": [1, 1, 1]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [0], "texture": "Effect/Chrome01.jpg"},
-        {"kind": "texture", "meshes": [2], "glowMesh": 2, "glowStrength": 0.5, "scrollingMesh": 2},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [2], "texture": "Effect/Chrome01.jpg", "scrollingMesh": 2}
+        {"kind": "texture", "meshes": ["fireeffect"], "scrollU": {"shape": "ramp", "from": 0, "to": 2, "seconds": 10}, "scrollV": {"shape": "ramp", "from": 0, "to": 2, "seconds": 10}, "light": [{"shape": "wave", "from": 0.05, "to": 0.21, "seconds": 5.235987755982989, "atMost": 0.13}, {"shape": "wave", "from": 0.5, "to": 2.1, "seconds": 5.235987755982989, "atMost": 1.3}, {"shape": "wave", "from": 0.05, "to": 0.21, "seconds": 5.235987755982989, "atMost": 0.13}], "scrollingMesh": "fireeffect"},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["fireeffect"], "texture": "Effect/Chrome01.jpg", "scrollingMesh": "fireeffect"},
+        {"kind": "texture", "meshes": ["poisongolem"], "opacity": {"shape": "wave", "from": 0.6, "to": 1, "seconds": 5.235987755982989}, "light": [1, 1, 1]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["poisongolem"], "texture": "Effect/Chrome01.jpg"},
+        {"kind": "texture", "meshes": ["poisongolem01"], "glowMesh": "poisongolem01", "glowStrength": 0.5, "scrollingMesh": "poisongolem01"},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["poisongolem01"], "texture": "Effect/Chrome01.jpg", "scrollingMesh": "poisongolem01"}
+      ]
+    },
+    {
+      "name": "gladiator",
+      "layers": [
+        {"kind": "texture", "meshes": ["zombie02_body"]},
+        {"kind": "texture", "meshes": ["zombie02_cloth"]},
+        {"kind": "texture", "blend": "glow", "meshes": ["zombie03_R"], "glowMesh": "zombie03_R", "glowStrength": {"shape": "wave", "from": 0.2, "to": 1, "seconds": 1.5707963267948966}, "onTop": true}
       ]
     },
     {
@@ -693,7 +701,7 @@
       "drawsAlone": true,
       "layers": [
         {"kind": "texture", "meshes": "allEvenHidden", "glowMesh": "none", "light": [1, 1, 1]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [0], "opacity": 0.5, "glowMesh": "none", "light": [0.1, 0.6, 0.4]}
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["treasurebox"], "opacity": 0.5, "glowMesh": "none", "light": [0.1, 0.6, 0.4]}
       ]
     },
     {
@@ -707,7 +715,7 @@
     {
       "name": "goldenCrust",
       "layers": [
-        {"kind": "texture", "texture": "Monster/iui03.jpg", "light": [0.4, 0.3, 0.5], "scrollingMesh": 0},
+        {"kind": "texture", "texture": "Monster/iui03.jpg", "light": [0.4, 0.3, 0.5], "scrollingMesh": "iui01"},
         {"kind": "texture", "light": [0.5, 0.5, 0.5]},
         {"kind": "reflection", "motion": "stillShine", "blend": "glow", "meshes": "allEvenHidden", "light": {"timesOpacity": [1, 0.5, 0]}},
         {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": "allEvenHidden", "light": {"timesOpacity": [1, 0.5, 0]}}
@@ -717,7 +725,7 @@
       "name": "goldenDevil",
       "layers": [
         {"kind": "texture", "light": [1, 1, 1]},
-        {"kind": "texture", "blend": "glow", "texture": "Effect/Chrome01.jpg", "light": [0.4, 0.6, 1], "scrollingMesh": 0},
+        {"kind": "texture", "blend": "glow", "texture": "Effect/Chrome01.jpg", "light": [0.4, 0.6, 1], "scrollingMesh": "satan_a"},
         {"kind": "reflection", "motion": "stillShine", "blend": "glow", "meshes": "allEvenHidden", "light": {"timesOpacity": [1, 0.5, 0]}},
         {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": "allEvenHidden", "light": {"timesOpacity": [1, 0.5, 0]}}
       ]
@@ -725,18 +733,18 @@
     {
       "name": "goldenOrSilverBox",
       "layers": [
-        {"kind": "texture", "meshes": [1]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [1], "glowMesh": 1},
-        {"kind": "texture", "meshes": [2]}
+        {"kind": "texture", "meshes": ["metal"]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["metal"], "glowMesh": "metal"},
+        {"kind": "texture", "meshes": ["body"]}
       ]
     },
     {
       "name": "goldenSatyros",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "meshes": [1], "opacity": 1, "glowMesh": 0, "scrollV": {"shape": "scroll", "perSecond": 0.5}, "scrollingMesh": 1},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [3], "texture": "Effect/Chrome01.jpg", "opacity": 1, "glowMesh": 0, "scrollV": {"shape": "scroll", "perSecond": 1}},
-        {"kind": "texture", "blend": "glow", "meshes": [4], "opacity": 1, "glowMesh": 2, "scrollU": {"shape": "scroll", "perSecond": 0.1}, "scrollV": {"shape": "scroll", "perSecond": -0.5}, "light": {"fromRed": [{"shape": "wave", "from": 0, "to": 1, "seconds": 6.283185}, {"shape": "wave", "from": 0, "to": 1, "seconds": 6.283185}, {"shape": "wave", "from": 0, "to": 1, "seconds": 6.283185}]}},
+        {"kind": "texture", "blend": "glow", "meshes": ["satyros3"], "opacity": 1, "glowMesh": "satyros2", "scrollV": {"shape": "scroll", "perSecond": 0.5}, "scrollingMesh": "satyros3"},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["deathbl01"], "texture": "Effect/Chrome01.jpg", "opacity": 1, "glowMesh": "satyros2", "scrollV": {"shape": "scroll", "perSecond": 1}},
+        {"kind": "texture", "blend": "glow", "meshes": ["deathbl03"], "opacity": 1, "glowMesh": "satyros1", "scrollU": {"shape": "scroll", "perSecond": 0.1}, "scrollV": {"shape": "scroll", "perSecond": -0.5}, "light": {"fromRed": [{"shape": "wave", "from": 0, "to": 1, "seconds": 6.283185}, {"shape": "wave", "from": 0, "to": 1, "seconds": 6.283185}, {"shape": "wave", "from": 0, "to": 1, "seconds": 6.283185}]}},
         {"kind": "reflection", "motion": "stillShine", "blend": "glow", "meshes": "allEvenHidden", "light": {"timesOpacity": [1, 0.5, 0]}},
         {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": "allEvenHidden", "light": {"timesOpacity": [1, 0.5, 0]}}
       ]
@@ -751,9 +759,9 @@
     {
       "name": "goldenStoneGolem",
       "layers": [
-        {"kind": "texture", "meshes": [0], "scrollU": {"shape": "ramp", "from": 0, "to": -3, "seconds": 10}, "scrollV": {"shape": "ramp", "from": 0, "to": -3, "seconds": 10}, "light": [0.9, 0.9, 0.9], "scrollingMesh": 0},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [0], "scrollingMesh": 0},
-        {"kind": "texture", "meshes": [1]},
+        {"kind": "texture", "meshes": ["body"], "scrollU": {"shape": "ramp", "from": 0, "to": -3, "seconds": 10}, "scrollV": {"shape": "ramp", "from": 0, "to": -3, "seconds": 10}, "light": [0.9, 0.9, 0.9], "scrollingMesh": "body"},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["body"], "scrollingMesh": "body"},
+        {"kind": "texture", "meshes": ["armor"]},
         {"kind": "reflection", "motion": "stillShine", "blend": "glow", "meshes": "allEvenHidden", "light": {"timesOpacity": [1, 0.5, 0]}},
         {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": "allEvenHidden", "light": {"timesOpacity": [1, 0.5, 0]}}
       ]
@@ -763,8 +771,8 @@
       "layers": [
         {"kind": "texture", "onlyWhen": {"notAnimation": "die"}, "light": [0.9, 0.9, 1]},
         {"kind": "texture", "onlyWhen": {"animation": "die"}, "light": [0.3, 1, 0.2]},
-        {"kind": "texture", "blend": "glow", "meshes": [2], "texture": "Monster/illumi_R.jpg", "glowMesh": 2, "glowStrength": {"shape": "wave", "from": 0, "to": 2, "seconds": 3.141592653589793}},
-        {"kind": "texture", "blend": "glow", "meshes": [3], "glowMesh": 3, "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 3.141592653589793}, "scrollU": 0, "scrollV": 0},
+        {"kind": "texture", "blend": "glow", "meshes": ["illumi128"], "texture": "Monster/illumi_R.jpg", "glowMesh": "illumi128", "glowStrength": {"shape": "wave", "from": 0, "to": 2, "seconds": 3.141592653589793}},
+        {"kind": "texture", "blend": "glow", "meshes": ["nife_01"], "glowMesh": "nife_01", "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 3.141592653589793}, "scrollU": 0, "scrollV": 0},
         {"kind": "reflection", "motion": "stillShine", "blend": "glow", "meshes": "allEvenHidden", "light": {"timesOpacity": [1, 0.5, 0]}},
         {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": "allEvenHidden", "light": {"timesOpacity": [1, 0.5, 0]}}
       ]
@@ -778,37 +786,37 @@
     {
       "name": "grade15Decoration",
       "layers": [
-        {"kind": "texture", "blend": "glow", "meshes": [0], "glowMesh": 0, "glowStrength": {"shape": "bounce", "from": 0.7, "to": 0.2, "seconds": 1.74532925}},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "texture": "Item/rgb_mix.jpg", "glowMesh": 0, "glowStrength": {"shape": "bounce", "from": 0.5, "to": 0, "seconds": 1.74532925}, "scrollU": {"shape": "bounce", "from": 0, "to": 1, "seconds": 6.28318531}},
-        {"kind": "reflection", "motion": "swirl", "meshes": [0], "glowMesh": 0}
+        {"kind": "texture", "blend": "glow", "meshes": ["class15_effect_main"], "glowMesh": "class15_effect_main", "glowStrength": {"shape": "bounce", "from": 0.7, "to": 0.2, "seconds": 1.74532925}},
+        {"kind": "texture", "blend": "glow", "meshes": ["class15_effect_main"], "texture": "Item/rgb_mix.jpg", "glowMesh": "class15_effect_main", "glowStrength": {"shape": "bounce", "from": 0.5, "to": 0, "seconds": 1.74532925}, "scrollU": {"shape": "bounce", "from": 0, "to": 1, "seconds": 6.28318531}},
+        {"kind": "reflection", "motion": "swirl", "meshes": ["class15_effect_main"], "glowMesh": "class15_effect_main"}
       ]
     },
     {
       "name": "grandSoulShield",
       "notFor": ["doppelganger"],
       "layers": [
-        {"kind": "flatColor", "meshes": [2], "opacity": 1, "glowMesh": "none", "light": {"tint": [0.3, 0.3, 0.3]}},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [2], "texture": "Effect/Chrome01.jpg", "opacity": 1, "glowMesh": 2, "scrollV": {"shape": "scroll", "perSecond": 10}, "light": {"tint": [1, 1, 1]}},
-        {"kind": "texture", "meshes": [0], "opacity": 1, "glowMesh": "none"},
-        {"kind": "texture", "meshes": [1], "opacity": 1, "glowMesh": 1, "scrollU": {"shape": "random", "from": 0, "to": 0.9, "step": 0.1}, "scrollV": {"shape": "random", "from": 0, "to": 0.9, "step": 0.1}},
-        {"kind": "texture", "blend": "glow", "meshes": [2], "opacity": 1, "glowMesh": 2, "scrollU": {"shape": "scroll", "perSecond": 0.1}, "scrollV": {"shape": "scroll", "perSecond": 0.5}, "light": {"tint": [{"shape": "wave", "from": 0.2, "to": 1, "seconds": 6.283185}, {"shape": "wave", "from": 0.2, "to": 1, "seconds": 6.283185}, {"shape": "wave", "from": 0.2, "to": 1, "seconds": 6.283185}]}}
+        {"kind": "flatColor", "meshes": ["MMsSs_r"], "opacity": 1, "glowMesh": "none", "light": {"tint": [0.3, 0.3, 0.3]}},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["MMsSs_r"], "texture": "Effect/Chrome01.jpg", "opacity": 1, "glowMesh": "MMsSs_r", "scrollV": {"shape": "scroll", "perSecond": 10}, "light": {"tint": [1, 1, 1]}},
+        {"kind": "texture", "meshes": ["jh03"], "opacity": 1, "glowMesh": "none"},
+        {"kind": "texture", "meshes": ["jh01"], "opacity": 1, "glowMesh": "jh01", "scrollU": {"shape": "random", "from": 0, "to": 0.9, "step": 0.1}, "scrollV": {"shape": "random", "from": 0, "to": 0.9, "step": 0.1}},
+        {"kind": "texture", "blend": "glow", "meshes": ["MMsSs_r"], "opacity": 1, "glowMesh": "MMsSs_r", "scrollU": {"shape": "scroll", "perSecond": 0.1}, "scrollV": {"shape": "scroll", "perSecond": 0.5}, "light": {"tint": [{"shape": "wave", "from": 0.2, "to": 1, "seconds": 6.283185}, {"shape": "wave", "from": 0.2, "to": 1, "seconds": 6.283185}, {"shape": "wave", "from": 0.2, "to": 1, "seconds": 6.283185}]}}
       ]
     },
     {
       "name": "grandWizard",
       "layers": [
-        {"kind": "texture", "meshes": [0], "onlyWhen": {"animation": "die"}, "light": [0.3, 1, 0.2]},
-        {"kind": "texture", "meshes": [0], "onlyWhen": {"notAnimation": "die"}},
-        {"kind": "texture", "meshes": [1]},
-        {"kind": "texture", "meshes": [2]},
-        {"kind": "texture", "blend": "glow", "meshes": [3], "glowMesh": 3, "glowStrength": 0.5}
+        {"kind": "texture", "meshes": ["big_magiction_cloth"], "onlyWhen": {"animation": "die"}, "light": [0.3, 1, 0.2]},
+        {"kind": "texture", "meshes": ["big_magiction_cloth"], "onlyWhen": {"notAnimation": "die"}},
+        {"kind": "texture", "meshes": ["big_magiction_body"]},
+        {"kind": "texture", "meshes": ["big_magiction_accessories"]},
+        {"kind": "texture", "blend": "glow", "meshes": ["big_magiction_arms"], "glowMesh": "big_magiction_arms", "glowStrength": 0.5}
       ]
     },
     {
       "name": "greatDrakan",
       "layers": [
-        {"kind": "texture", "meshes": {"allBut": [1]}, "light": [0.1, 0.1, 0.1]},
-        {"kind": "texture", "meshes": [1], "light": [1, 0.1, 0.1]},
+        {"kind": "texture", "meshes": {"allBut": ["drt01"]}, "light": [0.1, 0.1, 0.1]},
+        {"kind": "texture", "meshes": ["drt01"], "light": [1, 0.1, 0.1]},
         {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": "allEvenHidden", "light": [1, 0.1, 0.1]}
       ]
     },
@@ -816,15 +824,15 @@
       "name": "greatLordScepter",
       "layers": [
         {"kind": "texture", "blend": "asDrawing", "meshes": "allEvenHidden", "opacity": "drawing"},
-        {"kind": "texture", "blend": "glow", "meshes": [1], "opacity": "drawing", "glowMesh": 1, "glowStrength": 1},
-        {"kind": "texture", "blend": "glow", "meshes": [3], "opacity": "drawing", "glowMesh": 3, "glowStrength": 1}
+        {"kind": "texture", "blend": "glow", "meshes": ["sep064"], "opacity": "drawing", "glowMesh": "sep064", "glowStrength": 1},
+        {"kind": "texture", "blend": "glow", "meshes": ["sep065"], "opacity": "drawing", "glowMesh": "sep065", "glowStrength": 1}
       ]
     },
     {
       "name": "greatReignCrossbow",
       "layers": [
-        {"kind": "texture", "meshes": [0], "texture": "Effect/Chrome01.jpg", "opacity": 1, "glowMesh": 0, "scrollU": {"shape": "scroll", "perSecond": -0.2}, "light": {"tint": [0.8, 0, 0.8]}},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [0], "texture": "Effect/bab2.jpg", "opacity": 1, "glowMesh": 0, "light": {"tint": [1, 1, 1]}},
+        {"kind": "texture", "meshes": ["Eccross"], "texture": "Effect/Chrome01.jpg", "opacity": 1, "glowMesh": "Eccross", "scrollU": {"shape": "scroll", "perSecond": -0.2}, "light": {"tint": [0.8, 0, 0.8]}},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["Eccross"], "texture": "Effect/bab2.jpg", "opacity": 1, "glowMesh": "Eccross", "light": {"tint": [1, 1, 1]}},
         {"kind": "texture"}
       ]
     },
@@ -832,39 +840,39 @@
       "name": "greatScepter",
       "notFor": ["doppelganger"],
       "layers": [
-        {"kind": "texture", "meshes": {"allBut": [2]}, "opacity": "drawing", "glowMesh": 2, "glowStrength": 1},
-        {"kind": "texture", "meshes": [2], "opacity": "drawing", "glowMesh": 2, "glowStrength": 1, "scrollU": {"shape": "scroll", "perSecond": 0.5}, "scrollV": {"shape": "scroll", "perSecond": 0.5}}
+        {"kind": "texture", "meshes": {"allBut": ["sword15_2"]}, "opacity": "drawing", "glowMesh": "sword15_2", "glowStrength": 1},
+        {"kind": "texture", "meshes": ["sword15_2"], "opacity": "drawing", "glowMesh": "sword15_2", "glowStrength": 1, "scrollU": {"shape": "scroll", "perSecond": 0.5}, "scrollV": {"shape": "scroll", "perSecond": 0.5}}
       ],
-      "itemValuesAfter": {"glowMesh": 2, "glowStrength": 1, "hiddenMesh": 2}
+      "itemValuesAfter": {"glowMesh": "sword15_2", "glowStrength": 1, "hiddenMesh": "sword15_2"}
     },
     {
       "name": "guardianShield",
       "layers": [
         {"kind": "texture", "meshes": "allEvenHidden", "opacity": "drawing"},
-        {"kind": "texture", "blend": "glow", "meshes": [1]}
+        {"kind": "texture", "blend": "glow", "meshes": ["GDshield_b"]}
       ]
     },
     {
       "name": "hellMaine",
       "layers": [
-        {"kind": "texture", "meshes": [0], "light": [1, 1, 1], "scrollingMesh": 0},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [0], "light": [1, 0, 0], "scrollingMesh": 0},
-        {"kind": "texture", "meshes": [1], "light": [1, 1, 1]},
-        {"kind": "texture", "meshes": [2], "scrollingMesh": 1},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [2], "light": [0.5, 0, 0], "scrollingMesh": 1}
+        {"kind": "texture", "meshes": ["epiboss_armor"], "light": [1, 1, 1], "scrollingMesh": "epiboss_armor"},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["epiboss_armor"], "light": [1, 0, 0], "scrollingMesh": "epiboss_armor"},
+        {"kind": "texture", "meshes": ["epibossskin"], "light": [1, 1, 1]},
+        {"kind": "texture", "meshes": ["epibosswing"], "scrollingMesh": "epibossskin"},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["epibosswing"], "light": [0.5, 0, 0], "scrollingMesh": "epibossskin"}
       ]
     },
     {
       "name": "hellMinerHorn",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "texture": "Item/hellhorn_R.jpg", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0.2, "to": 1, "seconds": 4.1887902}}
+        {"kind": "texture", "blend": "glow", "meshes": ["hellhorn"], "texture": "Item/hellhorn_R.jpg", "glowMesh": "hellhorn", "glowStrength": {"shape": "wave", "from": 0.2, "to": 1, "seconds": 4.1887902}}
       ]
     },
     {
       "name": "hourPass",
       "layers": [
-        {"kind": "texture", "meshes": [0], "texture": "Item/InGameShop/mebership_3items_yellow.jpg", "glowMesh": "none"}
+        {"kind": "texture", "meshes": ["mebership_3items_red"], "texture": "Item/InGameShop/mebership_3items_yellow.jpg", "glowMesh": "none"}
       ]
     },
     {
@@ -878,148 +886,148 @@
     {
       "name": "illusionSorcererCovenant",
       "layers": [
-        {"kind": "texture", "blend": "asDrawing", "meshes": {"allBut": [0]}, "opacity": 1},
-        {"kind": "texture", "blend": "asDrawing", "meshes": {"allBut": [1]}, "opacity": 1, "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0.35, "to": 0.65, "seconds": 157.0796327}}
+        {"kind": "texture", "blend": "asDrawing", "meshes": {"allBut": ["glass_R"]}, "opacity": 1},
+        {"kind": "texture", "blend": "asDrawing", "meshes": {"allBut": ["cap"]}, "opacity": 1, "glowMesh": "glass_R", "glowStrength": {"shape": "wave", "from": 0.35, "to": 0.65, "seconds": 157.0796327}}
       ]
     },
     {
       "name": "imperialStaff",
       "layers": [
         {"kind": "texture", "meshes": "allEvenHidden", "opacity": "drawing"},
-        {"kind": "texture", "blend": "glow", "meshes": [1]},
-        {"kind": "texture", "meshes": [0, 0, 0], "texture": "Item/soketmagic_stape02.jpg", "glowMesh": 0, "glowStrength": {"shape": "bounce", "from": 0.1, "to": 1.1, "seconds": 3.1415925}}
+        {"kind": "texture", "blend": "glow", "meshes": ["GRA"]},
+        {"kind": "texture", "meshes": ["soketmagic_stape01", "soketmagic_stape01", "soketmagic_stape01"], "texture": "Item/soketmagic_stape02.jpg", "glowMesh": "soketmagic_stape01", "glowStrength": {"shape": "bounce", "from": 0.1, "to": 1.1, "seconds": 3.1415925}}
       ],
-      "itemValuesAfter": {"glowMesh": 0, "glowStrength": {"shape": "bounce", "from": 0.1, "to": 1.1, "seconds": 3.1415925}}
+      "itemValuesAfter": {"glowMesh": "soketmagic_stape01", "glowStrength": {"shape": "bounce", "from": 0.1, "to": 1.1, "seconds": 3.1415925}}
     },
     {
       "name": "invisibilityCloak",
       "layers": [
-        {"kind": "texture", "blend": "glow", "opacity": 1, "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0.4, "to": 1, "seconds": 3.14159265}, "light": {"brightness": 0.8}}
+        {"kind": "texture", "blend": "glow", "opacity": 1, "glowMesh": "mangto04", "glowStrength": {"shape": "wave", "from": 0.4, "to": 1, "seconds": 3.14159265}, "light": {"brightness": 0.8}}
       ],
       "itemValuesAfter": {"light": {"tint": [1, 1, 1]}}
     },
     {
       "name": "invitationToSantaVillage",
       "layers": [
-        {"kind": "texture", "meshes": [0]},
-        {"kind": "reflection", "motion": "swirl", "blend": "glow", "meshes": [0], "glowMesh": 0},
-        {"kind": "texture", "blend": "glow", "meshes": [1], "glowMesh": 1, "glowStrength": {"shape": "wave", "from": 0.6, "to": 1.2, "seconds": 2.0943951}}
+        {"kind": "texture", "meshes": ["etoill"]},
+        {"kind": "reflection", "motion": "swirl", "blend": "glow", "meshes": ["etoill"], "glowMesh": "etoill"},
+        {"kind": "texture", "blend": "glow", "meshes": ["rond"], "glowMesh": "rond", "glowStrength": {"shape": "wave", "from": 0.6, "to": 1.2, "seconds": 2.0943951}}
       ]
     },
     {
       "name": "jerint",
       "layers": [
-        {"kind": "texture", "meshes": [0]},
-        {"kind": "texture", "meshes": [1]},
-        {"kind": "texture", "meshes": [2]},
-        {"kind": "texture", "meshes": [3]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [3], "light": [0.3, 0.3, 0.3]}
+        {"kind": "texture", "meshes": ["sub_jerent_body"]},
+        {"kind": "texture", "meshes": ["sub_jerent_colth"]},
+        {"kind": "texture", "meshes": ["sub_jerent_weapon_spear"]},
+        {"kind": "texture", "meshes": ["sub_jerent_weapon_edge"]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["sub_jerent_weapon_edge"], "light": [0.3, 0.3, 0.3]}
       ],
       "itemValuesAfter": {"light": {"tint": [1, 1, 1]}}
     },
     {
       "name": "jewelryCase",
       "layers": [
-        {"kind": "texture", "meshes": [0]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [0], "glowMesh": 0},
-        {"kind": "texture", "meshes": [1]}
+        {"kind": "texture", "meshes": ["flame"]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["flame"], "glowMesh": "flame"},
+        {"kind": "texture", "meshes": ["body"]}
       ]
     },
     {
       "name": "kalimaShop",
       "layers": [
-        {"kind": "texture", "meshes": [4], "light": [1, 1, 1]},
-        {"kind": "texture", "meshes": [3]},
-        {"kind": "texture", "meshes": [2]},
-        {"kind": "texture", "meshes": [1]},
-        {"kind": "texture", "meshes": [0]}
+        {"kind": "texture", "meshes": ["ship"], "light": [1, 1, 1]},
+        {"kind": "texture", "meshes": ["potion"]},
+        {"kind": "texture", "meshes": ["medicine2"]},
+        {"kind": "texture", "meshes": ["medicine1"]},
+        {"kind": "texture", "meshes": ["npcl"]}
       ]
     },
     {
       "name": "kanturuGate",
       "layers": [
-        {"kind": "texture", "meshes": [0]},
-        {"kind": "reflection", "motion": "slowDrift", "meshes": [1], "texture": "Effect/Chrome01.jpg"},
-        {"kind": "texture", "blend": "glow", "meshes": [1], "texture": "Npc/khs_kan2gate004.jpg"},
-        {"kind": "texture", "meshes": [1]},
-        {"kind": "reflection", "motion": "slowDrift", "meshes": [2], "texture": "Effect/Chrome01.jpg"},
-        {"kind": "texture", "blend": "glow", "meshes": [2], "texture": "Npc/khs_kan2gate003.jpg"},
-        {"kind": "texture", "meshes": [2]},
-        {"kind": "texture", "meshes": [3], "texture": "Effect/Chrome01.jpg", "glowMesh": 3, "scrollV": {"shape": "scroll", "perSecond": -0.3}},
-        {"kind": "texture", "blend": "glow", "meshes": [3], "texture": "Npc/khs_kan2gate001.jpg"},
-        {"kind": "texture", "meshes": [3]}
+        {"kind": "texture", "meshes": ["khs_kan2gate002"]},
+        {"kind": "reflection", "motion": "slowDrift", "meshes": ["khs_kan2gate004"], "texture": "Effect/Chrome01.jpg"},
+        {"kind": "texture", "blend": "glow", "meshes": ["khs_kan2gate004"], "texture": "Npc/khs_kan2gate004.jpg"},
+        {"kind": "texture", "meshes": ["khs_kan2gate004"]},
+        {"kind": "reflection", "motion": "slowDrift", "meshes": ["khs_kan2gate003"], "texture": "Effect/Chrome01.jpg"},
+        {"kind": "texture", "blend": "glow", "meshes": ["khs_kan2gate003"], "texture": "Npc/khs_kan2gate003.jpg"},
+        {"kind": "texture", "meshes": ["khs_kan2gate003"]},
+        {"kind": "texture", "meshes": ["khs_kan2gate001"], "texture": "Effect/Chrome01.jpg", "glowMesh": "khs_kan2gate001", "scrollV": {"shape": "scroll", "perSecond": -0.3}},
+        {"kind": "texture", "blend": "glow", "meshes": ["khs_kan2gate001"], "texture": "Npc/khs_kan2gate001.jpg"},
+        {"kind": "texture", "meshes": ["khs_kan2gate001"]}
       ]
     },
     {
       "name": "kentauros",
       "layers": [
         {"kind": "texture", "light": [1, 1, 1]},
-        {"kind": "texture", "blend": "glow", "meshes": [1], "glowMesh": 1, "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 3.141592653589793}, "scrollU": 0, "scrollV": 0},
-        {"kind": "reflection", "motion": "fastSweep", "blend": "glow", "meshes": [1]}
+        {"kind": "texture", "blend": "glow", "meshes": ["body"], "glowMesh": "body", "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 3.141592653589793}, "scrollU": 0, "scrollV": 0},
+        {"kind": "reflection", "motion": "fastSweep", "blend": "glow", "meshes": ["body"]}
       ]
     },
     {
       "name": "knightBlade",
       "layers": [
         {"kind": "texture", "opacity": "drawing"},
-        {"kind": "texture", "meshes": [2], "opacity": "drawing", "glowMesh": 2, "glowStrength": {"shape": "wave", "from": -0.2, "to": 1.2, "seconds": 7.853982}},
-        {"kind": "texture", "meshes": [1], "opacity": "drawing", "glowMesh": 1},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [3], "opacity": "drawing", "glowMesh": 3, "scrollU": {"shape": "scroll", "perSecond": 0.1}, "scrollV": {"shape": "scroll", "perSecond": 0.5}}
+        {"kind": "texture", "meshes": ["nks04"], "opacity": "drawing", "glowMesh": "nks04", "glowStrength": {"shape": "wave", "from": -0.2, "to": 1.2, "seconds": 7.853982}},
+        {"kind": "texture", "meshes": ["nks03"], "opacity": "drawing", "glowMesh": "nks03"},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["nks01"], "opacity": "drawing", "glowMesh": "nks01", "scrollU": {"shape": "scroll", "perSecond": 0.1}, "scrollV": {"shape": "scroll", "perSecond": 0.5}}
       ]
     },
     {
       "name": "knightCommander",
       "layers": [
-        {"kind": "texture", "meshes": [0]},
-        {"kind": "texture", "meshes": [1]},
-        {"kind": "texture", "meshes": [2]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [2]}
+        {"kind": "texture", "meshes": ["captainknight_body"]},
+        {"kind": "texture", "meshes": ["captainknight_cloth"]},
+        {"kind": "texture", "meshes": ["captainknight_weapon"]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["captainknight_weapon"]}
       ]
     },
     {
       "name": "lavaGiant",
       "layers": [
-        {"kind": "texture", "meshes": [1, 2]},
-        {"kind": "texture", "meshes": [0]},
-        {"kind": "texture", "meshes": [0], "onlyWhen": {"cycleHalf": {"seconds": 6.283185307179586, "half": "second"}}, "texture": "Effect/lavagiantBa_e.jpg", "opacity": 1, "glowMesh": 0, "glowStrength": {"shape": "bounce", "from": 0, "to": 1, "seconds": 3.141592653589793}},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "onlyWhen": {"cycleHalf": {"seconds": 6.283185307179586, "half": "first"}}, "texture": "Effect/lavagiantBa_e.jpg", "opacity": 1, "glowMesh": 0, "glowStrength": {"shape": "bounce", "from": 0, "to": 1, "seconds": 3.141592653589793}},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "onlyWhen": {"cycleHalf": {"seconds": 6.283185307179586, "half": "first"}}, "texture": "Effect/lavagiantBa_e.jpg", "opacity": 1, "glowMesh": 0, "glowStrength": {"shape": "bounce", "from": 0, "to": 1, "seconds": 3.141592653589793}},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "onlyWhen": {"cycleHalf": {"seconds": 6.283185307179586, "half": "first"}}, "texture": "Effect/lavagiantBa_e.jpg", "opacity": 1, "glowMesh": 0, "glowStrength": {"shape": "bounce", "from": 0, "to": 1, "seconds": 3.141592653589793}}
+        {"kind": "texture", "meshes": ["lavagiantBc", "lavagiantBb"]},
+        {"kind": "texture", "meshes": ["lavagiantBa"]},
+        {"kind": "texture", "meshes": ["lavagiantBa"], "onlyWhen": {"cycleHalf": {"seconds": 6.283185307179586, "half": "second"}}, "texture": "Effect/lavagiantBa_e.jpg", "opacity": 1, "glowMesh": "lavagiantBa", "glowStrength": {"shape": "bounce", "from": 0, "to": 1, "seconds": 3.141592653589793}},
+        {"kind": "texture", "blend": "glow", "meshes": ["lavagiantBa"], "onlyWhen": {"cycleHalf": {"seconds": 6.283185307179586, "half": "first"}}, "texture": "Effect/lavagiantBa_e.jpg", "opacity": 1, "glowMesh": "lavagiantBa", "glowStrength": {"shape": "bounce", "from": 0, "to": 1, "seconds": 3.141592653589793}},
+        {"kind": "texture", "blend": "glow", "meshes": ["lavagiantBa"], "onlyWhen": {"cycleHalf": {"seconds": 6.283185307179586, "half": "first"}}, "texture": "Effect/lavagiantBa_e.jpg", "opacity": 1, "glowMesh": "lavagiantBa", "glowStrength": {"shape": "bounce", "from": 0, "to": 1, "seconds": 3.141592653589793}},
+        {"kind": "texture", "blend": "glow", "meshes": ["lavagiantBa"], "onlyWhen": {"cycleHalf": {"seconds": 6.283185307179586, "half": "first"}}, "texture": "Effect/lavagiantBa_e.jpg", "opacity": 1, "glowMesh": "lavagiantBa", "glowStrength": {"shape": "bounce", "from": 0, "to": 1, "seconds": 3.141592653589793}}
       ]
     },
     {
       "name": "lifeStone",
       "layers": [
-        {"kind": "texture", "meshes": [0], "opacity": 1, "light": [1, 1, 1]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [1], "opacity": 1, "light": [0, 0.5, 1]}
+        {"kind": "texture", "meshes": ["Sumbk"], "opacity": 1, "light": [1, 1, 1]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["Cove_bow"], "opacity": 1, "light": [0, 0.5, 1]}
       ]
     },
     {
       "name": "lizardWarrior",
       "layers": [
-        {"kind": "texture", "meshes": {"allBut": [1]}},
-        {"kind": "texture", "meshes": [1], "light": [0.6, 0.4, 0.4]}
+        {"kind": "texture", "meshes": {"allBut": ["monster_wolf_weapon"]}},
+        {"kind": "texture", "meshes": ["monster_wolf_weapon"], "light": [0.6, 0.4, 0.4]}
       ]
     },
     {
       "name": "lordScepter",
       "layers": [
         {"kind": "texture", "opacity": "drawing", "glowStrength": 1, "scrollU": {"shape": "scroll", "perSecond": 0.8}},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [1], "opacity": "drawing", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0.4, "to": 1, "seconds": 6.283185}, "scrollU": 0}
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["sep055"], "opacity": "drawing", "glowMesh": "sep05", "glowStrength": {"shape": "wave", "from": 0.4, "to": 1, "seconds": 6.283185}, "scrollU": 0}
       ],
       "itemValuesAfter": {"glowStrength": {"shape": "wave", "from": 0.4, "to": 1, "seconds": 6.283185}, "scrollU": {"shape": "scroll", "perSecond": 0.8}}
     },
     {
       "name": "lostMap",
       "layers": [
-        {"kind": "texture", "meshes": [1], "opacity": 1, "glowMesh": "none", "scrollV": {"shape": "scroll", "perSecond": 0.5}, "scrollingMesh": 1},
-        {"kind": "texture", "meshes": [0], "opacity": 1, "glowMesh": "none"}
+        {"kind": "texture", "meshes": ["kmap02"], "opacity": 1, "glowMesh": "none", "scrollV": {"shape": "scroll", "perSecond": 0.5}, "scrollingMesh": "kmap02"},
+        {"kind": "texture", "meshes": ["kmap"], "opacity": 1, "glowMesh": "none"}
       ]
     },
     {
       "name": "luckyCoin",
       "layers": [
-        {"kind": "texture", "meshes": [0]}
+        {"kind": "texture", "meshes": ["coin7"]}
       ]
     },
     {
@@ -1034,38 +1042,38 @@
       "name": "masterScepter",
       "layers": [
         {"kind": "texture", "opacity": "drawing"},
-        {"kind": "texture", "meshes": [0], "opacity": "drawing", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": -0.2, "to": 1, "seconds": 6.283185}, "light": [0.1, 0.3, 1]},
-        {"kind": "texture", "meshes": [1], "texture": "Effect/Chrome01.jpg", "opacity": "drawing", "glowMesh": 1, "glowStrength": 1, "scrollV": {"shape": "scroll", "perSecond": 0.3}, "light": [0.6, 0.8, 1]}
+        {"kind": "texture", "meshes": ["sep02"], "opacity": "drawing", "glowMesh": "sep02", "glowStrength": {"shape": "wave", "from": -0.2, "to": 1, "seconds": 6.283185}, "light": [0.1, 0.3, 1]},
+        {"kind": "texture", "meshes": ["sep0202"], "texture": "Effect/Chrome01.jpg", "opacity": "drawing", "glowMesh": "sep0202", "glowStrength": 1, "scrollV": {"shape": "scroll", "perSecond": 0.3}, "light": [0.6, 0.8, 1]}
       ],
-      "itemValuesAfter": {"glowMesh": 1, "glowStrength": 1}
+      "itemValuesAfter": {"glowMesh": "sep0202", "glowStrength": 1}
     },
     {
       "name": "mayaHandLeft",
       "layers": [
-        {"kind": "texture", "meshes": [0]},
-        {"kind": "texture", "meshes": [1]},
-        {"kind": "texture", "meshes": [2]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [2], "texture": "Effect/Chrome01.jpg"}
+        {"kind": "texture", "meshes": ["hend03"]},
+        {"kind": "texture", "meshes": ["hend01f"]},
+        {"kind": "texture", "meshes": ["hendnail_R"]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["hendnail_R"], "texture": "Effect/Chrome01.jpg"}
       ]
     },
     {
       "name": "mayaHandRight",
       "layers": [
-        {"kind": "texture", "meshes": [0]},
-        {"kind": "texture", "meshes": [2]},
-        {"kind": "texture", "meshes": [1]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [1]}
+        {"kind": "texture", "meshes": ["hend03"]},
+        {"kind": "texture", "meshes": ["hend01f"]},
+        {"kind": "texture", "meshes": ["hendnailr_R"]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["hendnailr_R"]}
       ]
     },
     {
       "name": "meshesPerLevel",
       "drawsAlone": true,
       "layers": [
-        {"kind": "texture", "meshes": [0], "glowMesh": "none", "light": [1, 1, 1], "scrollingMesh": 0},
-        {"kind": "texture", "meshes": [1], "onlyWhen": {"level": [2, 2]}, "glowMesh": "none", "scrollingMesh": 0},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [1], "onlyWhen": {"level": [2, 2]}, "texture": "Effect/Chrome01.jpg", "glowMesh": "none", "light": [0.75, 0.65, 0.5], "scrollingMesh": 0},
-        {"kind": "texture", "meshes": [1, 2], "onlyWhen": {"level": [3, 3]}, "glowMesh": "none", "scrollingMesh": 0},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [1, 2], "onlyWhen": {"level": [3, 3]}, "texture": "Effect/Chrome01.jpg", "glowMesh": "none", "light": [0.75, 0.65, 0.5], "scrollingMesh": 0}
+        {"kind": "texture", "meshes": ["godest01"], "glowMesh": "none", "light": [1, 1, 1], "scrollingMesh": "godest01"},
+        {"kind": "texture", "meshes": ["godest03"], "onlyWhen": {"level": [2, 2]}, "glowMesh": "none", "scrollingMesh": "godest01"},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["godest03"], "onlyWhen": {"level": [2, 2]}, "texture": "Effect/Chrome01.jpg", "glowMesh": "none", "light": [0.75, 0.65, 0.5], "scrollingMesh": "godest01"},
+        {"kind": "texture", "meshes": ["godest03", "godest02"], "onlyWhen": {"level": [3, 3]}, "glowMesh": "none", "scrollingMesh": "godest01"},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["godest03", "godest02"], "onlyWhen": {"level": [3, 3]}, "texture": "Effect/Chrome01.jpg", "glowMesh": "none", "light": [0.75, 0.65, 0.5], "scrollingMesh": "godest01"}
       ],
       "itemValuesAfter": {"scrollingMesh": "none"}
     },
@@ -1087,77 +1095,77 @@
     {
       "name": "mutantHero",
       "layers": [
-        {"kind": "texture", "meshes": [0], "light": [1, 1, 1]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [0], "texture": "Effect/Chrome01.jpg"},
-        {"kind": "texture", "meshes": [1]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [1], "texture": "Effect/Chrome01.jpg"},
-        {"kind": "texture", "meshes": [2]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [2], "texture": "Effect/Chrome01.jpg"}
+        {"kind": "texture", "meshes": ["sander"], "light": [1, 1, 1]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["sander"], "texture": "Effect/Chrome01.jpg"},
+        {"kind": "texture", "meshes": ["sander_2"]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["sander_2"], "texture": "Effect/Chrome01.jpg"},
+        {"kind": "texture", "meshes": ["sander2"]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["sander2"], "texture": "Effect/Chrome01.jpg"}
       ]
     },
     {
       "name": "narcondra",
       "layers": [
-        {"kind": "texture", "meshes": [1], "onlyWhen": {"notAnimation": "die"}},
-        {"kind": "texture", "meshes": [2], "onlyWhen": {"notAnimation": "die"}},
-        {"kind": "texture", "meshes": [3], "onlyWhen": {"notAnimation": "die"}},
-        {"kind": "texture", "blend": "glow", "meshes": [2], "onlyWhen": {"notAnimation": "die"}, "texture": "Monster/king_golem01_effect.jpg", "glowMesh": 2, "glowStrength": {"shape": "wave", "from": 0, "to": 2, "seconds": 3.141592653589793}},
-        {"kind": "texture", "blend": "glow", "meshes": [3], "onlyWhen": {"notAnimation": "die"}, "texture": "Monster/king_golem02_effect.jpg", "glowMesh": 3, "glowStrength": {"shape": "wave", "from": 0, "to": 2, "seconds": 3.141592653589793}},
-        {"kind": "texture", "blend": "glow", "meshes": [1], "onlyWhen": {"notAnimation": "die"}, "texture": "Monster/king_golem03_effect.jpg", "glowMesh": 1, "glowStrength": {"shape": "wave", "from": 0, "to": 2, "seconds": 3.141592653589793}},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "onlyWhen": {"notAnimation": "die"}, "glowMesh": 0, "glowStrength": 1, "light": [1, 1, 1]},
-        {"kind": "texture", "blend": "glow", "meshes": [4], "onlyWhen": {"notAnimation": "die"}, "glowMesh": 4, "glowStrength": 0.9, "scrollU": {"shape": "scroll", "perSecond": 1}, "light": [1, 0.1, 1]},
-        {"kind": "texture", "blend": "glow", "meshes": [5], "onlyWhen": {"notAnimation": "die"}, "glowMesh": 5, "glowStrength": 0.7, "scrollU": {"shape": "scroll", "perSecond": 1.5}, "light": [0.7, 0.4, 1]}
+        {"kind": "texture", "meshes": ["king_golem03"], "onlyWhen": {"notAnimation": "die"}},
+        {"kind": "texture", "meshes": ["king_golem01"], "onlyWhen": {"notAnimation": "die"}},
+        {"kind": "texture", "meshes": ["king_golem02"], "onlyWhen": {"notAnimation": "die"}},
+        {"kind": "texture", "blend": "glow", "meshes": ["king_golem01"], "onlyWhen": {"notAnimation": "die"}, "texture": "Monster/king_golem01_effect.jpg", "glowMesh": "king_golem01", "glowStrength": {"shape": "wave", "from": 0, "to": 2, "seconds": 3.141592653589793}},
+        {"kind": "texture", "blend": "glow", "meshes": ["king_golem02"], "onlyWhen": {"notAnimation": "die"}, "texture": "Monster/king_golem02_effect.jpg", "glowMesh": "king_golem02", "glowStrength": {"shape": "wave", "from": 0, "to": 2, "seconds": 3.141592653589793}},
+        {"kind": "texture", "blend": "glow", "meshes": ["king_golem03"], "onlyWhen": {"notAnimation": "die"}, "texture": "Monster/king_golem03_effect.jpg", "glowMesh": "king_golem03", "glowStrength": {"shape": "wave", "from": 0, "to": 2, "seconds": 3.141592653589793}},
+        {"kind": "texture", "blend": "glow", "meshes": ["king_golem04"], "onlyWhen": {"notAnimation": "die"}, "glowMesh": "king_golem04", "glowStrength": 1, "light": [1, 1, 1]},
+        {"kind": "texture", "blend": "glow", "meshes": ["maginc_text"], "onlyWhen": {"notAnimation": "die"}, "glowMesh": "maginc_text", "glowStrength": 0.9, "scrollU": {"shape": "scroll", "perSecond": 1}, "light": [1, 0.1, 1]},
+        {"kind": "texture", "blend": "glow", "meshes": ["JointSpirit01"], "onlyWhen": {"notAnimation": "die"}, "glowMesh": "JointSpirit01", "glowStrength": 0.7, "scrollU": {"shape": "scroll", "perSecond": 1.5}, "light": [0.7, 0.4, 1]}
       ]
     },
     {
       "name": "nightmareSoldier",
       "layers": [
-        {"kind": "texture", "meshes": [0], "light": [1, 1, 1]},
-        {"kind": "texture", "meshes": [1]},
-        {"kind": "texture", "meshes": [2]},
-        {"kind": "texture", "meshes": [3]},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "texture": "Monster/nightmaresward_R.jpg", "light": [{"shape": "wave", "from": 0, "to": 0.7, "seconds": 2.0943951023931953}, {"shape": "wave", "from": 0, "to": 0.7, "seconds": 2.0943951023931953}, {"shape": "wave", "from": 0, "to": 0.7, "seconds": 2.0943951023931953}]},
-        {"kind": "texture", "blend": "glow", "meshes": [1], "texture": "Monster/nightmare_R.jpg"},
-        {"kind": "reflection", "motion": "fastSweep", "blend": "glow", "meshes": [2], "onlyWhen": {"animation": "attack1"}, "light": [0.7, 0.7, 1]},
-        {"kind": "reflection", "motion": "fastSweep", "blend": "glow", "meshes": [3], "onlyWhen": {"animation": "attack1"}},
-        {"kind": "reflection", "motion": "fastSweep", "blend": "glow", "meshes": [2], "onlyWhen": {"animation": "attack2"}, "light": [0.7, 0.7, 1]},
-        {"kind": "reflection", "motion": "fastSweep", "blend": "glow", "meshes": [3], "onlyWhen": {"animation": "attack2"}}
+        {"kind": "texture", "meshes": ["nightmaresward"], "light": [1, 1, 1]},
+        {"kind": "texture", "meshes": ["nightmare_back"]},
+        {"kind": "texture", "meshes": ["nightmare_body01"]},
+        {"kind": "texture", "meshes": ["nightmare_body02"]},
+        {"kind": "texture", "blend": "glow", "meshes": ["nightmaresward"], "texture": "Monster/nightmaresward_R.jpg", "light": [{"shape": "wave", "from": 0, "to": 0.7, "seconds": 2.0943951023931953}, {"shape": "wave", "from": 0, "to": 0.7, "seconds": 2.0943951023931953}, {"shape": "wave", "from": 0, "to": 0.7, "seconds": 2.0943951023931953}]},
+        {"kind": "texture", "blend": "glow", "meshes": ["nightmare_back"], "texture": "Monster/nightmare_R.jpg"},
+        {"kind": "reflection", "motion": "fastSweep", "blend": "glow", "meshes": ["nightmare_body01"], "onlyWhen": {"animation": "attack1"}, "light": [0.7, 0.7, 1]},
+        {"kind": "reflection", "motion": "fastSweep", "blend": "glow", "meshes": ["nightmare_body02"], "onlyWhen": {"animation": "attack1"}},
+        {"kind": "reflection", "motion": "fastSweep", "blend": "glow", "meshes": ["nightmare_body01"], "onlyWhen": {"animation": "attack2"}, "light": [0.7, 0.7, 1]},
+        {"kind": "reflection", "motion": "fastSweep", "blend": "glow", "meshes": ["nightmare_body02"], "onlyWhen": {"animation": "attack2"}}
       ]
     },
     {
       "name": "oldScroll",
       "layers": [
-        {"kind": "texture", "blend": "asDrawing", "meshes": {"allBut": [1]}, "opacity": 0.7},
-        {"kind": "texture", "blend": "glow", "meshes": {"allBut": [0]}, "opacity": 1, "glowMesh": 4, "glowStrength": {"shape": "wave", "from": 0.4, "to": 1, "seconds": 3.1415925}}
+        {"kind": "texture", "blend": "asDrawing", "meshes": {"allBut": ["scrollpaper_R"]}, "opacity": 0.7},
+        {"kind": "texture", "blend": "glow", "meshes": {"allBut": ["scrollpaper_01"]}, "opacity": 1, "glowMesh": 4, "glowStrength": {"shape": "wave", "from": 0.4, "to": 1, "seconds": 3.1415925}}
       ]
     },
     {
       "name": "omegaWing",
       "layers": [
-        {"kind": "texture", "meshes": [0], "light": [1, 1, 1]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [0], "texture": "Effect/Chrome01.jpg"},
-        {"kind": "texture", "meshes": [1]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [1], "texture": "Effect/Chrome01.jpg"}
+        {"kind": "texture", "meshes": ["iui01"], "light": [1, 1, 1]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["iui01"], "texture": "Effect/Chrome01.jpg"},
+        {"kind": "texture", "meshes": ["iui02"]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["iui02"], "texture": "Effect/Chrome01.jpg"}
       ]
     },
     {
       "name": "onlyMesh0WithoutSkin",
       "layers": [
-        {"kind": "texture", "meshes": [0], "onlyWhen": {"place": "inventoryAndGround"}},
+        {"kind": "texture", "meshes": ["armor"], "onlyWhen": {"place": "inventoryAndGround"}},
         {"kind": "texture", "onlyWhen": {"place": "worn"}}
       ]
     },
     {
       "name": "onlyMesh1WithoutSkin",
       "layers": [
-        {"kind": "texture", "meshes": [1], "onlyWhen": {"place": "inventoryAndGround"}},
+        {"kind": "texture", "meshes": ["armor"], "onlyWhen": {"place": "inventoryAndGround"}},
         {"kind": "texture", "onlyWhen": {"place": "worn"}}
       ]
     },
     {
       "name": "onlyMesh2WithoutSkin",
       "layers": [
-        {"kind": "texture", "meshes": [2], "onlyWhen": {"place": "inventoryAndGround"}},
+        {"kind": "texture", "meshes": ["armor"], "onlyWhen": {"place": "inventoryAndGround"}},
         {"kind": "texture", "onlyWhen": {"place": "worn"}}
       ]
     },
@@ -1165,79 +1173,79 @@
       "name": "openAccessTicketToDoppelganger",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "texture": "Item/partCharge8/DoppelCard.jpg", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0.06, "to": 0.66, "seconds": 4.1887902}}
+        {"kind": "texture", "blend": "glow", "meshes": ["DoppelCard"], "texture": "Item/partCharge8/DoppelCard.jpg", "glowMesh": "DoppelCard", "glowStrength": {"shape": "wave", "from": 0.06, "to": 0.66, "seconds": 4.1887902}}
       ]
     },
     {
       "name": "openAccessTicketToVarka",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "texture": "Item/partCharge8/BarcaCard.jpg", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0.06, "to": 0.66, "seconds": 4.1887902}}
+        {"kind": "texture", "blend": "glow", "meshes": ["BarcaCard"], "texture": "Item/partCharge8/BarcaCard.jpg", "glowMesh": "BarcaCard", "glowStrength": {"shape": "wave", "from": 0.06, "to": 0.66, "seconds": 4.1887902}}
       ]
     },
     {
       "name": "openAccessTicketToVarka7",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "texture": "Item/partCharge8/Barca7Card.jpg", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0.06, "to": 0.66, "seconds": 4.1887902}}
+        {"kind": "texture", "blend": "glow", "meshes": ["Barca7Card"], "texture": "Item/partCharge8/Barca7Card.jpg", "glowMesh": "Barca7Card", "glowStrength": {"shape": "wave", "from": 0.06, "to": 0.66, "seconds": 4.1887902}}
       ]
     },
     {
       "name": "orcArcherOfDoom",
       "layers": [
-        {"kind": "texture", "meshes": [0], "texture": "Monster/Kni000.jpg", "light": [1, 1, 1]},
-        {"kind": "texture", "meshes": [2], "texture": "Monster/Kni022.jpg"}
+        {"kind": "texture", "meshes": ["kni00"], "texture": "Monster/Kni000.jpg", "light": [1, 1, 1]},
+        {"kind": "texture", "meshes": ["kni02"], "texture": "Monster/Kni022.jpg"}
       ]
     },
     {
       "name": "orcSoldierOfDoom",
       "layers": [
-        {"kind": "texture", "meshes": [0], "texture": "Monster/Kni011.jpg", "light": [1, 1, 1]},
-        {"kind": "texture", "meshes": [1], "texture": "Monster/Kni000.jpg"}
+        {"kind": "texture", "meshes": ["kni01"], "texture": "Monster/Kni011.jpg", "light": [1, 1, 1]},
+        {"kind": "texture", "meshes": ["kni00"], "texture": "Monster/Kni000.jpg"}
       ]
     },
     {
       "name": "packageBoxA",
       "layers": [
-        {"kind": "texture", "meshes": [0], "texture": "Item/InGameShop/membership_item_red.jpg", "glowMesh": "none"}
+        {"kind": "texture", "meshes": ["membership_item_red"], "texture": "Item/InGameShop/membership_item_red.jpg", "glowMesh": "none"}
       ]
     },
     {
       "name": "packageBoxB",
       "layers": [
-        {"kind": "texture", "meshes": [0], "texture": "Item/InGameShop/membership_item_blue.jpg", "glowMesh": "none"}
+        {"kind": "texture", "meshes": ["membership_item_red"], "texture": "Item/InGameShop/membership_item_blue.jpg", "glowMesh": "none"}
       ]
     },
     {
       "name": "packageBoxC",
       "layers": [
-        {"kind": "texture", "meshes": [0], "texture": "Item/InGameShop/membership_item_gold.jpg", "glowMesh": "none"}
+        {"kind": "texture", "meshes": ["membership_item_red"], "texture": "Item/InGameShop/membership_item_gold.jpg", "glowMesh": "none"}
       ]
     },
     {
       "name": "packageBoxD",
       "layers": [
-        {"kind": "texture", "meshes": [0], "texture": "Item/InGameShop/membership_item_green.jpg", "glowMesh": "none"}
+        {"kind": "texture", "meshes": ["membership_item_red"], "texture": "Item/InGameShop/membership_item_green.jpg", "glowMesh": "none"}
       ]
     },
     {
       "name": "packageBoxE",
       "layers": [
-        {"kind": "texture", "meshes": [0], "texture": "Item/InGameShop/membership_item_pouple.jpg", "glowMesh": "none"}
+        {"kind": "texture", "meshes": ["membership_item_red"], "texture": "Item/InGameShop/membership_item_pouple.jpg", "glowMesh": "none"}
       ]
     },
     {
       "name": "packageBoxF",
       "layers": [
-        {"kind": "texture", "meshes": [0], "texture": "Item/InGameShop/membership_item_sky.jpg", "glowMesh": "none"}
+        {"kind": "texture", "meshes": ["membership_item_red"], "texture": "Item/InGameShop/membership_item_sky.jpg", "glowMesh": "none"}
       ]
     },
     {
       "name": "persona",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "texture": "Monster/prsona_R.jpg", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 3.141592653589793}},
-        {"kind": "texture", "blend": "glow", "meshes": [2], "texture": "Monster/prsonass_R.jpg", "glowMesh": 2, "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 3.141592653589793}}
+        {"kind": "texture", "blend": "glow", "meshes": ["prsona_02"], "texture": "Monster/prsona_R.jpg", "glowMesh": "prsona_02", "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 3.141592653589793}},
+        {"kind": "texture", "blend": "glow", "meshes": ["prsonass"], "texture": "Monster/prsonass_R.jpg", "glowMesh": "prsonass", "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 3.141592653589793}}
       ]
     },
     {
@@ -1250,289 +1258,289 @@
     {
       "name": "phoenixSoulArmor",
       "layers": [
-        {"kind": "texture", "meshes": [0]},
-        {"kind": "texture", "meshes": [1], "scrollV": {"shape": "ramp", "from": 0, "to": -0.09, "seconds": 1}},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [1], "opacity": {"shape": "wave", "from": 0.4, "to": 1, "seconds": 2.0943951, "timesItem": true}, "glowMesh": 1, "glowStrength": {"shape": "wave", "from": 0.4, "to": 1, "seconds": 2.0943951, "timesItem": true}, "scrollU": {"shape": "ramp", "from": 0, "to": -0.09, "seconds": 1}},
-        {"kind": "texture", "meshes": [2]}
+        {"kind": "texture", "meshes": ["ssal74"]},
+        {"kind": "texture", "meshes": ["Horn"], "scrollV": {"shape": "ramp", "from": 0, "to": -0.09, "seconds": 1}},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["Horn"], "opacity": {"shape": "wave", "from": 0.4, "to": 1, "seconds": 2.0943951, "timesItem": true}, "glowMesh": "Horn", "glowStrength": {"shape": "wave", "from": 0.4, "to": 1, "seconds": 2.0943951, "timesItem": true}, "scrollU": {"shape": "ramp", "from": 0, "to": -0.09, "seconds": 1}},
+        {"kind": "texture", "meshes": ["Upper74"]}
       ]
     },
     {
       "name": "phoenixSoulArmorInventory",
       "layers": [
-        {"kind": "texture", "meshes": [0]},
-        {"kind": "texture", "meshes": [1], "scrollU": {"shape": "ramp", "from": 0, "to": -0.09, "seconds": 1}},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [1], "opacity": {"shape": "wave", "from": 0.4, "to": 1, "seconds": 2.0943951, "timesItem": true}, "glowStrength": {"shape": "wave", "from": 0.4, "to": 1, "seconds": 2.0943951, "timesItem": true}, "scrollU": {"shape": "ramp", "from": 0, "to": -0.09, "seconds": 1}}
+        {"kind": "texture", "meshes": ["Upper74"]},
+        {"kind": "texture", "meshes": ["Horn"], "scrollU": {"shape": "ramp", "from": 0, "to": -0.09, "seconds": 1}},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["Horn"], "opacity": {"shape": "wave", "from": 0.4, "to": 1, "seconds": 2.0943951, "timesItem": true}, "glowStrength": {"shape": "wave", "from": 0.4, "to": 1, "seconds": 2.0943951, "timesItem": true}, "scrollU": {"shape": "ramp", "from": 0, "to": -0.09, "seconds": 1}}
       ],
       "itemValuesAfter": {"light": {"tint": [1, 1, 1]}}
     },
     {
       "name": "phoenixSoulBoots",
       "layers": [
-        {"kind": "texture", "meshes": [0]},
-        {"kind": "texture", "meshes": [1], "scrollU": {"shape": "ramp", "from": 0, "to": -0.09, "seconds": 1}},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [1], "opacity": {"shape": "wave", "from": 0.4, "to": 1, "seconds": 2.0943951, "timesItem": true}, "glowMesh": 1, "glowStrength": {"shape": "wave", "from": 0.4, "to": 1, "seconds": 2.0943951, "timesItem": true}, "scrollU": {"shape": "ramp", "from": 0, "to": -0.09, "seconds": 1}}
+        {"kind": "texture", "meshes": ["Boot74"]},
+        {"kind": "texture", "meshes": ["Horn"], "scrollU": {"shape": "ramp", "from": 0, "to": -0.09, "seconds": 1}},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["Horn"], "opacity": {"shape": "wave", "from": 0.4, "to": 1, "seconds": 2.0943951, "timesItem": true}, "glowMesh": "Horn", "glowStrength": {"shape": "wave", "from": 0.4, "to": 1, "seconds": 2.0943951, "timesItem": true}, "scrollU": {"shape": "ramp", "from": 0, "to": -0.09, "seconds": 1}}
       ]
     },
     {
       "name": "phoenixSoulHelmet",
       "layers": [
-        {"kind": "texture", "meshes": [0, 2], "onlyWhen": {"place": "inventoryAndGround"}},
+        {"kind": "texture", "meshes": ["Helmet74", "Horn"], "onlyWhen": {"place": "inventoryAndGround"}},
         {"kind": "texture", "meshes": "allEvenHidden", "onlyWhen": {"place": "worn"}},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [2], "opacity": {"shape": "wave", "from": 0.4, "to": 1, "seconds": 2.0943951, "timesItem": true}, "glowMesh": 2, "glowStrength": {"shape": "wave", "from": 0.4, "to": 1, "seconds": 2.0943951, "timesItem": true}, "scrollU": {"shape": "ramp", "from": 0, "to": -0.09, "seconds": 1}}
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["Horn"], "opacity": {"shape": "wave", "from": 0.4, "to": 1, "seconds": 2.0943951, "timesItem": true}, "glowMesh": "Horn", "glowStrength": {"shape": "wave", "from": 0.4, "to": 1, "seconds": 2.0943951, "timesItem": true}, "scrollU": {"shape": "ramp", "from": 0, "to": -0.09, "seconds": 1}}
       ]
     },
     {
       "name": "phoenixSoulStar",
       "layers": [
         {"kind": "texture", "meshes": "allEvenHidden"},
-        {"kind": "texture", "meshes": [0]},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "texture": "Item/PhoenixSoul_render.JPG", "opacity": {"shape": "wave", "from": 0.4, "to": 1, "seconds": 2.0943951, "timesItem": true}, "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0.4, "to": 1, "seconds": 2.0943951, "timesItem": true}},
-        {"kind": "texture", "blend": "glow", "meshes": [1], "light": [0.15, 1, 0.25]},
-        {"kind": "reflection", "motion": "followsLight", "blend": "glow", "meshes": [1], "glowMesh": 1, "light": [1, 1, 1]}
+        {"kind": "texture", "meshes": ["PhoenixSoul"]},
+        {"kind": "texture", "blend": "glow", "meshes": ["PhoenixSoul"], "texture": "Item/PhoenixSoul_render.JPG", "opacity": {"shape": "wave", "from": 0.4, "to": 1, "seconds": 2.0943951, "timesItem": true}, "glowMesh": "PhoenixSoul", "glowStrength": {"shape": "wave", "from": 0.4, "to": 1, "seconds": 2.0943951, "timesItem": true}},
+        {"kind": "texture", "blend": "glow", "meshes": ["gra"], "light": [0.15, 1, 0.25]},
+        {"kind": "reflection", "motion": "followsLight", "blend": "glow", "meshes": ["gra"], "glowMesh": "gra", "light": [1, 1, 1]}
       ],
       "itemValuesAfter": {"light": [1, 1, 1]}
     },
     {
       "name": "platinaStaff",
       "layers": [
-        {"kind": "texture", "meshes": {"allBut": [1]}},
-        {"kind": "texture", "blend": "glow", "meshes": [1], "opacity": 1, "glowMesh": 1, "scrollU": {"shape": "scroll", "perSecond": 0.9}, "scrollV": {"shape": "scroll", "perSecond": 0.9}}
+        {"kind": "texture", "meshes": {"allBut": ["blast_r"]}},
+        {"kind": "texture", "blend": "glow", "meshes": ["blast_r"], "opacity": 1, "glowMesh": "blast_r", "scrollU": {"shape": "scroll", "perSecond": 0.9}, "scrollV": {"shape": "scroll", "perSecond": 0.9}}
       ],
-      "itemValuesAfter": {"hiddenMesh": 1}
+      "itemValuesAfter": {"hiddenMesh": "blast_r"}
     },
     {
       "name": "poisonGolem",
       "layers": [
-        {"kind": "texture", "meshes": [1], "scrollU": {"shape": "ramp", "from": 0, "to": 2, "seconds": 10}, "scrollV": {"shape": "ramp", "from": 0, "to": 2, "seconds": 10}, "light": {"tint": [{"shape": "wave", "from": 0.05, "to": 0.21, "seconds": 5.235987755982989, "atMost": 0.13}, {"shape": "wave", "from": 0.5, "to": 2.1, "seconds": 5.235987755982989, "atMost": 1.3}, {"shape": "wave", "from": 0.05, "to": 0.21, "seconds": 5.235987755982989, "atMost": 0.13}]}, "scrollingMesh": 1},
-        {"kind": "texture", "blend": "glow", "meshes": [1], "scrollingMesh": 1},
-        {"kind": "texture", "meshes": [0], "opacity": {"shape": "wave", "from": 0.6, "to": 1, "seconds": 5.235987755982989}, "light": {"tint": [1, 1, 1]}},
-        {"kind": "texture", "meshes": [2], "glowMesh": 2, "glowStrength": 0.5, "scrollingMesh": 2}
+        {"kind": "texture", "meshes": ["fireeffect"], "scrollU": {"shape": "ramp", "from": 0, "to": 2, "seconds": 10}, "scrollV": {"shape": "ramp", "from": 0, "to": 2, "seconds": 10}, "light": {"tint": [{"shape": "wave", "from": 0.05, "to": 0.21, "seconds": 5.235987755982989, "atMost": 0.13}, {"shape": "wave", "from": 0.5, "to": 2.1, "seconds": 5.235987755982989, "atMost": 1.3}, {"shape": "wave", "from": 0.05, "to": 0.21, "seconds": 5.235987755982989, "atMost": 0.13}]}, "scrollingMesh": "fireeffect"},
+        {"kind": "texture", "blend": "glow", "meshes": ["fireeffect"], "scrollingMesh": "fireeffect"},
+        {"kind": "texture", "meshes": ["poisongolem"], "opacity": {"shape": "wave", "from": 0.6, "to": 1, "seconds": 5.235987755982989}, "light": {"tint": [1, 1, 1]}},
+        {"kind": "texture", "meshes": ["poisongolem01"], "glowMesh": "poisongolem01", "glowStrength": 0.5, "scrollingMesh": "poisongolem01"}
       ]
     },
     {
       "name": "pumpkinOfLuck",
       "layers": [
         {"kind": "texture"},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "darken", "meshes": [1], "texture": "Effect/Chrome01.jpg", "scrollU": {"shape": "scroll", "perSecond": -0.2}}
+        {"kind": "reflection", "motion": "slowDrift", "blend": "darken", "meshes": ["jack03_R"], "texture": "Effect/Chrome01.jpg", "scrollU": {"shape": "scroll", "perSecond": -0.2}}
       ]
     },
     {
       "name": "quarrel",
       "layers": [
-        {"kind": "texture", "meshes": [0], "light": [0.5, 0.5, 0.8]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [0], "texture": "Effect/Chrome01.jpg"},
-        {"kind": "texture", "meshes": [1]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [1], "texture": "Effect/Chrome01.jpg"}
+        {"kind": "texture", "meshes": ["cr_werewolf01"], "light": [0.5, 0.5, 0.8]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["cr_werewolf01"], "texture": "Effect/Chrome01.jpg"},
+        {"kind": "texture", "meshes": ["cr_werewolf02"]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["cr_werewolf02"], "texture": "Effect/Chrome01.jpg"}
       ]
     },
     {
       "name": "quartermaster",
       "layers": [
-        {"kind": "texture", "meshes": [0]},
-        {"kind": "texture", "meshes": [1]},
-        {"kind": "texture", "meshes": [2]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [2], "opacity": 0.3, "glowMesh": 2, "glowStrength": 0.3}
+        {"kind": "texture", "meshes": ["quartermaster_body"]},
+        {"kind": "texture", "meshes": ["quartermaster_cloth"]},
+        {"kind": "texture", "meshes": ["quartermaster_weapon"]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["quartermaster_weapon"], "opacity": 0.3, "glowMesh": "quartermaster_weapon", "glowStrength": 0.3}
       ]
     },
     {
       "name": "queenBee",
       "layers": [
-        {"kind": "texture", "meshes": {"allBut": [0]}},
-        {"kind": "texture", "meshes": [0], "glowMesh": "none", "glowStrength": 1, "light": [1, 1, 1]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [0], "glowMesh": "none", "glowStrength": 1, "light": [0.8, 0.6, 1]}
+        {"kind": "texture", "meshes": {"allBut": ["Bee03_R"]}},
+        {"kind": "texture", "meshes": ["Bee03_R"], "glowMesh": "none", "glowStrength": 1, "light": [1, 1, 1]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["Bee03_R"], "glowMesh": "none", "glowStrength": 1, "light": [0.8, 0.6, 1]}
       ]
     },
     {
       "name": "rareItemTicket",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "texture": "Item/partCharge1/expensiveitem03b_R.jpg", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 4.1887902}}
+        {"kind": "texture", "blend": "glow", "meshes": ["expensiveitem03a_bk"], "texture": "Item/partCharge1/expensiveitem03b_R.jpg", "glowMesh": "expensiveitem03a_bk", "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 4.1887902}}
       ]
     },
     {
       "name": "rareItemTicket1",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "texture": "Item/partCharge1/expensiveitem01_R.jpg", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 4.1887902}},
-        {"kind": "texture", "blend": "glow", "meshes": [1]}
+        {"kind": "texture", "blend": "glow", "meshes": ["expensiveitem01_bk"], "texture": "Item/partCharge1/expensiveitem01_R.jpg", "glowMesh": "expensiveitem01_bk", "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 4.1887902}},
+        {"kind": "texture", "blend": "glow", "meshes": ["expensiveitem01c"]}
       ]
     },
     {
       "name": "rareItemTicket10",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "texture": "Item/partCharge8/rareitem_ticket_10_body.jpg", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 4.1887902}}
+        {"kind": "texture", "blend": "glow", "meshes": ["rareitem_ticket_10_body"], "texture": "Item/partCharge8/rareitem_ticket_10_body.jpg", "glowMesh": "rareitem_ticket_10_body", "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 4.1887902}}
       ]
     },
     {
       "name": "rareItemTicket11",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "texture": "Item/partCharge8/rareitem_ticket_11_body.jpg", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 4.1887902}}
+        {"kind": "texture", "blend": "glow", "meshes": ["rareitem_ticket_11_body"], "texture": "Item/partCharge8/rareitem_ticket_11_body.jpg", "glowMesh": "rareitem_ticket_11_body", "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 4.1887902}}
       ]
     },
     {
       "name": "rareItemTicket12",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "texture": "Item/partCharge8/rareitem_ticket_12_body.jpg", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 4.1887902}}
+        {"kind": "texture", "blend": "glow", "meshes": ["rareitem_ticket_12_body"], "texture": "Item/partCharge8/rareitem_ticket_12_body.jpg", "glowMesh": "rareitem_ticket_12_body", "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 4.1887902}}
       ]
     },
     {
       "name": "rareItemTicket2",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "texture": "Item/partCharge1/expensiveitem02a_R.jpg", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 4.1887902}},
-        {"kind": "texture", "blend": "glow", "meshes": [1]}
+        {"kind": "texture", "blend": "glow", "meshes": ["expensiveitem02a_bk"], "texture": "Item/partCharge1/expensiveitem02a_R.jpg", "glowMesh": "expensiveitem02a_bk", "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 4.1887902}},
+        {"kind": "texture", "blend": "glow", "meshes": ["expensiveitem02ac"]}
       ]
     },
     {
       "name": "rareItemTicket3",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "texture": "Item/partCharge1/expensiveitem02b_R.jpg", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 4.1887902}},
-        {"kind": "texture", "blend": "glow", "meshes": [1]}
+        {"kind": "texture", "blend": "glow", "meshes": ["expensiveitem02a_bk"], "texture": "Item/partCharge1/expensiveitem02b_R.jpg", "glowMesh": "expensiveitem02a_bk", "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 4.1887902}},
+        {"kind": "texture", "blend": "glow", "meshes": ["expensiveitem02bc"]}
       ]
     },
     {
       "name": "rareItemTicket4",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "texture": "Item/partCharge1/expensiveitem03a_R.jpg", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 4.1887902}}
+        {"kind": "texture", "blend": "glow", "meshes": ["expensiveitem03a_bk"], "texture": "Item/partCharge1/expensiveitem03a_R.jpg", "glowMesh": "expensiveitem03a_bk", "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 4.1887902}}
       ]
     },
     {
       "name": "rareItemTicket7",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "texture": "Item/partCharge8/rareitem_ticket_7_body.jpg", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 4.1887902}}
+        {"kind": "texture", "blend": "glow", "meshes": ["rareitem_ticket_9_cross"], "texture": "Item/partCharge8/rareitem_ticket_7_body.jpg", "glowMesh": "rareitem_ticket_9_cross", "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 4.1887902}}
       ]
     },
     {
       "name": "rareItemTicket8",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "texture": "Item/partCharge8/rareitem_ticket_8_body.jpg", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 4.1887902}}
+        {"kind": "texture", "blend": "glow", "meshes": ["rareitem_ticket_9_cross"], "texture": "Item/partCharge8/rareitem_ticket_8_body.jpg", "glowMesh": "rareitem_ticket_9_cross", "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 4.1887902}}
       ]
     },
     {
       "name": "rareItemTicket9",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "texture": "Item/partCharge8/rareitem_ticket_9_body.jpg", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 4.1887902}}
+        {"kind": "texture", "blend": "glow", "meshes": ["rareitem_ticket_9_cross"], "texture": "Item/partCharge8/rareitem_ticket_9_body.jpg", "glowMesh": "rareitem_ticket_9_cross", "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 4.1887902}}
       ]
     },
     {
       "name": "raymond",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "meshes": [1], "texture": "Effect/raymond_sword_R.jpg", "glowMesh": 1, "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 2.0943951023931953}, "light": {"fromRed": [3, 9, 9]}},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [3], "light": {"tint": [1, 1, 1]}}
+        {"kind": "texture", "blend": "glow", "meshes": ["raymond_sword"], "texture": "Effect/raymond_sword_R.jpg", "glowMesh": "raymond_sword", "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 2.0943951023931953}, "light": {"fromRed": [3, 9, 9]}},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["raymond_wingB"], "light": {"tint": [1, 1, 1]}}
       ]
     },
     {
       "name": "runeBastardSword",
       "layers": [
         {"kind": "texture", "blend": "asDrawing", "meshes": "allEvenHidden", "opacity": "drawing"},
-        {"kind": "texture", "blend": "glow", "meshes": [2]},
-        {"kind": "texture", "blend": "glow", "meshes": [1], "glowMesh": 1, "glowStrength": {"shape": "wave", "from": -0.2, "to": 1, "seconds": 6.283185}}
+        {"kind": "texture", "blend": "glow", "meshes": ["gra"]},
+        {"kind": "texture", "blend": "glow", "meshes": ["waternecklace"], "glowMesh": "waternecklace", "glowStrength": {"shape": "wave", "from": -0.2, "to": 1, "seconds": 6.283185}}
       ],
-      "itemValuesAfter": {"glowMesh": 1, "glowStrength": {"shape": "wave", "from": -0.2, "to": 1, "seconds": 6.283185}}
+      "itemValuesAfter": {"glowMesh": "waternecklace", "glowStrength": {"shape": "wave", "from": -0.2, "to": 1, "seconds": 6.283185}}
     },
     {
       "name": "runeBlade",
       "notFor": ["doppelganger"],
       "layers": [
-        {"kind": "texture", "meshes": [3], "opacity": 1, "glowMesh": "none"},
-        {"kind": "texture", "meshes": [1], "opacity": 1, "glowMesh": "none"},
-        {"kind": "texture", "meshes": [1], "opacity": {"shape": "wave", "from": -1, "to": 1, "seconds": 0.62831853}, "glowMesh": 1},
-        {"kind": "reflection", "motion": "slowDrift", "meshes": [0], "texture": "Effect/Chrome01.jpg", "opacity": 1, "glowMesh": 0, "scrollV": {"shape": "scroll", "perSecond": 1}},
-        {"kind": "texture", "blend": "glow", "meshes": [2], "opacity": 1, "glowMesh": 2, "scrollU": {"shape": "scroll", "perSecond": 0.1}, "scrollV": {"shape": "scroll", "perSecond": -0.5}, "light": {"tint": [{"shape": "wave", "from": 0, "to": 1, "seconds": 6.283185}, {"shape": "wave", "from": 0, "to": 1, "seconds": 6.283185}, {"shape": "wave", "from": 0, "to": 1, "seconds": 6.283185}]}}
+        {"kind": "texture", "meshes": ["MMsS2"], "opacity": 1, "glowMesh": "none"},
+        {"kind": "texture", "meshes": ["MMsS"], "opacity": 1, "glowMesh": "none"},
+        {"kind": "texture", "meshes": ["MMsS"], "opacity": {"shape": "wave", "from": -1, "to": 1, "seconds": 0.62831853}, "glowMesh": "MMsS"},
+        {"kind": "reflection", "motion": "slowDrift", "meshes": ["MMsS_r"], "texture": "Effect/Chrome01.jpg", "opacity": 1, "glowMesh": "MMsS_r", "scrollV": {"shape": "scroll", "perSecond": 1}},
+        {"kind": "texture", "blend": "glow", "meshes": ["MMsSs_r"], "opacity": 1, "glowMesh": "MMsSs_r", "scrollU": {"shape": "scroll", "perSecond": 0.1}, "scrollV": {"shape": "scroll", "perSecond": -0.5}, "light": {"tint": [{"shape": "wave", "from": 0, "to": 1, "seconds": 6.283185}, {"shape": "wave", "from": 0, "to": 1, "seconds": 6.283185}, {"shape": "wave", "from": 0, "to": 1, "seconds": 6.283185}]}}
       ]
     },
     {
       "name": "salamanderShield",
       "layers": [
-        {"kind": "texture", "meshes": {"allBut": [1]}, "opacity": "drawing"},
-        {"kind": "texture", "blend": "glow", "meshes": [1]}
+        {"kind": "texture", "meshes": {"allBut": ["firehik02"]}, "opacity": "drawing"},
+        {"kind": "texture", "blend": "glow", "meshes": ["firehik02"]}
       ]
     },
     {
       "name": "satyros",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "meshes": [1], "opacity": 1, "glowMesh": 0, "scrollV": {"shape": "scroll", "perSecond": 0.5}, "scrollingMesh": 1},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [3], "texture": "Effect/Chrome01.jpg", "opacity": 1, "glowMesh": 0, "scrollV": {"shape": "scroll", "perSecond": 1}},
-        {"kind": "texture", "blend": "glow", "meshes": [4], "opacity": 1, "glowMesh": 2, "scrollU": {"shape": "scroll", "perSecond": 0.1}, "scrollV": {"shape": "scroll", "perSecond": -0.5}, "light": {"fromRed": [{"shape": "wave", "from": 0, "to": 1, "seconds": 6.283185}, {"shape": "wave", "from": 0, "to": 1, "seconds": 6.283185}, {"shape": "wave", "from": 0, "to": 1, "seconds": 6.283185}]}}
+        {"kind": "texture", "blend": "glow", "meshes": ["satyros3"], "opacity": 1, "glowMesh": "satyros2", "scrollV": {"shape": "scroll", "perSecond": 0.5}, "scrollingMesh": "satyros3"},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["deathbl01"], "texture": "Effect/Chrome01.jpg", "opacity": 1, "glowMesh": "satyros2", "scrollV": {"shape": "scroll", "perSecond": 1}},
+        {"kind": "texture", "blend": "glow", "meshes": ["deathbl03"], "opacity": 1, "glowMesh": "satyros1", "scrollU": {"shape": "scroll", "perSecond": 0.1}, "scrollV": {"shape": "scroll", "perSecond": -0.5}, "light": {"fromRed": [{"shape": "wave", "from": 0, "to": 1, "seconds": 6.283185}, {"shape": "wave", "from": 0, "to": 1, "seconds": 6.283185}, {"shape": "wave", "from": 0, "to": 1, "seconds": 6.283185}]}}
       ]
     },
     {
       "name": "scoutHero",
       "layers": [
-        {"kind": "texture", "meshes": [0], "light": [0.5, 0.5, 0.6]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [0], "texture": "Effect/Chrome01.jpg"},
-        {"kind": "texture", "meshes": [1]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [1], "texture": "Effect/Chrome01.jpg"},
-        {"kind": "texture", "meshes": [2]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [2], "texture": "Effect/Chrome01.jpg"},
-        {"kind": "texture", "meshes": [3]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [3], "texture": "Effect/Chrome01.jpg"}
+        {"kind": "texture", "meshes": ["wolf01"], "light": [0.5, 0.5, 0.6]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["wolf01"], "texture": "Effect/Chrome01.jpg"},
+        {"kind": "texture", "meshes": ["wolfbody"]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["wolfbody"], "texture": "Effect/Chrome01.jpg"},
+        {"kind": "texture", "meshes": ["wolf03"]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["wolf03"], "texture": "Effect/Chrome01.jpg"},
+        {"kind": "texture", "meshes": ["wa1"]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["wa1"], "texture": "Effect/Chrome01.jpg"}
       ]
     },
     {
       "name": "scrollOfBlood",
       "layers": [
-        {"kind": "texture", "blend": "asDrawing", "meshes": {"allBut": [0]}, "opacity": 0.7},
-        {"kind": "texture", "blend": "glow", "meshes": {"allBut": [1]}, "opacity": 1, "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0.4, "to": 1, "seconds": 3.1415925}}
+        {"kind": "texture", "blend": "asDrawing", "meshes": {"allBut": ["songbl_R"]}, "opacity": 0.7},
+        {"kind": "texture", "blend": "glow", "meshes": {"allBut": ["songbl"]}, "opacity": 1, "glowMesh": "songbl_R", "glowStrength": {"shape": "wave", "from": 0.4, "to": 1, "seconds": 3.1415925}}
       ]
     },
     {
       "name": "sealOfAscension",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "meshes": [1], "texture": "Item/partCharge1/monmark01a.jpg", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0.125, "to": 0.625, "seconds": 6.283185}},
-        {"kind": "texture", "blend": "glow", "meshes": [1]}
+        {"kind": "texture", "blend": "glow", "meshes": ["mark"], "texture": "Item/partCharge1/monmark01a.jpg", "glowMesh": "body", "glowStrength": {"shape": "wave", "from": 0.125, "to": 0.625, "seconds": 6.283185}},
+        {"kind": "texture", "blend": "glow", "meshes": ["mark"]}
       ]
     },
     {
       "name": "sealOfSustenance",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "meshes": [1], "texture": "Item/partCharge1/monmark03a.jpg", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0.125, "to": 0.625, "seconds": 6.283185}},
-        {"kind": "texture", "blend": "glow", "meshes": [1]}
+        {"kind": "texture", "blend": "glow", "meshes": ["monmark03a"], "texture": "Item/partCharge1/monmark03a.jpg", "glowMesh": "monmark03", "glowStrength": {"shape": "wave", "from": 0.125, "to": 0.625, "seconds": 6.283185}},
+        {"kind": "texture", "blend": "glow", "meshes": ["monmark03a"]}
       ]
     },
     {
       "name": "sealOfWealth",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "meshes": [1], "texture": "Item/partCharge1/monmark02a.jpg", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0.125, "to": 0.625, "seconds": 6.283185}},
-        {"kind": "texture", "blend": "glow", "meshes": [1]}
+        {"kind": "texture", "blend": "glow", "meshes": ["mark"], "texture": "Item/partCharge1/monmark02a.jpg", "glowMesh": "body", "glowStrength": {"shape": "wave", "from": 0.125, "to": 0.625, "seconds": 6.283185}},
+        {"kind": "texture", "blend": "glow", "meshes": ["mark"]}
       ]
     },
     {
       "name": "sealedBox",
       "layers": [
         {"kind": "texture"},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [1], "glowMesh": 1}
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["metal"], "glowMesh": "metal"}
       ]
     },
     {
       "name": "seedMaster",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "meshes": [1], "opacity": {"shape": "wave", "from": 0, "to": 0.4, "seconds": 6.283185307179586}, "glowMesh": 1, "glowStrength": {"shape": "wave", "from": 0, "to": 0.4, "seconds": 6.283185307179586}}
+        {"kind": "texture", "blend": "glow", "meshes": ["goblinmaster"], "opacity": {"shape": "wave", "from": 0, "to": 0.4, "seconds": 6.283185307179586}, "glowMesh": "goblinmaster", "glowStrength": {"shape": "wave", "from": 0, "to": 0.4, "seconds": 6.283185307179586}}
       ]
     },
     {
       "name": "siegePotion",
       "layers": [
-        {"kind": "texture", "meshes": [0], "onlyWhen": {"hiddenMesh": 1}, "opacity": 1, "light": [1, 1, 1]},
-        {"kind": "reflection", "motion": "stillShine", "blend": "glow", "meshes": [0], "onlyWhen": {"hiddenMesh": 1}, "opacity": 1, "light": [0.1, 0.5, 1]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [0], "onlyWhen": {"hiddenMesh": 1}, "opacity": 1},
-        {"kind": "texture", "meshes": [1], "onlyWhen": {"hiddenMesh": 0}, "opacity": 1, "light": [1, 1, 1]},
-        {"kind": "reflection", "motion": "stillShine", "blend": "glow", "meshes": [1], "onlyWhen": {"hiddenMesh": 0}, "opacity": 1, "light": [0.1, 0.5, 1]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [1], "onlyWhen": {"hiddenMesh": 0}, "opacity": 1}
+        {"kind": "texture", "meshes": ["SpecialPotion2"], "onlyWhen": {"hiddenMesh": "SpecialPotion"}, "opacity": 1, "light": [1, 1, 1]},
+        {"kind": "reflection", "motion": "stillShine", "blend": "glow", "meshes": ["SpecialPotion2"], "onlyWhen": {"hiddenMesh": "SpecialPotion"}, "opacity": 1, "light": [0.1, 0.5, 1]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["SpecialPotion2"], "onlyWhen": {"hiddenMesh": "SpecialPotion"}, "opacity": 1},
+        {"kind": "texture", "meshes": ["SpecialPotion"], "onlyWhen": {"hiddenMesh": "SpecialPotion2"}, "opacity": 1, "light": [1, 1, 1]},
+        {"kind": "reflection", "motion": "stillShine", "blend": "glow", "meshes": ["SpecialPotion"], "onlyWhen": {"hiddenMesh": "SpecialPotion2"}, "opacity": 1, "light": [0.1, 0.5, 1]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["SpecialPotion"], "onlyWhen": {"hiddenMesh": "SpecialPotion2"}, "opacity": 1}
       ]
     },
     {
@@ -1546,14 +1554,14 @@
       "name": "skeletonTransformationRing",
       "layers": [
         {"kind": "texture"},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "opacity": 0.5, "glowMesh": 0}
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "opacity": 0.5, "glowMesh": "SkeletonRing"}
       ]
     },
     {
       "name": "skillParchment",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "texture": "Item/rollofpaper_R.jpg", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 4.1887902}}
+        {"kind": "texture", "blend": "glow", "texture": "Item/rollofpaper_R.jpg", "glowMesh": "rollofpaper", "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 4.1887902}}
       ]
     },
     {
@@ -1572,9 +1580,9 @@
     {
       "name": "socketSeedSphere",
       "layers": [
-        {"kind": "texture", "meshes": [1]},
-        {"kind": "texture", "meshes": {"allBut": [1]}, "light": {"eachItem": "color", "default": [1, 1, 1]}},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": {"allBut": [1]}}
+        {"kind": "texture", "meshes": ["sphere_item"]},
+        {"kind": "texture", "meshes": {"allBut": ["sphere_item"]}, "light": {"eachItem": "color", "default": [1, 1, 1]}},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": {"allBut": ["sphere_item"]}}
       ]
     },
     {
@@ -1588,18 +1596,18 @@
       "drawsAlone": true,
       "layers": [
         {"kind": "texture", "opacity": "drawing"},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "onlyWhen": {"level": [0, 0]}, "opacity": "drawing", "glowMesh": 0},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "onlyWhen": {"level": [1, 1]}, "opacity": "drawing", "glowMesh": 0, "light": [0.3, 0.8, 1]}
+        {"kind": "texture", "blend": "glow", "meshes": ["change"], "onlyWhen": {"level": [0, 0]}, "opacity": "drawing", "glowMesh": "change"},
+        {"kind": "texture", "blend": "glow", "meshes": ["change"], "onlyWhen": {"level": [1, 1]}, "opacity": "drawing", "glowMesh": "change", "light": [0.3, 0.8, 1]}
       ]
     },
     {
       "name": "splinterWolf",
       "layers": [
-        {"kind": "texture", "meshes": [0], "opacity": 1, "glowMesh": "none", "glowStrength": 1, "scrollU": 0, "scrollV": 0, "light": [1, 1, 1]},
-        {"kind": "texture", "meshes": [1], "opacity": 1, "glowMesh": "none", "glowStrength": 1, "scrollU": 0, "scrollV": 0},
-        {"kind": "texture", "blend": "glow", "meshes": [2], "glowMesh": 2, "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 3.141592653589793}, "scrollU": 0, "scrollV": 0},
-        {"kind": "texture", "blend": "glow", "meshes": [3], "glowMesh": 3, "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 3.141592653589793}, "scrollU": 0, "scrollV": 0},
-        {"kind": "texture", "meshes": [4], "opacity": 1, "glowMesh": "none", "glowStrength": 1, "scrollU": 0, "scrollV": 0}
+        {"kind": "texture", "meshes": ["splinterwolf"], "opacity": 1, "glowMesh": "none", "glowStrength": 1, "scrollU": 0, "scrollV": 0, "light": [1, 1, 1]},
+        {"kind": "texture", "meshes": ["splinterwolffur"], "opacity": 1, "glowMesh": "none", "glowStrength": 1, "scrollU": 0, "scrollV": 0},
+        {"kind": "texture", "blend": "glow", "meshes": ["splinterwolfef_R"], "glowMesh": "splinterwolfef_R", "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 3.141592653589793}, "scrollU": 0, "scrollV": 0},
+        {"kind": "texture", "blend": "glow", "meshes": ["splinterwolfef01_R"], "glowMesh": "splinterwolfef01_R", "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 3.141592653589793}, "scrollU": 0, "scrollV": 0},
+        {"kind": "texture", "meshes": ["splinterwolffur_tail"], "opacity": 1, "glowMesh": "none", "glowStrength": 1, "scrollU": 0, "scrollV": 0}
       ]
     },
     {
@@ -1614,24 +1622,24 @@
       "name": "staffOfKundun",
       "layers": [
         {"kind": "texture", "blend": "asDrawing", "meshes": "allEvenHidden", "opacity": "drawing"},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [1], "opacity": "drawing", "glowMesh": 1, "glowStrength": 0.2},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "opacity": "drawing", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": -1, "to": 1, "seconds": 1.2566371}},
-        {"kind": "reflection", "motion": "swirl", "blend": "glow", "meshes": [0], "opacity": "drawing", "glowMesh": 0}
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["kundunStic"], "opacity": "drawing", "glowMesh": "kundunStic", "glowStrength": 0.2},
+        {"kind": "texture", "blend": "glow", "meshes": ["kundunStic_R"], "opacity": "drawing", "glowMesh": "kundunStic_R", "glowStrength": {"shape": "wave", "from": -1, "to": 1, "seconds": 1.2566371}},
+        {"kind": "reflection", "motion": "swirl", "blend": "glow", "meshes": ["kundunStic_R"], "opacity": "drawing", "glowMesh": "kundunStic_R"}
       ]
     },
     {
       "name": "stoneGolem",
       "layers": [
-        {"kind": "texture", "meshes": [0], "scrollU": {"shape": "ramp", "from": 0, "to": -3, "seconds": 10}, "scrollV": {"shape": "ramp", "from": 0, "to": -3, "seconds": 10}, "light": [0.9, 0.9, 0.9], "scrollingMesh": 0},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [0], "scrollingMesh": 0},
-        {"kind": "texture", "meshes": [1]}
+        {"kind": "texture", "meshes": ["body"], "scrollU": {"shape": "ramp", "from": 0, "to": -3, "seconds": 10}, "scrollV": {"shape": "ramp", "from": 0, "to": -3, "seconds": 10}, "light": [0.9, 0.9, 0.9], "scrollingMesh": "body"},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["body"], "scrollingMesh": "body"},
+        {"kind": "texture", "meshes": ["armor"]}
       ]
     },
     {
       "name": "stormBlitzStick",
       "layers": [
         {"kind": "texture", "blend": "asDrawing", "meshes": "allEvenHidden", "opacity": "drawing"},
-        {"kind": "texture", "blend": "glow", "meshes": [1], "opacity": "drawing", "glowMesh": 1, "glowStrength": {"shape": "wave", "from": -0.25, "to": 0.75, "seconds": 3.1415925}}
+        {"kind": "texture", "blend": "glow", "meshes": ["a_2"], "opacity": "drawing", "glowMesh": "a_2", "glowStrength": {"shape": "wave", "from": -0.25, "to": 0.75, "seconds": 3.1415925}}
       ]
     },
     {
@@ -1645,93 +1653,93 @@
     {
       "name": "strikerScepter",
       "layers": [
-        {"kind": "texture", "meshes": [0, 2, 3, 4, 5, 6]},
-        {"kind": "texture", "blend": "glow", "meshes": [1], "glowMesh": 1, "glowStrength": 0.5}
+        {"kind": "texture", "meshes": ["GBctA", 2, 3, 4, 5, 6]},
+        {"kind": "texture", "blend": "glow", "meshes": ["GBcticemap"], "glowMesh": "GBcticemap", "glowStrength": 0.5}
       ]
     },
     {
       "name": "summonerCharacterCard",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "meshes": {"allBut": [1]}, "opacity": 1, "glowMesh": 0},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "texture": "Item/partCharge3/alicecard_R.tga", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0.08, "to": 0.88, "seconds": 4.1887902}}
+        {"kind": "texture", "blend": "glow", "meshes": {"allBut": [1]}, "opacity": 1, "glowMesh": "alicecard1"},
+        {"kind": "texture", "blend": "glow", "meshes": ["alicecard1"], "texture": "Item/partCharge3/alicecard_R.tga", "glowMesh": "alicecard1", "glowStrength": {"shape": "wave", "from": 0.08, "to": 0.88, "seconds": 4.1887902}}
       ]
     },
     {
       "name": "swordBreaker",
       "layers": [
         {"kind": "texture", "blend": "asDrawing", "meshes": "allEvenHidden", "opacity": "drawing"},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [1]}
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["soketnight_sword02"]}
       ]
     },
     {
       "name": "swordDancer",
       "layers": [
-        {"kind": "texture", "meshes": {"allBut": [1]}},
-        {"kind": "texture", "meshes": [1], "texture": "Effect/Lava.jpg", "opacity": 0.5, "glowMesh": 0},
-        {"kind": "texture", "meshes": [1], "opacity": 0.7, "glowMesh": 1, "scrollV": {"shape": "scroll", "perSecond": 0.9}}
+        {"kind": "texture", "meshes": {"allBut": ["swordmagum_06e"]}},
+        {"kind": "texture", "meshes": ["swordmagum_06e"], "texture": "Effect/Lava.jpg", "opacity": 0.5, "glowMesh": "swordmagum_06"},
+        {"kind": "texture", "meshes": ["swordmagum_06e"], "opacity": 0.7, "glowMesh": "swordmagum_06e", "scrollV": {"shape": "scroll", "perSecond": 0.9}}
       ],
-      "itemValuesAfter": {"hiddenMesh": 1}
+      "itemValuesAfter": {"hiddenMesh": "swordmagum_06e"}
     },
     {
       "name": "sylphWindBow",
       "layers": [
-        {"kind": "texture", "meshes": [0], "scrollingMesh": 0},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "texture": {"eachItem": "glowTexture", "default": "Effect/Chrome06.jpg"}, "scrollU": {"eachItem": "scrollU", "default": {"shape": "ramp", "from": -0.3, "to": 0.5, "seconds": 4}}, "scrollV": {"eachItem": "scrollV", "default": {"shape": "ramp", "from": -0.3, "to": 0.5, "seconds": 4}}, "light": {"eachItem": "glowLight"}, "scrollingMesh": 0}
+        {"kind": "texture", "meshes": ["body"], "scrollingMesh": "body"},
+        {"kind": "texture", "blend": "glow", "meshes": ["body"], "texture": {"eachItem": "glowTexture", "default": "Effect/Chrome06.jpg"}, "scrollU": {"eachItem": "scrollU", "default": {"shape": "ramp", "from": -0.3, "to": 0.5, "seconds": 4}}, "scrollV": {"eachItem": "scrollV", "default": {"shape": "ramp", "from": -0.3, "to": 0.5, "seconds": 4}}, "light": {"eachItem": "glowLight"}, "scrollingMesh": "body"}
       ],
       "itemValuesAfter": {"scrollingMesh": "none", "light": {"eachItem": "lightAfter"}}
     },
     {
       "name": "sylphidRay",
       "layers": [
-        {"kind": "texture", "meshes": [0, 1], "onlyWhen": {"place": "inventoryAndGround"}},
+        {"kind": "texture", "meshes": ["overlay", "body"], "onlyWhen": {"place": "inventoryAndGround"}},
         {"kind": "texture", "onlyWhen": {"place": "worn"}}
       ]
     },
     {
       "name": "symbolOfKundun",
       "layers": [
-        {"kind": "texture", "meshes": [1], "opacity": 1, "glowMesh": "none", "scrollV": {"shape": "scroll", "perSecond": 0.5}, "light": [1, 1, 1], "scrollingMesh": 1},
-        {"kind": "texture", "meshes": [2], "opacity": 1, "glowMesh": 2, "glowStrength": {"shape": "zigzag", "from": 0.01, "to": 1, "seconds": 3.96}, "light": [1, 0.5, 0]},
-        {"kind": "texture", "meshes": [0], "opacity": 1, "glowMesh": "none", "light": [1, 1, 1]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [0], "opacity": 0.3, "glowMesh": "none"}
+        {"kind": "texture", "meshes": ["ksing03"], "opacity": 1, "glowMesh": "none", "scrollV": {"shape": "scroll", "perSecond": 0.5}, "light": [1, 1, 1], "scrollingMesh": "ksing03"},
+        {"kind": "texture", "meshes": ["ksing02"], "opacity": 1, "glowMesh": "ksing02", "glowStrength": {"shape": "zigzag", "from": 0.01, "to": 1, "seconds": 3.96}, "light": [1, 0.5, 0]},
+        {"kind": "texture", "meshes": ["ksing01"], "opacity": 1, "glowMesh": "none", "light": [1, 1, 1]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["ksing01"], "opacity": 0.3, "glowMesh": "none"}
       ]
     },
     {
       "name": "talismanOfGuardian",
       "layers": [
         {"kind": "texture"},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [0]},
-        {"kind": "texture", "blend": "glow", "meshes": [1]}
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["skalletons"]},
+        {"kind": "texture", "blend": "glow", "meshes": ["flareBlue"]}
       ]
     },
     {
       "name": "talismanOfItemProtection",
       "layers": [
-        {"kind": "texture", "blend": "glow", "meshes": [0]},
-        {"kind": "texture", "meshes": [1]},
-        {"kind": "texture", "blend": "glow", "meshes": [1]}
+        {"kind": "texture", "blend": "glow", "meshes": ["imteam_protect02"]},
+        {"kind": "texture", "meshes": ["imteam_protect01"]},
+        {"kind": "texture", "blend": "glow", "meshes": ["imteam_protect01"]}
       ]
     },
     {
       "name": "talismanOfLuck",
       "layers": [
         {"kind": "texture"},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "texture": "Item/partCharge1/bujuck01alpa.jpg", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0.25, "to": 1.25, "seconds": 4.1887902}}
+        {"kind": "texture", "blend": "glow", "meshes": ["bujuck01"], "texture": "Item/partCharge1/bujuck01alpa.jpg", "glowMesh": "bujuck01", "glowStrength": {"shape": "wave", "from": 0.25, "to": 1.25, "seconds": 4.1887902}}
       ]
     },
     {
       "name": "talismanOfMobility",
       "layers": [
-        {"kind": "texture", "meshes": [0, 1]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [1]}
+        {"kind": "texture", "meshes": ["nachim", "mtb"]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["mtb"]}
       ]
     },
     {
       "name": "talismanOfResurrection",
       "layers": [
-        {"kind": "texture", "meshes": [1]},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0.3, "to": 0.9, "seconds": 2.0943951}}
+        {"kind": "texture", "meshes": ["ressurection_frame"]},
+        {"kind": "texture", "blend": "glow", "meshes": ["agnecklace"], "glowMesh": "agnecklace", "glowStrength": {"shape": "wave", "from": 0.3, "to": 0.9, "seconds": 2.0943951}}
       ]
     },
     {
@@ -1759,16 +1767,16 @@
       "layers": [
         {"kind": "texture", "onlyWhen": {"notAnimation": "die"}, "light": [0.9, 0.9, 1]},
         {"kind": "texture", "onlyWhen": {"animation": "die"}, "light": [0.3, 1, 0.2]},
-        {"kind": "texture", "blend": "glow", "meshes": [2], "texture": "Monster/illumi_R.jpg", "glowMesh": 2, "glowStrength": {"shape": "wave", "from": 0, "to": 2, "seconds": 3.141592653589793}},
-        {"kind": "texture", "blend": "glow", "meshes": [3], "glowMesh": 3, "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 3.141592653589793}, "scrollU": 0, "scrollV": 0}
+        {"kind": "texture", "blend": "glow", "meshes": ["illumi128"], "texture": "Monster/illumi_R.jpg", "glowMesh": "illumi128", "glowStrength": {"shape": "wave", "from": 0, "to": 2, "seconds": 3.141592653589793}},
+        {"kind": "texture", "blend": "glow", "meshes": ["nife_01"], "glowMesh": "nife_01", "glowStrength": {"shape": "wave", "from": 0, "to": 1, "seconds": 3.141592653589793}, "scrollU": 0, "scrollV": 0}
       ]
     },
     {
       "name": "violentWindToEternalWingArmor",
       "notFor": ["doppelganger"],
       "layers": [
-        {"kind": "texture", "meshes": [0], "onlyWhen": {"place": "inventoryAndGround"}, "texture": {"eachItem": "inventoryTexture", "default": "Player/InvenArmorMale40.tga"}},
-        {"kind": "texture", "meshes": {"allBut": [0]}, "onlyWhen": {"place": "inventoryAndGround"}},
+        {"kind": "texture", "meshes": ["body"], "onlyWhen": {"place": "inventoryAndGround"}, "texture": {"eachItem": "inventoryTexture", "default": "Player/InvenArmorMale40.tga"}},
+        {"kind": "texture", "meshes": {"allBut": ["body"]}, "onlyWhen": {"place": "inventoryAndGround"}},
         {"kind": "texture", "onlyWhen": {"place": "worn"}}
       ]
     },
@@ -1776,7 +1784,7 @@
       "name": "violentWindToEternalWingHelm",
       "notFor": ["doppelganger"],
       "layers": [
-        {"kind": "texture", "meshes": {"eachItem": "inventoryMesh", "default": [2]}, "onlyWhen": {"place": "inventoryAndGround"}},
+        {"kind": "texture", "meshes": {"eachItem": "inventoryMesh"}, "onlyWhen": {"place": "inventoryAndGround"}},
         {"kind": "texture", "onlyWhen": {"place": "worn"}}
       ]
     },
@@ -1784,24 +1792,24 @@
       "name": "violentWindToEternalWingPants",
       "notFor": ["doppelganger"],
       "layers": [
-        {"kind": "texture", "meshes": [0], "onlyWhen": {"place": "inventoryAndGround"}, "texture": {"eachItem": "inventoryTexture", "default": "Player/InvenPantsMale40.tga"}},
-        {"kind": "texture", "meshes": {"allBut": [0]}, "onlyWhen": {"place": "inventoryAndGround"}},
+        {"kind": "texture", "meshes": ["body"], "onlyWhen": {"place": "inventoryAndGround"}, "texture": {"eachItem": "inventoryTexture", "default": "Player/InvenPantsMale40.tga"}},
+        {"kind": "texture", "meshes": {"allBut": ["body"]}, "onlyWhen": {"place": "inventoryAndGround"}},
         {"kind": "texture", "onlyWhen": {"place": "worn"}}
       ]
     },
     {
       "name": "werewolfHero",
       "layers": [
-        {"kind": "texture", "meshes": [0], "light": [0.5, 0.5, 0.8]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [0], "texture": "Effect/Chrome01.jpg"},
-        {"kind": "texture", "meshes": [1]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [1], "texture": "Effect/Chrome01.jpg"}
+        {"kind": "texture", "meshes": ["cr_werewolf01"], "light": [0.5, 0.5, 0.8]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["cr_werewolf01"], "texture": "Effect/Chrome01.jpg"},
+        {"kind": "texture", "meshes": ["cr_werewolf02"]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["cr_werewolf02"], "texture": "Effect/Chrome01.jpg"}
       ]
     },
     {
       "name": "whiteWizard",
       "layers": [
-        {"kind": "texture", "meshes": {"allBut": [1]}, "texture": "Monster/King11.jpg", "light": [1, 1, 1]},
+        {"kind": "texture", "meshes": {"allBut": ["king08"]}, "texture": "Monster/King11.jpg", "light": [1, 1, 1]},
         {"kind": "glowOnly", "meshes": "allEvenHidden", "light": {"timesOpacity": [1, 0.5, 0]}}
       ]
     },
@@ -1809,23 +1817,23 @@
       "name": "wingOfDimension",
       "layers": [
         {"kind": "texture", "light": [1, 1, 1]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [1]}
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["alicewing_03cover"]}
       ]
     },
     {
       "name": "wingOfRuin",
       "layers": [
-        {"kind": "texture", "meshes": [1], "light": [1, 1, 1]},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "glowMesh": 0, "light": [{"shape": "bounce", "from": 0.1, "to": 0.4, "seconds": 3.1415925}, {"shape": "bounce", "from": 0.1, "to": 0.4, "seconds": 3.1415925}, {"shape": "bounce", "from": 0.1, "to": 0.4, "seconds": 3.1415925}]},
-        {"kind": "texture", "blend": "glow", "meshes": [1], "texture": "Item/msword01_r.jpg", "glowMesh": 1, "light": [{"shape": "bounce", "from": 0, "to": 0.8, "seconds": 3.1415925}, {"shape": "bounce", "from": 0, "to": 0.8, "seconds": 3.1415925}, {"shape": "bounce", "from": 0, "to": 0.8, "seconds": 3.1415925}]}
+        {"kind": "texture", "meshes": ["msword01"], "light": [1, 1, 1]},
+        {"kind": "texture", "blend": "glow", "meshes": ["msword02"], "glowMesh": "msword02", "light": [{"shape": "bounce", "from": 0.1, "to": 0.4, "seconds": 3.1415925}, {"shape": "bounce", "from": 0.1, "to": 0.4, "seconds": 3.1415925}, {"shape": "bounce", "from": 0.1, "to": 0.4, "seconds": 3.1415925}]},
+        {"kind": "texture", "blend": "glow", "meshes": ["msword01"], "texture": "Item/msword01_r.jpg", "glowMesh": "msword01", "light": [{"shape": "bounce", "from": 0, "to": 0.8, "seconds": 3.1415925}, {"shape": "bounce", "from": 0, "to": 0.8, "seconds": 3.1415925}, {"shape": "bounce", "from": 0, "to": 0.8, "seconds": 3.1415925}]}
       ]
     },
     {
       "name": "wingOfStorm",
       "layers": [
-        {"kind": "texture", "meshes": [2], "light": [1, 0.7, 0.5]},
-        {"kind": "texture", "blend": "glow", "meshes": [0]},
-        {"kind": "texture", "blend": "glow", "meshes": [1], "glowMesh": 1, "scrollU": {"shape": "frames", "count": 4, "step": 0.25, "secondsEach": 0.16}, "light": [0.9, 0.6, 0.3]}
+        {"kind": "texture", "meshes": ["wing3chaking_2"], "light": [1, 0.7, 0.5]},
+        {"kind": "texture", "blend": "glow", "meshes": ["wing3chaking"]},
+        {"kind": "texture", "blend": "glow", "meshes": ["lightningblast"], "glowMesh": "lightningblast", "scrollU": {"shape": "frames", "count": 4, "step": 0.25, "secondsEach": 0.16}, "light": [0.9, 0.6, 0.3]}
       ],
       "itemValuesAfter": {"light": [1, 1, 1]}
     },
@@ -1840,37 +1848,37 @@
       "name": "wingsOfDespair",
       "layers": [
         {"kind": "texture", "light": [1, 1, 1]},
-        {"kind": "reflection", "motion": "stripes", "blend": "glow", "meshes": [1]}
+        {"kind": "reflection", "motion": "stripes", "blend": "glow", "meshes": ["alicewing_02cover"]}
       ]
     },
     {
       "name": "zaikan",
       "layers": [
-        {"kind": "texture", "blend": "glow", "meshes": [0], "texture": "Monster/bv02_2.jpg", "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0.99, "to": 1.01, "seconds": 3.141592653589793}},
-        {"kind": "texture", "blend": "glow", "meshes": [1], "texture": "Monster/bv01_2.jpg", "glowMesh": 1, "glowStrength": {"shape": "wave", "from": 0.99, "to": 1.01, "seconds": 3.141592653589793}},
-        {"kind": "texture", "blend": "glow", "meshes": [2], "glowMesh": 1, "glowStrength": {"shape": "wave", "from": 0.99, "to": 1.01, "seconds": 3.141592653589793}},
-        {"kind": "texture", "blend": "glow", "meshes": [2], "glowMesh": 1, "glowStrength": {"shape": "wave", "from": 0.99, "to": 1.01, "seconds": 3.141592653589793}},
+        {"kind": "texture", "blend": "glow", "meshes": ["bv02"], "texture": "Monster/bv02_2.jpg", "glowMesh": "bv02", "glowStrength": {"shape": "wave", "from": 0.99, "to": 1.01, "seconds": 3.141592653589793}},
+        {"kind": "texture", "blend": "glow", "meshes": ["bv01"], "texture": "Monster/bv01_2.jpg", "glowMesh": "bv01", "glowStrength": {"shape": "wave", "from": 0.99, "to": 1.01, "seconds": 3.141592653589793}},
+        {"kind": "texture", "blend": "glow", "meshes": ["bv03"], "glowMesh": "bv01", "glowStrength": {"shape": "wave", "from": 0.99, "to": 1.01, "seconds": 3.141592653589793}},
+        {"kind": "texture", "blend": "glow", "meshes": ["bv03"], "glowMesh": "bv01", "glowStrength": {"shape": "wave", "from": 0.99, "to": 1.01, "seconds": 3.141592653589793}},
         {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": "allEvenHidden", "light": {"timesOpacity": [0.5, 0.25, 0]}}
       ]
     },
     {
       "name": "zaikanCrywolfGreen",
       "layers": [
-        {"kind": "texture", "meshes": [0], "light": [0.6, 0.8, 0.6]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [0], "texture": "Effect/Chrome01.jpg"},
-        {"kind": "texture", "meshes": [1]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [1], "texture": "Effect/Chrome01.jpg"},
-        {"kind": "texture", "meshes": [2]},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [2], "texture": "Effect/Chrome01.jpg"},
+        {"kind": "texture", "meshes": ["bv02"], "light": [0.6, 0.8, 0.6]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["bv02"], "texture": "Effect/Chrome01.jpg"},
+        {"kind": "texture", "meshes": ["bv01"]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["bv01"], "texture": "Effect/Chrome01.jpg"},
+        {"kind": "texture", "meshes": ["bv03"]},
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["bv03"], "texture": "Effect/Chrome01.jpg"},
         {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": "allEvenHidden", "light": {"timesOpacity": [0.5, 0.25, 0]}}
       ]
     },
     {
       "name": "zombieFighter",
       "layers": [
-        {"kind": "texture", "meshes": [1]},
-        {"kind": "texture", "meshes": [2]},
-        {"kind": "texture", "blend": "glow", "meshes": [0], "glowMesh": 0, "glowStrength": {"shape": "wave", "from": 0.2, "to": 1, "seconds": 1.5707963267948966}, "onTop": true}
+        {"kind": "texture", "meshes": ["zombie01_cloth"]},
+        {"kind": "texture", "meshes": ["zombie01_body"]},
+        {"kind": "texture", "blend": "glow", "meshes": ["zombie03_R"], "glowMesh": "zombie03_R", "glowStrength": {"shape": "wave", "from": 0.2, "to": 1, "seconds": 1.5707963267948966}, "onTop": true}
       ]
     }
   ]

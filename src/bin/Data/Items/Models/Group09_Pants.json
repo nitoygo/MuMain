@@ -1123,7 +1123,7 @@
         "bodyHeight": -50
       },
       "renderStyle": "luckyItem",
-      "renderStyleValues": {"inventoryMeshes": [0], "inventoryOtherMeshes": {"allBut": [0]}, "inventoryTexture": "Player/LuckyItem/65/InvenPantsMale40_luck.tga"}
+      "renderStyleValues": {"inventoryMeshes": ["SkinClass luck106_lower"], "inventoryOtherMeshes": {"allBut": [0]}, "inventoryTexture": "Player/LuckyItem/65/InvenPantsMale40_luck.tga"}
     },
     {
       "number": 66,
@@ -1199,7 +1199,7 @@
         "bodyHeight": -50
       },
       "renderStyle": "luckyItem",
-      "renderStyleValues": {"inventoryMeshes": [0], "inventoryOtherMeshes": {"allBut": [0]}, "inventoryTexture": "Player/LuckyItem/70/InvenPantsMale41_luck.tga"}
+      "renderStyleValues": {"inventoryMeshes": ["Skinclass luck206_lower"], "inventoryOtherMeshes": {"allBut": [0]}, "inventoryTexture": "Player/LuckyItem/70/InvenPantsMale41_luck.tga"}
     },
     {
       "number": 71,

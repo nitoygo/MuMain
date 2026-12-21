@@ -16,7 +16,8 @@
       "ground": {
         "rotation": [0, 270, -45]
       },
-      "effect": "pulsingGlow"
+      "effect": "pulsingGlow",
+      "effectValues": {"glowMesh": "sword12_3"}
     },
     {
       "number": 1,
@@ -157,7 +158,8 @@
         "hiddenMesh": 1
       },
       "renderStyle": "dragonSpear",
-      "effect": "hideMesh1"
+      "effect": "hideOnePart",
+      "effectValues": {"hiddenMesh": "Drax_R"}
     },
     {
       "number": 11,

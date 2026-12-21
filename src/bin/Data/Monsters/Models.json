@@ -1383,7 +1383,7 @@
       "file": "Data/Monster/MONSTER159.glb",
       "textureFolders": ["Monster"],
       "animations": {"walk": 0.3, "attack1": 0.28, "shock": 0.2, "die": 0.18},
-      "renderStyle": "zombieFighter",
+      "renderStyle": "gladiator",
       "boundingBox": {"min": [-100, -100, 50], "max": [100, 100, 150]}
     },
     {
