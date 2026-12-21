@@ -1486,6 +1486,8 @@ TEST_CASE("Shipped item models keep the glow of the old drawing code [data][item
         REQUIRE(mesh.has_value());
         return OpenModelFile(*FindModel(models, group, number))->MeshOf(*mesh);
     };
+    const auto meshesOf = [&](int group, int number, const std::vector<Data::MeshRef>& meshes)
+    { return OpenModelFile(*FindModel(models, group, number))->MeshesOf(meshes); };
 
     const ItemGlow& lightningSword = glowOf(0, 14);
     CHECK(lightningSword.color == "blue");
