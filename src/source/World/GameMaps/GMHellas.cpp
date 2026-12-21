@@ -1075,7 +1075,7 @@ bool AttackEffect_HellasMonster(CHARACTER* c, CHARACTER* tc, OBJECT* o, OBJECT* 
                     vec3_t Angle;
                     Vector(0.f, 0.f, 0.f, p);
                     VectorCopy(o->Angle, Angle);
-                    b->TransformPosition(o->BoneTransform[60], p, Position, true);
+                    b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone12")], p, Position, true);
 
                     CreateJoint(BITMAP_FLARE + 1, Position, to->Position, Angle, 6, to, 30.f, 50);
                     Angle[2] -= 30.f;

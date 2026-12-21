@@ -553,7 +553,7 @@ bool GMEmpireGuardian1::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
             if (o->AnimationFrame >= 2.5f && o->AnimationFrame < (2.5f + _fActSpdTemp))
             {
                 Vector(0.0f, 0.0f, 100.0f, EndRelative);
-                b->TransformPosition(o->BoneTransform[31], EndRelative, EndPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone19")], EndRelative, EndPos, true);
                 CreateEffect(MODEL_SKILL_FURY_STRIKE, EndPos, o->Angle, Light, 1, o, -1, 0, 0, 0);
             }
         }
@@ -781,7 +781,8 @@ bool GMEmpireGuardian1::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
                            o->Angle[2] + AngleRelative[2], Angle);
 
                     Vector(0.0f, 0.0f, 0.0f, v3RelativePos);
-                    b->TransformPosition(o->BoneTransform[20], v3RelativePos, v3StartPos, true);
+                    b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 L Finger0")], v3RelativePos,
+                                         v3StartPos, true);
                     CreateEffectFpsChecked(MODEL_DEASULER, v3StartPos, Angle, v3PosTo, 0, o, -1, 0, 0, 0, 1.8f);
                 }
             }
@@ -823,7 +824,7 @@ bool GMEmpireGuardian1::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
                 vec3_t EndPos, EndRelative;
 
                 Vector(0.0f, 0.0f, 0.0f, EndRelative);
-                b->TransformPosition(o->BoneTransform[11], EndRelative, EndPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone03")], EndRelative, EndPos, true);
                 CreateEffectFpsChecked(MODEL_SKILL_FURY_STRIKE, EndPos, o->Angle, Light, 1, o, -1, 0, 0);
             }
         }
@@ -940,7 +941,7 @@ bool GMEmpireGuardian1::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
                 vec3_t EndPos, EndRelative;
 
                 Vector(0.0f, 0.0f, 100.0f, EndRelative);
-                b->TransformPosition(o->BoneTransform[11], EndRelative, EndPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 HeadNub")], EndRelative, EndPos, true);
                 CreateEffectFpsChecked(MODEL_SKILL_FURY_STRIKE, EndPos, o->Angle, Light, 1, o, -1, 0, 0);
             }
         }
@@ -1063,7 +1064,7 @@ bool GMEmpireGuardian1::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
         case MONSTER01_WALK:
         {
             Vector(10.0f, 0.0f, 0.0f, vRelative);
-            b->TransformPosition(o->BoneTransform[55], vRelative, vPos, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone01")], vRelative, vPos, true);
             float fLumi = (sinf(WorldTime * 0.001f) + 1.0f) * 0.3f + 0.4f;
             Vector(fLumi * 0.5f, fLumi * 0.5f, fLumi * 0.5f, vLight);
             CreateSprite(BITMAP_FLARE_BLUE, vPos, 1.5f, vLight, o);
@@ -1077,7 +1078,7 @@ bool GMEmpireGuardian1::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
         case MONSTER01_ATTACK1:
         {
             Vector(10.0f, 0.0f, 0.0f, vRelative);
-            b->TransformPosition(o->BoneTransform[55], vRelative, vPos, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone01")], vRelative, vPos, true);
             float fLumi = (sinf(WorldTime * 0.001f) + 1.0f) * 0.3f + 0.4f;
             float fScale = (sinf(WorldTime * 0.001f) + 1.0f) * 0.5f + 1.0f;
             Vector(fLumi * 0.5f, fLumi * 0.5f, fLumi * 0.5f, vLight);
@@ -1093,7 +1094,7 @@ bool GMEmpireGuardian1::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
                 vec3_t p, Angle;
                 Vector(0.0f, 0.0f, 0.0f, p);
                 Vector(0.88f, 0.12f, 0.08f, vLight);
-                b->TransformPosition(o->BoneTransform[55], p, vPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone01")], p, vPos, true);
                 Vector(-60.0f, 0.0f, o->Angle[2], Angle);
                 Vector(-60.0f, 0.0f, o->Angle[2], Angle);
                 if (to)
@@ -1110,7 +1111,7 @@ bool GMEmpireGuardian1::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
         case MONSTER01_ATTACK2:
         {
             Vector(10.0f, 0.0f, 0.0f, vRelative);
-            b->TransformPosition(o->BoneTransform[55], vRelative, vPos, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone01")], vRelative, vPos, true);
             float fLumi = (sinf(WorldTime * 0.001f) + 1.0f) * 0.3f + 0.4f;
             float fScale = (sinf(WorldTime * 0.001f) + 1.0f) * 0.5f + 1.0f;
             Vector(fLumi * 0.5f, fLumi * 0.5f, fLumi * 0.5f, vLight);
