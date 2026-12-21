@@ -21,6 +21,7 @@
 #include "Engine/Object/MonsterModelBody.h"
 #include "../MuEditor/UI/Common/MuEditorWindowIds.h"
 #include "../MuEditor/UI/ItemTools/ItemFieldWidgets.h"
+#include "../MuEditor/UI/ItemTools/ItemNumberList.h"
 #include "../MuEditor/UI/ItemTools/ItemTextInput.h"
 #include "Core/Globals/_define.h"
 #include "Data/GameData/ItemData/ItemJsonFormat.h"
@@ -1134,12 +1135,19 @@ bool MuMonsterSetupUI::RenderValue(std::string_view key, MonsterSetup& setup, co
         return intField(setup.lookLevel, 0, Data::Monsters::MaxLookLevel);
     if (key == "renderStyle" || key == "effect")
         return RenderLookValue(key == "effect" ? *setup.effect : *setup.renderStyle, key == "effect");
-    // A mesh named by its part shows the name.
+    // A mesh named by its part is typed as a name or a number.
     const auto meshField = [&](std::optional<Data::MeshRef>& value)
     {
         if (value->IsPart())
         {
-            ImGui::TextUnformatted(value->part.c_str());
+            ImGui::SetNextItemWidth(width);
+            std::string typed;
+            if (MuEditor::Items::InputStringOnLeave("##Value", "", value->part, typed))
+            {
+                if (const std::optional<Data::MeshRef> mesh = MuEditor::Items::NumberList::ParseMesh(typed))
+                    value = *mesh;
+            }
+            m_draft.AfterField(undoLabel);
             return false;
         }
         std::optional<int> number = value->number;

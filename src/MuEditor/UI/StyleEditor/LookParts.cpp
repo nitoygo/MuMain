@@ -113,15 +113,61 @@ Data::MeshRef RefOf(int mesh, const std::vector<LookPart>& parts)
     return part != parts.end() && part->named ? Data::MeshRef(part->part) : Data::MeshRef(mesh);
 }
 
-std::vector<std::size_t> LayersOn(const Data::Looks::LookDefinition& look, int mesh)
+std::vector<int> MeshesIn(const Data::MeshRef& mesh, const std::vector<LookPart>& parts)
+{
+    if (!mesh.IsPart())
+    {
+        return {mesh.number};
+    }
+    std::vector<int> meshes;
+    for (const LookPart& part : parts)
+    {
+        if (part.part == mesh.part)
+        {
+            meshes.push_back(part.mesh);
+        }
+    }
+    return meshes;
+}
+
+std::vector<Data::MeshRef> WithTicked(const std::vector<Data::MeshRef>& meshes, const std::vector<int>& ticked,
+                                      const std::vector<LookPart>& parts)
+{
+    const auto isTicked = [&](int number) { return std::ranges::find(ticked, number) != ticked.end(); };
+    std::vector<int> written;
+    std::vector<Data::MeshRef> next;
+    const auto write = [&](int number)
+    {
+        if (isTicked(number) && std::ranges::find(written, number) == written.end())
+        {
+            written.push_back(number);
+            next.push_back(RefOf(number, parts));
+        }
+    };
+    for (const Data::MeshRef& mesh : meshes)
+    {
+        const std::vector<int> own = MeshesIn(mesh, parts);
+        if (mesh.IsPart() && std::ranges::all_of(own, isTicked))
+        {
+            written.insert(written.end(), own.begin(), own.end());
+            next.push_back(mesh);
+            continue;
+        }
+        std::ranges::for_each(own, write);
+    }
+    std::ranges::for_each(ticked, write);
+    return next;
+}
+
+std::vector<std::size_t> LayersOn(const Data::Looks::LookDefinition& look, int mesh, std::string_view part)
 {
     std::vector<std::size_t> layers;
     for (std::size_t index = 0; index < look.layers.size(); ++index)
     {
         const Data::Looks::MeshSet& meshes = look.layers[index].meshes;
         const bool everyPart = meshes.IsAll() || meshes.allBut;
-        const bool listed =
-            !everyPart && std::ranges::find(meshes.meshes, mesh, &Data::Looks::MeshRef::number) != meshes.meshes.end();
+        const bool listed = !everyPart && std::ranges::any_of(meshes.meshes, [&](const Data::Looks::MeshRef& ref)
+                                                              { return ref.Reaches(mesh, part); });
         if (mesh == EveryPart ? everyPart : listed)
         {
             layers.push_back(index);

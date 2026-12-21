@@ -879,4 +879,33 @@ TEST_CASE("The Style Editor writes a mesh by its part name where the part is nam
     CHECK_FALSE(MuEditor::Looks::IsPartRole("Deye"));
 }
 
+TEST_CASE("The parts view finds a layer that names its part, on every mesh of that part [looks]")
+{
+    Data::Looks::LookDefinition look;
+    look.layers.resize(2);
+    look.layers[0].meshes.meshes = {Data::MeshRef(std::string("glow"))};
+    look.layers[1].meshes.meshes = {2};
+    CHECK(MuEditor::Looks::LayersOn(look, 0, "glow") == std::vector<std::size_t>{0});
+    CHECK(MuEditor::Looks::LayersOn(look, 1, "glow") == std::vector<std::size_t>{0});
+    CHECK(MuEditor::Looks::LayersOn(look, 2, "gem") == std::vector<std::size_t>{1});
+    CHECK(MuEditor::Looks::LayersOn(look, 3, "body").empty());
+}
+
+TEST_CASE("Ticking a part keeps a named part of two meshes whole, and unticking one of them writes the other [looks]")
+{
+    using MuEditor::Looks::LookPart;
+    using MuEditor::Looks::WithTicked;
+    const std::vector<LookPart> parts{
+        {.mesh = 0, .part = "glow"}, {.mesh = 1, .part = "glow"}, {.mesh = 2, .part = "gem", .named = true}};
+    const std::vector<Data::MeshRef> glow{Data::MeshRef(std::string("glow"))};
+    CHECK(MuEditor::Looks::MeshesIn(glow[0], parts) == std::vector<int>{0, 1});
+    CHECK(WithTicked(glow, {0, 1, 2}, parts) ==
+          std::vector<Data::MeshRef>{Data::MeshRef(std::string("glow")), Data::MeshRef(std::string("gem"))});
+    CHECK(WithTicked(glow, {1}, parts) == std::vector<Data::MeshRef>{1});
+    // A name the model lacks stays as it is.
+    const std::vector<Data::MeshRef> missing{Data::MeshRef(std::string("cape")), 2};
+    CHECK(WithTicked(missing, {2}, parts) ==
+          std::vector<Data::MeshRef>{Data::MeshRef(std::string("cape")), Data::MeshRef(std::string("gem"))});
+}
+
 #endif // _EDITOR

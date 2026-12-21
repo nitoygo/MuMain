@@ -140,8 +140,18 @@ void OptionalInt(ModelDraft& draft, const char* label, std::optional<Data::MeshR
     ImGui::SameLine();
     if (value && value->IsPart())
     {
-        // A part named by name shows its name.
-        ImGui::TextUnformatted((value->part + " (" + label + ")").c_str());
+        // A part named by name is typed as a name or a number.
+        std::string typed;
+        if (InputStringOnLeave("##Part", label, value->part, typed))
+        {
+            if (const std::optional<Data::MeshRef> mesh = NumberList::ParseMesh(typed))
+            {
+                *value = mesh->IsPart() ? *mesh : ItemMeshRef(mesh->number);
+                draft.AfterChange(true, label);
+            }
+        }
+        ImGui::SameLine();
+        ImGui::TextUnformatted(label);
     }
     else if (value)
     {

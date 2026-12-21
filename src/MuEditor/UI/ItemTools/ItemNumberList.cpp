@@ -98,6 +98,16 @@ std::optional<std::vector<Data::MeshRef>> ParseMeshes(std::string_view text)
     }
     return meshes;
 }
+
+std::optional<Data::MeshRef> ParseMesh(std::string_view text)
+{
+    const std::optional<std::vector<Data::MeshRef>> meshes = ParseMeshes(text);
+    if (!meshes || meshes->size() != 1 || (meshes->front().IsPart() && !Data::IsPartName(meshes->front().part)))
+    {
+        return std::nullopt;
+    }
+    return meshes->front();
+}
 } // namespace MuEditor::Items::NumberList
 
 #endif // _EDITOR

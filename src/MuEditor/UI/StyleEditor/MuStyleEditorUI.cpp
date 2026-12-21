@@ -154,7 +154,7 @@ void RenderIssue(const ItemDataIssue& issue)
 }
 
 // The layers a row of the parts list shows: the base's, whatever meshes they draw, or the effects on the part.
-std::vector<std::size_t> RowLayers(const LookDefinition& look, int part)
+std::vector<std::size_t> RowLayers(const LookDefinition& look, int part, std::string_view partName = {})
 {
     std::vector<std::size_t> layers;
     if (part == BasePart)
@@ -168,7 +168,7 @@ std::vector<std::size_t> RowLayers(const LookDefinition& look, int part)
         }
         return layers;
     }
-    for (const std::size_t index : MuEditor::Looks::LayersOn(look, part))
+    for (const std::size_t index : MuEditor::Looks::LayersOn(look, part, partName))
     {
         if (Data::Looks::DescribeEffect(look.layers[index]).kind != EffectKind::Base)
         {
@@ -1307,7 +1307,7 @@ void CMuStyleEditorUI::RenderParts()
         for (const LookPart& part : parts)
         {
             const std::string label = MuEditor::Looks::PartLabel(part);
-            RenderPartRow(label.c_str(), part.mesh, RowLayers(m_draft, part.mesh));
+            RenderPartRow(label.c_str(), part.mesh, RowLayers(m_draft, part.mesh, part.part));
             if (part.mesh == m_part)
             {
                 pickedLabel = label;

@@ -29,6 +29,11 @@ struct MeshRef
     {
         return part.empty() && number == mesh;
     }
+    // Whether it reaches mesh `mesh` of a model, whose part name for that mesh is `meshPart`.
+    [[nodiscard]] bool Reaches(int mesh, std::string_view meshPart) const
+    {
+        return IsPart() ? part == meshPart : number == mesh;
+    }
 };
 
 // Whether data may name a part so: not empty, not a word the look files give a meaning (none, all, allEvenHidden),

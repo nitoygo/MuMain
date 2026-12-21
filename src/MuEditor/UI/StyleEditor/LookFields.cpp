@@ -17,6 +17,7 @@
 #include "imgui.h"
 
 #include <algorithm>
+#include <charconv>
 #include <array>
 #include <cmath>
 #include <cstddef>
@@ -631,24 +632,25 @@ bool MeshNumberChecks(std::vector<int>& meshes, const std::vector<LookPart>& par
     return changed;
 }
 
-// The meshes as numbers on the picked item's model; a changed list is written by part name where the part is named
-// (LookPart::named), else by number.
+// The meshes as numbers on the picked item's model; a changed list is written by WithTicked.
 bool MeshChecks(std::vector<MeshRef>& meshes, const std::vector<LookPart>& parts, bool allBut)
 {
     std::vector<int> numbers;
     for (const MeshRef& mesh : meshes)
     {
-        numbers.push_back(NumberIn(mesh, parts));
+        for (const int number : MeshesIn(mesh, parts))
+        {
+            if (std::ranges::find(numbers, number) == numbers.end())
+            {
+                numbers.push_back(number);
+            }
+        }
     }
     if (!MeshNumberChecks(numbers, parts, allBut))
     {
         return false;
     }
-    meshes.clear();
-    for (const int number : numbers)
-    {
-        meshes.push_back(RefOf(number, parts));
-    }
+    meshes = WithTicked(meshes, numbers, parts);
     return true;
 }
 
@@ -1794,14 +1796,31 @@ void SameLineIfFits(float width)
 }
 
 // One bone by its number; `pointed` gets it while the mouse is on it or it is typed into, for the preview's ring.
-// A bone by its number; a bone the look names by name shows its name.
+// A bone the look names by name is typed as a name or a number.
 bool BoneNumber(const char* id, BoneRef& bone, std::optional<int>& pointed)
 {
     if (bone.IsName())
     {
-        ImGui::TextUnformatted(bone.name.c_str());
+        ImGui::SetNextItemWidth(Scaled(BoneWidth) * 2.f);
+        std::string typed;
+        bool changed = false;
+        if (Items::InputStringOnLeave(id, "", bone.name, typed) && !typed.empty())
+        {
+            int number = 0;
+            const char* end = typed.data() + typed.size();
+            if (typed.find_first_not_of("0123456789") != std::string::npos)
+            {
+                bone = BoneRef(typed);
+                changed = true;
+            }
+            else if (std::from_chars(typed.data(), end, number).ptr == end)
+            {
+                bone = BoneRef(std::clamp(number, 0, LastBone));
+                changed = true;
+            }
+        }
         Tip(I18N::Editor::BoneNumberTooltip);
-        return false;
+        return changed;
     }
     ImGui::SetNextItemWidth(Scaled(BoneWidth));
     const bool changed = ImGui::InputInt(id, &bone.number, 0, 0);

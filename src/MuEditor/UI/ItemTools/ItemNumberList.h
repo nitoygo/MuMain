@@ -21,6 +21,8 @@ std::string FormatMeshes(const std::vector<Data::MeshRef>& meshes);
 std::string FormatMesh(const Data::MeshRef& mesh);
 // nullopt when a number is below 0.
 std::optional<std::vector<Data::MeshRef>> ParseMeshes(std::string_view text);
+// One mesh, by number or part name (Data::IsPartName); nullopt for anything else.
+std::optional<Data::MeshRef> ParseMesh(std::string_view text);
 } // namespace MuEditor::Items::NumberList
 
 #endif // _EDITOR

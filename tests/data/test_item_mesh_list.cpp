@@ -249,6 +249,14 @@ TEST_CASE("The mesh list names the model entry's fields that name a mesh [editor
     CHECK(FindMeshUses(entry, 1) == (MeshUse::NoneBlend | MeshUse::GlowAllBut | MeshUse::ExcellentWithoutSkin));
     CHECK(FindMeshUses(entry, 2) == (MeshUse::Glow | MeshUse::Excellent));
     CHECK(FindMeshUses(entry, 3) == 0);
+
+    // A part named by name reaches the meshes the model gives that name.
+    Data::Items::ItemModelDefinition named;
+    named.glow.meshes.only = {Data::MeshRef(std::string("glow"))};
+    named.glow.excellentMeshWithoutSkin = Data::MeshRef(std::string("cape"));
+    CHECK(FindMeshUses(named, 0, "glow") == MeshUse::Glow);
+    CHECK(FindMeshUses(named, 1, "cape") == MeshUse::ExcellentWithoutSkin);
+    CHECK(FindMeshUses(named, 2, "body") == 0);
 }
 
 TEST_CASE("A mesh field's number under the mouse is the one whose digits are there [editor][items][mesh_list]")
