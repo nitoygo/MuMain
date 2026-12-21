@@ -35,7 +35,8 @@ namespace mu::ui::window
         // wrapping
         void Init() { m_pSlideMgr->Init(); }
         void CreateSlideText() { m_pSlideMgr->CreateSlideText(); }
-        void AddSlide(int iLoopCount, int iLoopDelay, const wchar_t* strText, int iType, float fSpeed, DWORD dwTextColor = (255 << 24) + (200 << 16) + (220 << 8) + (230))
+        void AddSlide(int iLoopCount, int iLoopDelay, const wchar_t* strText, int iType, float fSpeed,
+                      DWORD dwTextColor = (255u << 24) + (200u << 16) + (220u << 8) + 230u)
         {
             m_pSlideMgr->AddSlide(iLoopCount, iLoopDelay, strText, iType, fSpeed, dwTextColor);
         }
