@@ -609,7 +609,7 @@
       "glow": {
         "color": "emerald",
         "shineColor": "orange",
-        "excellentMeshWithoutSkin": 2
+        "excellentMeshWithoutSkin": "SkinClass106_headhelmet"
       },
       "renderStyle": "violentWindToEternalWingHelm",
       "renderStyleValues": {"inventoryMesh": ["SkinClass106_headhelmet"]}
@@ -633,7 +633,7 @@
       "glow": {
         "color": "rust",
         "shineColor": "orange",
-        "excellentMeshWithoutSkin": 1
+        "excellentMeshWithoutSkin": "Skinclass206_headhelmet"
       },
       "renderStyle": "violentWindToEternalWingHelm",
       "renderStyleValues": {"inventoryMesh": ["Skinclass206_headhelmet"]}
@@ -657,7 +657,7 @@
       "glow": {
         "color": "amber",
         "shineColor": "orange",
-        "excellentMeshWithoutSkin": 0
+        "excellentMeshWithoutSkin": "SkinClass306_headhelmet"
       },
       "renderStyle": "violentWindToEternalWingHelm",
       "renderStyleValues": {"inventoryMesh": ["SkinClass306_headhelmet"]}
@@ -681,7 +681,7 @@
       "glow": {
         "color": "purple",
         "shineColor": "orange",
-        "excellentMeshWithoutSkin": 2
+        "excellentMeshWithoutSkin": "SkinClass406_headhelmet"
       },
       "renderStyle": "violentWindToEternalWingHelm",
       "renderStyleValues": {"inventoryMesh": ["SkinClass406_headhelmet"]}
@@ -705,7 +705,7 @@
       "glow": {
         "color": "pink",
         "shineColor": "blue",
-        "excellentMeshWithoutSkin": 1
+        "excellentMeshWithoutSkin": "SkinClass506_headhelmet"
       },
       "renderStyle": "violentWindToEternalWingHelm",
       "renderStyleValues": {"inventoryMesh": ["SkinClass506_headhelmet"]}
@@ -729,7 +729,7 @@
       "glow": {
         "color": "lilac",
         "shineWhite": true,
-        "excellentMeshWithoutSkin": 2
+        "excellentMeshWithoutSkin": "SkinClass606_headhelmet"
       },
       "renderStyle": "violentWindToEternalWingHelm",
       "renderStyleValues": {"inventoryMesh": ["SkinClass606_headhelmet"]}
@@ -786,8 +786,8 @@
       },
       "glow": {
         "color": "rose",
-        "meshes": [0],
-        "shineMeshes": [0]
+        "meshes": ["armor"],
+        "shineMeshes": ["armor"]
       },
       "renderStyle": "onlyMesh0WithoutSkin"
     },
@@ -805,8 +805,8 @@
       },
       "glow": {
         "color": "moss",
-        "meshes": [1],
-        "shineMeshes": [1]
+        "meshes": ["armor"],
+        "shineMeshes": ["armor"]
       },
       "renderStyle": "onlyMesh1WithoutSkin"
     },
@@ -859,8 +859,8 @@
       },
       "glow": {
         "color": "magenta",
-        "meshes": [2],
-        "shineMeshes": [2]
+        "meshes": ["armor"],
+        "shineMeshes": ["armor"]
       },
       "renderStyle": "onlyMesh2WithoutSkin"
     },
@@ -880,9 +880,9 @@
       },
       "glow": {
         "color": "copper",
-        "meshes": [1],
-        "shineMeshes": [1],
-        "excellentMesh": 1
+        "meshes": ["armor"],
+        "shineMeshes": ["armor"],
+        "excellentMesh": "armor"
       },
       "renderStyle": "onlyMesh1WithoutSkin"
     },
@@ -900,9 +900,9 @@
       },
       "glow": {
         "color": "darkOrange",
-        "meshes": [1],
-        "shineMeshes": [1],
-        "excellentMesh": 1
+        "meshes": ["armor"],
+        "shineMeshes": ["armor"],
+        "excellentMesh": "armor"
       },
       "renderStyle": "onlyMesh1WithoutSkin"
     },
@@ -920,9 +920,9 @@
       },
       "glow": {
         "color": "brown",
-        "meshes": [0],
-        "shineMeshes": [0],
-        "excellentMesh": 0
+        "meshes": ["armor"],
+        "shineMeshes": ["armor"],
+        "excellentMesh": "armor"
       },
       "renderStyle": "onlyMesh0WithoutSkin"
     },
@@ -1094,9 +1094,9 @@
       },
       "glow": {
         "color": "ice",
-        "meshes": [0],
-        "shineMeshes": [0],
-        "excellentMesh": 0
+        "meshes": ["Helmet74"],
+        "shineMeshes": ["Helmet74"],
+        "excellentMesh": "Helmet74"
       },
       "renderStyle": "phoenixSoulHelmet"
     }

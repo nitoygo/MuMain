@@ -6,7 +6,7 @@
       "number": 0,
       "file": "Data/Item/Spear01.glb",
       "textureFolders": ["Item"],
-      "noneBlendMeshes": [1],
+      "noneBlendMeshes": ["sword12_3"],
       "inventory": {
         "anchor": [0.6, 0.65],
         "offset": [0, 0.05],
@@ -155,7 +155,7 @@
       },
       "glow": {
         "color": "steelBlue",
-        "hiddenMesh": 1
+        "hiddenMesh": "Drax_R"
       },
       "renderStyle": "dragonSpear",
       "effect": "hideOnePart",
@@ -175,7 +175,7 @@
       },
       "glow": {
         "color": "leafGreen",
-        "meshes": [0, 1]
+        "meshes": ["GBnotB", "gra"]
       },
       "renderStyle": "brova"
     }

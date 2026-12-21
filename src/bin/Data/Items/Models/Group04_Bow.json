@@ -348,7 +348,7 @@
       },
       "glow": {
         "color": "periwinkle",
-        "meshes": [0]
+        "meshes": ["gamble_bow"]
       }
     }
   ]

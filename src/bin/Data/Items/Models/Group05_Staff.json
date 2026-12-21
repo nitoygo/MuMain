@@ -83,9 +83,9 @@
       },
       "glow": {
         "color": "blue",
-        "hiddenMesh": 1,
+        "hiddenMesh": "a_2",
         "shineColor": "blue",
-        "shineHiddenMesh": 1
+        "shineHiddenMesh": "a_2"
       },
       "effect": "shimmeringGlow",
       "effectValues": {"glowMesh": "shield11_a"}
@@ -94,7 +94,7 @@
       "number": 6,
       "file": "Data/Item/Staff07.glb",
       "textureFolders": ["Item"],
-      "noneBlendMeshes": [2],
+      "noneBlendMeshes": ["wwe"],
       "inventory": {
         "anchor": [0.6, 0.55],
         "rotation": [180, 270, 15],
@@ -397,7 +397,7 @@
       },
       "glow": {
         "color": "red",
-        "glowAgainInWhite": 1
+        "glowAgainInWhite": "GRA"
       },
       "renderStyle": "deadlyStaff"
     },
@@ -431,7 +431,7 @@
         "rotation": [0, 270, -45]
       },
       "glow": {
-        "meshes": [1]
+        "meshes": ["soketel_soulbringer"]
       },
       "renderStyle": "staff32"
     },
@@ -450,7 +450,7 @@
       },
       "glow": {
         "color": "goldenrod",
-        "meshes": [0]
+        "meshes": ["gamble_wand"]
       }
     },
     {
@@ -468,7 +468,7 @@
       },
       "glow": {
         "color": "white",
-        "meshes": [0]
+        "meshes": ["gamble_stick"]
       }
     },
     {

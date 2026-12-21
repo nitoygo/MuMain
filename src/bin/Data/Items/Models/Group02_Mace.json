@@ -82,7 +82,7 @@
       "number": 6,
       "file": "Data/Item/Mace07.glb",
       "textureFolders": ["Item"],
-      "noneBlendMeshes": [1],
+      "noneBlendMeshes": ["ft72"],
       "inventory": {
         "anchor": [0.8, 0.7],
         "rotation": [180, 270, 25]
@@ -105,7 +105,7 @@
         "rotation": [0, 270, -45]
       },
       "glow": {
-        "hiddenMesh": 2
+        "hiddenMesh": "Estic2_R"
       },
       "renderStyle": "elementalMace",
       "effect": "hideOnePart",
@@ -283,7 +283,7 @@
       },
       "glow": {
         "color": "white",
-        "meshes": [0]
+        "meshes": ["GBctA"]
       },
       "renderStyle": "strikerScepter"
     }

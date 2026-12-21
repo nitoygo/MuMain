@@ -776,7 +776,7 @@
       },
       "glow": {
         "level": 0,
-        "shineHiddenMesh": 0,
+        "shineHiddenMesh": "songko2_R",
         "shineBelowPlus3": "cursedCastleWater"
       },
       "renderStyle": "cursedCastleWater",

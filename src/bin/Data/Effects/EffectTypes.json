@@ -230,7 +230,7 @@
       "create": {
         "lifeTime": 20,
         "scale": 1,
-        "blendMesh": 0
+        "blendMesh": "GroundEff"
       }
     },
     {
@@ -455,7 +455,7 @@
       "code": "MODEL_CIRCLE_LIGHT",
       "create": {
         "lifeTime": 40,
-        "blendMesh": 0,
+        "blendMesh": "magic_a02",
         "variants": [
           {
             "subType": 1,
@@ -1551,7 +1551,7 @@
       "code": "MODEL_MAGIC1",
       "create": {
         "lifeTime": 20,
-        "blendMesh": 0
+        "blendMesh": "magic_b"
       }
     },
     {
@@ -1563,7 +1563,7 @@
       "code": "MODEL_MAGIC_CAPSULE2",
       "create": {
         "lifeTime": 20,
-        "blendMesh": 0,
+        "blendMesh": "Soul_Ba",
         "blendMeshLight": 1
       }
     },
@@ -1583,7 +1583,7 @@
           {
             "subType": 1,
             "lifeTime": 20,
-            "hiddenMesh": 0
+            "hiddenMesh": "sou01"
           },
           {
             "subType": 2,
@@ -1628,7 +1628,7 @@
             "lifeTime": 50,
             "scale": 0,
             "gravity": 0.1,
-            "hiddenMesh": 0,
+            "hiddenMesh": "swallmana_R",
             "alpha": 0.3,
             "angle": [0, 0, 45],
             "offset": {
@@ -1961,7 +1961,7 @@
       "create": {
         "lifeTime": 40,
         "scale": 1,
-        "blendMesh": 1
+        "blendMesh": "wall02"
       }
     },
     {
@@ -1982,7 +1982,7 @@
       "create": {
         "lifeTime": 10000,
         "velocity": 0.3,
-        "blendMesh": 0
+        "blendMesh": "curer"
       }
     },
     {
@@ -2430,7 +2430,7 @@
       "code": "MODEL_SUMMONER_CASTING_EFFECT1",
       "create": {
         "lifeTime": 40,
-        "blendMesh": 0,
+        "blendMesh": "testmsop",
         "blendMeshLight": 0,
         "variants": [
           {
@@ -2445,7 +2445,7 @@
       "code": "MODEL_SUMMONER_CASTING_EFFECT11",
       "create": {
         "lifeTime": 40,
-        "blendMesh": 0,
+        "blendMesh": "testmsop",
         "blendMeshLight": 0,
         "variants": [
           {
@@ -2460,7 +2460,7 @@
       "code": "MODEL_SUMMONER_CASTING_EFFECT111",
       "create": {
         "lifeTime": 40,
-        "blendMesh": 0,
+        "blendMesh": "testmsop",
         "blendMeshLight": 0,
         "variants": [
           {
@@ -2475,7 +2475,7 @@
       "code": "MODEL_SUMMONER_CASTING_EFFECT2",
       "create": {
         "lifeTime": 40,
-        "blendMesh": 0,
+        "blendMesh": "monolines",
         "blendMeshLight": 0,
         "variants": [
           {
@@ -2490,7 +2490,7 @@
       "code": "MODEL_SUMMONER_CASTING_EFFECT22",
       "create": {
         "lifeTime": 40,
-        "blendMesh": 0,
+        "blendMesh": "monolines",
         "blendMeshLight": 0,
         "variants": [
           {
@@ -2505,7 +2505,7 @@
       "code": "MODEL_SUMMONER_CASTING_EFFECT222",
       "create": {
         "lifeTime": 40,
-        "blendMesh": 0,
+        "blendMesh": "monolines",
         "blendMeshLight": 0,
         "variants": [
           {
@@ -2521,7 +2521,7 @@
       "create": {
         "lifeTime": 25,
         "scale": 1,
-        "blendMesh": 0,
+        "blendMesh": "monolines",
         "blendMeshLight": 0
       }
     },
@@ -2691,7 +2691,7 @@
       "code": "MODEL_SWORD_FORCE",
       "create": {
         "velocity": 0.25,
-        "blendMesh": 0,
+        "blendMesh": "knightSt",
         "variants": [
           {
             "subTypes": [0, 2],
@@ -2942,7 +2942,7 @@
       "create": {
         "lifeTime": 15,
         "scale": 0.5,
-        "blendMesh": 0,
+        "blendMesh": "magic2",
         "blendMeshLight": 1.5,
         "light": [1, 1, 1],
         "offset": {

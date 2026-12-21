@@ -33,6 +33,7 @@
 #include "Render/Items/ItemRenderStyles.h"
 #include "Render/Models/Gltf/GlbLoader.h"
 #include "Render/Models/BmdModulusCipher.h"
+#include "Render/Models/ModelDraw.h"
 #include "Render/Models/ZzzBMD.h"
 #ifdef _EDITOR
 #include "UI/ItemTools/ItemHeldByCharacter.h"
@@ -1025,7 +1026,8 @@ TEST_CASE("Shipped item models keep the models of the old loading code [data][it
 
     const ItemModelDefinition* spear = FindModel(models, 3, 0);
     REQUIRE(spear != nullptr);
-    CHECK(spear->noneBlendMeshes == std::vector<Data::MeshRef>{1});
+    // Its data names the part; on its model that is mesh 1.
+    CHECK(OpenModelFile(*spear)->MeshesOf(spear->noneBlendMeshes) == std::vector<int>{1});
 
     // Armor items use the player models.
     const ItemModelDefinition* bronzeHelm = FindModel(models, 7, 0);
@@ -1478,24 +1480,30 @@ TEST_CASE("Shipped item models keep the glow of the old drawing code [data][item
     };
 
     CHECK(glowOf(0, 0) == ItemGlow{});
+    // The meshes an item's glow names (by part), as the numbers of its model's meshes.
+    const auto meshOf = [&](int group, int number, const std::optional<Data::MeshRef>& mesh)
+    {
+        REQUIRE(mesh.has_value());
+        return OpenModelFile(*FindModel(models, group, number))->MeshOf(*mesh);
+    };
 
     const ItemGlow& lightningSword = glowOf(0, 14);
     CHECK(lightningSword.color == "blue");
     CHECK(lightningSword.shineColor == "blue");
 
     // The glow leaves out one mesh, or is on some meshes only.
-    CHECK(glowOf(2, 7).meshes.hidden == 2);
+    CHECK(meshOf(2, 7, glowOf(2, 7).meshes.hidden) == 2);
     // The glow leaves out the mesh these draw as an effect of their own.
-    CHECK(glowOf(0, 31).meshes.hidden == 2);
-    CHECK(glowOf(3, 10).meshes.hidden == 1);
-    CHECK(glowOf(6, 16).meshes.hidden == 2);
-    CHECK(glowOf(3, 11).meshes.only == std::vector<Data::MeshRef>{0, 1});
+    CHECK(meshOf(0, 31, glowOf(0, 31).meshes.hidden) == 2);
+    CHECK(meshOf(3, 10, glowOf(3, 10).meshes.hidden) == 1);
+    CHECK(meshOf(6, 16, glowOf(6, 16).meshes.hidden) == 2);
+    CHECK(meshesOf(3, 11, glowOf(3, 11).meshes.only) == std::vector<int>{0, 1});
 
     // Armor sets: the ancient shine is gold for some, the shine plain white.
     CHECK(glowOf(7, 3).ancientColor == "gold");
     CHECK(glowOf(7, 21).shineWhite);
-    CHECK(glowOf(7, 59).excellentMesh == Data::MeshRef(1));
-    CHECK(glowOf(7, 39).excellentMeshWithoutSkin == 2);
+    CHECK(meshOf(7, 59, glowOf(7, 59).excellentMesh) == 1);
+    CHECK(meshOf(7, 39, glowOf(7, 39).excellentMeshWithoutSkin) == 2);
 
     // Jewels glow like +8; wings and capes like +0 and without the excellent
     // glow.
@@ -1766,10 +1774,19 @@ TEST_CASE("The Deadly Staff glows again in white on its second mesh (design L30)
     g_ItemModelDatabase.Build(ShippedModels().models, Data::Effects::GlowColorList{});
     const ItemModelDefinition* staff = g_ItemModelDatabase.Find(ITEM_DEADLY_STAFF);
     REQUIRE(staff != nullptr);
-    CHECK(staff->glow.glowAgainInWhite == 1);
+    REQUIRE(staff->glow.glowAgainInWhite.has_value());
 
-    // The glow keeps the object blending that mesh, in white; other items glow with their "glow" values.
+    // The glow keeps the object blending that mesh, in white; other items glow with their "glow" values. The staff's
+    // own model, so the part its glow names is its mesh 1; the draws go nowhere, its textures aren't open.
     BMD model;
+    REQUIRE(OpenFileInto(model, ClientDirectory / staff->file));
+    CHECK(model.MeshOf(*staff->glow.glowAgainInWhite) == 1);
+    struct NoDraws final : Render::ModelDrawing::ModelDrawer
+    {
+        void DrawMesh(const Render::ModelDrawing::MeshDraw&) override {}
+        void DrawShadow(const Render::ModelDrawing::ShadowDraw&) override {}
+    } noDraws;
+    Render::ModelDrawing::SetModelDrawer(&noDraws);
     OBJECT object;
     DrawLook look;
     look.blendMesh = -1;
@@ -1781,6 +1798,7 @@ TEST_CASE("The Deadly Staff glows again in white on its second mesh (design L30)
     look.blendMesh = -1;
     Glow::RenderGlow(&model, &object, look, ToModelSlot(ITEM_KRIS), 1.f, RENDER_TEXTURE, BITMAP_CHROME);
     CHECK(look.blendMesh == -1);
+    Render::ModelDrawing::SetModelDrawer(nullptr);
 
     g_ItemModelDatabase.Build({}, Data::Effects::GlowColorList{});
 }

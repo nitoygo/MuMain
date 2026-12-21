@@ -46,6 +46,16 @@ def parts_of(rel):
     return result
 
 
+def effect_model_files():
+    """{code symbol: model file} of the effect models, which the code names (ZzzOpenData.cpp, AccessModel)."""
+    code = open(os.path.join(ROOT, 'src/source/Engine/Object/ZzzOpenData.cpp'), encoding='utf-8', errors='replace').read()
+    access = {}
+    for mm in re.finditer(r'AccessModel\((MODEL_\w+),\s*L"([^"]+)",\s*L"([^"]+)"(?:,\s*(\d+))?\)', code):
+        sym, folder, name, num = mm.groups()
+        access[sym] = folder.replace('\\\\', '/').replace('\\', '/') + name + (f'{int(num):02d}' if num else '') + '.glb'
+    return access
+
+
 def find_users():
     """(kind, look) -> [(user, model file, meshNames)]: every model that draws each look."""
     users = defaultdict(list)
@@ -83,12 +93,7 @@ def find_users():
                       g.get('mapVariants', [])):
                 monster_users({k: v.get(k, merged[k]) for k in merged}, v.get('model', model),
                               f"monster {n.get('number')} variant")
-    # Effect models are named in code (ZzzOpenData.cpp, AccessModel).
-    code = open(os.path.join(ROOT, 'src/source/Engine/Object/ZzzOpenData.cpp'), encoding='utf-8', errors='replace').read()
-    access = {}
-    for mm in re.finditer(r'AccessModel\((MODEL_\w+),\s*L"([^"]+)",\s*L"([^"]+)"(?:,\s*(\d+))?\)', code):
-        sym, folder, name, num = mm.groups()
-        access[sym] = folder.replace('\\\\', '/').replace('\\', '/') + name + (f'{int(num):02d}' if num else '') + '.glb'
+    access = effect_model_files()
     for t in load(os.path.join(DATA, 'Effects/EffectTypes.json'))['types']:
         if t.get('renderStyle'):
             users[('renderStyle', t['renderStyle'])].append((f"effectType {t['name']}", access.get(t.get('code', '')), None))

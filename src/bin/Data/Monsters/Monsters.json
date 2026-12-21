@@ -97,7 +97,7 @@
       "model": "MONSTER_MODEL_BULL_FIGHTER",
       "soundSet": "Bull Fighter",
       "scale": 0.8,
-      "hiddenMesh": 0,
+      "hiddenMesh": "helmat_01",
       "equipment": {
         "weapons": [
           {
@@ -116,7 +116,7 @@
       "model": "MONSTER_MODEL_HOUND",
       "soundSet": "Hound",
       "scale": 0.85,
-      "hiddenMesh": 0,
+      "hiddenMesh": "hound_head01",
       "equipment": {
         "weapons": [
           {
@@ -175,7 +175,7 @@
       "soundSet": "Hound",
       "scale": 1.1,
       "lookLevel": 1,
-      "hiddenMesh": 1,
+      "hiddenMesh": "hound_head02",
       "equipment": {
         "weapons": [
           {
@@ -430,7 +430,7 @@
       "model": "MONSTER_MODEL_GORGON",
       "soundSet": "Gorgon",
       "scale": 1.5,
-      "glowMesh": 1,
+      "glowMesh": "boss_eye",
       "equipment": {
         "weapons": [
           {
@@ -483,7 +483,7 @@
       "kind": "monster",
       "model": "MONSTER_MODEL_ICE_MONSTER",
       "soundSet": "Ice Monster",
-      "glowMesh": 0,
+      "glowMesh": "ice_m",
       "numbers": [
         {"number": 22, "maps": [2]}
       ]
@@ -526,7 +526,7 @@
       "soundSet": "Ice Queen",
       "scale": 1.1,
       "lookLevel": 3,
-      "glowMesh": 2,
+      "glowMesh": "snow_queen02",
       "light": false,
       "equipment": {
         "weapons": [
@@ -574,7 +574,7 @@
       "model": "MONSTER_MODEL_BEETLE_MONSTER",
       "soundSet": "Beetle Monster",
       "scale": 0.8,
-      "glowMesh": 1,
+      "glowMesh": "bug2",
       "equipment": {
         "weapons": [
           {
@@ -729,7 +729,7 @@
       "soundSet": "Gorgon",
       "scale": 1.3,
       "lookLevel": 2,
-      "glowMesh": 1,
+      "glowMesh": "boss_eye",
       "equipment": {
         "weapons": [
           {
@@ -913,7 +913,7 @@
       "model": "MONSTER_MODEL_VALKYRIE",
       "soundSet": "Valkyrie",
       "scale": 1.1,
-      "glowMesh": 0,
+      "glowMesh": "gp01",
       "equipment": {
         "weapons": [
           {
@@ -950,7 +950,7 @@
       "model": "MONSTER_MODEL_HYDRA",
       "soundSet": "Hydra",
       "scale": 1,
-      "glowMesh": 5,
+      "glowMesh": "bbbb03",
       "glowLight": 0,
       "numbers": [
         {"number": 49, "maps": [7, 9]}
@@ -1002,7 +1002,7 @@
       "soundSet": "Dark Knight",
       "scale": 1.8,
       "renderStyle": "goldenShine",
-      "glowMesh": 2,
+      "glowMesh": "gh3",
       "spawnEffects": [
         {
           "joint": "BITMAP_JOINT_ENERGY",
@@ -1130,7 +1130,7 @@
         }
       ],
       "scale": 1.8,
-      "glowMesh": 2,
+      "glowMesh": "bv03",
       "equipment": {
         "weapons": [
           {
@@ -1169,7 +1169,7 @@
       "scale": 2.1,
       "subType": 1,
       "renderStyle": "zaikan",
-      "glowMesh": 2,
+      "glowMesh": "bv03",
       "equipment": {
         "weapons": [
           {
@@ -1307,7 +1307,7 @@
       "model": "MONSTER_MODEL_ORC_ARCHER",
       "soundSet": "Ogre archer",
       "scale": 1.2,
-      "hiddenMesh": 1,
+      "hiddenMesh": "kni01",
       "equipment": {
         "weapons": [
           null,
@@ -1328,7 +1328,7 @@
       "model": "MONSTER_MODEL_ORC",
       "soundSet": "Elite Ogre",
       "scale": 1.3,
-      "hiddenMesh": 2,
+      "hiddenMesh": "kni02",
       "numbers": [
         {"number": 65, "maps": [9]}
       ]
@@ -1379,7 +1379,7 @@
       "model": "MONSTER_MODEL_ALQUAMOS",
       "soundSet": "Alquamos",
       "scale": 1,
-      "glowMesh": 0,
+      "glowMesh": "starp00",
       "numbers": [
         {"number": 69, "maps": [9, 10]}
       ]
@@ -1402,7 +1402,7 @@
       "model": "MONSTER_MODEL_CRUST",
       "soundSet": "Mega Crust",
       "scale": 1.1,
-      "glowMesh": 1,
+      "glowMesh": "iui02",
       "equipment": {
         "weapons": [
           {
@@ -1457,7 +1457,7 @@
       "soundSet": "Mega Crust",
       "scale": 1.3,
       "renderStyle": "alphaCrust",
-      "glowMesh": 1,
+      "glowMesh": "iui02",
       "equipment": {
         "weapons": [
           {
@@ -1574,7 +1574,7 @@
       "soundSet": "Tantalos",
       "scale": 1.8,
       "renderStyle": "goldenChrome",
-      "glowMesh": 2,
+      "glowMesh": "bv03",
       "equipment": {
         "weapons": [
           {
@@ -1918,7 +1918,7 @@
       "soundSet": "Elite Ogre",
       "scale": 1.3,
       "renderStyle": "orcSoldierOfDoom",
-      "hiddenMesh": 2,
+      "hiddenMesh": "kni02",
       "numbers": [
         {"number": 136}
       ]
@@ -1930,7 +1930,7 @@
       "soundSet": "Ogre archer",
       "scale": 1.2,
       "renderStyle": "orcArcherOfDoom",
-      "hiddenMesh": 1,
+      "hiddenMesh": "kni01",
       "equipment": {
         "weapons": [
           null,
@@ -1974,7 +1974,7 @@
       },
       "scale": 1.5,
       "subType": 9,
-      "glowMesh": 0,
+      "glowMesh": "mop02",
       "equipment": {
         "weapons": [
           {
@@ -2021,7 +2021,7 @@
         "clearSkill": "never"
       },
       "scale": 1.4,
-      "glowMesh": 1,
+      "glowMesh": "stmop03",
       "numbers": [
         {"number": 147, "maps": [24]},
         {"number": 177, "maps": [25]},
@@ -2043,7 +2043,7 @@
         "clearSkill": "never"
       },
       "scale": 1,
-      "glowMesh": 0,
+      "glowMesh": "mop02",
       "equipment": {
         "weapons": [
           {
@@ -3083,7 +3083,7 @@
       "kind": "npc",
       "model": "MODEL_MIX_NPC",
       "soundSet": "Chaos Goblin",
-      "glowMesh": 1,
+      "glowMesh": "yellow_jewel",
       "talkLevel": {
         "level": 10,
         "message": {
@@ -3134,7 +3134,7 @@
       "kind": "npc",
       "model": "MODEL_ELF_WIZARD",
       "soundSet": "Elf Lala",
-      "glowMesh": 1,
+      "glowMesh": "lpwing",
       "heightOffset": 140,
       "numbers": [
         {"number": 242, "maps": [3]}
@@ -3482,7 +3482,7 @@
       "kind": "monster",
       "model": "MONSTER_MODEL_LIFE_STONE",
       "scale": 1,
-      "glowMesh": 3,
+      "glowMesh": "floorlight2_R",
       "shadow": false,
       "spawnEffects": [
         {
@@ -3727,7 +3727,7 @@
       "soundSet": "Mega Crust",
       "scale": 1.3,
       "renderStyle": "omegaWing",
-      "glowMesh": 1,
+      "glowMesh": "iui02",
       "equipment": {
         "weapons": [
           {
@@ -4177,8 +4177,8 @@
       "spawnEffects": [
         {
           "eyes": [
-            16,
-            17
+            "Bone26",
+            "Bone25"
           ]
         },
         {
@@ -5104,7 +5104,7 @@
         {
           "effect": "BITMAP_CRATER",
           "subType": 2,
-          "bone": 27
+          "bone": "Bip01 R UpperArm"
         },
         {
           "particle": "BITMAP_BLUE_BLUR",
@@ -5114,7 +5114,7 @@
             0.2,
             0.2
           ],
-          "bone": 27,
+          "bone": "Bip01 R UpperArm",
           "count": 2
         },
         {
@@ -5125,7 +5125,7 @@
             0.2,
             0.2
           ],
-          "bone": 27,
+          "bone": "Bip01 R UpperArm",
           "count": 5
         }
       ],
@@ -5602,7 +5602,7 @@
       "kind": "monster",
       "model": "MONSTER_MODEL_FIRE_FLAME_GHOST",
       "scale": 0.8,
-      "hiddenMesh": 2,
+      "hiddenMesh": "gra",
       "numbers": [
         {"number": 463}
       ]
@@ -5972,7 +5972,7 @@
       "soundSet": "Mega Crust",
       "scale": 1.1,
       "renderStyle": "goldenCrust",
-      "glowMesh": 1,
+      "glowMesh": "iui02",
       "equipment": {
         "weapons": [
           {
@@ -6174,12 +6174,12 @@
       "spawnEffects": [
         {
           "eyes": [
-            14,
-            15,
-            71,
-            72,
-            73,
-            74
+            "node_eyes01",
+            "node_eyes02",
+            "node_blade01",
+            "node_blade05",
+            "node_blade04",
+            "node_blade02"
           ]
         },
         {
@@ -6374,8 +6374,8 @@
       "spawnEffects": [
         {
           "eyes": [
-            79,
-            33
+            "Bone56",
+            "Bip01 L Finger4"
           ]
         },
         {

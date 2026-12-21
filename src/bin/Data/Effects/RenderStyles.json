@@ -192,9 +192,9 @@
       "name": "capeOfEmperor",
       "layers": [
         {"kind": "texture", "onlyWhen": {"place": "inventory", "level": [0, 2]}, "light": [1, 1, 1]},
-        {"kind": "texture", "meshes": [0], "onlyWhen": {"place": "worn", "level": [0, 2]}, "light": [1, 1, 1]},
-        {"kind": "texture", "meshes": [0], "onlyWhen": {"place": "ground", "level": [0, 2]}, "light": [1, 1, 1]},
-        {"kind": "texture", "meshes": [0], "onlyWhen": {"level": [3, 15]}, "light": [1, 1, 1]}
+        {"kind": "texture", "meshes": ["cape"], "onlyWhen": {"place": "worn", "level": [0, 2]}, "light": [1, 1, 1]},
+        {"kind": "texture", "meshes": ["cape"], "onlyWhen": {"place": "ground", "level": [0, 2]}, "light": [1, 1, 1]},
+        {"kind": "texture", "meshes": ["cape"], "onlyWhen": {"level": [3, 15]}, "light": [1, 1, 1]}
       ]
     },
     {
@@ -1614,8 +1614,8 @@
       "name": "staff32",
       "layers": [
         {"kind": "texture", "meshes": "allEvenHidden", "opacity": "drawing"},
-        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [0]},
-        {"kind": "texture", "blend": "glow", "meshes": [2, 3, 3]}
+        {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["agnecklace"]},
+        {"kind": "texture", "blend": "glow", "meshes": ["bloodbone02", "devileye", "devileye"]}
       ]
     },
     {

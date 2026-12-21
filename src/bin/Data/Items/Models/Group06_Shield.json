@@ -200,7 +200,7 @@
       },
       "glow": {
         "color": "lime",
-        "hiddenMesh": 2
+        "hiddenMesh": "wdn_r"
       },
       "renderStyle": "elementalShield",
       "effect": "hideOnePart",
@@ -242,8 +242,8 @@
       },
       "glow": {
         "color": "emerald",
-        "meshes": [0],
-        "shineMeshes": [0]
+        "meshes": ["PBshield_a"],
+        "shineMeshes": ["PBshield_a"]
       },
       "renderStyle": "frostBarrier"
     },
@@ -259,7 +259,7 @@
       },
       "glow": {
         "color": "periwinkle",
-        "meshes": [0]
+        "meshes": ["GDshield_a"]
       },
       "renderStyle": "guardianShield"
     },
@@ -276,7 +276,7 @@
       },
       "glow": {
         "color": "rust",
-        "meshes": [0]
+        "meshes": ["crossshield_body"]
       },
       "renderStyle": "crossShield"
     }

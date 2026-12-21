@@ -248,8 +248,13 @@ class Plan:
         self.changes = defaultdict(dict)  # file -> {path: name}
         self.kept = []  # (file, path, number, why, owner): owner is the look's name, if any
         self.allowed = {(k['file'], k['look']) for k in json.load(open(KEPT, encoding='utf-8'))['kept']}
+        self.unknown = []  # (file, path, name, why): a name no model that uses the value has
+        self.partly = []  # (file, path, name, models lacking it): a name some of its models lack (they draw nothing)
 
     def offer(self, file, path, value, kind, models, owner=None):
+        if isinstance(value, str) and value not in RESERVED:
+            self.verify(file, path, value, kind, models)
+            return
         if not isinstance(value, int) or isinstance(value, bool) or value < 0:
             return
         name, why = name_for(kind, value, models)
@@ -257,6 +262,19 @@ class Plan:
             self.kept.append((file, path, value, why, owner))
         else:
             self.changes[file][path] = name
+
+    def verify(self, file, path, name, kind, models):
+        """A name must be a part or bone of a model that uses it: else it names nothing anywhere (a typo, a renamed
+        part)."""
+        readable = [(m, model_names(m)) for m in models]
+        readable = [(m, names[0] if kind == 'mesh' else names[1]) for m, names in readable if names is not None]
+        if not readable:
+            return
+        lacking = [m for m, own in readable if name not in own]
+        if len(lacking) == len(readable):
+            self.unknown.append((file, path, name, f'no model that uses it has the {kind}'))
+        elif lacking:
+            self.partly.append((file, path, name, lacking))
 
     def unexplained(self):
         """The kept numbers the check fails on: neither harmless nor listed in kept_numbers.json."""
@@ -305,9 +323,116 @@ def plan_looks(plan):
                         plan.offer(item_rel, path, v, kinds[name], [model_file] if model_file else [])
 
 
+def offer_list(plan, file, path, value, kind, models):
+    """Each entry of a list, or the value alone."""
+    if isinstance(value, list):
+        for i, entry in enumerate(value):
+            plan.offer(file, path + (i,), entry, kind, models)
+    else:
+        plan.offer(file, path, value, kind, models)
+
+
+# The glow values of an item model that are meshes (Data/Items/Models/Group*.json, "glow").
+ITEM_GLOW_MESHES = ('meshes', 'hiddenMesh', 'metalMeshes', 'glowAgainInWhite', 'shineMeshes', 'shineHiddenMesh',
+                    'excellentMesh', 'excellentMeshes', 'excellentMeshWithoutSkin')
+# Worn items hang on the character, the player model: their bones are its bones.
+CHARACTER_MODEL = 'Data/Player/player.glb'
+
+
+def plan_items(plan):
+    shared_rel = 'Items/Models/SharedModels.json'
+    shared_models = look_parts.load(os.path.join(DATA, shared_rel))['models']
+    shared = {m['name']: m['file'] for m in shared_models}
+    for index, model in enumerate(shared_models):
+        offer_list(plan, shared_rel, ('models', index, 'noneBlendMeshes'), model.get('noneBlendMeshes'), 'mesh',
+                   [model['file']])
+    part_rel = 'Items/Models/PartModels.json'
+    for index, model in enumerate(look_parts.load(os.path.join(DATA, part_rel))['partModels']):
+        offer_list(plan, part_rel, ('partModels', index, 'noneBlendMeshes'), model.get('noneBlendMeshes'), 'mesh',
+                   [model['file']] if model.get('file') else [])
+    for full in sorted(__import__('glob').glob(os.path.join(DATA, 'Items/Models/Group*.json'))):
+        rel = os.path.relpath(full, DATA).replace('\\', '/')
+        for index, model in enumerate(look_parts.load(full)['models']):
+            file = model.get('file') or shared.get(model.get('model', ''))
+            files = [file] if file else []
+            base = ('models', index)
+            offer_list(plan, rel, base + ('noneBlendMeshes',), model.get('noneBlendMeshes'), 'mesh', files)
+            for key in ITEM_GLOW_MESHES:
+                offer_list(plan, rel, base + ('glow', key), (model.get('glow') or {}).get(key), 'mesh', files)
+            if 'bone' in (model.get('worn') or {}):
+                plan.offer(rel, base + ('worn', 'bone'), model['worn']['bone'], 'bone', [CHARACTER_MODEL])
+            if isinstance(model.get('cloth'), list):
+                for i, layer in enumerate(model['cloth']):
+                    if 'bone' in layer:
+                        plan.offer(rel, base + ('cloth', i, 'bone'), layer['bone'], 'bone', [CHARACTER_MODEL])
+
+
+def plan_monsters(plan):
+    models_rel = 'Monsters/Models.json'
+    models = look_parts.load(os.path.join(DATA, models_rel))['models']
+    slot_file = {m['slot']: m.get('file') for m in models}
+    for index, model in enumerate(models):
+        files = [model['file']] if model.get('file') else []
+        base = ('models', index)
+        plan.offer(models_rel, base + ('headBone',), model.get('headBone'), 'bone', files)
+        offer_list(plan, models_rel, base + ('linkBones',), model.get('linkBones'), 'bone', files)
+        for name, bone in (model.get('namedBones') or {}).items():
+            plan.offer(models_rel, base + ('namedBones', name), bone, 'bone', files)
+        plan.offer(models_rel, base + ('streamMesh',), model.get('streamMesh'), 'mesh', files)
+        offer_list(plan, models_rel, base + ('noneBlendMeshes',), model.get('noneBlendMeshes'), 'mesh', files)
+
+    monsters_rel = 'Monsters/Monsters.json'
+
+    def setup(path, entry, files):
+        for key in ('glowMesh', 'hiddenMesh'):
+            plan.offer(monsters_rel, path + (key,), entry.get(key), 'mesh', files)
+        for i, effect in enumerate(entry.get('spawnEffects') or []):
+            plan.offer(monsters_rel, path + ('spawnEffects', i, 'bone'), effect.get('bone'), 'bone', files)
+            offer_list(plan, monsters_rel, path + ('spawnEffects', i, 'eyes'), effect.get('eyes'), 'bone', files)
+
+    for g, group in enumerate(look_parts.load(os.path.join(DATA, monsters_rel))['monsters']):
+        group_model = group.get('model')
+        numbers = group.get('numbers', [])
+        # A group's values are every number's, each on its own model, and the group's variants' too.
+        number_models = [n.get('model', group_model) for n in numbers]
+        group_files = sorted({slot_file.get(m) for m in number_models if slot_file.get(m)})
+        setup(('monsters', g), group, group_files)
+        for kind in ('randomVariants', 'mapVariants'):
+            for v, variant in enumerate(group.get(kind, [])):
+                model = variant.get('model')
+                files = [slot_file[model]] if model in slot_file else group_files
+                setup(('monsters', g, kind, v), variant, files)
+        for n, number in enumerate(numbers):
+            model = number.get('model', group_model)
+            files = [slot_file[model]] if slot_file.get(model) else []
+            setup(('monsters', g, 'numbers', n), number, files)
+            for kind in ('randomVariants', 'mapVariants'):
+                for v, variant in enumerate(number.get(kind, [])):
+                    vmodel = variant.get('model', model)
+                    vfiles = [slot_file[vmodel]] if slot_file.get(vmodel) else []
+                    setup(('monsters', g, 'numbers', n, kind, v), variant, vfiles)
+
+
+def plan_effect_types(plan):
+    rel = 'Effects/EffectTypes.json'
+    files_of = look_parts.effect_model_files()
+    for index, effect in enumerate(look_parts.load(os.path.join(DATA, rel))['types']):
+        file = files_of.get(effect.get('code', ''))
+        files = [file] if file else []
+        create = effect.get('create') or {}
+        for key in ('hiddenMesh', 'blendMesh'):
+            plan.offer(rel, ('types', index, 'create', key), create.get(key), 'mesh', files)
+        for v, variant in enumerate(create.get('variants') or []):
+            for key in ('hiddenMesh', 'blendMesh'):
+                plan.offer(rel, ('types', index, 'create', 'variants', v, key), variant.get(key), 'mesh', files)
+
+
 def build_plan():
     plan = Plan()
     plan_looks(plan)
+    plan_items(plan)
+    plan_monsters(plan)
+    plan_effect_types(plan)
     return plan
 
 
@@ -324,18 +449,26 @@ def main(argv):
         for file, path, number, why, owner in plan.kept:
             listed = ' (kept_numbers.json)' if (file, owner) in plan.allowed else ''
             print(f'  {file} {"/".join(map(str, path))} = {number}: {why}{listed}')
+        print(f'{len(plan.unknown)} names no model that uses them has; {len(plan.partly)} names some models lack:')
+        for file, path, name, why in plan.unknown:
+            print(f'  {file} {"/".join(map(str, path))} = {name!r}: {why}')
+        for file, path, name, lacking in plan.partly:
+            print(f'  {file} {"/".join(map(str, path))} = {name!r}: not on {", ".join(lacking)}')
         return 0
     if argv[0] == 'check':
         for file, changes in sorted(plan.changes.items()):
             for path, name in sorted(changes.items(), key=str):
                 print(f'{file} {"/".join(map(str, path))}: a number where the name {name!r} stands', file=sys.stderr)
         unexplained = plan.unexplained()
+        for file, path, name, why in plan.unknown:
+            print(f'{file} {"/".join(map(str, path))} = {name!r}: {why}', file=sys.stderr)
         for file, path, number, why, _ in unexplained:
             print(f'{file} {"/".join(map(str, path))} = {number}: {why}; name it, or list why in kept_numbers.json',
                   file=sys.stderr)
         print(f'{count} numbers could be names; {len(plan.kept)} stay, {len(unexplained)} without a reason '
               '(name_data.py report says why)')
-        return 1 if count or unexplained else 0
+        print(f'{len(plan.unknown)} names no model has; {len(plan.partly)} names some of their models lack')
+        return 1 if count or unexplained or plan.unknown else 0
     for file, changes in sorted(plan.changes.items()):
         path = os.path.join(DATA, file)
         text = open(path, encoding='utf-8', newline='').read()
