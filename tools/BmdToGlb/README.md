@@ -53,6 +53,17 @@ python -I tools/BmdToGlb/glb_parts.py check src/bin/Data        # ctest model_pa
 python -I tools/BmdToGlb/look_parts.py [report.json]             # the part each look's mesh numbers land on
 ```
 
+## Reviewing GLB changes
+
+GitHub shows a changed `.glb` as "binary file changed". `glb_diff.py report` says what changed inside every GLB between
+two revisions: renamed or added parts, nodes and clips by name, other JSON by path, the binary chunk (geometry,
+skeleton, keys) as a whole. Each change is listed once, with how many files have it. Paste it into the pull request.
+
+```
+python -I tools/BmdToGlb/glb_diff.py report origin/main HEAD       # HEAD omitted: the working tree
+git config diff.glb.textconv "python -I tools/BmdToGlb/glb_diff.py textconv"   # git diff shows a GLB's JSON
+```
+
 ## Limits
 
 - A GLB beside its BMD, with its name, replaces that model; the monster list may name a GLB directly.

@@ -29,7 +29,11 @@ def roles():
 
 
 def read(path):
-    data = Path(path).read_bytes()
+    return parse(Path(path).read_bytes(), path)
+
+
+def parse(data, path):
+    """The JSON document and the bytes after the JSON chunk (the BIN chunk, with its header)."""
     magic, version, _ = struct.unpack_from('<III', data, 0)
     if magic != 0x46546C67 or version != 2:
         raise ValueError(f'{path}: not a glTF 2.0 binary')
