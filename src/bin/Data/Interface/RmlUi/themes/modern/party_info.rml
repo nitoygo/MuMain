@@ -25,7 +25,7 @@
 		<span id="title">{{window_title}}</span>
 
 		<div class="party-empty-msg" data-class-hidden="has_party">
-			<span data-for="line : empty_state_lines">{{line.text}}</span>
+			<span class="text-fit" data-for="line : empty_state_lines">{{line.text}}</span>
 		</div>
 
 		<div class="party-list" data-class-hidden="!has_party">

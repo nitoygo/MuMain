@@ -169,6 +169,57 @@ TEST_CASE("a modern menu button keeps its label on one line inside it at the lar
     fixture.Refresh();
 }
 
+TEST_CASE("the modern quest window's tab labels are drawn in one size [ui][text-fit]")
+{
+    // A tab too narrow for its label has it drawn smaller than the others.
+    const TextScaleRestore restore;
+    UI::Tests::RmlLayoutFixture fixture;
+    for (const int textPercent : {100, CfgDefaults::CfgMaxTextScalePercent})
+    {
+        CAPTURE(textPercent);
+        Configure(fixture, textPercent);
+        auto* window = fixture.Load("modern", "my_quest_info");
+        REQUIRE(window != nullptr);
+        CheckLabelsFit(fixture, *window, ".tab-label", {"Quest", "Change Class", "Castle/Temple"});
+        Rml::ElementList labels;
+        window->QuerySelectorAll(labels, ".tab-label");
+        for (Rml::Element* label : labels)
+        {
+            CAPTURE(label->GetInnerRML());
+            CHECK(label->GetComputedValues().font_size() ==
+                  doctest::Approx(label->GetParentNode()->GetComputedValues().font_size()));
+        }
+        window->Close();
+        fixture.Refresh();
+    }
+}
+
+TEST_CASE("the modern party window's hint keeps each line on one row, all in one size [ui][text-fit]")
+{
+    // A line wider than the box wraps in the middle of its sentence, or is drawn smaller than the others.
+    const TextScaleRestore restore;
+    UI::Tests::RmlLayoutFixture fixture;
+    Configure(fixture, CfgDefaults::CfgMaxTextScalePercent);
+    auto* window = fixture.Load("modern", "party_info");
+    REQUIRE(window != nullptr);
+    Rml::Element* hint = window->QuerySelector(".party-empty-msg");
+    REQUIRE(hint != nullptr);
+    Rml::Element* line = hint->GetFirstChild();
+    REQUIRE(line != nullptr);
+    REQUIRE(line->IsClassSet("text-fit"));
+    hint->AppendChild(hint->GetOwnerDocument()->CreateElement("span"))->SetClass("text-fit", true);
+    // The longest and the shortest English line.
+    CheckLabelsFit(fixture, *hint, "span", {"Type /party with the mouse cursor on", "a party with them."});
+    for (int i = 0; i < hint->GetNumChildren(); ++i)
+    {
+        Rml::Element& row = *hint->GetChild(i);
+        CHECK(row.GetBox().GetSize(Rml::BoxArea::Content).y == doctest::Approx(row.GetLineHeight()));
+        CHECK(row.GetComputedValues().font_size() == doctest::Approx(hint->GetComputedValues().font_size()));
+    }
+    window->Close();
+    fixture.Refresh();
+}
+
 TEST_CASE("a fitted label keeps its box, so it can grow back [ui][text-fit]")
 {
     // .text-fit measures a label against its own box. A box that shrinks with its fitted text stays

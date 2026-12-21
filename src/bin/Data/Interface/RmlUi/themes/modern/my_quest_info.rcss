@@ -12,9 +12,9 @@
 
 .tab-row {
 	position: absolute;
-	left: 10px;
+	left: 9px;
 	top: 27px;
-	width: 166px;
+	width: 172px;
 	height: 22px;
 	background-color: token(surface-panel);
 	border-radius: token(radius-sm)dp;
@@ -25,7 +25,9 @@
 	height: 22px;
 	text-align: center;
 	line-height: 22px;
-	font-size: calc(12px * var(--text-scale, 1));
+	/* The two long labels fill their tabs at 11px: capped there, the three keep one size at a larger
+	   text size. */
+	font-size: min(11px, calc(10px * var(--text-scale, 1)));
 	color: token(text-secondary);
 	cursor: pointer;
 	pointer-events: auto;
@@ -33,9 +35,9 @@
 	overflow: hidden;
 }
 .tab-btn.active { color: token(text-warm); background-color: token(accent-steel); border-radius: token(radius-sm)dp; }
-.tab-btn-quest { left: 0; width: 48px; }
-.tab-btn-jobchange { left: 48px; width: 48px; }
-.tab-btn-castletemple { left: 96px; width: 72px; }
+.tab-btn-quest { left: 0; width: 34px; }
+.tab-btn-jobchange { left: 34px; width: 69px; }
+.tab-btn-castletemple { left: 103px; width: 69px; }
 /* The label fills its tab, so .text-fit (my_quest_info.rml) fits it to the tab's width. */
 .tab-label { display: block; white-space: nowrap; }
 
