@@ -28,7 +28,9 @@ ENUM_FILE = os.path.join(ROOT, 'src', 'source', 'Core', 'Globals', '_enum.h')
 DEFINE_FILE = os.path.join(ROOT, 'src', 'source', 'Core', 'Globals', '_define.h')
 WORLD_FILE = os.path.join(ROOT, 'src', 'source', 'World', 'MapInfra', 'MapManager.h')
 
-SITE = re.compile(r'\b(\w+)->(?:(BoneTransform|Bones)\s*\[\s*(\d+)\s*\]|(RenderMesh)\s*\(\s*(\d+)\s*(?=,))')
+SITE = re.compile(r'\b(\w+)->(?:(BoneTransform|Bones)\s*\[\s*(\d+)\s*\]|(RenderMesh)\s*\(\s*(\d+)\s*(?=,))'
+                  r'|(?<![\w>.])(BoneTransform)\s*\[\s*(\d+)\s*\]')
+POSED = re.compile(r'\b(\w+)->Animation\s*\(\s*BoneTransform\b')
 CASE = re.compile(r'\bcase\s+([^:;]+?)\s*:(?!:)')
 CONTROL = re.compile(r'^(?:else\s+)?(if|switch|for|while)\s*\((.*)\)$', re.S)
 
@@ -326,6 +328,16 @@ def blocks(code):
 def header(code, brace):
     """The statement text right before a '{' (from the previous ';', '{' or '}')."""
     start = max(code.rfind(';', 0, brace), code.rfind('{', 0, brace), code.rfind('}', 0, brace)) + 1
+    end = code[:brace].rstrip()
+    if end.endswith(')') and code[start:brace].count('(') < code[start:brace].count(')'):
+        # A for header: its own ';' are inside the parentheses, so the statement starts before their '('.
+        depth, at = 0, len(end) - 1
+        while at > 0:
+            depth += {')': 1, '(': -1}.get(code[at], 0)
+            if depth == 0:
+                break
+            at -= 1
+        start = max(code.rfind(';', 0, at), code.rfind('{', 0, at), code.rfind('}', 0, at)) + 1
     head = ' '.join(code[start:brace].split())
     return re.sub(r'^(?:(?:case\s+[^:]+?|default)\s*:(?!:)\s*)+', '', head)
 
@@ -608,10 +620,18 @@ def sites(path, values, by_slot, by_monster):
     code = code_only(text)
     closer = blocks(code)
     for m in SITE.finditer(code):
-        owner, field = m.group(1), m.group(2) or m.group(4)
-        number = int(m.group(3) or m.group(5))
+        owner, field = m.group(1), m.group(2) or m.group(4) or 'posed'
+        number = int(m.group(3) or m.group(5) or m.group(7))
         line = code.count('\n', 0, m.start()) + 1
         where = function_start(code, closer, m.start())
+        if field == 'posed':
+            # The shared BoneTransform array holds the pose of the model that last posed into it in this function.
+            before = list(POSED.finditer(code, where, m.start())) if where else []
+            models = {p.group(1) for p in POSED.finditer(code, where, closer.get(where, where))} if where else set()
+            if not before or len(models) != 1:
+                yield m, line, None, 'BoneTransform not posed by one model before it in its function'
+                continue
+            owner = before[-1].group(1)
         if field == 'BoneTransform':
             model_var = next((v for v in re.findall(r'\bBMD\s*\*\s*(\w+)\s*=', code[where:m.start()])
                               if binding(code, where, m.start(), v) == f'&Models[{owner}->Type]'), None)
@@ -709,6 +729,7 @@ void Draw(CHARACTER* c, OBJECT* o)
     }
     if (o->Type == MODEL_E || o->Type == MODEL_F) { X(o->BoneTransform[3]); }
     if (o->Type == MODEL_G) { } else { X(o->BoneTransform[4]); }
+    if (o->Type == MODEL_I) { for (int i = 0; i < 2; i++) { X(o->BoneTransform[6]); } }
     switch (o->Type)
     {
     case MODEL_H:
@@ -728,7 +749,8 @@ void Draw(CHARACTER* c, OBJECT* o)
     assert context(code, closer, at[1]) == (None, 'a case above falls through into it'), context(code, closer, at[1])
     assert context(code, closer, at[2]) == ('type', 'o', ['MODEL_E', 'MODEL_F']), context(code, closer, at[2])
     assert context(code, closer, at[3])[0] is None, context(code, closer, at[3])
-    assert context(code, closer, at[4]) == ('type', 'o', ['MODEL_H']), context(code, closer, at[4])
+    assert context(code, closer, at[4]) == ('type', 'o', ['MODEL_I']), context(code, closer, at[4])
+    assert context(code, closer, at[5]) == ('type', 'o', ['MODEL_H']), context(code, closer, at[5])
     assert evaluate('(MODEL_X + 2) * 3', {'MODEL_X': 1}) == 9 and evaluate('MODEL_Y + 1', {}) is None
     drawn = 'b->RenderMesh(2, RENDER_TEXTURE, a, 2, 1.f); b->RenderMesh(3, F, a, 4, 1.f);'
     first, second = list(SITE.finditer(drawn))
@@ -806,7 +828,8 @@ def main(argv):
                 if m.group(4):
                     text = rename_mesh(text, m, f'{model_var}->FindMesh("{name}")')
                 else:
-                    text = text[:m.start(3)] + f'{model_var}->FindBoneOrRoot("{name}")' + text[m.end(3):]
+                    g = 3 if m.group(3) else 7
+                    text = text[:m.start(g)] + f'{model_var}->FindBoneOrRoot("{name}")' + text[m.end(g):]
         if argv[0] == 'write':
             open(path, 'w', encoding='utf-8', newline='').write(text)
     print(f'{named} of {total} bone and mesh numbers can take a name' + (' (written)' if argv[0] == 'write' else ''))
