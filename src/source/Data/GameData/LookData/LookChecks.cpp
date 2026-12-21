@@ -24,7 +24,7 @@ using Items::ItemDataIssueSeverity;
 struct NamedMesh
 {
     std::string field;
-    int mesh = 0;
+    MeshRef mesh;
 };
 
 std::string LookField(std::size_t look)
@@ -107,9 +107,9 @@ void CheckBoneThingTypes(const LookDefinition& look, std::size_t index, const st
 std::vector<NamedMesh> NamedMeshes(const LookDefinition& look, std::size_t index)
 {
     std::vector<NamedMesh> named;
-    const auto add = [&named](std::string field, int mesh)
+    const auto add = [&named](std::string field, const MeshRef& mesh)
     {
-        if (mesh >= 0)
+        if (mesh.IsPart() || mesh.number >= 0)
         {
             named.push_back({std::move(field), mesh});
         }
@@ -118,11 +118,11 @@ std::vector<NamedMesh> NamedMeshes(const LookDefinition& look, std::size_t index
     {
         const Layer& layer = look.layers[i];
         const std::string field = LayerField(index, i);
-        for (const int mesh : layer.meshes.meshes)
+        for (const MeshRef& mesh : layer.meshes.meshes)
         {
             add(field + ".meshes", mesh);
         }
-        if (const int* glowMesh = std::get_if<int>(&layer.glowMesh))
+        if (const MeshRef* glowMesh = std::get_if<MeshRef>(&layer.glowMesh))
         {
             add(field + ".glowMesh", *glowMesh);
         }
@@ -282,21 +282,26 @@ void CheckUsers(const LookDefinition& look, std::size_t index, const std::string
             }
         }
         const int meshCount = input.meshCount ? input.meshCount(itemType) : 0;
-        if (meshCount <= 0)
-        {
-            continue;
-        }
+        const std::vector<std::string> partNames =
+            input.partNames ? input.partNames(itemType) : std::vector<std::string>{};
         for (const NamedMesh& mesh : itemNamed ? *itemNamed : named)
         {
-            if (mesh.mesh >= meshCount)
+            const bool fromItem =
+                std::ranges::none_of(named, [&mesh](const NamedMesh& other)
+                                     { return other.field == mesh.field && other.mesh == mesh.mesh; });
+            const std::string ofItem = fromItem ? " (a value of this item)" : "";
+            if (mesh.mesh.IsPart() && !partNames.empty() &&
+                std::ranges::find(partNames, mesh.mesh.part) == partNames.end())
             {
-                const bool fromItem =
-                    std::ranges::none_of(named, [&mesh](const NamedMesh& other)
-                                         { return other.field == mesh.field && other.mesh == mesh.mesh; });
                 issues.push_back({ItemDataIssueSeverity::Warning, source, model.group, model.number, mesh.field,
-                                  "mesh " + std::to_string(mesh.mesh) + " is not in this item's model, which has " +
-                                      std::to_string(meshCount) + (meshCount == 1 ? " mesh" : " meshes") +
-                                      (fromItem ? " (a value of this item)" : "")});
+                                  "this item's model has no part \"" + mesh.mesh.part + "\"" + ofItem});
+            }
+            else if (!mesh.mesh.IsPart() && meshCount > 0 && mesh.mesh.number >= meshCount)
+            {
+                issues.push_back({ItemDataIssueSeverity::Warning, source, model.group, model.number, mesh.field,
+                                  "mesh " + std::to_string(mesh.mesh.number) +
+                                      " is not in this item's model, which has " + std::to_string(meshCount) +
+                                      (meshCount == 1 ? " mesh" : " meshes") + ofItem});
             }
         }
     }

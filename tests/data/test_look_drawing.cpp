@@ -131,6 +131,7 @@ public:
         m_meshes[3].m_csTScript = &m_hidden;
         model.NumMeshs = MeshCount;
         model.Meshs = m_meshes;
+        model.SetPartNames({"blade", "blade", "gem", "guard"});
         model.IndexTexture = m_textures;
         object.Type = MODEL_SWORD;
     }
@@ -1033,4 +1034,18 @@ TEST_CASE("An item that sets values of its look draws the look with them, anothe
         DrawLook look;
         CHECK(Meshes(sword.Draw(look)) == std::vector<int>{0});
     }
+}
+
+TEST_CASE("A look that names parts draws the meshes of those parts on the model it draws [looks]")
+{
+    const LookStoreScope looks(
+        {{"testLook",
+          {Layer{.meshes = {{MeshRef("guard"), MeshRef("blade")}}, .glowMesh = MeshRef("blade")}},
+          {.hiddenMesh = MeshRef("gem")}}});
+    TestSword sword("testLook");
+    DrawLook look;
+    const std::vector<MeshDraw> draws = sword.Draw(look);
+    REQUIRE(Meshes(draws) == std::vector<int>{3, 0, 1});
+    CHECK(draws[0].blendMesh == 0);
+    CHECK(look.hiddenMesh == 2);
 }

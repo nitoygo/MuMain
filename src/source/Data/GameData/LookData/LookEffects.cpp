@@ -40,7 +40,7 @@ bool Steps(const Value& value)
 MeshSet MeshesOf(std::vector<int> meshes)
 {
     MeshSet set;
-    set.meshes = std::move(meshes);
+    set.meshes.assign(meshes.begin(), meshes.end());
     return set;
 }
 
@@ -60,7 +60,7 @@ GlowMesh MovedMesh(const MeshSet& meshes)
 
 bool DrawsGlowing(const GlowMesh& mesh)
 {
-    return std::holds_alternative<int>(mesh) || std::holds_alternative<AllGlowMeshes>(mesh);
+    return std::holds_alternative<MeshRef>(mesh) || std::holds_alternative<AllGlowMeshes>(mesh);
 }
 
 LayerEffect DescribeEffect(const Layer& layer)

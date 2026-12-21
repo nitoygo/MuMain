@@ -264,6 +264,8 @@ std::optional<const Data::Looks::LookDefinition*> PreviewOf(int modelType)
 #ifdef _EDITOR
 PreviewLook::PreviewLook(int modelType, const Data::Looks::LookDefinition& look)
 {
+    // The draft changes in place: its part names are turned into numbers again.
+    look.meshNumbers.Clear();
     s_preview = {true, modelType, &look};
 }
 

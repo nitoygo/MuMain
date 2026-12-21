@@ -1194,11 +1194,11 @@ std::vector<LookPart> CMuStyleEditorUI::PartRows() const
         {
             continue;
         }
-        for (const int mesh : layer.meshes.meshes)
+        for (const Data::Looks::MeshRef& mesh : layer.meshes.meshes)
         {
-            if (std::ranges::find(rows, mesh, &LookPart::mesh) == rows.end())
+            if (!mesh.IsPart() && std::ranges::find(rows, mesh.number, &LookPart::mesh) == rows.end())
             {
-                rows.push_back({.mesh = mesh});
+                rows.push_back({.mesh = mesh.number});
             }
         }
     }

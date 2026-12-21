@@ -3423,6 +3423,7 @@ void BMD::ShareFrom(BMD& owner)
     std::copy(std::begin(owner.HeadTurnBones), std::end(owner.HeadTurnBones), std::begin(HeadTurnBones));
     PonytailBone = owner.PonytailBone;
     PartNames = owner.PartNames;
+    PartNamesId = owner.PartNamesId;
     m_bSharedData = true;
     // What Init sets for this slot; the bounding boxes of the bones are the owner's.
     renderCount = 0;
@@ -3507,6 +3508,7 @@ void BMD::Release()
         NumActions = 0;
         NumMeshs = 0;
         PartNames.clear();
+        PartNamesId = 0;
         m_bSharedData = false;
         m_bCompletedAlloc = false;
         return;
@@ -3597,6 +3599,7 @@ void BMD::Release()
     NumActions = 0;
     NumMeshs = 0;
     PartNames.clear();
+    PartNamesId = 0;
     m_bSharedData = false;
     m_bCompletedAlloc = false;
 }
@@ -4088,7 +4091,7 @@ bool BMD::Open2(const wchar_t* DirName, const wchar_t* ModelFileName, bool bReAl
     {
         textureNames.emplace_back(Textures[i].FileName, strnlen(Textures[i].FileName, sizeof(Textures[i].FileName)));
     }
-    PartNames = DefaultPartNames(textureNames);
+    SetPartNames(DefaultPartNames(textureNames));
     Init(false);
 
     m_bCompletedAlloc = true;
@@ -4261,6 +4264,13 @@ std::vector<int> BMD::MeshesOfPart(std::string_view name) const
         }
     }
     return meshes;
+}
+
+void BMD::SetPartNames(std::vector<std::string> names)
+{
+    static std::uint32_t s_lastId = 0;
+    PartNames = std::move(names);
+    PartNamesId = ++s_lastId;
 }
 
 std::vector<std::string> DefaultPartNames(std::span<const std::string> textures)

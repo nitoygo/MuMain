@@ -54,6 +54,11 @@ int MeshCount(int itemType)
     return Models[Data::Items::ToModelSlot(itemType)].NumMeshs;
 }
 
+std::vector<std::string> PartNames(int itemType)
+{
+    return Models[Data::Items::ToModelSlot(itemType)].PartNames;
+}
+
 int BoneCount(int itemType)
 {
     return Models[Data::Items::ToModelSlot(itemType)].NumBones;
@@ -194,6 +199,7 @@ Data::Looks::RenderStyleCheckInput MakeEditorCheckInput()
             .partModels = g_ItemModelDatabase.GetPartModels(),
             .textureExists = TextureFileExists,
             .meshCount = MeshCount,
+            .partNames = PartNames,
             .monsterUses = MonsterUses,
             .typeExists = EffectTypeExists,
             .boneCount = BoneCount};

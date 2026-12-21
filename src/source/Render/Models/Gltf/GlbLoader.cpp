@@ -1441,7 +1441,7 @@ private:
         model_.Textures = textures;
         model_.IndexTexture = textureIndices;
         model_.NumMeshs = static_cast<short>(meshCount);
-        model_.PartNames = PartNamesOf(parts_);
+        model_.SetPartNames(PartNamesOf(parts_));
         model_.CreateBoundingBox();
         ApplyCoarserLods(imageIndices);
         skinned_->ComputeRestBounds();

@@ -10,6 +10,7 @@
 #include "Engine/Object/w_ObjectInfo.h"
 #include "Data/GameData/Common/MeshLimits.h"
 #include "Data/GameData/LookData/BoneThingTypes.h"
+#include "Data/GameData/LookData/LookMeshes.h"
 #include "Data/GameData/LookData/LookStore.h"
 #include "Engine/Object/ZzzCharacter.h"
 #include "Render/Effects/ZzzEffect.h"
@@ -21,7 +22,9 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <memory>
 #include <optional>
+#include <span>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -247,9 +250,9 @@ float ValueOf(const Value& value, float item, float drawing, Moment& moment)
 
 int GlowMeshOf(const GlowMesh& mesh, int item)
 {
-    if (const int* number = std::get_if<int>(&mesh))
+    if (const MeshRef* number = std::get_if<MeshRef>(&mesh))
     {
-        return *number;
+        return number->number;
     }
     if (std::holds_alternative<AllGlowMeshes>(mesh))
     {
@@ -320,7 +323,7 @@ void DrawMeshes(const Layer& layer, BMD* b, const DrawLook& look, const LayerDra
     {
         return;
     }
-    const std::vector<int>& meshes = layer.meshes.meshes;
+    const std::vector<MeshRef>& meshes = layer.meshes.meshes;
     if (layer.meshes.IsAll())
     {
         b->RenderBody(draw.flags, draw.opacity, draw.glowMesh, draw.glowStrength, draw.u, draw.v,
@@ -329,7 +332,7 @@ void DrawMeshes(const Layer& layer, BMD* b, const DrawLook& look, const LayerDra
     }
     if (layer.meshes.allBut && meshes.size() == 1)
     {
-        b->RenderBody(draw.flags, draw.opacity, draw.glowMesh, draw.glowStrength, draw.u, draw.v, meshes.front(),
+        b->RenderBody(draw.flags, draw.opacity, draw.glowMesh, draw.glowStrength, draw.u, draw.v, meshes.front().number,
                       draw.texture);
         return;
     }
@@ -339,7 +342,7 @@ void DrawMeshes(const Layer& layer, BMD* b, const DrawLook& look, const LayerDra
         b->BeginRender(draw.opacity);
         for (int mesh = 0; mesh < b->NumMeshs; ++mesh)
         {
-            if (std::ranges::find(meshes, mesh) == meshes.end() && !b->IsMeshHidden(mesh, -1))
+            if (std::ranges::find(meshes, mesh, &MeshRef::number) == meshes.end() && !b->IsMeshHidden(mesh, -1))
             {
                 b->RenderScriptedMesh(mesh, draw.flags, draw.opacity, draw.glowMesh, draw.glowStrength, draw.u, draw.v,
                                       draw.texture);
@@ -348,9 +351,10 @@ void DrawMeshes(const Layer& layer, BMD* b, const DrawLook& look, const LayerDra
         b->EndRender();
         return;
     }
-    for (const int mesh : meshes)
+    for (const MeshRef& mesh : meshes)
     {
-        b->RenderMesh(mesh, draw.flags, draw.opacity, draw.glowMesh, draw.glowStrength, draw.u, draw.v, draw.texture);
+        b->RenderMesh(mesh.number, draw.flags, draw.opacity, draw.glowMesh, draw.glowStrength, draw.u, draw.v,
+                      draw.texture);
     }
 }
 
@@ -362,7 +366,7 @@ void DrawLayer(const Layer& layer, BMD* b, const DrawLook& look, float alpha, in
         return;
     }
     const int scrolling = b->StreamMesh;
-    b->StreamMesh = layer.scrollingMesh.value_or(scrolling);
+    b->StreamMesh = layer.scrollingMesh.value_or(scrolling).number;
     // A layer on top draws without the depth test, which is then as it was.
     const bool restoreDepthTest = layer.onTop && DepthTestEnable;
     if (layer.onTop)
@@ -392,12 +396,12 @@ bool DrawsMesh(const Layer& layer, const BMD* b, int mesh, const DrawLook& look)
     {
         return false;
     }
-    const std::vector<int>& meshes = layer.meshes.meshes;
+    const std::vector<MeshRef>& meshes = layer.meshes.meshes;
     if (layer.meshes.IsAll())
     {
         return !b->IsMeshHidden(mesh, layer.meshes.evenHidden ? -1 : look.hiddenMesh);
     }
-    const bool named = std::ranges::find(meshes, mesh) != meshes.end();
+    const bool named = std::ranges::find(meshes, mesh, &MeshRef::number) != meshes.end();
     if (layer.meshes.allBut)
     {
         return !named && !b->IsMeshHidden(mesh, -1);
@@ -458,7 +462,7 @@ bool Holds(const OnlyWhen& when, const BMD* b, const OBJECT* o, const DrawLook& 
     {
         return false;
     }
-    if (when.hiddenMesh && look.hiddenMesh != *when.hiddenMesh)
+    if (when.hiddenMesh && look.hiddenMesh != when.hiddenMesh->number)
     {
         return false;
     }
@@ -570,7 +574,7 @@ void DrawMeshByMesh(const LookDefinition& style, BMD* b, const OBJECT* o, const 
             setLight(*pass.light);
         }
         const int scrolling = b->StreamMesh;
-        b->StreamMesh = pass.layer->scrollingMesh.value_or(scrolling);
+        b->StreamMesh = pass.layer->scrollingMesh.value_or(scrolling).number;
         const LayerDraw& draw = *pass.draw;
         const bool restoreDepthTest = pass.layer->onTop && DepthTestEnable;
         if (pass.layer->onTop)
@@ -653,12 +657,12 @@ void LeaveItemValues(const ItemValues& values, const vec3_t modelLight, BMD* b, 
         }
     };
     leave(values.opacity, look.alpha);
-    look.blendMesh = values.glowMesh.value_or(look.blendMesh);
+    look.blendMesh = values.glowMesh.value_or(look.blendMesh).number;
     leave(values.glowStrength, look.blendMeshLight);
     leave(values.scrollU, look.blendMeshU);
     leave(values.scrollV, look.blendMeshV);
-    look.hiddenMesh = values.hiddenMesh.value_or(look.hiddenMesh);
-    b->StreamMesh = values.scrollingMesh.value_or(b->StreamMesh);
+    look.hiddenMesh = values.hiddenMesh.value_or(look.hiddenMesh).number;
+    b->StreamMesh = values.scrollingMesh.value_or(b->StreamMesh).number;
     if (values.light)
     {
         LightLayer(*values.light, modelLight, b, moment);
@@ -702,10 +706,52 @@ void PrepareMissingTextures(const LookDefinition& style, bool logMissing)
         }
     }
 }
+
+// The look with the numbers of this model's meshes where it names parts; the look itself when it names none. Kept with
+// the look for each model's part names, and an unknown name is logged once for them.
+const LookDefinition& WithMeshNumbers(const LookDefinition& look, const BMD* b)
+{
+    const Data::Looks::MeshNumbers& kept = look.meshNumbers;
+    if (!kept.namesParts)
+    {
+        kept.namesParts = Data::Looks::NamesParts(look);
+    }
+    if (!*kept.namesParts)
+    {
+        return look;
+    }
+    for (const auto& [id, numbered] : kept.byModel)
+    {
+        if (id == b->PartNamesId)
+        {
+            return *numbered;
+        }
+    }
+    // Each load of a model has its own names; forget the oldest instead of growing over the maps of a session.
+    constexpr std::size_t MaxModels = 64;
+    if (kept.byModel.size() >= MaxModels)
+    {
+        kept.byModel.erase(kept.byModel.begin());
+    }
+    std::vector<std::string> unknown;
+    const std::size_t named = std::min(b->PartNames.size(), static_cast<std::size_t>(std::max<short>(b->NumMeshs, 0)));
+    auto numbered = std::make_shared<const LookDefinition>(
+        Data::Looks::WithMeshNumbers(look, std::span(b->PartNames.data(), named), unknown));
+    for (const std::string& part : unknown)
+    {
+        MU_LOG_ERROR(mu::log::Get("data"),
+                     "Look data error: {}: the model {} has no part \"{}\"; it draws nothing for it", look.name,
+                     b->Name, part);
+    }
+    kept.byModel.emplace_back(b->PartNamesId, numbered);
+    return *numbered;
+}
 } // namespace
 
-bool DrawRenderStyle(const LookDefinition& style, BMD* b, const OBJECT* o, DrawLook& look, float alpha, int renderType)
+bool DrawRenderStyle(const LookDefinition& lookAsData, BMD* b, const OBJECT* o, DrawLook& look, float alpha,
+                     int renderType)
 {
+    const LookDefinition& style = WithMeshNumbers(lookAsData, b);
     if (!IsFor(style.notFor, renderType))
     {
         return false;
@@ -760,8 +806,10 @@ bool InventoryDrawing::Active()
     return s_inventoryDrawings > 0;
 }
 
-void ApplyItemEffect(const LookDefinition& effect, BMD* b, const OBJECT* o, DrawLook& look, float& alpha, int& level)
+void ApplyItemEffect(const LookDefinition& effectAsData, BMD* b, const OBJECT* o, DrawLook& look, float& alpha,
+                     int& level)
 {
+    const LookDefinition& effect = WithMeshNumbers(effectAsData, b);
     Moment moment{.object = o};
     vec3_t modelLight;
     VectorCopy(b->BodyLight, modelLight);

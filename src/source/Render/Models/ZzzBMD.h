@@ -239,6 +239,10 @@ public:
     // The name of each mesh (a part), set when the model loads: a glTF file's material names, else the defaults of
     // DefaultPartNames. A primitive split into several meshes gives each of them its name. Data names parts by them.
     std::vector<std::string> PartNames;
+    // Which part names these are: a number of their own for each set the game makes, shared by the models that share
+    // the data; 0 without names. What data keeps for a model's names (a look's mesh numbers) is found by it.
+    std::uint32_t PartNamesId = 0;
+    void SetPartNames(std::vector<std::string> names);
 
     int           BoneFoot[4];
     float         BodyScale;

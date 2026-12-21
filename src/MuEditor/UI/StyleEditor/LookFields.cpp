@@ -524,6 +524,28 @@ bool NumberField(const char* label, Number& number, const char* tip)
     return true;
 }
 
+// The mesh a look names, as a number on the picked item's model: a part name is the part's first mesh there, -1 when
+// the model has no such part.
+int NumberIn(const MeshRef& mesh, const std::vector<LookPart>& parts)
+{
+    if (!mesh.IsPart())
+    {
+        return mesh.number;
+    }
+    const auto part = std::ranges::find(parts, mesh.part, &LookPart::part);
+    return part != parts.end() ? part->mesh : -1;
+}
+
+std::string JoinMeshes(const std::vector<MeshRef>& meshes)
+{
+    std::string text;
+    for (const MeshRef& mesh : meshes)
+    {
+        text += (text.empty() ? "" : ", ") + (mesh.IsPart() ? mesh.part : std::to_string(mesh.number));
+    }
+    return text;
+}
+
 std::string JoinMeshes(const std::vector<int>& meshes)
 {
     std::string text;
@@ -577,7 +599,7 @@ bool MeshListField(const char* label, std::vector<int>& meshes)
 
 // The picked item's parts by name, a checkbox each (design L42); one stays ticked, since a layer without meshes would
 // draw on every one. Without parts, the list of numbers.
-bool MeshChecks(std::vector<int>& meshes, const std::vector<LookPart>& parts, bool allBut)
+bool MeshNumberChecks(std::vector<int>& meshes, const std::vector<LookPart>& parts, bool allBut)
 {
     if (parts.empty())
     {
@@ -604,8 +626,24 @@ bool MeshChecks(std::vector<int>& meshes, const std::vector<LookPart>& parts, bo
     return changed;
 }
 
+// The meshes as numbers on the picked item's model; a changed list is written as numbers.
+bool MeshChecks(std::vector<MeshRef>& meshes, const std::vector<LookPart>& parts, bool allBut)
+{
+    std::vector<int> numbers;
+    for (const MeshRef& mesh : meshes)
+    {
+        numbers.push_back(NumberIn(mesh, parts));
+    }
+    if (!MeshNumberChecks(numbers, parts, allBut))
+    {
+        return false;
+    }
+    meshes.assign(numbers.begin(), numbers.end());
+    return true;
+}
+
 // A mesh picked from the item's parts by name (design L42), or without parts dragged as a number.
-bool MeshField(const char* label, int& mesh, const std::vector<LookPart>& parts, const char* tip)
+bool MeshNumberField(const char* label, int& mesh, const std::vector<LookPart>& parts, const char* tip)
 {
     ImGui::SameLine();
     ImGui::SetNextItemWidth(Scaled(ComboWidth));
@@ -635,6 +673,18 @@ bool MeshField(const char* label, int& mesh, const std::vector<LookPart>& parts,
         Tip(tip);
     }
     return changed;
+}
+
+// A mesh the look names, edited as a number on the picked item's model; a changed one is written as a number.
+bool MeshField(const char* label, MeshRef& mesh, const std::vector<LookPart>& parts, const char* tip)
+{
+    int number = NumberIn(mesh, parts);
+    if (!MeshNumberField(label, number, parts, tip))
+    {
+        return false;
+    }
+    mesh = number;
+    return true;
 }
 
 // The texture changes when the field is left after typing: each key would be another file to look for.
@@ -684,7 +734,7 @@ bool MeshesField(MeshSet& meshes, const std::vector<LookPart>& parts)
         }
         else
         {
-            const std::vector<int> listed = meshes.meshes.empty() ? std::vector<int>{0} : meshes.meshes;
+            const std::vector<MeshRef> listed = meshes.meshes.empty() ? std::vector<MeshRef>{0} : meshes.meshes;
             meshes = {listed, choice == MeshChoice::AllBut, false};
         }
         changed = true;
@@ -715,7 +765,7 @@ enum class GlowMeshChoice
 bool GlowMeshField(GlowMesh& mesh, const std::vector<LookPart>& parts)
 {
     ImGui::PushID("GlowMesh");
-    GlowMeshChoice choice = std::holds_alternative<int>(mesh)             ? GlowMeshChoice::Mesh
+    GlowMeshChoice choice = std::holds_alternative<MeshRef>(mesh)         ? GlowMeshChoice::Mesh
                             : std::holds_alternative<NoGlowMesh>(mesh)    ? GlowMeshChoice::None
                             : std::holds_alternative<AllGlowMeshes>(mesh) ? GlowMeshChoice::All
                                                                           : GlowMeshChoice::Item;
@@ -738,12 +788,12 @@ bool GlowMeshField(GlowMesh& mesh, const std::vector<LookPart>& parts)
             mesh = AllGlowMeshes{};
             break;
         case GlowMeshChoice::Mesh:
-            mesh = parts.empty() ? 0 : parts.front().mesh;
+            mesh = MeshRef(parts.empty() ? 0 : parts.front().mesh);
             break;
         }
         changed = true;
     }
-    if (int* number = std::get_if<int>(&mesh))
+    if (MeshRef* number = std::get_if<MeshRef>(&mesh))
     {
         changed |= MeshField("##Mesh", *number, parts, I18N::Editor::LayerGlowMeshTooltip);
     }
@@ -752,7 +802,7 @@ bool GlowMeshField(GlowMesh& mesh, const std::vector<LookPart>& parts)
 }
 
 // A mesh, or nothing: `empty` names what nothing is (the model's mesh, none); `tip` says what the mesh is for.
-bool OptionalMeshField(const char* label, std::optional<int>& mesh, const char* const* empty,
+bool OptionalMeshField(const char* label, std::optional<MeshRef>& mesh, const char* const* empty,
                        const std::vector<LookPart>& parts, const char* tip)
 {
     ImGui::PushID(label);
@@ -761,7 +811,7 @@ bool OptionalMeshField(const char* label, std::optional<int>& mesh, const char* 
     bool changed = false;
     if (Choice(label, set, names, tip))
     {
-        mesh = set ? std::optional<int>(parts.empty() ? 0 : parts.front().mesh) : std::nullopt;
+        mesh = set ? std::optional<MeshRef>(parts.empty() ? 0 : parts.front().mesh) : std::nullopt;
         changed = true;
     }
     if (mesh)
@@ -926,9 +976,9 @@ bool LeftValue(const char* label, std::optional<T>& value, const T& fresh, Field
 }
 
 // A mesh of the item values, or none (-1).
-bool MeshOrNone(const char* label, int& mesh, const std::vector<LookPart>& parts, const char* tip)
+bool MeshOrNone(const char* label, MeshRef& mesh, const std::vector<LookPart>& parts, const char* tip)
 {
-    std::optional<int> set = mesh >= 0 ? std::optional<int>(mesh) : std::nullopt;
+    std::optional<MeshRef> set = mesh.IsPart() || mesh.number >= 0 ? std::optional<MeshRef>(mesh) : std::nullopt;
     if (!OptionalMeshField(label, set, &I18N::Editor::None, parts, tip))
     {
         return false;
@@ -1287,7 +1337,7 @@ bool CycleHalfCondition(std::optional<CycleHalf>& half)
 }
 
 // The item's hidden mesh the layer draws with: unset (any), none (-1) or a mesh.
-bool HiddenMeshCondition(std::optional<int>& hidden, const std::vector<LookPart>& parts)
+bool HiddenMeshCondition(std::optional<MeshRef>& hidden, const std::vector<LookPart>& parts)
 {
     constexpr int NoMesh = -1;
     enum class Kind
@@ -1304,8 +1354,8 @@ bool HiddenMeshCondition(std::optional<int>& hidden, const std::vector<LookPart>
     if (Choice(I18N::Editor::HiddenMesh, kind, names, I18N::Editor::OnlyWhenHiddenMeshTooltip))
     {
         hidden = kind == Kind::Any    ? std::nullopt
-                 : kind == Kind::None ? std::optional<int>(NoMesh)
-                                      : std::optional<int>(parts.empty() ? 0 : parts.front().mesh);
+                 : kind == Kind::None ? std::optional<MeshRef>(NoMesh)
+                                      : std::optional<MeshRef>(parts.empty() ? 0 : parts.front().mesh);
         changed = true;
     }
     if (kind == Kind::Mesh)
@@ -1591,17 +1641,17 @@ bool ItemValues(Data::Looks::ItemValues& values, const std::vector<LookPart>& pa
     const auto number = [](const char* label, const char* tip)
     { return [label, tip](Number& value) { return NumberField(label, value, tip); }; };
     const auto mesh = [&parts](const char* label, const char* tip)
-    { return [label, tip, &parts](int& value) { return MeshOrNone(label, value, parts, tip); }; };
+    { return [label, tip, &parts](MeshRef& value) { return MeshOrNone(label, value, parts, tip); }; };
     changed |= LeftValue<Number>(Text::Opacity, values.opacity, 1.0f, number(Text::Opacity, Text::LayerOpacityTooltip));
-    changed |= LeftValue<int>(Text::GlowMesh, values.glowMesh, 0, mesh(Text::GlowMesh, Text::LayerGlowMeshTooltip));
+    changed |= LeftValue<MeshRef>(Text::GlowMesh, values.glowMesh, 0, mesh(Text::GlowMesh, Text::LayerGlowMeshTooltip));
     changed |= LeftValue<Number>(Text::GlowStrength, values.glowStrength, 1.0f,
                                  number(Text::GlowStrength, Text::LayerGlowStrengthTooltip));
     changed |= LeftValue<Number>(Text::ScrollU, values.scrollU, 0.0f, number(Text::ScrollU, Text::LayerScrollTooltip));
     changed |= LeftValue<Number>(Text::ScrollV, values.scrollV, 0.0f, number(Text::ScrollV, Text::LayerScrollTooltip));
     changed |=
-        LeftValue<int>(Text::HiddenMesh, values.hiddenMesh, 0, mesh(Text::HiddenMesh, Text::ItemHiddenMeshTooltip));
-    changed |= LeftValue<int>(Text::ScrollingMesh, values.scrollingMesh, 0,
-                              mesh(Text::ScrollingMesh, Text::LayerScrollingMeshTooltip));
+        LeftValue<MeshRef>(Text::HiddenMesh, values.hiddenMesh, 0, mesh(Text::HiddenMesh, Text::ItemHiddenMeshTooltip));
+    changed |= LeftValue<MeshRef>(Text::ScrollingMesh, values.scrollingMesh, 0,
+                                  mesh(Text::ScrollingMesh, Text::LayerScrollingMeshTooltip));
     if (light)
     {
         changed |= LeftValue<LayerLight>(Text::Light, values.light, LayerLight{}, LeftLight);

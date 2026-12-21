@@ -26,6 +26,10 @@ std::vector<LookPart> PartsOf(int itemType)
     for (const Items::ItemMeshRow& row : Items::DescribeMeshes(model))
     {
         LookPart part{.mesh = row.mesh, .texture = row.texture};
+        if (row.mesh >= 0 && static_cast<std::size_t>(row.mesh) < model.PartNames.size())
+        {
+            part.part = model.PartNames[row.mesh];
+        }
         if (entry != nullptr)
         {
             if (const auto named = entry->meshNames.find(row.mesh); named != entry->meshNames.end())
@@ -45,7 +49,8 @@ std::vector<std::size_t> LayersOn(const Data::Looks::LookDefinition& look, int m
     {
         const Data::Looks::MeshSet& meshes = look.layers[index].meshes;
         const bool everyPart = meshes.IsAll() || meshes.allBut;
-        const bool listed = !everyPart && std::ranges::find(meshes.meshes, mesh) != meshes.meshes.end();
+        const bool listed =
+            !everyPart && std::ranges::find(meshes.meshes, mesh, &Data::Looks::MeshRef::number) != meshes.meshes.end();
         if (mesh == EveryPart ? everyPart : listed)
         {
             layers.push_back(index);

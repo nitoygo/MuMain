@@ -287,7 +287,7 @@ TEST_CASE("The Style Editor shows a look as parts with effects, and the gallery 
     g_MuStyleEditorUI.AddEffect(Data::Looks::EffectKind::Pulse);
     REQUIRE(g_MuStyleEditorUI.GetDraft().layers.size() == 3);
     const Layer& pulse = g_MuStyleEditorUI.GetDraft().layers[2];
-    CHECK(pulse.meshes.meshes == std::vector<int>{1});
+    CHECK(pulse.meshes.meshes == std::vector<Data::Looks::MeshRef>{1});
     CHECK(Data::Looks::DescribeEffect(pulse).kind == Data::Looks::EffectKind::Pulse);
     CHECK(g_MuStyleEditorUI.GetPickedLine() == 2);
     RenderStyleEditor();
@@ -579,7 +579,7 @@ TEST_CASE("The preview draws a look with the values of the picked item that name
     const std::optional<LookDefinition> forItem =
         MuEditor::Looks::ForItem(look, LookKind::RenderStyle, Data::Items::MakeItemType(0, 0));
     REQUIRE(forItem.has_value());
-    CHECK(forItem->layers[0].meshes.meshes == std::vector<int>{1, 2});
+    CHECK(forItem->layers[0].meshes.meshes == std::vector<Data::Looks::MeshRef>{1, 2});
     // An item that names another look, or looks at the effects, draws this look as it is.
     CHECK_FALSE(MuEditor::Looks::ForItem(look, LookKind::RenderStyle, Data::Items::MakeItemType(0, 1)).has_value());
     CHECK_FALSE(MuEditor::Looks::ForItem(look, LookKind::Effect, Data::Items::MakeItemType(0, 0)).has_value());
@@ -590,7 +590,7 @@ TEST_CASE("The preview draws a look with the values of the picked item that name
         MuEditor::Looks::ForItemKept(kept, look, LookKind::RenderStyle, Data::Items::MakeItemType(0, 0));
     REQUIRE(first != nullptr);
     CHECK(MuEditor::Looks::ForItemKept(kept, look, LookKind::RenderStyle, Data::Items::MakeItemType(0, 0)) == first);
-    CHECK(first->layers[0].meshes.meshes == std::vector<int>{1, 2});
+    CHECK(first->layers[0].meshes.meshes == std::vector<Data::Looks::MeshRef>{1, 2});
     LookDefinition changedLook = look;
     changedLook.layers.pop_back();
     const LookDefinition* again =

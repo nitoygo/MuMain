@@ -23,6 +23,8 @@ struct LookPart
     // The name the model gives the mesh (meshNames); empty for none.
     std::string name;
     std::string texture;
+    // The model's part name of the mesh (BMD::PartNames), which a look can name it by.
+    std::string part;
 };
 
 // The meshes of the item's loaded model with their names; none while it is not loaded.

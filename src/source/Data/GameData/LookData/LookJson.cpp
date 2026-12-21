@@ -240,8 +240,8 @@ private:
     void ReadItemValueFields(const OrderedJson& json, const std::string& field, ItemValues& values);
     void ReadLayer(const OrderedJson& json, const std::string& field, Layer& layer);
     void ReadMeshes(const OrderedJson& json, const std::string& field, MeshSet& meshes);
-    bool ReadMeshList(const OrderedJson& json, const std::string& field, std::vector<int>& meshes);
-    bool ReadMesh(const OrderedJson& json, const std::string& field, int& mesh);
+    bool ReadMeshList(const OrderedJson& json, const std::string& field, std::vector<MeshRef>& meshes);
+    bool ReadMesh(const OrderedJson& json, const std::string& field, MeshRef& mesh);
     void ReadValue(const OrderedJson& json, const char* key, const std::string& field, bool drawing, Value& value);
     bool ReadNumber(const OrderedJson& json, const std::string& field, Number& number)
     {
@@ -256,7 +256,8 @@ private:
     void ReadItemValues(const OrderedJson& json, const std::string& field, ItemValues& values);
     void ReadItemNumber(const OrderedJson& json, const char* key, const std::string& field,
                         std::optional<Number>& value);
-    void ReadMeshOrNone(const OrderedJson& json, const char* key, const std::string& field, std::optional<int>& mesh);
+    void ReadMeshOrNone(const OrderedJson& json, const char* key, const std::string& field,
+                        std::optional<MeshRef>& mesh);
     void ReadNotFor(const OrderedJson& json, const std::string& field, NotFor& notFor);
     OrderedJson TakeEachItem(const OrderedJson& json, const std::string& field, EachItemFields& eachItem);
     void ReadOnlyWhen(const OrderedJson& json, const std::string& field, OnlyWhen& onlyWhen);
@@ -849,7 +850,7 @@ void LookReader::ReadLayer(const OrderedJson& marked, const std::string& field, 
     ReadLight(json, field, layer.light);
     if (const auto scrolling = json.find(Keys::ScrollingMesh); scrolling != json.end())
     {
-        int mesh = 0;
+        MeshRef mesh;
         if (ReadMesh(*scrolling, field + "." + Keys::ScrollingMesh, mesh))
         {
             layer.scrollingMesh = mesh;
@@ -985,7 +986,7 @@ void LookReader::ReadOnlyWhen(const OrderedJson& json, const std::string& field,
     }
     if (const auto hidden = entry->find(Keys::HiddenMesh); hidden != entry->end())
     {
-        int mesh = 0;
+        MeshRef mesh;
         if (hidden->is_string() && hidden->get_ref<const std::string&>() == None)
         {
             onlyWhen.hiddenMesh = -1;
@@ -1100,16 +1101,16 @@ void LookReader::ReadMeshes(const OrderedJson& json, const std::string& field, M
     ReadMeshList(*entry, meshesField, meshes.meshes);
 }
 
-bool LookReader::ReadMeshList(const OrderedJson& json, const std::string& field, std::vector<int>& meshes)
+bool LookReader::ReadMeshList(const OrderedJson& json, const std::string& field, std::vector<MeshRef>& meshes)
 {
     if (!json.is_array() || json.empty())
     {
-        AddFatal(field, "must be a list of one or more mesh numbers");
+        AddFatal(field, "must be a list of one or more mesh numbers or part names");
         return false;
     }
     for (const OrderedJson& entry : json)
     {
-        int mesh = 0;
+        MeshRef mesh;
         if (ReadMesh(entry, field, mesh))
         {
             meshes.push_back(mesh);
@@ -1118,12 +1119,26 @@ bool LookReader::ReadMeshList(const OrderedJson& json, const std::string& field,
     return !meshes.empty();
 }
 
-bool LookReader::ReadMesh(const OrderedJson& json, const std::string& field, int& mesh)
+// A mesh number, or the name of a part of the model (BMD::PartNames).
+bool LookReader::ReadMesh(const OrderedJson& json, const std::string& field, MeshRef& mesh)
 {
+    if (json.is_string())
+    {
+        const std::string& part = json.get_ref<const std::string&>();
+        // The words of the format are no part names, also where they mean nothing.
+        if (part.empty() || part == None || part == All || part == Keys::AllEvenHidden)
+        {
+            AddFatal(field, json.dump() + " is no part name here");
+            return false;
+        }
+        mesh = MeshRef(part);
+        return true;
+    }
     long long number = 0;
     if (!Items::Json::ReadWholeNumber(json, number) || number < 0 || number >= MaxModelMeshes)
     {
-        AddFatal(field, json.dump() + " is not a mesh number (0 to " + std::to_string(MaxModelMeshes - 1) + ")");
+        AddFatal(field, json.dump() + " is not a mesh number (0 to " + std::to_string(MaxModelMeshes - 1) +
+                            ") or a part name");
         return false;
     }
     mesh = static_cast<int>(number);
@@ -1192,10 +1207,10 @@ void LookReader::ReadGlowMesh(const OrderedJson& json, const std::string& field,
         mesh = AllGlowMeshes{};
         return;
     }
-    int number = 0;
+    MeshRef number;
     if (ReadMesh(*entry, field + "." + Keys::GlowMesh, number))
     {
-        mesh = number;
+        mesh = std::move(number);
     }
 }
 
@@ -1312,7 +1327,7 @@ void LookReader::ReadItemNumber(const OrderedJson& json, const char* key, const 
 
 // A mesh number, or "none" (-1, what the item starts with).
 void LookReader::ReadMeshOrNone(const OrderedJson& json, const char* key, const std::string& field,
-                                std::optional<int>& mesh)
+                                std::optional<MeshRef>& mesh)
 {
     const auto entry = json.find(key);
     if (entry == json.end())
@@ -1324,10 +1339,10 @@ void LookReader::ReadMeshOrNone(const OrderedJson& json, const char* key, const 
         mesh = -1;
         return;
     }
-    int number = 0;
+    MeshRef number;
     if (ReadMesh(*entry, field + "." + key, number))
     {
-        mesh = number;
+        mesh = std::move(number);
     }
 }
 
@@ -1450,9 +1465,24 @@ void PutValue(OrderedJson& json, const char* key, const Value& value)
     }
 }
 
-OrderedJson WriteMeshOrNone(int mesh)
+OrderedJson WriteMesh(const MeshRef& mesh)
 {
-    return mesh < 0 ? OrderedJson(None) : OrderedJson(mesh);
+    return mesh.IsPart() ? OrderedJson(mesh.part) : OrderedJson(mesh.number);
+}
+
+OrderedJson WriteMeshOrNone(const MeshRef& mesh)
+{
+    return !mesh.IsPart() && mesh.number < 0 ? OrderedJson(None) : WriteMesh(mesh);
+}
+
+OrderedJson WriteMeshList(const std::vector<MeshRef>& meshes)
+{
+    OrderedJson json = OrderedJson::array();
+    for (const MeshRef& mesh : meshes)
+    {
+        json.push_back(WriteMesh(mesh));
+    }
+    return json;
 }
 
 // A field each item sets: {"eachItem": name, "default": the look's value}, without a default when it has none.
@@ -1604,11 +1634,11 @@ OrderedJson WriteLayer(const Layer& layer)
     }
     else if (layer.meshes.allBut)
     {
-        json[Keys::Meshes] = OrderedJson{{Keys::AllBut, layer.meshes.meshes}};
+        json[Keys::Meshes] = OrderedJson{{Keys::AllBut, WriteMeshList(layer.meshes.meshes)}};
     }
     else if (!layer.meshes.meshes.empty())
     {
-        json[Keys::Meshes] = layer.meshes.meshes;
+        json[Keys::Meshes] = WriteMeshList(layer.meshes.meshes);
     }
     if (!layer.onlyWhen.IsEmpty())
     {
@@ -1627,9 +1657,9 @@ OrderedJson WriteLayer(const Layer& layer)
     {
         json[Keys::GlowMesh] = All;
     }
-    else if (const int* mesh = std::get_if<int>(&layer.glowMesh))
+    else if (const MeshRef* mesh = std::get_if<MeshRef>(&layer.glowMesh))
     {
-        json[Keys::GlowMesh] = *mesh;
+        json[Keys::GlowMesh] = WriteMesh(*mesh);
     }
     PutValue(json, Keys::GlowStrength, layer.glowStrength);
     PutValue(json, Keys::ScrollU, layer.scrollU);
@@ -1640,7 +1670,7 @@ OrderedJson WriteLayer(const Layer& layer)
     }
     if (layer.scrollingMesh)
     {
-        json[Keys::ScrollingMesh] = *layer.scrollingMesh;
+        json[Keys::ScrollingMesh] = WriteMesh(*layer.scrollingMesh);
     }
     if (layer.lightMap)
     {
@@ -1666,7 +1696,7 @@ OrderedJson WriteItemValueFields(const ItemValues& values)
     }
     if (values.glowMesh)
     {
-        json[Keys::GlowMesh] = *values.glowMesh < -1 ? OrderedJson(All) : WriteMeshOrNone(*values.glowMesh);
+        json[Keys::GlowMesh] = *values.glowMesh == -2 ? OrderedJson(All) : WriteMeshOrNone(*values.glowMesh);
     }
     if (values.glowStrength)
     {
