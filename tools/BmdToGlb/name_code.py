@@ -167,11 +167,12 @@ def enclosing(code, closer, at):
 
 def case_group(code, closer, body, at):
     """The case labels a site in a switch body `body` runs under, or (None, why)."""
-    # The direct statements of the body before `at`: blocks closed before it are blanked.
+    # The direct statements of the body before `at`: blocks closed before it, and a nested block still open around it
+    # (an inner switch's own case labels), are blanked.
     plain = list(code[body + 1:at])
     for o in closer:
-        if body < o and closer[o] < at:
-            for k in range(o - body, closer[o] - body):
+        if body < o < at:
+            for k in range(o - body, min(closer[o], at) - body):
                 if 0 <= k < len(plain):
                     plain[k] = ' '
     plain = ''.join(plain)
@@ -519,6 +520,17 @@ void Draw(CHARACTER* c, OBJECT* o)
     }
     if (o->Type == MODEL_E || o->Type == MODEL_F) { X(o->BoneTransform[3]); }
     if (o->Type == MODEL_G) { } else { X(o->BoneTransform[4]); }
+    switch (o->Type)
+    {
+    case MODEL_H:
+        switch (o->CurrentAction)
+        {
+        case ACTION_A:
+            X(o->BoneTransform[5]);
+            break;
+        }
+        break;
+    }
 }
 """)
     closer = blocks(code)
@@ -527,6 +539,7 @@ void Draw(CHARACTER* c, OBJECT* o)
     assert context(code, closer, at[1]) == (None, 'a case above falls through into it'), context(code, closer, at[1])
     assert context(code, closer, at[2]) == ('type', 'o', ['MODEL_E', 'MODEL_F']), context(code, closer, at[2])
     assert context(code, closer, at[3])[0] is None, context(code, closer, at[3])
+    assert context(code, closer, at[4]) == ('type', 'o', ['MODEL_H']), context(code, closer, at[4])
     assert evaluate('(MODEL_X + 2) * 3', {'MODEL_X': 1}) == 9 and evaluate('MODEL_Y + 1', {}) is None
     check_callers()
 
