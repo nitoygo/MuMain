@@ -31,6 +31,7 @@
 #include "Render/Items/ItemGlow.h"
 #include "Render/Items/ItemModelLookup.h"
 #include "Render/Items/ItemRenderStyles.h"
+#include "Render/Models/Gltf/GlbLoader.h"
 #include "Render/Models/BmdModulusCipher.h"
 #include "Render/Models/ZzzBMD.h"
 #ifdef _EDITOR
@@ -159,12 +160,20 @@ bool IsInFolders(const std::string& storedName, const std::vector<std::string>& 
                        [&](const std::string& folder) { return GetFolderFiles(folder).contains(storedName); });
 }
 
+// Opens a model file as the game does: a .glb from itself alone, a .bmd with BMD::Open2.
+bool OpenFileInto(BMD& bmd, const std::filesystem::path& path)
+{
+    std::string reason;
+    if (path.extension() == ".glb")
+        return Render::Models::Gltf::LoadGlbAsModel(bmd, path, reason);
+    const std::wstring folder = path.parent_path().wstring() + L"/";
+    return bmd.Open2(folder.c_str(), path.filename().wstring().c_str());
+}
+
 std::unique_ptr<BMD> OpenModelFile(const ItemModelDefinition& model)
 {
-    const std::filesystem::path path = ClientDirectory / model.file;
-    const std::wstring folder = path.parent_path().wstring() + L"/";
     auto bmd = std::make_unique<BMD>();
-    REQUIRE(bmd->Open2(folder.c_str(), path.filename().wstring().c_str()));
+    REQUIRE(OpenFileInto(*bmd, ClientDirectory / model.file));
     return bmd;
 }
 
@@ -345,7 +354,7 @@ TEST_CASE("Every model file that several items use is a shared model [data][item
     const ItemModelDefinition* parchment = FindModel(ShippedModels().models, 15, 19);
     REQUIRE(parchment != nullptr);
     CHECK(parchment->model == "skillParchment");
-    CHECK(parchment->file == "Data/Item/rollofpaper.bmd");
+    CHECK(parchment->file == "Data/Item/rollofpaper.glb");
     CHECK(parchment->textureFolders == std::vector<std::string>{"Item"});
 }
 
@@ -474,9 +483,7 @@ TEST_CASE("Shared model data stays loaded until the last slot lets go [data][ite
     CHECK(first.Meshs[0].NumVertices > 0);
 
     // Opening the file again gives the slot data of its own.
-    const std::filesystem::path file = ClientDirectory / parchment->file;
-    const std::wstring folder = file.parent_path().wstring() + L"/";
-    REQUIRE(owner->Open2(folder.c_str(), file.filename().wstring().c_str()));
+    REQUIRE(OpenFileInto(*owner, ClientDirectory / parchment->file));
     CHECK(owner->Meshs != first.Meshs);
     CHECK_FALSE(owner->SharesData());
     CHECK(owner->GetDataUserCount() == 1);
@@ -586,7 +593,7 @@ TEST_CASE("The Grand Soul pants' mesh is the cloth grid again after their model 
     ItemModelDefinition grandSoul;
     grandSoul.group = 9;
     grandSoul.number = 18;
-    grandSoul.file = (ClientDirectory / "Data/Player/t_PantMale19.bmd").generic_string();
+    grandSoul.file = (ClientDirectory / "Data/Player/t_PantMale19.glb").generic_string();
     grandSoul.textureFolders = {"Player"};
     g_ItemModelDatabase.Build(std::vector<ItemModelDefinition>{grandSoul}, Data::Effects::GlowColorList{});
     ModelLoader::OpenModels({});
@@ -1004,7 +1011,7 @@ TEST_CASE("Shipped item models keep the models of the old loading code [data][it
 
     const ItemModelDefinition* kris = FindModel(models, 0, 0);
     REQUIRE(kris != nullptr);
-    CHECK(kris->file == "Data/Item/Sword01.bmd");
+    CHECK(kris->file == "Data/Item/Sword01.glb");
     CHECK(kris->textureFolders == std::vector<std::string>{"Item"});
 
     // Two of its textures are armor textures in Data/Player.
@@ -1023,7 +1030,7 @@ TEST_CASE("Shipped item models keep the models of the old loading code [data][it
     // Armor items use the player models.
     const ItemModelDefinition* bronzeHelm = FindModel(models, 7, 0);
     REQUIRE(bronzeHelm != nullptr);
-    CHECK(bronzeHelm->file == "Data/Player/HelmMale01.bmd");
+    CHECK(bronzeHelm->file == "Data/Player/HelmMale01.glb");
 }
 
 TEST_CASE("Shipped item models keep the display of the old drawing code [data][items]")

@@ -3,172 +3,172 @@
   "models": [
     {
       "name": "capeOfFighter",
-      "file": "Data/Item/Wing50.bmd",
+      "file": "Data/Item/Wing50.glb",
       "textureFolders": ["Item"]
     },
     {
       "name": "capeOfLord",
-      "file": "Data/Item/DarkLordRobe.bmd",
+      "file": "Data/Item/DarkLordRobe.glb",
       "textureFolders": ["Item"]
     },
     {
       "name": "chaosCard",
-      "file": "Data/Item/partCharge3/juju.bmd",
+      "file": "Data/Item/partCharge3/juju.glb",
       "textureFolders": ["Item/partCharge3"]
     },
     {
       "name": "characterCard",
-      "file": "Data/Item/Ingameshop/charactercard.bmd",
+      "file": "Data/Item/Ingameshop/charactercard.glb",
       "textureFolders": ["Item/Ingameshop"]
     },
     {
       "name": "darkLordScroll",
-      "file": "Data/Item/skillScroll.bmd",
+      "file": "Data/Item/skillScroll.glb",
       "textureFolders": ["Item"]
     },
     {
       "name": "eliteHealingPotion",
-      "file": "Data/Item/partCharge2/EPotionR.bmd",
+      "file": "Data/Item/partCharge2/EPotionR.glb",
       "textureFolders": ["Item/partCharge2"]
     },
     {
       "name": "gemstone",
-      "file": "Data/Item/rs.bmd",
+      "file": "Data/Item/rs.glb",
       "textureFolders": ["Item"]
     },
     {
       "name": "goldenBox",
-      "file": "Data/Item/Ingameshop/itembox_gold.bmd",
+      "file": "Data/Item/Ingameshop/itembox_gold.glb",
       "textureFolders": ["Item/Ingameshop"]
     },
     {
       "name": "higherRefiningStone",
-      "file": "Data/Item/HighRefineStone.bmd",
+      "file": "Data/Item/HighRefineStone.glb",
       "textureFolders": ["Item"]
     },
     {
       "name": "jackOLanternScroll",
-      "file": "Data/Item/hellowinscroll.bmd",
+      "file": "Data/Item/hellowinscroll.glb",
       "textureFolders": ["Item"]
     },
     {
       "name": "jewelOfBless",
-      "file": "Data/Item/Jewel01.bmd",
+      "file": "Data/Item/Jewel01.glb",
       "textureFolders": ["Item"]
     },
     {
       "name": "jewelOfChaos",
-      "file": "Data/Item/Jewel15.bmd",
+      "file": "Data/Item/Jewel15.glb",
       "textureFolders": ["Item"]
     },
     {
       "name": "jewelOfCreation",
-      "file": "Data/Item/jewel22.bmd",
+      "file": "Data/Item/jewel22.glb",
       "textureFolders": ["Item"]
     },
     {
       "name": "jewelOfGuardian",
-      "file": "Data/Item/suho.bmd",
+      "file": "Data/Item/suho.glb",
       "textureFolders": ["Item"]
     },
     {
       "name": "jewelOfHarmony",
-      "file": "Data/Item/jos.bmd",
+      "file": "Data/Item/jos.glb",
       "textureFolders": ["Item"]
     },
     {
       "name": "jewelOfLife",
-      "file": "Data/Item/Jewel03.bmd",
+      "file": "Data/Item/Jewel03.glb",
       "textureFolders": ["Item"]
     },
     {
       "name": "jewelOfSoul",
-      "file": "Data/Item/Jewel02.bmd",
+      "file": "Data/Item/Jewel02.glb",
       "textureFolders": ["Item"]
     },
     {
       "name": "lowerRefiningStone",
-      "file": "Data/Item/LowRefineStone.bmd",
+      "file": "Data/Item/LowRefineStone.glb",
       "textureFolders": ["Item"]
     },
     {
       "name": "luckyTicketGreen",
-      "file": "Data/Item/LuckyItem/LuckyCardgreen.bmd",
+      "file": "Data/Item/LuckyItem/LuckyCardgreen.glb",
       "textureFolders": ["Item/LuckyItem"]
     },
     {
       "name": "luckyTicketRed",
-      "file": "Data/Item/LuckyItem/LuckyCardred.bmd",
+      "file": "Data/Item/LuckyItem/LuckyCardred.glb",
       "textureFolders": ["Item/LuckyItem"]
     },
     {
       "name": "membershipItem",
-      "file": "Data/Item/Ingameshop/primium_membership_item.bmd",
+      "file": "Data/Item/Ingameshop/primium_membership_item.glb",
       "textureFolders": ["Item/Ingameshop"]
     },
     {
       "name": "packageBox",
-      "file": "Data/Item/Ingameshop/package_money_item.bmd",
+      "file": "Data/Item/Ingameshop/package_money_item.glb",
       "textureFolders": ["Item/Ingameshop"]
     },
     {
       "name": "secromiconFragment",
-      "file": "Data/Item/secromicon_piece.bmd",
+      "file": "Data/Item/secromicon_piece.glb",
       "textureFolders": ["Item"]
     },
     {
       "name": "seedSphere1",
-      "file": "Data/Item/s30_sphere01.bmd",
+      "file": "Data/Item/s30_sphere01.glb",
       "textureFolders": ["Item", "Effect"]
     },
     {
       "name": "seedSphere2",
-      "file": "Data/Item/s30_sphere02.bmd",
+      "file": "Data/Item/s30_sphere02.glb",
       "textureFolders": ["Item", "Effect"]
     },
     {
       "name": "seedSphere3",
-      "file": "Data/Item/s30_sphere03.bmd",
+      "file": "Data/Item/s30_sphere03.glb",
       "textureFolders": ["Item", "Effect"]
     },
     {
       "name": "seedSphere4",
-      "file": "Data/Item/s30_sphere04.bmd",
+      "file": "Data/Item/s30_sphere04.glb",
       "textureFolders": ["Item", "Effect"]
     },
     {
       "name": "seedSphere5",
-      "file": "Data/Item/s30_sphere05.bmd",
+      "file": "Data/Item/s30_sphere05.glb",
       "textureFolders": ["Item", "Effect"]
     },
     {
       "name": "silverBox",
-      "file": "Data/Item/Ingameshop/itembox_silver.bmd",
+      "file": "Data/Item/Ingameshop/itembox_silver.glb",
       "textureFolders": ["Item/Ingameshop"]
     },
     {
       "name": "skillCrystal",
-      "file": "Data/Item/Gem06.bmd",
+      "file": "Data/Item/Gem06.glb",
       "textureFolders": ["Item"]
     },
     {
       "name": "skillParchment",
-      "file": "Data/Item/rollofpaper.bmd",
+      "file": "Data/Item/rollofpaper.glb",
       "textureFolders": ["Item"]
     },
     {
       "name": "socketSeed",
-      "file": "Data/Item/s30_seed.bmd",
+      "file": "Data/Item/s30_seed.glb",
       "textureFolders": ["Effect"]
     },
     {
       "name": "transformationRing",
-      "file": "Data/Item/Ring01.bmd",
+      "file": "Data/Item/Ring01.glb",
       "textureFolders": ["Item"]
     },
     {
       "name": "wizardScroll",
-      "file": "Data/Item/Book18.bmd",
+      "file": "Data/Item/Book18.glb",
       "textureFolders": ["Item"]
     }
   ]

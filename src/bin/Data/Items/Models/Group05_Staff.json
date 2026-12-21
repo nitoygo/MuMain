@@ -4,7 +4,7 @@
   "models": [
     {
       "number": 0,
-      "file": "Data/Item/Staff01.bmd",
+      "file": "Data/Item/Staff01.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -19,7 +19,7 @@
     },
     {
       "number": 1,
-      "file": "Data/Item/Staff02.bmd",
+      "file": "Data/Item/Staff02.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -32,7 +32,7 @@
     },
     {
       "number": 2,
-      "file": "Data/Item/Staff03.bmd",
+      "file": "Data/Item/Staff03.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -45,7 +45,7 @@
     },
     {
       "number": 3,
-      "file": "Data/Item/Staff04.bmd",
+      "file": "Data/Item/Staff04.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -58,7 +58,7 @@
     },
     {
       "number": 4,
-      "file": "Data/Item/Staff05.bmd",
+      "file": "Data/Item/Staff05.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -71,7 +71,7 @@
     },
     {
       "number": 5,
-      "file": "Data/Item/Staff06.bmd",
+      "file": "Data/Item/Staff06.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -92,7 +92,7 @@
     },
     {
       "number": 6,
-      "file": "Data/Item/Staff07.bmd",
+      "file": "Data/Item/Staff07.glb",
       "textureFolders": ["Item"],
       "noneBlendMeshes": [2],
       "inventory": {
@@ -108,7 +108,7 @@
     },
     {
       "number": 7,
-      "file": "Data/Item/Staff08.bmd",
+      "file": "Data/Item/Staff08.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -122,7 +122,7 @@
     },
     {
       "number": 8,
-      "file": "Data/Item/Staff09.bmd",
+      "file": "Data/Item/Staff09.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -137,7 +137,7 @@
     },
     {
       "number": 9,
-      "file": "Data/Item/Staff10.bmd",
+      "file": "Data/Item/Staff10.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -154,7 +154,7 @@
     },
     {
       "number": 10,
-      "file": "Data/Item/Staff11.bmd",
+      "file": "Data/Item/Staff11.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -168,7 +168,7 @@
     },
     {
       "number": 11,
-      "file": "Data/Item/Staff12.bmd",
+      "file": "Data/Item/Staff12.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -186,7 +186,7 @@
     },
     {
       "number": 12,
-      "file": "Data/Item/HDK_Staff.bmd",
+      "file": "Data/Item/HDK_Staff.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -205,7 +205,7 @@
     },
     {
       "number": 13,
-      "file": "Data/Item/CW_Staff.bmd",
+      "file": "Data/Item/CW_Staff.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -223,7 +223,7 @@
     },
     {
       "number": 14,
-      "file": "Data/Item/Staff15.bmd",
+      "file": "Data/Item/Staff15.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -240,7 +240,7 @@
     },
     {
       "number": 15,
-      "file": "Data/Item/Staff16.bmd",
+      "file": "Data/Item/Staff16.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -256,7 +256,7 @@
     },
     {
       "number": 16,
-      "file": "Data/Item/Staff17.bmd",
+      "file": "Data/Item/Staff17.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -272,7 +272,7 @@
     },
     {
       "number": 17,
-      "file": "Data/Item/Staff18.bmd",
+      "file": "Data/Item/Staff18.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -289,7 +289,7 @@
     },
     {
       "number": 18,
-      "file": "Data/Item/Staff19.bmd",
+      "file": "Data/Item/Staff19.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -307,7 +307,7 @@
     },
     {
       "number": 19,
-      "file": "Data/Item/Staff20.bmd",
+      "file": "Data/Item/Staff20.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -325,7 +325,7 @@
     },
     {
       "number": 20,
-      "file": "Data/Item/Staff21.bmd",
+      "file": "Data/Item/Staff21.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -342,7 +342,7 @@
     },
     {
       "number": 21,
-      "file": "Data/Item/Book_of_Sahamutt.bmd",
+      "file": "Data/Item/Book_of_Sahamutt.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -355,7 +355,7 @@
     },
     {
       "number": 22,
-      "file": "Data/Item/Book_of_Neil.bmd",
+      "file": "Data/Item/Book_of_Neil.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -371,7 +371,7 @@
     },
     {
       "number": 23,
-      "file": "Data/Item/Book_of_Rargle.bmd",
+      "file": "Data/Item/Book_of_Rargle.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -384,7 +384,7 @@
     },
     {
       "number": 30,
-      "file": "Data/Item/Staff_31.bmd",
+      "file": "Data/Item/Staff_31.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -402,7 +402,7 @@
     },
     {
       "number": 31,
-      "file": "Data/Item/Staff_32.bmd",
+      "file": "Data/Item/Staff_32.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -419,7 +419,7 @@
     },
     {
       "number": 32,
-      "file": "Data/Item/Staff_33.bmd",
+      "file": "Data/Item/Staff_33.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -436,7 +436,7 @@
     },
     {
       "number": 33,
-      "file": "Data/Item/gamble_wand.bmd",
+      "file": "Data/Item/gamble_wand.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -454,7 +454,7 @@
     },
     {
       "number": 34,
-      "file": "Data/Item/gamble_stick.bmd",
+      "file": "Data/Item/gamble_stick.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -472,7 +472,7 @@
     },
     {
       "number": 36,
-      "file": "Data/Item/Archangelus.bmd",
+      "file": "Data/Item/Archangelus.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],

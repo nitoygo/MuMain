@@ -4,87 +4,87 @@
   "models": [
     {
       "number": 0,
-      "file": "Data/Item/Book01.bmd",
+      "file": "Data/Item/Book01.glb",
       "textureFolders": ["Item"]
     },
     {
       "number": 1,
-      "file": "Data/Item/Book02.bmd",
+      "file": "Data/Item/Book02.glb",
       "textureFolders": ["Item"]
     },
     {
       "number": 2,
-      "file": "Data/Item/Book03.bmd",
+      "file": "Data/Item/Book03.glb",
       "textureFolders": ["Item"]
     },
     {
       "number": 3,
-      "file": "Data/Item/Book04.bmd",
+      "file": "Data/Item/Book04.glb",
       "textureFolders": ["Item"]
     },
     {
       "number": 4,
-      "file": "Data/Item/Book05.bmd",
+      "file": "Data/Item/Book05.glb",
       "textureFolders": ["Item"]
     },
     {
       "number": 5,
-      "file": "Data/Item/Book06.bmd",
+      "file": "Data/Item/Book06.glb",
       "textureFolders": ["Item"]
     },
     {
       "number": 6,
-      "file": "Data/Item/Book07.bmd",
+      "file": "Data/Item/Book07.glb",
       "textureFolders": ["Item"]
     },
     {
       "number": 7,
-      "file": "Data/Item/Book08.bmd",
+      "file": "Data/Item/Book08.glb",
       "textureFolders": ["Item"]
     },
     {
       "number": 8,
-      "file": "Data/Item/Book09.bmd",
+      "file": "Data/Item/Book09.glb",
       "textureFolders": ["Item"]
     },
     {
       "number": 9,
-      "file": "Data/Item/Book10.bmd",
+      "file": "Data/Item/Book10.glb",
       "textureFolders": ["Item"]
     },
     {
       "number": 10,
-      "file": "Data/Item/Book11.bmd",
+      "file": "Data/Item/Book11.glb",
       "textureFolders": ["Item"]
     },
     {
       "number": 11,
-      "file": "Data/Item/Book12.bmd",
+      "file": "Data/Item/Book12.glb",
       "textureFolders": ["Item"]
     },
     {
       "number": 12,
-      "file": "Data/Item/Book13.bmd",
+      "file": "Data/Item/Book13.glb",
       "textureFolders": ["Item"]
     },
     {
       "number": 13,
-      "file": "Data/Item/Book14.bmd",
+      "file": "Data/Item/Book14.glb",
       "textureFolders": ["Item"]
     },
     {
       "number": 14,
-      "file": "Data/Item/Book15.bmd",
+      "file": "Data/Item/Book15.glb",
       "textureFolders": ["Item"]
     },
     {
       "number": 15,
-      "file": "Data/Item/Book16.bmd",
+      "file": "Data/Item/Book16.glb",
       "textureFolders": ["Item"]
     },
     {
       "number": 16,
-      "file": "Data/Item/Book17.bmd",
+      "file": "Data/Item/Book17.glb",
       "textureFolders": ["Item"]
     },
     {
@@ -93,7 +93,7 @@
     },
     {
       "number": 18,
-      "file": "Data/Item/Book19.bmd",
+      "file": "Data/Item/Book19.glb",
       "textureFolders": ["Item"]
     },
     {

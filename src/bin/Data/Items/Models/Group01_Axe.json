@@ -4,7 +4,7 @@
   "models": [
     {
       "number": 0,
-      "file": "Data/Item/Axe01.bmd",
+      "file": "Data/Item/Axe01.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.7],
@@ -16,7 +16,7 @@
     },
     {
       "number": 1,
-      "file": "Data/Item/Axe02.bmd",
+      "file": "Data/Item/Axe02.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.7],
@@ -28,7 +28,7 @@
     },
     {
       "number": 2,
-      "file": "Data/Item/Axe03.bmd",
+      "file": "Data/Item/Axe03.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.7],
@@ -40,7 +40,7 @@
     },
     {
       "number": 3,
-      "file": "Data/Item/Axe04.bmd",
+      "file": "Data/Item/Axe04.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.7],
@@ -52,7 +52,7 @@
     },
     {
       "number": 4,
-      "file": "Data/Item/Axe05.bmd",
+      "file": "Data/Item/Axe05.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.7],
@@ -64,7 +64,7 @@
     },
     {
       "number": 5,
-      "file": "Data/Item/Axe06.bmd",
+      "file": "Data/Item/Axe06.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.7],
@@ -76,7 +76,7 @@
     },
     {
       "number": 6,
-      "file": "Data/Item/Axe07.bmd",
+      "file": "Data/Item/Axe07.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.7],
@@ -88,7 +88,7 @@
     },
     {
       "number": 7,
-      "file": "Data/Item/Axe08.bmd",
+      "file": "Data/Item/Axe08.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.7],
@@ -100,7 +100,7 @@
     },
     {
       "number": 8,
-      "file": "Data/Item/Axe09.bmd",
+      "file": "Data/Item/Axe09.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.7],

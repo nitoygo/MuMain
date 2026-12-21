@@ -60,7 +60,8 @@ using Render::Models::Gltf::SkinnedModelOf;
 constexpr int YetiBones = 51;
 constexpr int YetiActions = 7;
 
-const std::filesystem::path MonsterDirectory = std::filesystem::path(MU_TEST_DATA_DIR) / "Monster";
+// The BMDs the exported monsters were made from; the game's Data holds only their glTF binaries.
+const std::filesystem::path MonsterDirectory = std::filesystem::path(MU_TEST_GLB_DIR);
 const std::filesystem::path YetiGlb = std::filesystem::path(MU_TEST_GLB_DIR) / "Monster14.glb";
 const std::map<int, Data::Models::ActionClip> NoActionClips;
 

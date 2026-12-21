@@ -2,6 +2,8 @@
 
 #include "doctest.h"
 
+#include "../render/GameModelFile.h"
+
 #include "TestModelSlots.h"
 
 #include "Engine/Object/CharacterAttachments.h"
@@ -103,8 +105,8 @@ struct PlayerModels
     PlayerModels()
     {
         const std::wstring folder = PlayerFolder.wstring() + L"/";
-        REQUIRE(Models[MODEL_PLAYER].Open2(folder.c_str(), L"player.bmd"));
-        REQUIRE(Models[MODEL_BODY_ARMOR].Open2(folder.c_str(), L"ArmorClass01.bmd"));
+        REQUIRE(OpenGameModelFile(Models[MODEL_PLAYER], folder, L"player"));
+        REQUIRE(OpenGameModelFile(Models[MODEL_BODY_ARMOR], folder, L"ArmorClass01"));
     }
 };
 
@@ -615,7 +617,7 @@ TEST_CASE("A wing casts no sun shadow under its switch, drawn at once or later, 
 {
     PlayerModels models;
     const std::wstring folder = PlayerFolder.wstring() + L"/";
-    REQUIRE(Models[MODEL_WINGS_OF_ELF].Open2(folder.c_str(), L"ArmorClass01.bmd"));
+    REQUIRE(OpenGameModelFile(Models[MODEL_WINGS_OF_ELF], folder, L"ArmorClass01"));
     static float bones[MAX_BONES][3][4];
     static CHARACTER character;
     Place(character.Object, 100.f, 2.5f, bones);

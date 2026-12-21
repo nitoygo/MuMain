@@ -3,67 +3,67 @@
   "partModels": [
     {
       "name": "grade15ArmLeft",
-      "file": "Data/Item/class15_armleft.bmd",
+      "file": "Data/Item/class15_armleft.glb",
       "textureFolders": ["Item"],
       "renderStyle": "grade15Decoration"
     },
     {
       "name": "grade15ArmRight",
-      "file": "Data/Item/class15_armright.bmd",
+      "file": "Data/Item/class15_armright.glb",
       "textureFolders": ["Item"],
       "renderStyle": "grade15Decoration"
     },
     {
       "name": "grade15BodyLeft",
-      "file": "Data/Item/class15_bodyleft.bmd",
+      "file": "Data/Item/class15_bodyleft.glb",
       "textureFolders": ["Item"],
       "renderStyle": "grade15Decoration"
     },
     {
       "name": "grade15BodyRight",
-      "file": "Data/Item/class15_bodyright.bmd",
+      "file": "Data/Item/class15_bodyright.glb",
       "textureFolders": ["Item"],
       "renderStyle": "grade15Decoration"
     },
     {
       "name": "grade15BootLeft",
-      "file": "Data/Item/class15_bootleft.bmd",
+      "file": "Data/Item/class15_bootleft.glb",
       "textureFolders": ["Item"],
       "renderStyle": "grade15Decoration"
     },
     {
       "name": "grade15BootRight",
-      "file": "Data/Item/class15_bootright.bmd",
+      "file": "Data/Item/class15_bootright.glb",
       "textureFolders": ["Item"],
       "renderStyle": "grade15Decoration"
     },
     {
       "name": "grade15Head",
-      "file": "Data/Item/class15_head.bmd",
+      "file": "Data/Item/class15_head.glb",
       "textureFolders": ["Item"],
       "renderStyle": "grade15Decoration"
     },
     {
       "name": "grade15PantLeft",
-      "file": "Data/Item/class15_pantleft.bmd",
+      "file": "Data/Item/class15_pantleft.glb",
       "textureFolders": ["Item"],
       "renderStyle": "grade15Decoration"
     },
     {
       "name": "grade15PantRight",
-      "file": "Data/Item/class15_pantright.bmd",
+      "file": "Data/Item/class15_pantright.glb",
       "textureFolders": ["Item"],
       "renderStyle": "grade15Decoration"
     },
     {
       "name": "phoenixSoulArmorInventory",
-      "file": "Data/Player/ArmorMale74_inven.bmd",
+      "file": "Data/Player/ArmorMale74_inven.glb",
       "textureFolders": ["Player"],
       "renderStyle": "phoenixSoulArmorInventory"
     },
     {
       "name": "phoenixSoulStarWing",
-      "file": "Data/Item/sword36wing.bmd",
+      "file": "Data/Item/sword36wing.glb",
       "textureFolders": ["Item"],
       "renderStyle": "phoenixSoulStar"
     }

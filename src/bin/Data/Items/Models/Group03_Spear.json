@@ -4,7 +4,7 @@
   "models": [
     {
       "number": 0,
-      "file": "Data/Item/Spear01.bmd",
+      "file": "Data/Item/Spear01.glb",
       "textureFolders": ["Item"],
       "noneBlendMeshes": [1],
       "inventory": {
@@ -20,7 +20,7 @@
     },
     {
       "number": 1,
-      "file": "Data/Item/Spear02.bmd",
+      "file": "Data/Item/Spear02.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.65],
@@ -33,7 +33,7 @@
     },
     {
       "number": 2,
-      "file": "Data/Item/Spear03.bmd",
+      "file": "Data/Item/Spear03.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.65],
@@ -46,7 +46,7 @@
     },
     {
       "number": 3,
-      "file": "Data/Item/Spear04.bmd",
+      "file": "Data/Item/Spear04.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.65],
@@ -59,7 +59,7 @@
     },
     {
       "number": 4,
-      "file": "Data/Item/Spear05.bmd",
+      "file": "Data/Item/Spear05.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.65],
@@ -72,7 +72,7 @@
     },
     {
       "number": 5,
-      "file": "Data/Item/Spear06.bmd",
+      "file": "Data/Item/Spear06.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.65],
@@ -85,7 +85,7 @@
     },
     {
       "number": 6,
-      "file": "Data/Item/Spear07.bmd",
+      "file": "Data/Item/Spear07.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.65],
@@ -98,7 +98,7 @@
     },
     {
       "number": 7,
-      "file": "Data/Item/Spear08.bmd",
+      "file": "Data/Item/Spear08.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.65],
@@ -111,7 +111,7 @@
     },
     {
       "number": 8,
-      "file": "Data/Item/Spear09.bmd",
+      "file": "Data/Item/Spear09.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.65],
@@ -124,7 +124,7 @@
     },
     {
       "number": 9,
-      "file": "Data/Item/Spear10.bmd",
+      "file": "Data/Item/Spear10.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.65],
@@ -142,7 +142,7 @@
     },
     {
       "number": 10,
-      "file": "Data/Item/spear11.bmd",
+      "file": "Data/Item/spear11.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.65],
@@ -161,7 +161,7 @@
     },
     {
       "number": 11,
-      "file": "Data/Item/gamble_scyder01.bmd",
+      "file": "Data/Item/gamble_scyder01.glb",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.65],
