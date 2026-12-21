@@ -152,10 +152,11 @@ def world_object_file(value, world, values):
     return file if os.path.exists(os.path.join(DATA, '..', file)) else None
 
 
-def world_test(expr, values, depth=0):
+def world_test(expr, values, depth=0, exact=False, cls=None):
     """The worlds a condition holds in, when it holds only in some worlds (else None): `WorldActive == WD_X` joined
     by ||, a range `>= A && <= B`, a conjunction with other tests (which only narrow it), or a call of a
-    no-argument function returning such a test."""
+    no-argument function returning such a test. With exact, only a test that holds in every one of those worlds
+    (no other conjunct) answers. An unqualified call is of class cls's own function."""
     expr = ' '.join(expr.split())
     expr = re.sub(r'\s*\?\s*true\s*:\s*false$', '', expr)
     expr = re.sub(r'\s*==\s*true$', '', expr)
@@ -167,7 +168,7 @@ def world_test(expr, values, depth=0):
     if len(alternatives) > 1:
         worlds = set()
         for part in alternatives:
-            w = world_test(part, values, depth)
+            w = world_test(part, values, depth, exact, cls)
             if w is None:
                 return None
             worlds |= w
@@ -185,9 +186,11 @@ def world_test(expr, values, depth=0):
                 else:
                     high = evaluate(m.group(2), values)
                 continue
-            w = world_test(part, values, depth)
+            w = world_test(part, values, depth, exact, cls)
             if w is not None:
                 found = w if found is None else found & w
+            elif exact:
+                return None
         if low is not None and high is not None:
             span = set(range(low, high + 1))
             found = span if found is None else found & span
@@ -196,15 +199,16 @@ def world_test(expr, values, depth=0):
     if m:
         value = evaluate(m.group(1), values)
         return None if value is None else {value}
-    m = re.fullmatch(r'(?:[\w:]+(?:::|\.|->))?(\w+)\(\)', expr)
+    m = re.fullmatch(r'(?:(\w+)::|[\w.>-]*(?:\.|->))?(\w+)\(\)', expr)
     if m:
-        body = ' '.join((function_body(m.group(1)) or '').split())
+        qualified = m.group(1) or (cls if re.fullmatch(r'\w+\(\)', expr) else None)
+        body = ' '.join((function_body(m.group(2), qualified) or '').split())
         guarded = re.fullmatch(r'if \((.*)\) \{? ?return true; \}? ?return false;', body)
         if guarded:
-            return world_test(guarded.group(1), values, depth + 1)
+            return world_test(guarded.group(1), values, depth + 1, exact, qualified)
         returns = re.findall(r'\breturn\s+([^;]+);', body)
         if len(returns) == 1:
-            return world_test(returns[0], values, depth + 1)
+            return world_test(returns[0], values, depth + 1, exact, qualified)
     return None
 
 
@@ -229,31 +233,49 @@ def split_top(expr, op):
 _bodies = {}
 
 
-def function_body(name):
-    """The body of the one no-argument bool function of that name in src/source, or None."""
-    if name not in _bodies:
+def function_body(name, cls=None):
+    """The body of the one no-argument bool function of that name in src/source, or None. A function of one map
+    parameter that stands for WorldActive when left out (`if (iMap == -1) iMap = WorldActive;`) reads as one
+    testing WorldActive. With cls, the function of that class (`cls::name`)."""
+    key = (name, cls)
+    if key not in _bodies:
         found = []
         for path, use in uses(name):
             code, closer = parsed(path)
-            m = re.compile(r'\bbool\s+(?:\w+::)*' + name + r'\s*\(\s*\)\s*(?:const)?\s*\{').search(
+            owner = (re.escape(cls) + r'::') if cls else r'(?:\w+::)*'
+            m = re.compile(r'\bbool\s+' + owner + name + r'\s*\(\s*(?:int\s+(\w+)\s*)?\)\s*(?:const)?\s*\{').search(
                 code, max(0, use.start() - 80), use.end() + 40)
             if m and m.end() - 1 in closer:
-                found.append(code[m.end():closer[m.end() - 1]])
-        _bodies[name] = found[0] if len(set(found)) == 1 else None
-    return _bodies[name]
+                body = code[m.end():closer[m.end() - 1]]
+                if m.group(1):
+                    param = m.group(1)
+                    default = re.compile(r'^\s*if\s*\(\s*' + param + r'\s*==\s*-1\s*\)\s*\{?\s*' + param +
+                                         r'\s*=\s*(?:this->)?WorldActive\s*;\s*\}?')
+                    if not default.match(body):
+                        continue
+                    body = re.sub(r'\b' + param + r'\b', 'WorldActive', default.sub('', body, count=1))
+                found.append(body)
+        _bodies[key] = found[0] if len(set(found)) == 1 else None
+        if cls and not found:
+            _bodies[key] = function_body(name)  # not the class's own: a free function of that name
+    return _bodies[key]
 
 
 def worlds_around(code, closer, at, values):
-    """The worlds a site can run in, from the world tests of the ifs around it and the early returns (`if (!X)
-    return ...;`) before it in its function, or None when nothing limits them."""
+    """The worlds a site can run in, from the world tests of the ifs around it and the early returns before it in
+    its function (`if (!X) return ...;` keeps X's worlds, `if (X) return ...;` drops them), or None when nothing
+    limits them."""
     worlds = None
+    dropped = set()
     func = function_start(code, closer, at)
+    owner = re.search(r'(\w+)::~?\w+\s*\(', header(code, func)) if func else None
+    cls = owner.group(1) if owner else None
     for brace in enclosing(code, closer, at):
         if brace == func:
             break
         m = CONTROL.match(header(code, brace))
-        if m and m.group(1) == 'if' and not header(code, brace).startswith('else'):
-            w = world_test(m.group(2), values)
+        if m and m.group(1) == 'if':  # an else if's block, too, runs only where its own test holds
+            w = world_test(m.group(2), values, cls=cls)
             if w is not None:
                 worlds = w if worlds is None else worlds & w
     if func:
@@ -264,20 +286,22 @@ def worlds_around(code, closer, at, values):
             close = matching_paren(code, open_at)
             if not re.match(r'\s*(?:\{\s*)?return\b[^;]*;', code[close + 1:]):
                 continue
-            w = none_of(code[open_at + 1:close], values)
+            w = none_of(code[open_at + 1:close], values, cls)
             if w is not None:
                 worlds = w if worlds is None else worlds & w
-    return worlds
+            else:
+                dropped |= world_test(code[open_at + 1:close], values, exact=True, cls=cls) or set()
+    return None if worlds is None else worlds - dropped
 
 
-def none_of(cond, values):
+def none_of(cond, values, cls=None):
     """The worlds an early return's condition leaves (`!X`, `X == false`, joined by &&: the code goes on only in
     a world one of them holds in), or None."""
     worlds = set()
     for part in split_top(' '.join(cond.split()), '&&'):
         part = part.strip()
         m = re.fullmatch(r'!\s*(.+)', part) or re.fullmatch(r'(.+?)\s*==\s*false', part)
-        w = world_test(m.group(1), values) if m else None
+        w = world_test(m.group(1), values, cls=cls) if m else None
         if w is None:
             return None
         worlds |= w
@@ -717,6 +741,7 @@ void Draw(CHARACTER* c, OBJECT* o)
     assert world_test('WorldActive == WD_C || o->Live', w) is None
     assert none_of('WorldActive == WD_A == false && !(WorldActive == WD_B)', w) == {3, 5}
     assert none_of('!(WorldActive == WD_A) && o->Live', w) is None
+    assert world_test('WorldActive == WD_C && o->Live', w, exact=True) is None
     check_callers()
 
 
