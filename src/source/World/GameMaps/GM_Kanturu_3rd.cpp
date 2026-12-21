@@ -841,7 +841,7 @@ bool M39Kanturu3rd::MoveKanturu3rdMonsterVisual(OBJECT* o, BMD* b)
         {
             Vector(1.0f, 1.0f, 1.0f, Light);
             Vector(0.0f, -50.0f, 0.0f, Position);
-            b->TransformPosition(o->BoneTransform[24], Position, Pos, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone45")], Position, Pos, true);
             CreateParticle(BITMAP_SMOKE + 3, Pos, o->Angle, Light, 3, 1.5f);
             CreateParticle(BITMAP_SMOKE + 3, Pos, o->Angle, Light, 4, 0.8f);
         }
@@ -870,7 +870,7 @@ bool M39Kanturu3rd::MoveKanturu3rdMonsterVisual(OBJECT* o, BMD* b)
         {
             Vector(1.0f, 1.0f, 1.0f, Light);
             Vector(50.0f, 0.0f, 0.0f, Position);
-            b->TransformPosition(o->BoneTransform[12], Position, Pos, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone39")], Position, Pos, true);
             CreateParticle(BITMAP_SMOKE + 3, Pos, o->Angle, Light, 3, 1.5f);
             CreateParticle(BITMAP_SMOKE + 3, Pos, o->Angle, Light, 4, 0.8f);
         }

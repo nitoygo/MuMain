@@ -719,7 +719,7 @@ bool M34CryWolf1st::MoveCryWolf1stMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
             if (o->AnimationFrame >= 6.5f && o->AnimationFrame < (6.5f + fActionSpeed) && rand_fps_check(1))
             {
                 Vector(0.0f, 0.0f, 0.0f, EndRelative);
-                b->TransformPosition(o->BoneTransform[27], EndRelative, EndPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone08")], EndRelative, EndPos, true);
                 CreateEffect(BITMAP_CRATER, EndPos, o->Angle, o->Light, 2);
                 CreateParticle(BITMAP_BLUE_BLUR, EndPos, o->Angle, Light, 1);
                 CreateParticle(BITMAP_BLUE_BLUR, EndPos, o->Angle, Light, 1);
@@ -801,7 +801,7 @@ bool M34CryWolf1st::MoveCryWolf1stMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
 
             Vector(1.f, 0.2f, 0.2f, Light);
             Vector(0.0f, 0.0f, 0.0f, EndRelative);
-            b->TransformPosition(o->BoneTransform[27], EndRelative, EndPos, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R UpperArm")], EndRelative, EndPos, true);
             CreateEffect(BITMAP_CRATER, EndPos, o->Angle, o->Light, 2);
             CreateParticle(BITMAP_BLUE_BLUR, EndPos, o->Angle, Light, 1);
             CreateParticle(BITMAP_BLUE_BLUR, EndPos, o->Angle, Light, 1);
@@ -847,7 +847,7 @@ bool M34CryWolf1st::MoveCryWolf1stMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
             if (o->AnimationFrame >= 2.5f && o->AnimationFrame < (2.5f + fActionSpeed) && rand_fps_check(1))
             {
                 Vector(0.0f, 0.0f, 100.0f, EndRelative);
-                b->TransformPosition(o->BoneTransform[20], EndRelative, EndPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Box01")], EndRelative, EndPos, true);
                 if (o->Scale > 1.25f)
                 {
                     //						Vector ( 0.f, 0.f, 1.f, Light );
@@ -1280,7 +1280,7 @@ void M34CryWolf1st::MoveCryWolf1stBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                     vec3_t Pos = {0.f, 0.f, (to->BoundingBoxMax[2] / 1.f)};
 
                     Vector(80.f, 0.f, 20.f, p);
-                    b->TransformPosition(o->BoneTransform[0], p, Position, true);
+                    b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01")], p, Position, true);
                     Position[2] += 50.0f;
                     Angle[2] = o->Angle[2] + 90;
                     CreateEffect(MODEL_DEATH_SPI_SKILL, Position, Angle, Pos, 0, to);

@@ -193,7 +193,7 @@ bool CGM_Raklion::MoveMonsterVisual(OBJECT* o, BMD* b)
             if (o->AnimationFrame >= 8.0f && o->AnimationFrame < (8.0f + fActionSpeed))
             {
                 Vector(0.0f, 0.0f, 0.0f, EndRelative);
-                b->TransformPosition(o->BoneTransform[28], EndRelative, EndPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R Hand")], EndRelative, EndPos, true);
                 Vector(0.7f, 0.7f, 1.f, Light);
                 CreateParticle(BITMAP_CLUD64, EndPos, o->Angle, Light, 7, 2.0f);
                 CreateParticle(BITMAP_CLUD64, EndPos, o->Angle, Light, 7, 2.0f);
@@ -1793,7 +1793,8 @@ bool CGM_Raklion::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
             if (c->AttackTime <= 8 && rand_fps_check(1))
             {
                 vec3_t Position2 = {0.0f, 0.0f, 0.0f};
-                b->TransformPosition(o->BoneTransform[26], Position2, o->m_vPosSword, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R Hand")], Position2, o->m_vPosSword,
+                                     true);
 
                 float fDistance = 300.0f;
                 o->m_vPosSword[0] += fDistance * sinf(o->Angle[2] * Q_PI / 180.0f);
@@ -1805,7 +1806,7 @@ bool CGM_Raklion::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
                 vec3_t Position;
                 vec3_t Position2 = {0.0f, 0.0f, 0.0f};
 
-                b->TransformPosition(o->BoneTransform[26], Position2, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R Hand")], Position2, Position, true);
 
                 float fDistance = 100.0f + (float)(c->AttackTime - 8) * 10.0f;
                 Position[0] += fDistance * sinf(o->Angle[2] * Q_PI / 180.0f);
@@ -2048,7 +2049,8 @@ bool CGM_Raklion::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
             if (c->AttackTime <= 8)
             {
                 vec3_t Position2 = {0.0f, 0.0f, 0.0f};
-                b->TransformPosition(o->BoneTransform[26], Position2, o->m_vPosSword, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R Hand")], Position2, o->m_vPosSword,
+                                     true);
 
                 float fDistance = 300.0f;
                 o->m_vPosSword[0] += fDistance * sinf(o->Angle[2] * Q_PI / 180.0f);
@@ -2060,7 +2062,7 @@ bool CGM_Raklion::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
                 vec3_t Position;
                 vec3_t Position2 = {0.0f, 0.0f, 0.0f};
 
-                b->TransformPosition(o->BoneTransform[26], Position2, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R Hand")], Position2, Position, true);
 
                 float fDistance = 100.0f + (float)(c->AttackTime - 8) * 10.0f;
                 Position[0] += fDistance * sinf(o->Angle[2] * Q_PI / 180.0f);

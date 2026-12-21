@@ -634,7 +634,8 @@ bool CursedTemple::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
             if (o->AnimationFrame > 0.5f && o->AnimationFrame < (8.5f + fActionSpeed))
             {
                 Vector(0.f, 0.f, 0.f, vRelativePos);
-                b->TransformPosition(o->BoneTransform[22], vRelativePos, vWorldPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R Hand")], vRelativePos, vWorldPos,
+                                     true);
 
                 Vector(0.8f, 0.8f, 1.0f, Light);
                 CreateParticleFpsChecked(BITMAP_LIGHT + 2, vWorldPos, o->Angle, Light, 2, 0.7f);
@@ -678,7 +679,7 @@ bool CursedTemple::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
 
         Vector(0.4f, 0.4f, 1.0f, Light);
         Vector(-2.f, 14.f, 0.f, vRelativePos);
-        b->TransformPosition(o->BoneTransform[8], vRelativePos, vWorldPos, true);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 HeadNub")], vRelativePos, vWorldPos, true);
         CreateSprite(BITMAP_SHINY + 1, vWorldPos, 0.9f, Light, o, -WorldTime * 0.08f);
         CreateSprite(BITMAP_LIGHT + 3, vWorldPos, 0.8f, Light, o, WorldTime * 0.3f);
 
@@ -688,13 +689,15 @@ bool CursedTemple::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
         {
             Vector(0.4f, 0.4f, 1.0f, Light);
             Vector(0.f, 0.f, 0.f, vRelativePos);
-            b->TransformPosition(o->BoneTransform[17], vRelativePos, vWorldPos, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 L Finger02")], vRelativePos, vWorldPos,
+                                 true);
             CreateSprite(BITMAP_LIGHT, vWorldPos, 3.f, Light, o, 0.f);
             CreateParticleFpsChecked(BITMAP_CLUD64, vWorldPos, o->Angle, Light, 4, 0.8f);
             CreateParticleFpsChecked(BITMAP_SPARK + 1, vWorldPos, o->Angle, Light, 15, 0.7f + (fLuminosity * 0.05f));
 
             Vector(0.f, 0.f, 0.f, vRelativePos);
-            b->TransformPosition(o->BoneTransform[41], vRelativePos, vWorldPos, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R Finger02")], vRelativePos, vWorldPos,
+                                 true);
             CreateSprite(BITMAP_LIGHT, vWorldPos, 3.f, Light, o, 0.f);
             CreateParticleFpsChecked(BITMAP_CLUD64, vWorldPos, o->Angle, Light, 4, 0.8f);
             CreateParticleFpsChecked(BITMAP_SPARK + 1, vWorldPos, o->Angle, Light, 15, 0.7f + (fLuminosity * 0.05f));
@@ -717,7 +720,7 @@ bool CursedTemple::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
 
         Vector(0.6f, 0.0f, 0.0f, Light);
         Vector(-2.f, 14.f, 0.f, vRelativePos);
-        b->TransformPosition(o->BoneTransform[8], vRelativePos, vWorldPos, true);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 HeadNub")], vRelativePos, vWorldPos, true);
         CreateSprite(BITMAP_SHINY + 1, vWorldPos, 0.5f, Light, o, -WorldTime * 0.08f);
         CreateSprite(BITMAP_LIGHT + 3, vWorldPos, 0.6f, Light, o, WorldTime * 0.3f);
 
@@ -726,14 +729,16 @@ bool CursedTemple::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
         if (o->CurrentAction == MONSTER01_ATTACK1 || o->CurrentAction == MONSTER01_ATTACK2)
         {
             Vector(0.6f, 0.0f, 0.0f, Light);
-            b->TransformPosition(o->BoneTransform[17], vRelativePos, vWorldPos, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 L Finger02")], vRelativePos, vWorldPos,
+                                 true);
             CreateEffectFpsChecked(MODEL_FENRIR_THUNDER, vWorldPos, o->Angle, Light, 2, o);
             CreateEffectFpsChecked(MODEL_FENRIR_THUNDER, vWorldPos, o->Angle, Light, 2, o);
             CreateEffectFpsChecked(MODEL_FENRIR_THUNDER, vWorldPos, o->Angle, Light, 2, o);
             CreateParticleFpsChecked(BITMAP_CLUD64, vWorldPos, o->Angle, Light, 4, 1.f);
             CreateSprite(BITMAP_LIGHT, vWorldPos, 3.f, Light, o, 0.f);
 
-            b->TransformPosition(o->BoneTransform[41], vRelativePos, vWorldPos, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R Finger02")], vRelativePos, vWorldPos,
+                                 true);
             CreateEffectFpsChecked(MODEL_FENRIR_THUNDER, vWorldPos, o->Angle, Light, 2, o);
             CreateEffectFpsChecked(MODEL_FENRIR_THUNDER, vWorldPos, o->Angle, Light, 2, o);
             CreateEffectFpsChecked(MODEL_FENRIR_THUNDER, vWorldPos, o->Angle, Light, 2, o);
@@ -759,7 +764,7 @@ bool CursedTemple::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
             vec3_t vRelativePos, vWorldPos, Light;
             Vector(1.0f, 1.0f, 1.0f, Light);
             Vector(0.f, 0.f, 0.f, vRelativePos);
-            b->TransformPosition(o->BoneTransform[13], vRelativePos, vWorldPos, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Plane10")], vRelativePos, vWorldPos, true);
             vRelativePos[0] = vWorldPos[0];
             vRelativePos[1] = vWorldPos[1];
             vRelativePos[2] = vWorldPos[2];
@@ -792,14 +797,14 @@ bool CursedTemple::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
             vec3_t vRelativePos, vWorldPos, Light;
             Vector(0.2f, 0.3f, 0.4f + (Random::Rand() % 3) * 0.1f, Light);
             Vector(0.f, 0.f, 0.f, vRelativePos);
-            b->TransformPosition(o->BoneTransform[13], vRelativePos, vWorldPos, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Plane10")], vRelativePos, vWorldPos, true);
             CreateParticleFpsChecked(BITMAP_FLARE + 1, vWorldPos, o->Angle, Light, 0, 0.15f);
             vWorldPos[2] += 30;
             CreateParticleFpsChecked(BITMAP_LIGHT, vWorldPos, o->Angle, Light, 1, 8.0f);
 
             vWorldPos[2] += 160;
             Vector(0.2f, 0.1f, 0.0f, Light);
-            b->TransformPosition(o->BoneTransform[14], vRelativePos, vWorldPos, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone01")], vRelativePos, vWorldPos, true);
             CreateParticleFpsChecked(BITMAP_LIGHT, vWorldPos, o->Angle, Light, 1, 4.0f);
         }
         return true;
@@ -810,7 +815,7 @@ bool CursedTemple::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
         {
             Vector(1.0f, 1.0f, 0.5f, Light);
             Vector(0.f, 0.f, 0.f, vRelativePos);
-            b->TransformPosition(o->BoneTransform[5], vRelativePos, vWorldPos, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone01")], vRelativePos, vWorldPos, true);
             CreateEffectFpsChecked(BITMAP_FLARE, vWorldPos, o->Angle, Light, 1);
 
             Vector(0.9f, 0.7f, 0.4f, Light);
@@ -827,7 +832,7 @@ bool CursedTemple::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
         {
             Vector(0.5f, 1.0f, 1.0f, Light);
             Vector(0.f, 0.f, 0.f, vRelativePos);
-            b->TransformPosition(o->BoneTransform[3], vRelativePos, vWorldPos, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone01")], vRelativePos, vWorldPos, true);
             CreateEffectFpsChecked(BITMAP_FLARE, vWorldPos, o->Angle, Light, 2);
 
             Vector(0.7f, 0.8f, 0.9f, Light);

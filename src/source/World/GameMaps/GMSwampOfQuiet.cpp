@@ -687,7 +687,7 @@ bool GMSwampOfQuiet::UpdateMonsterEffects(CHARACTER* pCharacter, OBJECT* pObject
     {
         Vector(1.0f, 0.6f, 0.1f, vLight);
         Vector(0.0f, 0.0f, 0.0f, vRelative);
-        pModel->TransformPosition(pObject->BoneTransform[15], vRelative, vPos, true);
+        pModel->TransformPosition(pObject->BoneTransform[pModel->FindBoneOrRoot("Bone11")], vRelative, vPos, true);
 
         CreateSprite(BITMAP_LIGHT, vPos, 2.0f, vLight, pObject);
         CreateSprite(BITMAP_LIGHT, vPos, 2.0f, vLight, pObject);
@@ -697,7 +697,7 @@ bool GMSwampOfQuiet::UpdateMonsterEffects(CHARACTER* pCharacter, OBJECT* pObject
     {
         Vector(1.0f, 0.0f, 0.0f, vLight);
         Vector(0.0f, 0.0f, 0.0f, vRelative);
-        pModel->TransformPosition(pObject->BoneTransform[15], vRelative, vPos, true);
+        pModel->TransformPosition(pObject->BoneTransform[pModel->FindBoneOrRoot("Bone11")], vRelative, vPos, true);
 
         CreateSprite(BITMAP_LIGHT, vPos, 2.0f, vLight, pObject);
         CreateSprite(BITMAP_LIGHT, vPos, 2.0f, vLight, pObject);
@@ -707,7 +707,7 @@ bool GMSwampOfQuiet::UpdateMonsterEffects(CHARACTER* pCharacter, OBJECT* pObject
     {
         Vector(0.2f, 0.7f, 1.0f, vLight);
         Vector(0.0f, 0.0f, 0.0f, vRelative);
-        pModel->TransformPosition(pObject->BoneTransform[15], vRelative, vPos, true);
+        pModel->TransformPosition(pObject->BoneTransform[pModel->FindBoneOrRoot("Bone11")], vRelative, vPos, true);
 
         CreateSprite(BITMAP_LIGHT, vPos, 2.0f, vLight, pObject);
         CreateSprite(BITMAP_LIGHT, vPos, 2.0f, vLight, pObject);

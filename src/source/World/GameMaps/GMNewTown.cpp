@@ -932,7 +932,8 @@ bool GMNewTown::UpdateMonsterEffects(CHARACTER* pCharacter, OBJECT* pObject, BMD
             Vector(0.f, 0.f, 0.f, vRelative);
             vRelative[0] = 20 + (Random::Rand() % 1000 - 500) * 0.1f;
             vRelative[1] = (Random::Rand() % 300 - 150) * 0.1f;
-            pModel->TransformPosition(pObject->BoneTransform[35], vRelative, vPos, true);
+            pModel->TransformPosition(pObject->BoneTransform[pModel->FindBoneOrRoot("Bip01 R Forearm")], vRelative,
+                                      vPos, true);
             CreateParticle(BITMAP_LIGHT, vPos, pObject->Angle, Light, 13, fScale, pObject);
             CreateParticle(BITMAP_LIGHT, vPos, pObject->Angle, Light, 12, fScale, pObject);
         }
@@ -940,7 +941,7 @@ bool GMNewTown::UpdateMonsterEffects(CHARACTER* pCharacter, OBJECT* pObject, BMD
     case MODEL_ELBELAND_MARCE:
     {
         Vector(10.0f, 0.0f, 0.0f, vRelative);
-        pModel->TransformPosition(pObject->BoneTransform[81], vRelative, vPos, true);
+        pModel->TransformPosition(pObject->BoneTransform[pModel->FindBoneOrRoot("Bone07")], vRelative, vPos, true);
         fScale = 1.5f;
 
         fLumi = (sinf(WorldTime * 0.001f) + 1.0f) * 0.3f + 0.4f;
@@ -979,25 +980,32 @@ bool GMNewTown::UpdateMonsterEffects(CHARACTER* pCharacter, OBJECT* pObject, BMD
 
                 Vector(0.f, 0.f, 0.f, vRelativePos);
 
-                pModel->TransformPosition(pObject->BoneTransform[7], vRelativePos, vWorldPos, true);
+                pModel->TransformPosition(pObject->BoneTransform[pModel->FindBoneOrRoot("Bip01 Head")], vRelativePos,
+                                          vWorldPos, true);
                 CreateEffect(MODEL_TOTEMGOLEM_PART1, vWorldPos, pObject->Angle, Light, 0, pObject, 0, 0);
 
-                pModel->TransformPosition(pObject->BoneTransform[5], vRelativePos, vWorldPos, true);
+                pModel->TransformPosition(pObject->BoneTransform[pModel->FindBoneOrRoot("Bip01 Spine2")], vRelativePos,
+                                          vWorldPos, true);
                 CreateEffect(MODEL_TOTEMGOLEM_PART2, vWorldPos, pObject->Angle, Light, 0, pObject, 0, 0);
 
-                pModel->TransformPosition(pObject->BoneTransform[29], vRelativePos, vWorldPos, true);
+                pModel->TransformPosition(pObject->BoneTransform[pModel->FindBoneOrRoot("Bip01 L Forearm")],
+                                          vRelativePos, vWorldPos, true);
                 CreateEffect(MODEL_TOTEMGOLEM_PART3, vWorldPos, pObject->Angle, Light, 0, pObject, 0, 0);
 
-                pModel->TransformPosition(pObject->BoneTransform[64], vRelativePos, vWorldPos, true);
+                pModel->TransformPosition(pObject->BoneTransform[pModel->FindBoneOrRoot("Bip01 R Forearm")],
+                                          vRelativePos, vWorldPos, true);
                 CreateEffect(MODEL_TOTEMGOLEM_PART4, vWorldPos, pObject->Angle, Light, 0, pObject, 0, 0);
 
-                pModel->TransformPosition(pObject->BoneTransform[93], vRelativePos, vWorldPos, true);
+                pModel->TransformPosition(pObject->BoneTransform[pModel->FindBoneOrRoot("Bip01 L Calf")], vRelativePos,
+                                          vWorldPos, true);
                 CreateEffect(MODEL_TOTEMGOLEM_PART5, vWorldPos, pObject->Angle, Light, 0, pObject, 0, 0);
 
-                pModel->TransformPosition(pObject->BoneTransform[98], vRelativePos, vWorldPos, true);
+                pModel->TransformPosition(pObject->BoneTransform[pModel->FindBoneOrRoot("Bip01 R Calf")], vRelativePos,
+                                          vWorldPos, true);
                 CreateEffect(MODEL_TOTEMGOLEM_PART6, vWorldPos, pObject->Angle, Light, 0, pObject, 0, 0);
 
-                pModel->TransformPosition(pObject->BoneTransform[5], vRelativePos, vWorldPos, true);
+                pModel->TransformPosition(pObject->BoneTransform[pModel->FindBoneOrRoot("Bip01 Spine2")], vRelativePos,
+                                          vWorldPos, true);
                 VectorCopy(vWorldPos, vRelativePos);
 
                 for (int i = 0; i < 6; ++i)

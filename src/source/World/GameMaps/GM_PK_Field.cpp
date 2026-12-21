@@ -608,7 +608,7 @@ bool CGM_PK_Field::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
         if (rand_fps_check(4))
         {
             Vector(0.0f, 50.0f, 0.0f, p);
-            b->TransformPosition(o->BoneTransform[6], p, Position, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Neck")], p, Position, true);
 
             Vector(1.0f, 1.0f, 1.0f, o->Light);
             CreateParticleFpsChecked(BITMAP_SMOKE, Position, o->Angle, o->Light, 61);
@@ -685,7 +685,8 @@ bool CGM_PK_Field::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
 
                 Vector(0.f, 0.f, 0.f, vRelativePos);
 
-                b->TransformPosition(o->BoneTransform[5], vRelativePos, vWorldPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Spine2")], vRelativePos, vWorldPos,
+                                     true);
                 switch (o->Type)
                 {
                 case MODEL_BLOOD_ASSASSIN:
@@ -737,14 +738,14 @@ bool CGM_PK_Field::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
             if (o->AnimationFrame >= 2.0f && o->AnimationFrame <= 2.4f && rand_fps_check(1))
             {
                 Vector(0.0f, 0.0f, 0.0f, vPos);
-                b->TransformPosition(o->BoneTransform[36], vPos, vRelative, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 L Calf")], vPos, vRelative, true);
                 CreateEffect(iModel, vRelative, o->Angle, vLight, 0, o, -1, 0, 0, 0, 1.3f);
                 CreateParticle(BITMAP_SMOKE, vRelative, o->Angle, vLight, 62, 1.0f);
             }
             else if (o->AnimationFrame >= 7.0f && o->AnimationFrame <= 7.4f && rand_fps_check(1))
             {
                 Vector(0.0f, 0.0f, 0.0f, vPos);
-                b->TransformPosition(o->BoneTransform[42], vPos, vRelative, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R Calf")], vPos, vRelative, true);
                 CreateEffect(iModel, vRelative, o->Angle, vLight, 0, o, -1, 0, 0, 0, 1.3f);
                 CreateParticle(BITMAP_SMOKE, vRelative, o->Angle, vLight, 62, 1.0f);
             }
@@ -754,7 +755,7 @@ bool CGM_PK_Field::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
             if (o->AnimationFrame >= 6.0f && o->AnimationFrame <= 6.4f && rand_fps_check(1))
             {
                 Vector(0.0f, 0.0f, 0.0f, vPos);
-                b->TransformPosition(o->BoneTransform[42], vPos, vRelative, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R Calf")], vPos, vRelative, true);
                 CreateEffect(iModel, vRelative, o->Angle, vLight, 0, o, -1, 0, 0, 0, 1.6f);
                 CreateParticle(BITMAP_SMOKE, vRelative, o->Angle, vLight, 62, 4.0f);
             }
@@ -764,7 +765,7 @@ bool CGM_PK_Field::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
         if (rand_fps_check(4))
         {
             Vector(0.0f, 50.0f, 0.0f, p);
-            b->TransformPosition(o->BoneTransform[7], p, Position, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Head")], p, Position, true);
             switch (o->Type)
             {
             case MODEL_LAVA_GIANT:

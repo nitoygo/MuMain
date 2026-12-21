@@ -195,7 +195,7 @@ bool GMEmpireGuardian1::MoveMonsterVisual(OBJECT* o, BMD* b)
                 o->LifeTime = 90;
 
                 Vector(0, 0, 200.0f, vRelativePos);
-                b->TransformPosition(o->BoneTransform[0], vRelativePos, vPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Object01z")], vRelativePos, vPos, true);
                 CreateEffect(MODEL_DOOR_CRUSH_EFFECT, vPos, o->Angle, o->Light, 0, o, 0, 0);
             }
         }
@@ -210,7 +210,7 @@ bool GMEmpireGuardian1::MoveMonsterVisual(OBJECT* o, BMD* b)
                 o->LifeTime = 90;
 
                 Vector(0, 0, 0.0f, vRelativePos);
-                b->TransformPosition(o->BoneTransform[1], vRelativePos, vPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone02")], vRelativePos, vPos, true);
                 CreateEffect(MODEL_STATUE_CRUSH_EFFECT, vPos, o->Angle, o->Light, 0, o, 0, 0);
 
                 CreateEffect(MODEL_STATUE_CRUSH_EFFECT_PIECE04, o->Position, o->Angle, o->Light, 0);
@@ -2092,7 +2092,7 @@ bool GMEmpireGuardian1::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
         {
             vec3_t vRelative;
             Vector(10.0f, 0.0f, 0.0f, vRelative);
-            b->TransformPosition(o->BoneTransform[55], vRelative, vPos, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone01")], vRelative, vPos, true);
             float fLumi = (sinf(WorldTime * 0.001f) + 1.0f) * 0.3f + 0.4f;
             Vector(fLumi * 0.5f, fLumi * 0.5f, fLumi * 0.5f, vLight);
             CreateSprite(BITMAP_FLARE_BLUE, vPos, 1.5f, vLight, o);

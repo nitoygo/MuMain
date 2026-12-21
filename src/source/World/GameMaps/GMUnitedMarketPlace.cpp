@@ -326,25 +326,26 @@ bool GMUnitedMarketPlace::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
         Vector(0.8f, 0.8f, 0.8f, Light);
         vec3_t vAngle;
         Vector(10.0f, 0.0f, 0.0f, vAngle);
-        b->TransformPosition(o->BoneTransform[43], vRelativePos, vWorldPos, true);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("fire_of_pipe")], vRelativePos, vWorldPos, true);
         CreateParticleFpsChecked(BITMAP_SMOKELINE1 + Random::Rand() % 3, vWorldPos, o->Angle, Light, 1, 0.6f, o);
         CreateParticleFpsChecked(BITMAP_CLUD64, vWorldPos, o->Angle, Light, 6, 0.6f, o);
 
         Vector(1.0f, 1.0f, 1.0f, Light);
         Vector(0.0f, 0.0f, 0.0f, vRelativePos);
-        b->TransformPosition(o->BoneTransform[43], vRelativePos, vLightPosition, true);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("fire_of_pipe")], vRelativePos, vLightPosition, true);
         CreateSprite(BITMAP_FLARE_RED, vLightPosition, 0.24f, Light, o);
 
         vec3_t v3Angle;
         Vector(0.0f, 0.0f, 0.0f, v3Angle);
         Vector(0.f, 0.f, 0.f, vRelativePos);
         Vector(1.0f, 0.7f, 0.3f, Light);
-        b->TransformPosition(o->BoneTransform[79], vRelativePos, vWorldPos, true);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("sewing_machine01")], vRelativePos, vWorldPos, true);
         CreateSprite(BITMAP_LIGHT, vWorldPos, 0.6f, Light, o);
         CreateSprite(BITMAP_LIGHT, vWorldPos, 0.6f, Light, o);
 
         Vector(0.0f, 0.0f, 0.0f, vRelativePos);
-        b->TransformPosition(o->BoneTransform[78], vRelativePos, vLightPosition, true);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("sewing_machine_pin02")], vRelativePos, vLightPosition,
+                             true);
 
         float fLumi = (sinf(WorldTime * 0.030f) + 1.0f) * 0.4f + 0.6f;
         vec3_t vLightFire;
@@ -353,12 +354,12 @@ bool GMUnitedMarketPlace::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
 
         Vector(1.0f, 1.0f, 1.0f, Light);
         Vector(0.0f, 0.0f, 0.0f, vRelativePos);
-        b->TransformPosition(o->BoneTransform[77], vRelativePos, vLightPosition, true);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("gold_pig")], vRelativePos, vLightPosition, true);
         CreateSprite(BITMAP_FLARE_RED, vLightPosition, 0.5f, Light, o);
 
         Vector(1.0f, 0.7f, 0.3f, Light);
         Vector(0.0f, 0.0f, 0.0f, vRelativePos);
-        b->TransformPosition(o->BoneTransform[76], vRelativePos, vLightPosition, true);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("gold")], vRelativePos, vLightPosition, true);
         CreateSprite(BITMAP_FLARE, vLightPosition, 0.4f, Light, o);
     }
         return true;

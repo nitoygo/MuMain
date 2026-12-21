@@ -353,7 +353,7 @@ bool GMEmpireGuardian2::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
         CreateSprite(BITMAP_LIGHT, vPos, 2.0f + fLumi1, vLight, o);
 
         Vector(0.4f, 0.5f, 0.7f, vLight);
-        b->TransformPosition(o->BoneTransform[8], v3Temp, vPos, true);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 HeadNub")], v3Temp, vPos, true);
         CreateSprite(BITMAP_LIGHTMARKS, vPos, 2.0f, vLight, o);
 
         switch (o->CurrentAction)

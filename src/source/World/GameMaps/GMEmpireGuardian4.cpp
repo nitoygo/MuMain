@@ -197,7 +197,7 @@ bool GMEmpireGuardian4::MoveMonsterVisual(OBJECT* o, BMD* b)
 
                 vec3_t vPos, vRelativePos;
                 Vector(200.0f, 0.0f, 0.0f, vRelativePos);
-                b->TransformPosition(o->BoneTransform[0], vRelativePos, vPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone01")], vRelativePos, vPos, true);
                 CreateEffect(MODEL_DOOR_CRUSH_EFFECT, vPos, o->Angle, o->Light, 1, o, 0, 0);
             }
         }

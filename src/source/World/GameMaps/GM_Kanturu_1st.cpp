@@ -670,8 +670,7 @@ bool M37Kanturu1st::UpdateKanturu1stMonsterEffects(CHARACTER* c, OBJECT* o, BMD*
         vec3_t EndRelative, EndPos;
         Vector(19.f, -2.f, 0.f, EndRelative);
 
-        b->TransformPosition(
-            o->BoneTransform[7], EndRelative, EndPos, true);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Head")], EndRelative, EndPos, true);
 
         Vector(0.4f, 0.6f, 0.8f, o->Light);
         CreateSprite(BITMAP_LIGHT, EndPos, 3.0f, o->Light, o, 0.5f);
@@ -849,8 +848,7 @@ bool M37Kanturu1st::UpdateKanturu1stMonsterEffects(CHARACTER* c, OBJECT* o, BMD*
         vec3_t EndRelative, EndPos;
         Vector(19.f, -2.f, 0.f, EndRelative);
 
-        b->TransformPosition(
-            o->BoneTransform[7], EndRelative, EndPos, true);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Head")], EndRelative, EndPos, true);
 
         Vector(0.4f, 0.6f, 0.8f, o->Light);
         CreateSprite(BITMAP_LIGHT, EndPos, 3.0f, o->Light, o, 0.5f);

@@ -1719,14 +1719,14 @@ namespace battleCastle
 
                 Vector(0.f, 0.f, 0.f, p);
                 Vector(0.8f, 0.6f, 0.3f, Light);
-                b->TransformPosition(o->BoneTransform[1], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone02")], p, Position, true);
 
                 Position[2] += sinf(WorldTime * 0.001f) * 60.f + 60.f;
 
                 CreateSprite(BITMAP_LIGHT, Position, 3.f, Light, NULL);
                 CreateSprite(BITMAP_SHINY + 1, Position, 1.5f, Light, NULL, Random::Rand() % 360);
 
-                b->TransformPosition(o->BoneTransform[2], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone03")], p, Position, true);
                 CreateSprite(BITMAP_LIGHT, Position, 4.f, Light, NULL);
             }
             else
@@ -1860,7 +1860,7 @@ namespace battleCastle
             if (o->CurrentAction == 0 || o->AnimationFrame < 2.f || o->AnimationFrame >= 22.f)
             {
                 Vector(0.f, 0.f, 0.f, p);
-                b->TransformPosition(o->BoneTransform[12], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone02")], p, Position, true);
                 VectorCopy(Position, linkBmd->BodyOrigin);
                 linkBmd->Animation(BoneTransform, 0.f, 0.f, 0, o->Angle, o->Angle, true);
                 linkBmd->Transform(BoneTransform, Temp, Temp, &OBB, true);
@@ -1871,7 +1871,7 @@ namespace battleCastle
             if (o->CurrentAction == 1 && o->AnimationFrame > 13.f && o->AnimationFrame < 22.f)
             {
                 Vector(0.f, 0.f, 0.f, p);
-                b->TransformPosition(o->BoneTransform[44], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone03")], p, Position, true);
                 VectorCopy(Position, linkBmd->BodyOrigin);
                 linkBmd->Animation(BoneTransform, 0.f, 0.f, 0, o->Angle, o->Angle, true);
                 linkBmd->Transform(BoneTransform, Temp, Temp, &OBB, true);

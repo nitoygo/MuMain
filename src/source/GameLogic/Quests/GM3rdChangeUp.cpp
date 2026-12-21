@@ -456,7 +456,7 @@ bool SEASON3A::CGM3rdChangeUp::MoveBalgasBarrackMonsterVisual(CHARACTER* c, OBJE
             if (o->AnimationFrame >= 6.5f && o->AnimationFrame < (6.5f + fActionSpeed) && rand_fps_check(1))
             {
                 Vector(0.0f, 0.0f, 0.0f, EndRelative);
-                b->TransformPosition(o->BoneTransform[27], EndRelative, EndPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone08")], EndRelative, EndPos, true);
                 CreateEffect(BITMAP_CRATER, EndPos, o->Angle, o->Light, 2);
                 CreateParticle(BITMAP_BLUE_BLUR, EndPos, o->Angle, Light, 1);
                 CreateParticle(BITMAP_BLUE_BLUR, EndPos, o->Angle, Light, 1);
@@ -534,7 +534,7 @@ void SEASON3A::CGM3rdChangeUp::MoveBalgasBarrackBlurEffect(CHARACTER* c, OBJECT*
                     vec3_t Pos = {0.f, 0.f, (to->BoundingBoxMax[2] / 1.f)};
 
                     Vector(80.f, 0.f, 20.f, p);
-                    b->TransformPosition(o->BoneTransform[0], p, Position, true);
+                    b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01")], p, Position, true);
                     Position[2] += 50.0f;
                     Angle[2] = o->Angle[2] + 90;
                     CreateEffect(MODEL_DEATH_SPI_SKILL, Position, Angle, Pos, 0, to);
