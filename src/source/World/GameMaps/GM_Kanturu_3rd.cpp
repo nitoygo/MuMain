@@ -541,18 +541,19 @@ bool M39Kanturu3rd::RenderKanturu3rdObjectMesh(const OBJECT* o, DrawLook& look, 
         case MODEL_SMELTING_NPC:
         {
             Vector(1.f, 1.f, 1.f, b->BodyLight);
-            b->RenderMesh(0, RENDER_CHROME, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+            b->RenderMesh(b->FindMesh("kannpc02"), RENDER_CHROME, look.alpha, look.blendMesh, look.blendMeshLight,
                           look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("kannpc02"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV);
             Vector(10.f, 10.f, 10.f, b->BodyLight);
-            b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(3, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 3, look.blendMeshLight, look.blendMeshU,
+            b->RenderMesh(b->FindMesh("kannpc02"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("kannpc03"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("kannpc01"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("kannpc04_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                          b->FindMesh("kannpc04_R"), look.blendMeshLight, look.blendMeshU,
                           (int)WorldTime % 2000 * 0.001f);
         }
         return true;

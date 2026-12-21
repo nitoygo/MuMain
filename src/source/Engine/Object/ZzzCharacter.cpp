@@ -5949,16 +5949,16 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
 
                 Vector(Luminosity, Luminosity * 0.5f, Luminosity * 0.5f, Light);
 
-                b->TransformPosition(o->BoneTransform[55], p, pos, true);
-                b->TransformPosition(o->BoneTransform[62], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Box03")], p, pos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone02")], p, Position, true);
                 MoveHumming(pos, angle, Position, 360.0f);
                 if (rand_fps_check(1))
                 {
                     CreateParticle(BITMAP_FLAME, Position, angle, Light, 1, 0.2f);
                 }
 
-                b->TransformPosition(o->BoneTransform[70], p, pos, true);
-                b->TransformPosition(o->BoneTransform[77], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Box27")], p, pos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone01")], p, Position, true);
                 MoveHumming(pos, angle, Position, 360.0f);
                 if (rand_fps_check(1))
                 {
@@ -10544,7 +10544,7 @@ void UpdateMonsterBodyEffects(CHARACTER* c, OBJECT* o, BMD* b)
     }
     else if (c->MonsterIndex == MONSTER_QUEEN_RAINER)
     {
-        b->TransformPosition(o->BoneTransform[20], p, Position, true);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Head")], p, Position, true);
         CreateSprite(BITMAP_LIGHT, Position, 0.8f, Light, o);
     }
     else if (c->MonsterIndex == MONSTER_DRAKAN || c->MonsterIndex == MONSTER_GREAT_DRAKAN)

@@ -904,73 +904,73 @@ bool CursedTemple::RenderObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
     case MODEL_CURSEDTEMPLE_STATUE:
         if (o->CurrentAction != MONSTER01_DIE)
         {
-            b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+            b->RenderMesh(b->FindMesh("songsom2"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
                           look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+            b->RenderMesh(b->FindMesh("songsom2"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("songsom1"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
                           look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(3, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(3, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+            b->RenderMesh(b->FindMesh("songsom1"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("songko3_R"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
                           look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(4, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(5, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("songko3_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("songko5_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("songko4_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("songko6_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
         }
         return true;
     case MODEL_CURSEDTEMPLE_ALLIED_BASKET:
-        b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV, look.hiddenMesh);
-        b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+        b->RenderMesh(b->FindMesh("songko1"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
                       look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-        b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-        b->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-        b->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("songko1"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("songko3_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("songlight_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("songlight_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
         return true;
     case MODEL_CURSEDTEMPLE_ILLUSION__BASKET:
-        b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV, look.hiddenMesh);
-        b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+        b->RenderMesh(b->FindMesh("songkoko"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
                       look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-        b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-        b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("songkoko"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("songlight2_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("songlight2_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
         return true;
     case MODEL_CURSEDTEMPLE_ILLUSION_NPC:
     {
         float fLumi = (sinf(WorldTime * 0.002f) + 1.f) * 0.5f;
         float fLumi2 = (sinf(WorldTime * 0.002f) + 1.f);
 
-        b->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 5, fLumi2, look.blendMeshU, look.blendMeshV,
-                      BITMAP_CURSEDTEMPLE_NPC_MESH_EFFECT);
-        b->RenderMesh(3, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 2, fLumi);
+        b->RenderMesh(b->FindMesh("lumi"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 5, fLumi2, look.blendMeshU,
+                      look.blendMeshV, BITMAP_CURSEDTEMPLE_NPC_MESH_EFFECT);
+        b->RenderMesh(b->FindMesh("mantoillusion"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 2, fLumi);
     }
     break;
     case MODEL_CURSEDTEMPLE_ENTER_NPC:
     {
         Vector(1.f, 1.f, 1.f, b->BodyLight);
-        b->RenderMesh(0, RENDER_CHROME, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV);
-        b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+        b->RenderMesh(b->FindMesh("eyeglas_R"), RENDER_CHROME, look.alpha, look.blendMesh, look.blendMeshLight,
                       look.blendMeshU, look.blendMeshV);
+        b->RenderMesh(b->FindMesh("eyeglas_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV);
 
         Vector(10.f, 10.f, 10.f, b->BodyLight);
-        b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV);
-        b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV);
-        b->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV);
+        b->RenderMesh(b->FindMesh("eyeglas_R"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                      look.blendMeshU, look.blendMeshV);
+        b->RenderMesh(b->FindMesh("mirazu01"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                      look.blendMeshU, look.blendMeshV);
+        b->RenderMesh(b->FindMesh("mirazu022"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                      look.blendMeshU, look.blendMeshV);
         b->RenderMesh(3, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 3, look.blendMeshLight, look.blendMeshU,
                       (int)WorldTime % 2000 * 0.001f);
     }
@@ -986,8 +986,8 @@ bool CursedTemple::RenderObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
         fLumi = (sinf(WorldTime * 0.006f) + 1.f) * 0.9f;
         b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, WorldTime * 0.02f, 0, fLumi * 3.f, look.blendMeshU,
                       look.blendMeshV);
-        b->RenderMesh(3, RENDER_TEXTURE | RENDER_BRIGHT, WorldTime * 0.002f, 0, look.blendMeshLight * 2.f,
-                      -WorldTime * 0.002f, WorldTime * 0.02f);
+        b->RenderMesh(b->FindMesh("lava"), RENDER_TEXTURE | RENDER_BRIGHT, WorldTime * 0.002f, 0,
+                      look.blendMeshLight * 2.f, -WorldTime * 0.002f, WorldTime * 0.02f);
     }
     return true;
     case 54:

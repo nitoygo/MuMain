@@ -1924,25 +1924,27 @@ namespace battleCastle
             Vector(look.blendMeshLight, look.blendMeshLight, look.blendMeshLight, b->BodyLight);
             if (o->m_byBuildTime >= 2)
             {
-                b->RenderMesh(0, RENDER_TEXTURE);
+                b->RenderMesh(b->FindMesh("Monster81"), RENDER_TEXTURE);
             }
             if (o->m_byBuildTime >= 3)
             {
-                b->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT);
+                b->RenderMesh(b->FindMesh("TowerGate_R"), RENDER_TEXTURE | RENDER_BRIGHT);
             }
             if (o->m_byBuildTime >= 4)
             {
                 Vector(look.blendMeshLight * 0.5f, look.blendMeshLight * 0.5f, look.blendMeshLight * 0.5f,
                        b->BodyLight);
-                b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT);
+                b->RenderMesh(b->FindMesh("Monster81_R2"), RENDER_TEXTURE | RENDER_BRIGHT);
             }
             if (o->m_byBuildTime >= 5)
             {
                 Vector(0.5f, 0.5f, 0.5f, b->BodyLight);
-                b->RenderMesh(3, RENDER_TEXTURE | RENDER_BRIGHT, 1.f, 3, 1.f, WorldTime * 0.0001f);
+                b->RenderMesh(b->FindMesh("floorlight2_R"), RENDER_TEXTURE | RENDER_BRIGHT, 1.f,
+                              b->FindMesh("floorlight2_R"), 1.f, WorldTime * 0.0001f);
 
                 Vector(0.2f, 0.2f, 0.2f, b->BodyLight);
-                b->RenderMesh(4, RENDER_TEXTURE | RENDER_BRIGHT, 1.f, 3, 1.f, WorldTime * 0.0001f);
+                b->RenderMesh(b->FindMesh("TowerGateplane_R"), RENDER_TEXTURE | RENDER_BRIGHT, 1.f, 3, 1.f,
+                              WorldTime * 0.0001f);
             }
             success = true;
             break;

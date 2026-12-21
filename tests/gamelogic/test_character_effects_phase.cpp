@@ -1388,6 +1388,10 @@ TEST_CASE("An afterimage draws its ghosts fainter and at earlier frames, and lea
     fred.Alpha = 1.f;
     fred.CurrentAction = MONSTER01_ATTACK2;
     fred.AnimationFrame = 3.f;
+    // Fred's draw names its meshes: the model has the part names of its file (Data/Monster/monster169.glb).
+    BMD& fredModel = Models[MODEL_FRED];
+    fredModel.NumMeshs = 5;
+    fredModel.SetPartNames({"deasuler_body", "deasuler_hear2", "deasuler_armor", "deasuler_sword", "gra"});
 
     AlphaRecorder recorder;
     Render::ModelDrawing::SetModelDrawer(&recorder);

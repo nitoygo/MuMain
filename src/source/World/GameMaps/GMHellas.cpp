@@ -1691,7 +1691,7 @@ bool UpdateHellasMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
             else
             {
                 Vector(1.f, 1.f, 1.f, Light);
-                b->TransformPosition(o->BoneTransform[0], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01")], p, Position, true);
                 CreateSprite(BITMAP_FLARE_BLUE, Position, 1.2f + (sinf(WorldTime * 0.001f) * 0.3f), Light, o, 0.f);
             }
 
@@ -1834,8 +1834,8 @@ bool RenderHellasMonsterObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
     {
         b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                       look.blendMeshV);
-        b->RenderMesh(0, RENDER_METAL | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV, BITMAP_CHROME);
+        b->RenderMesh(b->FindMesh("Ktutl"), RENDER_METAL | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, BITMAP_CHROME);
         success = true;
     }
     else if (o->Type == MODEL_ILLUSION_OF_KUNDUN)
@@ -1846,32 +1846,32 @@ bool RenderHellasMonsterObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
             b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                           look.blendMeshV, look.hiddenMesh);
             Vector(0.4f, 0.4f, 0.3f, b->BodyLight);
-            b->RenderMesh(1, RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(2, RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(3, RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(4, RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(5, RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(6, RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("cundunend"), RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("cundun1"), RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("cundunHead"), RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("cundunskin"), RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("cundun3"), RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("cundun2"), RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
 
             if (o->CurrentAction == MONSTER01_SHOCK)
             {
                 if ((o->AnimationFrame > 3.5f && o->AnimationFrame < 6.0f) ||
                     (o->AnimationFrame > 8.0f && o->AnimationFrame < 11.0f))
                 {
-                    b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                                  look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-                    b->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                                  look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-                    b->RenderMesh(3, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                                  look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-                    b->RenderMesh(5, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                                  look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+                    b->RenderMesh(b->FindMesh("cundunend"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+                    b->RenderMesh(b->FindMesh("cundun1"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+                    b->RenderMesh(b->FindMesh("cundunHead"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+                    b->RenderMesh(b->FindMesh("cundun3"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
                 }
             }
         }
@@ -1892,8 +1892,8 @@ bool RenderHellasMonsterObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
         b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU, look.blendMeshV,
                       look.hiddenMesh);
         Vector(0.5f, 0.1f, 0.0f, b->BodyLight);
-        b->RenderMesh(0, RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("lobster"), RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
         success = true;
     }
     else if (o->Type == MODEL_AEGIS)
@@ -1901,10 +1901,10 @@ bool RenderHellasMonsterObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
         b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                       look.blendMeshV);
         Vector(0.25f, 0.2f, 0.1f, b->BodyLight);
-        b->RenderMesh(0, RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-        b->RenderMesh(2, RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("stmop01"), RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("stmop02"), RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
         success = true;
     }
     else if (o->Type == MODEL_DEATH_CENTURION)
@@ -1916,32 +1916,32 @@ bool RenderHellasMonsterObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
         else
         {
         }
-        b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+        b->RenderMesh(b->FindMesh("mop02"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("mop01"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
                       look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-        b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV, look.hiddenMesh);
-        b->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV, look.hiddenMesh);
-        b->RenderMesh(3, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("mop03"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("mop03_2"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
         if (o->SubType == 9)
         {
             Vector(1.f, 0.6f, 0.3f, b->BodyLight);
-            b->RenderMesh(1, RENDER_CHROME | RENDER_BRIGHT, 0.5f, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("mop01"), RENDER_CHROME | RENDER_BRIGHT, 0.5f, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
             Vector(1.f, 1.f, 1.f, b->BodyLight);
-            b->RenderMesh(1, RENDER_CHROME2 | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("mop01"), RENDER_CHROME2 | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
             Vector(1.f, 0.6f, 0.1f, b->BodyLight);
         }
         else
         {
             Vector(0.1f, 0.6f, 1.f, b->BodyLight);
         }
-        b->RenderMesh(0, RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-        b->RenderMesh(2, RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("mop02"), RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("mop03"), RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
         success = true;
     }
     else if (o->Type == MODEL_NECRON)
@@ -1951,21 +1951,21 @@ bool RenderHellasMonsterObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
 
         float Luminosity = sinf(WorldTime * 0.002f) * 0.3f + 0.7f;
         Vector(0.5f, Luminosity, 0.5f, b->BodyLight);
-        b->RenderMesh(0, RENDER_CHROME | RENDER_BRIGHT, 0.8f, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("mop02"), RENDER_CHROME | RENDER_BRIGHT, 0.8f, look.blendMesh, look.blendMeshLight,
+                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
         success = true;
     }
     else if (o->Type == MODEL_SHRIKER)
     {
         b->BeginRender(1.f);
-        b->RenderMesh(0, RENDER_TEXTURE, look.alpha, -1, look.blendMeshLight, look.blendMeshU, look.blendMeshV,
-                      look.hiddenMesh);
-        b->RenderMesh(1, RENDER_TEXTURE, look.alpha, -1, look.blendMeshLight, look.blendMeshU, look.blendMeshV,
-                      look.hiddenMesh);
-        b->RenderMesh(3, RENDER_TEXTURE, look.alpha, -1, look.blendMeshLight, look.blendMeshU, look.blendMeshV,
-                      look.hiddenMesh);
-        b->RenderMesh(5, RENDER_TEXTURE, look.alpha, -1, look.blendMeshLight, look.blendMeshU, look.blendMeshV,
-                      look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("head"), RENDER_TEXTURE, look.alpha, -1, look.blendMeshLight, look.blendMeshU,
+                      look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("chest"), RENDER_TEXTURE, look.alpha, -1, look.blendMeshLight, look.blendMeshU,
+                      look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("legs"), RENDER_TEXTURE, look.alpha, -1, look.blendMeshLight, look.blendMeshU,
+                      look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("cloak"), RENDER_TEXTURE, look.alpha, -1, look.blendMeshLight, look.blendMeshU,
+                      look.blendMeshV, look.hiddenMesh);
 
         float Luminosity = sinf(WorldTime * 0.002f) * 0.3f + 0.7f;
         if (o->SubType == 9)
@@ -1979,31 +1979,33 @@ bool RenderHellasMonsterObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
             look.blendMeshLight = 1.f;
             Vector(Luminosity * 0.3f, Luminosity * 0.6f, Luminosity * 1.f, b->BodyLight);
         }
-        b->RenderMesh(2, RENDER_WAVE | RENDER_BRIGHT, look.alpha, 2, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV, look.hiddenMesh);
-        b->RenderMesh(4, RENDER_WAVE | RENDER_BRIGHT, look.alpha, 4, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("chest_R"), RENDER_WAVE | RENDER_BRIGHT, look.alpha, b->FindMesh("chest_R"),
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("legs_R"), RENDER_WAVE | RENDER_BRIGHT, look.alpha, b->FindMesh("legs_R"),
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
 
         if (o->SubType == 9)
         {
             Vector(1.f, 1.f, 1.f, b->BodyLight);
-            b->RenderMesh(0, RENDER_METAL | RENDER_BRIGHT, look.alpha, -1, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(1, RENDER_METAL | RENDER_BRIGHT, look.alpha, -1, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(3, RENDER_METAL | RENDER_BRIGHT, look.alpha, -1, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("head"), RENDER_METAL | RENDER_BRIGHT, look.alpha, -1, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("chest"), RENDER_METAL | RENDER_BRIGHT, look.alpha, -1, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("legs"), RENDER_METAL | RENDER_BRIGHT, look.alpha, -1, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
         }
         else
         {
             float Light = sinf(WorldTime * 0.002f) * 0.3f + 0.7f;
-            b->RenderMesh(2, RENDER_TEXTURE, look.alpha, 2, Light, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(4, RENDER_TEXTURE, look.alpha, 4, Light, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("chest_R"), RENDER_TEXTURE, look.alpha, b->FindMesh("chest_R"), Light,
+                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("legs_R"), RENDER_TEXTURE, look.alpha, b->FindMesh("legs_R"), Light,
+                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
         }
 
         look.blendMeshLight = sinf(WorldTime * 0.002f) * 0.1f + 0.05f;
-        b->RenderMesh(6, RENDER_TEXTURE, look.alpha, 6, look.blendMeshLight, look.blendMeshU, look.blendMeshV,
-                      look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("cloak_R"), RENDER_TEXTURE, look.alpha, b->FindMesh("cloak_R"), look.blendMeshLight,
+                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
         b->EndRender();
         success = true;
     }

@@ -218,15 +218,18 @@ bool GMSwampOfQuiet::RenderObject(const OBJECT* pObject, DrawLook& look, BMD* pM
             {
             case MODEL_SHADOW_PAWN:
                 Vector(1.0f, 0.2f, 0.2f, pModel->BodyLight);
-                pModel->RenderMesh(3, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 3, fLumi);
+                pModel->RenderMesh(pModel->FindMesh("shadowmontype"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                                   pModel->FindMesh("shadowmontype"), fLumi);
                 break;
             case MODEL_SHADOW_KNIGHT:
                 Vector(0.5f, 0.8f, 1.0f, pModel->BodyLight);
-                pModel->RenderMesh(3, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 3, fLumi);
+                pModel->RenderMesh(pModel->FindMesh("shadowmontype"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                                   pModel->FindMesh("shadowmontype"), fLumi);
                 break;
             case MODEL_SHADOW_LOOK:
                 Vector(0.5f, 1.0f, 0.5f, pModel->BodyLight);
-                pModel->RenderMesh(4, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 4, fLumi);
+                pModel->RenderMesh(pModel->FindMesh("shadowmontype"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                                   pModel->FindMesh("shadowmontype"), fLumi);
                 break;
             }
         }
@@ -236,37 +239,52 @@ bool GMSwampOfQuiet::RenderObject(const OBJECT* pObject, DrawLook& look, BMD* pM
             switch (pObject->Type)
             {
             case MODEL_SHADOW_PAWN:
-                pModel->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-                pModel->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-                pModel->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-                pModel->RenderMesh(4, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-                pModel->RenderMesh(3, RENDER_TEXTURE, 0.7f, look.blendMesh, look.blendMeshLight);
-                pModel->RenderMesh(4, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 4, fLumi, 0, 0,
-                                   BITMAP_SHADOW_PAWN_RED);
-                pModel->RenderMesh(4, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 4, fLumi, 0, 0,
-                                   BITMAP_SHADOW_PAWN_RED);
+                pModel->RenderMesh(pModel->FindMesh("red_shadowmontype"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                                   look.blendMeshLight);
+                pModel->RenderMesh(pModel->FindMesh("red_shadowschma"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                                   look.blendMeshLight);
+                pModel->RenderMesh(pModel->FindMesh("shadow_weapons"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                                   look.blendMeshLight);
+                pModel->RenderMesh(pModel->FindMesh("nomal_shadows"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                                   look.blendMeshLight);
+                pModel->RenderMesh(pModel->FindMesh("shadowmontype"), RENDER_TEXTURE, 0.7f, look.blendMesh,
+                                   look.blendMeshLight);
+                pModel->RenderMesh(pModel->FindMesh("nomal_shadows"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                                   pModel->FindMesh("nomal_shadows"), fLumi, 0, 0, BITMAP_SHADOW_PAWN_RED);
+                pModel->RenderMesh(pModel->FindMesh("nomal_shadows"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                                   pModel->FindMesh("nomal_shadows"), fLumi, 0, 0, BITMAP_SHADOW_PAWN_RED);
                 break;
             case MODEL_SHADOW_KNIGHT:
-                pModel->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-                pModel->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-                pModel->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-                pModel->RenderMesh(4, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-                pModel->RenderMesh(3, RENDER_TEXTURE, 0.7f, look.blendMesh, look.blendMeshLight);
-                pModel->RenderMesh(4, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 4, fLumi, 0, 0,
-                                   BITMAP_SHADOW_KINGHT_BLUE);
-                pModel->RenderMesh(4, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 4, fLumi, 0, 0,
-                                   BITMAP_SHADOW_KINGHT_BLUE);
+                pModel->RenderMesh(pModel->FindMesh("shadow_weapons"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                                   look.blendMeshLight);
+                pModel->RenderMesh(pModel->FindMesh("blue_shadowmontype"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                                   look.blendMeshLight);
+                pModel->RenderMesh(pModel->FindMesh("blue_shadowschma"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                                   look.blendMeshLight);
+                pModel->RenderMesh(pModel->FindMesh("nomal_shadows"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                                   look.blendMeshLight);
+                pModel->RenderMesh(pModel->FindMesh("shadowmontype"), RENDER_TEXTURE, 0.7f, look.blendMesh,
+                                   look.blendMeshLight);
+                pModel->RenderMesh(pModel->FindMesh("nomal_shadows"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                                   pModel->FindMesh("nomal_shadows"), fLumi, 0, 0, BITMAP_SHADOW_KINGHT_BLUE);
+                pModel->RenderMesh(pModel->FindMesh("nomal_shadows"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                                   pModel->FindMesh("nomal_shadows"), fLumi, 0, 0, BITMAP_SHADOW_KINGHT_BLUE);
                 break;
             case MODEL_SHADOW_LOOK:
-                pModel->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-                pModel->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-                pModel->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-                pModel->RenderMesh(3, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-                pModel->RenderMesh(4, RENDER_TEXTURE, 0.7f, look.blendMesh, look.blendMeshLight);
-                pModel->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 0, fLumi, 0, 0,
-                                   BITMAP_SHADOW_ROOK_GREEN);
-                pModel->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 0, fLumi, 0, 0,
-                                   BITMAP_SHADOW_ROOK_GREEN);
+                pModel->RenderMesh(pModel->FindMesh("nomal_shadows"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                                   look.blendMeshLight);
+                pModel->RenderMesh(pModel->FindMesh("green_shadowmontype"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                                   look.blendMeshLight);
+                pModel->RenderMesh(pModel->FindMesh("shadow_weapons"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                                   look.blendMeshLight);
+                pModel->RenderMesh(pModel->FindMesh("green_shadowschma"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                                   look.blendMeshLight);
+                pModel->RenderMesh(pModel->FindMesh("shadowmontype"), RENDER_TEXTURE, 0.7f, look.blendMesh,
+                                   look.blendMeshLight);
+                pModel->RenderMesh(pModel->FindMesh("nomal_shadows"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                                   pModel->FindMesh("nomal_shadows"), fLumi, 0, 0, BITMAP_SHADOW_ROOK_GREEN);
+                pModel->RenderMesh(pModel->FindMesh("nomal_shadows"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                                   pModel->FindMesh("nomal_shadows"), fLumi, 0, 0, BITMAP_SHADOW_ROOK_GREEN);
                 break;
             }
         }

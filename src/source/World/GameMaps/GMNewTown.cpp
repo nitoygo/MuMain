@@ -809,14 +809,19 @@ bool GMNewTown::RenderObject(const OBJECT* pObject, DrawLook& look, BMD* pModel)
     // NPC
     else if (pObject->Type == MODEL_ELBELAND_MARCE)
     {
-        pModel->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-        pModel->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-        pModel->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight);
+        pModel->RenderMesh(pModel->FindMesh("magicstore_body"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                           look.blendMeshLight);
+        pModel->RenderMesh(pModel->FindMesh("magicstore_furcloths"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                           look.blendMeshLight);
+        pModel->RenderMesh(pModel->FindMesh("blwind"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                           look.blendMeshLight);
     }
     else if (pObject->Type == MODEL_HIDEOUS_RABBIT)
     {
-        pModel->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-        pModel->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
+        pModel->RenderMesh(pModel->FindMesh("werewolf"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                           look.blendMeshLight);
+        pModel->RenderMesh(pModel->FindMesh("wolfhair"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                           look.blendMeshLight);
     }
     else if (pObject->Type == MODEL_TOTEM_GOLEM && pObject->CurrentAction == MONSTER01_DIE)
     {
