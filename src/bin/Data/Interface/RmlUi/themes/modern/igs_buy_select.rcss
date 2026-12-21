@@ -61,7 +61,7 @@
 .igs-dialog-buttons .igs-btn-label { margin-left: -1001px; }
 .igs-dialog-buttons .igs-btn:active .igs-btn-label { margin-left: -1000px; }
 
-.igs-debug { position: absolute; left: 215px; top: 10px; color: token(semantic-danger); }
+.igs-debug { position: absolute; left: 215px; top: 10px; color: token(text-danger); }
 .igs-debug-line { position: relative; display: block; height: 10px; }
 
 /* Lengths inside counter-scaled layers: reference px times the panel's --root-scale. */

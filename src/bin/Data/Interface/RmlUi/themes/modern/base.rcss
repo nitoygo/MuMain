@@ -506,7 +506,7 @@ body {
 /* Semantic state pushed from the model (data-class-error), never a colour set from C++. */
 .text-field.error {
 	border-color: token(semantic-danger);
-	color: token(semantic-danger);
+	color: token(text-danger);
 }
 .text-field:disabled {
 	pointer-events: none;
@@ -795,7 +795,7 @@ input, select, textarea, .btn, [data-event-click] { drag: block; }
    not consumed today. */
 .modern-header-eyebrow {
 	font-size: calc(7dp * var(--text-scale, 1));
-	color: #67675f;
+	color: token(text-muted);
 	font-family: "token(font-body)";
 }
 .modern-header-title {
@@ -930,7 +930,7 @@ input, select, textarea, .btn, [data-event-click] { drag: block; }
 /* 9 rather than the design's 7: at the native text size a 7/11 line drew about 9px at 1080p. */
 .modern-header-eyebrow-px {
 	font-size: min(calc(var(--text-px, 13px) * 9 / 11), calc(9px * var(--root-scale, 1)));
-	color: #67675f;
+	color: token(text-muted);
 	font-family: "token(font-body)";
 }
 .modern-header-title-px {
@@ -1131,7 +1131,7 @@ input, select, textarea, .btn, [data-event-click] { drag: block; }
 	font-size: min(calc(var(--text-px, 13px) * 9 / 11), calc(9px * var(--root-scale, 1)));
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
-	color: #77766f;
+	color: token(text-muted);
 	font-family: "token(font-body)";
 }
 /* Sibling of .modern-wallet-px, not nested in it -- same reasoning as my_inventory.rcss's
@@ -1211,13 +1211,15 @@ input, select, textarea, .btn, [data-event-click] { drag: block; }
 /* The frame's corner close: an unstyled hit box over the close "X" the frame art draws at the
    panel's top-right (its circle spans about 166-182 x 4-20 of the original 190-wide panel), a
    little larger than the circle so it is easy to hit, and above the panel's other parts (a title
-   bar that is also a drag handle). Each window's markup adds it with its own close event. */
+   bar that is also a drag handle). It reaches into the corner, where a click aimed at the "X"
+   often lands; its left and bottom edges stay clear of the title text. Each window's markup adds
+   it with its own close event. */
 #frame_corner_close {
 	position: absolute;
-	top: 1px;
-	right: 3px;
-	width: 24px;
-	height: 22px;
+	top: 0;
+	right: 0;
+	width: 27px;
+	height: 23px;
 	cursor: pointer;
 	pointer-events: auto;
 	z-index: 1;

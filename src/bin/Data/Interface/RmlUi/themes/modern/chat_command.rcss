@@ -76,13 +76,13 @@
 .cc-line, .cc-cell, .cc-param-label { color: token(text-primary); }
 .cc-row.favourite .cc-cell { color: token(accent-gold); }
 .cc-row-line { color: token(text-secondary); }
-.cc-param-label.missing { color: token(semantic-danger); }
+.cc-param-label.missing { color: token(text-danger); }
 .cc-param-value { color: token(text-primary); }
 .cc-param-value.placeholder { color: token(text-muted); }
 .cc-param-name { color: token(text-secondary); }
 .cc-own-value-text { color: token(accent-steel); }
 .cc-action .cc-cell { color: token(accent-steel); }
-.cc-remove-mark { color: token(semantic-danger); }
+.cc-remove-mark { color: token(text-danger); }
 .cc-value-box { background-color: token(surface-recessed); }
 .cc-value-field {
 	color: token(text-primary);

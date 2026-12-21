@@ -177,8 +177,9 @@ A region's `data-scale` picks the scale: `dock` (default; the original docks, ca
 `panel` (centred panels, 2.0×) or `hud` (2.0×). A region capped by RCSS `max-height: 100%` is
 **fitted**: its windows draw at the scale that fits (resolved height over `data-ref-height` at
 the region's scale), scaled whole — RmlUi, native grids and 3D icons follow the slot transform.
-Modern caps its docks below the header; legacy doesn't, so its docks reach the screen top as the
-original's did.
+Modern caps its docks below the header. Legacy caps them to the screen, so its docks reach the screen
+top as the original's did and draw smaller only on a screen shorter than they are (a phone browser in
+landscape).
 
 A region marked `data-fits-width` is fitted to its width too: when its open windows, side by side,
 are wider than the region, they draw smaller by the share of the width they lack (their border

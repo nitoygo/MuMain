@@ -32,8 +32,8 @@ body { pointer-events: none; }
 .timer-text.standby { color: token(semantic-success); }
 .timer-text.normal { color: token(accent-gold); }
 .timer-text.closing { color: token(accent-gold-hover); }
-.timer-text.imminent { color: token(semantic-danger); }
-.timer-text.expiring { color: token(semantic-danger); }
+.timer-text.imminent { color: token(text-danger); }
+.timer-text.expiring { color: token(text-danger); }
 
 /* Each line's box, in the panel's reference px, counter-scaled with the line: the frame's width,
    or the Imperial Guardian's 110 centred on it. */

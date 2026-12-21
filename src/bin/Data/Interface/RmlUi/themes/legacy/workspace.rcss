@@ -55,6 +55,13 @@ body {
 	align-items: flex-start;
 }
 
+/* A screen shorter than the original's 480 (a phone browser in landscape): the docks are capped
+   to the screen above the HUD (the content area and the header they reach over) and draw smaller
+   instead of past the screen's top. At 480 and up they keep the original's size and overlap. */
+@media (max-height: 479dp) {
+	.dock-right, .dock-left { max-height: calc(100% + var(--workspace-top, 0px)); }
+}
+
 /* The chat in the bottom-left corner above the HUD; the log overlaps the input box by 1 unit,
    as the original drew them. */
 .chat-stack {

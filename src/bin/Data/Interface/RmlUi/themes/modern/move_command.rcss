@@ -114,7 +114,7 @@
 
 /* An unmet requirement is called out on the cell that is unmet, and only on a row that is already
    unreachable -- a reachable row has no unmet cell to report. */
-.mc-row .col.unmet { color: token(semantic-danger); }
+.mc-row .col.unmet { color: token(text-danger); }
 .mc-row.can-move .col.unmet { color: token(text-primary); }
 
 /* The only action this window offers, so it takes the crimson hero treatment -- which also keeps

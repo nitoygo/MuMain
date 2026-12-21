@@ -40,7 +40,7 @@ body { pointer-events: none; }
 #dg_time { top: 50px; }
 .frame-text { color: token(accent-gold); }
 #dg_passed.passed-one { color: token(accent-gold-hover); }
-#dg_passed.passed-several { color: token(semantic-danger); }
+#dg_passed.passed-several { color: token(text-danger); }
 
 /* Lengths inside counter-scaled layers: reference px times the panel's --root-scale. */
 #dg_passed { width: calc(110px * var(--root-scale)); }

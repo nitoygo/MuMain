@@ -43,7 +43,7 @@
 	position: absolute;
 	left: 25px;
 	top: 371px;
-	color: token(semantic-danger);
+	color: token(text-danger);
 	font-size: calc(9px * var(--text-scale, 1));
 	font-family: "token(font-body)";
 	white-space: nowrap;

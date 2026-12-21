@@ -83,7 +83,7 @@
 .gk-line, .gk-note { color: token(text-secondary); }
 #fee_range, #fee_range_for, #fee_increment, #guest_pay_prompt, #guest_question { color: token(text-primary); }
 #guest_fee { color: token(accent-gold); }
-#guest_fee.unaffordable { color: token(semantic-danger); }
+#guest_fee.unaffordable { color: token(text-danger); }
 
 /* Lengths inside counter-scaled layers: reference px times the panel's --root-scale. */
 #heading { width: calc(160px * var(--root-scale)); }

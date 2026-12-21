@@ -34,7 +34,7 @@
 	white-space: nowrap;
 	overflow: hidden;
 }
-.tab-btn.active { color: token(text-warm); background-color: token(accent-steel); border-radius: token(radius-sm)dp; }
+.tab-btn.active { color: token(text-warm); background-color: token(accent-steel-selected); border-radius: token(radius-sm)dp; }
 .tab-btn-quest { left: 0; width: 34px; }
 .tab-btn-jobchange { left: 34px; width: 69px; }
 .tab-btn-castletemple { left: 103px; width: 69px; }
