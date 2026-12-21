@@ -131,7 +131,11 @@ def model_names(file):
             if not split:
                 parts = [doc['materials'][p['material']].get('name', '') if 'material' in p else '' for p in primitives]
                 skins = doc.get('skins') or []
-                bones = [doc['nodes'][j].get('name', '') for j in skins[0]['joints']] if skins else []
+                joints = skins[0]['joints'] if skins else []
+                children = {c for j in joints for c in doc['nodes'][j].get('children', [])}  # a joint's parent is a joint
+                # A root joint named dummy<i> is BMD bone i's placeholder: the game gives it no name (GlbLoader), so None.
+                bones = [None if j not in children and doc['nodes'][j].get('name', '') == f'dummy{i}'
+                         else doc['nodes'][j].get('name', '') for i, j in enumerate(joints)]
                 result = (parts, bones)
     _models[file] = result
     return result
@@ -150,6 +154,8 @@ def name_for(kind, number, files):
         if number >= len(own):
             continue  # the model has no such mesh or bone: nothing is drawn there, by number or by name
         name = own[number]
+        if name is None:
+            return None, f'a dummy bone, which only its number reaches ({file})'
         if not name or name in RESERVED or name.isdigit():
             return None, f'{file}: {kind} {number} has no usable name ({name!r})'
         if own.count(name) != 1:
@@ -159,7 +165,12 @@ def name_for(kind, number, files):
         return None, f'no model has {kind} {number}'
     if len(names) > 1:
         return None, f'the models name it differently: {sorted(names)}'
-    return names.pop(), None
+    name = names.pop()
+    for file in files:
+        own = model_names(file)[0 if kind == 'mesh' else 1]
+        if number >= len(own) and name in own:
+            return None, f'{file} has no {kind} {number} but has {name!r}: the name would draw there'
+    return name, None
 
 
 # ---------------------------------------------------------------- the values data names meshes and bones by
@@ -240,7 +251,7 @@ def each_item_kinds(look):
 
 KEPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kept_numbers.json')
 # Why a number stays that the check lets through: nothing is drawn there by number or by name, or no model was found.
-HARMLESS = ('no model has', 'no model uses it')
+HARMLESS = ('no model has', 'no model uses it', 'a dummy bone')
 
 
 class Plan:
@@ -436,10 +447,27 @@ def build_plan():
     return plan
 
 
+def self_check():
+    """name_for's refusals on made-up models (the check runs it first)."""
+    saved = dict(_models)
+    try:
+        _models.update({'a': (['body', 'glow'], ['root', None]), 'b': (['glow'], ['root'])})
+        # Mesh 1 draws nothing on b; 'glow' would draw b's mesh 0 there.
+        assert name_for('mesh', 1, ['a', 'b'])[0] is None
+        assert name_for('mesh', 1, ['a']) == ('glow', None)
+        # A dummy bone has no name the game finds.
+        assert name_for('bone', 1, ['a'])[1].startswith('a dummy bone')
+    finally:
+        _models.clear()
+        _models.update(saved)
+
+
 def main(argv):
     if not argv or argv[0] not in ('report', 'write', 'check'):
         print(__doc__)
         return 2
+    if argv[0] == 'check':
+        self_check()
     plan = build_plan()
     count = sum(len(c) for c in plan.changes.values())
     if argv[0] == 'report':

@@ -351,7 +351,7 @@
       "file": "Data/Monster/Monster48.glb",
       "textureFolders": ["Monster"],
       "headBone": "Bip01 Head",
-      "linkBones": ["Bip01 R Finger01", "dummy38"]
+      "linkBones": ["Bip01 R Finger01", 38]
     },
     {
       "slot": "MONSTER_MODEL_CURSED_KING",
