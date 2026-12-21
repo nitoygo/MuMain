@@ -37,7 +37,7 @@
 
 /* Former RenderTextInfo()'s colours; shop_notice.rcss lays the notice out. */
 .myshop-line-still-opening { color: token(text-warm); }
-.myshop-line-warning { color: token(semantic-danger); }
+.myshop-line-warning { color: token(text-danger); }
 .myshop-line-info { color: token(text-warm); }
 
 /* Native item grid: the first cell's top-left, in #panel's units. */

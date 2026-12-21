@@ -166,7 +166,7 @@
 	box-sizing: border-box;
 }
 .mh-tab:hover { border-color: token(border-hover); }
-.mh-tab.active { background-color: token(accent-steel); border-color: token(border-selected); }
+.mh-tab.active { background-color: token(accent-steel-selected); border-color: token(border-selected); }
 .mh-tab-label { top: 48px; width: 56px; height: 22px; line-height: 22px; color: token(text-muted); }
 .mh-tab-label.active { color: token(text-primary); font-weight: bold; }
 #tab_0, #tab_0_label { left: 10px; }

@@ -26,7 +26,7 @@ body { pointer-events: none; }
 #result_score2 { left: 215px; top: 75px; }
 #result_outcome1 { left: 47px; top: 115px; }
 #result_outcome2 { left: 218px; top: 115px; }
-#result_outcome1 .sharp-text, #result_outcome2 .sharp-text { color: token(semantic-danger); }
+#result_outcome1 .sharp-text, #result_outcome2 .sharp-text { color: token(text-danger); }
 #result_outcome1.win .sharp-text, #result_outcome2.win .sharp-text { color: token(semantic-warning); }
 #result_tie { top: 115px; }
 #result_tie .sharp-text { color: token(semantic-warning); }

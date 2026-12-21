@@ -2,7 +2,8 @@
    window's own height, the twelve commands as base.rcss-style modern buttons, the armed command in
    the gold selected accent. Geometry is the legacy one (reference px under the dock transform). */
 
-#panel { height: 432px; pointer-events: auto; }
+/* 430 plus the frame's 1px border is the window's 432: no taller than the dock it fits in. */
+#panel { height: 430px; pointer-events: auto; }
 
 #title {
 	display: block;
@@ -62,7 +63,7 @@
 	color: token(text-primary);
 	pointer-events: none;
 }
-#target.out-of-range #target_name { color: token(semantic-danger); }
+#target.out-of-range #target_name { color: token(text-danger); }
 
 /* Exit: base.rcss's shared .modern-icon-btn-px family, this window's own left offset only. */
 .cmd-btn-exit { left: 13px; }

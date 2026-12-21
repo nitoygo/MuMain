@@ -94,7 +94,7 @@
 .result-row.hero .result-cell { color: token(text-primary); }
 
 #ct_hero_list, .column-label { color: token(accent-gold); }
-#ct_reward_hint { color: token(semantic-danger); }
+#ct_reward_hint { color: token(text-danger); }
 .rows-allied .result-cell { color: token(accent-steel); }
 .rows-illusion .result-cell { color: token(accent-gold); }
 
