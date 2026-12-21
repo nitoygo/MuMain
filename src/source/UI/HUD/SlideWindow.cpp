@@ -46,6 +46,7 @@ bool mu::ui::window::CSlideWindow::Create(CManager* pNewUIMng)
 void mu::ui::window::CSlideWindow::BindRmlModel(Rml::DataModelConstructor& c, SlideNoticeRmlModel& model)
 {
     c.Bind("root_scale", &model.rootScale);
+    c.Bind("scale_x", &model.scaleX);
     c.Bind("text_px", &model.textPx);
     c.Bind("shown", &model.shown);
     c.Bind("text_x", &model.textX);
@@ -71,9 +72,11 @@ void mu::ui::window::CSlideWindow::SyncRmlModel()
     const UI::HUD::SlideDisplay d = g_pOption->IsSlideHelp() ? m_pSlideMgr->Display() : UI::HUD::SlideDisplay{};
     auto& model = m_RmlView.GetModel();
 
-    // The ticker runs in the screen's W/640 x H/480 stretch, scaled by its height.
+    // The ticker runs in the screen's W/640 x H/480 stretch: its rows scale by the height, the scroll position by
+    // the width, so a line comes in at the right edge.
     const auto transform = UI::Scaling::ScreenOverlayTransform(static_cast<int>(WindowWidth), static_cast<int>(WindowHeight));
     SyncField(m_RmlView.Binder(), &SlideNoticeRmlModel::rootScale, "root_scale", transform.scaleY);
+    SyncField(m_RmlView.Binder(), &SlideNoticeRmlModel::scaleX, "scale_x", transform.scaleX);
     UI::RmlBridge::SyncNativeTextSize(m_RmlView.Binder());
 
     SyncField(m_RmlView.Binder(), &SlideNoticeRmlModel::shown, "shown", d.shown);

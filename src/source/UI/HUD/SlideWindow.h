@@ -44,6 +44,7 @@ namespace mu::ui::window
         struct SlideNoticeRmlModel
         {
             float rootScale = 1.f;
+            float scaleX = 1.f;
             float textPx = 0.f;
             bool shown = false;
             float textX = 0.f;

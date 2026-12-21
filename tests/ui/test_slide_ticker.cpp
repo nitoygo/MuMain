@@ -5,6 +5,7 @@
 #include "doctest.h"
 
 #include "../data/MovementTestScopes.h"
+#include "RmlLayoutFixture.h"
 #include "Engine/AI/ZzzAI.h"
 #include "Scenes/SceneCore.h"
 #include "UI/HUD/SlideTicker.h"
@@ -119,4 +120,56 @@ TEST_CASE("Help lines go on after a server notice [ui][slide-ticker]")
     screen.Add(HelpType, L"Help line");
 
     CHECK(screen.Shows(L"Help line", CrossingFrames));
+}
+
+TEST_CASE("A ticker line comes in at the right edge of the window [ui][slide-ticker]")
+{
+    struct Model
+    {
+        float rootScale = 1.f;
+        float scaleX = 1.f;
+        float textPx = 16.f;
+        float textX = REFERENCE_WIDTH; // where a line starts
+        float zero = 0.f;
+        bool shown = true;
+        Rml::String color = "white";
+        Rml::String text = "Server restart";
+    };
+
+    for (const Rml::Vector2i window : {Rml::Vector2i{1024, 768}, Rml::Vector2i{1920, 1080}})
+    {
+        for (const std::string theme : {"classic", "legacy", "modern"})
+        {
+            CAPTURE(window.x);
+            CAPTURE(theme);
+            UI::Tests::RmlLayoutFixture fixture;
+            fixture.Configure(window, 100);
+            const UI::Scaling::Transform screen = UI::Scaling::ScreenOverlayTransform(window.x, window.y);
+            Model model;
+            model.rootScale = screen.scaleY;
+            model.scaleX = screen.scaleX;
+            Rml::DataModelConstructor constructor = fixture.context->CreateDataModel("slide_notice");
+            REQUIRE(constructor);
+            constructor.Bind("root_scale", &model.rootScale);
+            constructor.Bind("scale_x", &model.scaleX);
+            constructor.Bind("text_px", &model.textPx);
+            constructor.Bind("text_x", &model.textX);
+            constructor.Bind("text_top", &model.zero);
+            constructor.Bind("band_top", &model.zero);
+            constructor.Bind("band_height", &model.zero);
+            constructor.Bind("shown", &model.shown);
+            constructor.Bind("band_color", &model.color);
+            constructor.Bind("text_color", &model.color);
+            constructor.Bind("text", &model.text);
+            Rml::ElementDocument* document =
+                fixture.LoadMarkup(UI::Tests::AssetMarkup(theme, "slide_notice", true));
+            Rml::Element* line = document->GetElementById("slide_text");
+            REQUIRE(line != nullptr);
+
+            CHECK(line->GetAbsoluteOffset(Rml::BoxArea::Border).x == doctest::Approx(window.x));
+
+            fixture.context->UnloadDocument(document);
+            fixture.Refresh();
+        }
+    }
 }
