@@ -77,6 +77,17 @@ struct TickerScreen
         }
         return false;
     }
+
+    // How far a notice scrolls per frame at full speed, in reference px.
+    float NoticeSpeed()
+    {
+        Add(NoticeType, L"Server restart");
+        REQUIRE(Shows(L"Server restart", FadeFrames));
+        for (int i = 0; i < FadeFrames; ++i)
+            Step(); // the line starts at rest and speeds up
+        const float start = Step().x;
+        return start - Step().x;
+    }
 };
 } // namespace
 
@@ -172,4 +183,13 @@ TEST_CASE("A ticker line comes in at the right edge of the window [ui][slide-tic
             fixture.Refresh();
         }
     }
+}
+
+TEST_CASE("The ticker crosses the screen in the same time in every window size [ui][slide-ticker]")
+{
+    constexpr float DefaultSpeed = 2.5f; // what the speed 0 of a server notice stands for
+
+    CHECK(TickerScreen(640, 480).NoticeSpeed() == doctest::Approx(DefaultSpeed));
+    CHECK(TickerScreen(1280, 720).NoticeSpeed() == doctest::Approx(DefaultSpeed));
+    CHECK(TickerScreen(1920, 1080).NoticeSpeed() == doctest::Approx(DefaultSpeed));
 }

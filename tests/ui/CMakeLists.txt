@@ -535,7 +535,7 @@ mu_add_test(
         ${CMAKE_SOURCE_DIR}/src/source/UI/HUD/Skills/HotkeySetFlip.cpp
 )
 
-# The notice ticker at the top of the screen: which line shows and where it starts.
+# The notice ticker at the top of the screen: which line shows, where it starts and how fast it scrolls.
 mu_add_test(
     NAME slide_ticker_tests
     SOURCES

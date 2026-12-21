@@ -305,7 +305,8 @@ void SlideLane::SetScrollSpeed(float fSpeed)
         fSpeed = 2.5f;
     }
 
-    m_fMaxMoveSpeed = fSpeed * g_fScreenRate_x;
+    // Unscaled, as the position is: the document scales that to the window, so a scale here would count twice.
+    m_fMaxMoveSpeed = fSpeed;
 }
 
 void SlideLane::AddSlide(int iLoopCount, int iLoopDelay, const wchar_t* pszText, int iType, float fSpeed, DWORD dwTextColor)

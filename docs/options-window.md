@@ -88,6 +88,14 @@ so a tab can take more rows.
 - **Modern theme:** a full-screen settings page with the tabs on the left.
   The page scrolls when its rows don't fit.
 
+**Slide help** shows the ticker, the line of text that scrolls across the top
+of the screen: hints for characters up to level 50, and notices of the server
+(on OpenMU a game master sends one with `/slidenotice`). Turning it off hides
+both. A notice goes before a hint. The start of a line crosses the screen in
+about 10 seconds in every resolution (640 units of the original's screen at 2.5
+units per 1/25 second); in the original it got faster with the resolution.
+While the pointer is over the line, it slows down and stops.
+
 Rows with a hint (UI Scale, Text Size, Anti-aliasing, Edge smoothing, Render scale, Sharpness, Anisotropic filtering and the
 Enhanced tuning sliders) show it while the pointer is over the row.
 

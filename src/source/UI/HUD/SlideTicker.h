@@ -62,6 +62,7 @@ public:
     void Init(BOOL bBold = FALSE, BOOL bBlink = FALSE);
     BOOL DoMouseAction();
     void Render(BOOL bForceFadeOut = FALSE);
+    // Reference px per reference frame (25 a second); 0 or less is the default speed.
     void SetScrollSpeed(float fSpeed);
     BOOL AddSlideText(const wchar_t* pszNewText, DWORD dwTextColor = (255u << 24) + (200u << 16) + (220u << 8) + 230u);
 
