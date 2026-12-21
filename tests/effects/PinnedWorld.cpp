@@ -2,6 +2,8 @@
 
 #include "PinnedWorld.h"
 
+#include "EffectTestData.h"
+
 #include "Core/Platform/IPlatformAudio.h"
 #include "World/MapInfra/MapManager.h"
 
@@ -86,6 +88,13 @@ void World::ResetModels()
     // The owners' models have as many bones as the owners' bone arrays, for code that picks a bone.
     models[MODEL_PLAYER].NumBones = MAX_BONES;
     models[MonsterModel].NumBones = MAX_BONES;
+    // The effect models the catalogue names parts of resolve those names as in the game; MeshOf reads no more names
+    // than the model has meshes.
+    for (const EffectTestData::EffectModelParts& parts : EffectTestData::ShippedEffectModelParts())
+    {
+        models[parts.type].NumMeshs = parts.meshCount;
+        models[parts.type].SetPartNames(parts.names);
+    }
 }
 
 PinnedGlobals::PinnedGlobals(float frameFactor, mu::IPlatformAudio* audio)
