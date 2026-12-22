@@ -137,6 +137,32 @@ recorded. After remaking the override, `python tests/check_override_bases.py . -
 new hashes. A file only the override has needs no record. A client without an `Override` folder
 passes.
 
+#### Tables
+
+A data table that `Data/Tables.json` names is not replaced whole: every copy of it, the shipped one
+and each mount's, is merged by key, so a mount's copy holds only the entries it adds or changes,
+in the table's own format.
+
+- Each entry of `Tables.json` gives the files (a `*` stands for any part of one name), the array
+  that holds the table's entries and the field that tells them apart: `{"files":
+  "Data/Items/Group*.json", "entries": "items", "key": "number"}`.
+- The copies merge from the shipped one up to the mount read first. An entry replaces the one
+  below it with the same key, whole, in its place; an entry with a new key is added after the
+  others. Any other top-level field takes the highest copy's value.
+- A copy that does not parse, has no entries array or another `formatVersion`, and an entry without
+  its key, are left out with a warning in the log.
+- `Tables.json` is a table of `tables` by `files` itself, so a mount can add tables to it.
+- `Data::ReadTextFile` merges the tables, so every reader gets them without a change of its own;
+  `Data::ReadTableFile` (`Data/DataHandler/TableFile.h`) does it for a given layout.
+- A shipped table that is checked against the format its writer produces is read as stored, without
+  a mount's copy (`LoadItemDataDirectory` with an absolute path); tests that check what the game
+  reads use `tests/data/ShippedContent.h`.
+
+For a table, `Bases.json` records the hash of each shipped entry the override replaces, by key.
+Shipped entries it leaves alone can change freely; the check fails when a replaced one changes or
+goes, or when the shipped table gets an entry with a key the override already uses, which the
+override would hide.
+
 Content starts with `DefaultMounts()` (`Override`), so tests and tools read through the same
 mounts as the game unless they set others.
 

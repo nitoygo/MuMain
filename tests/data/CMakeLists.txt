@@ -27,6 +27,7 @@ mu_add_test(
         test_item_stats_json.cpp
         test_item_users.cpp
         test_localized_string.cpp
+        test_table_file.cpp
     LINK_LIBS
         MuClient
 )

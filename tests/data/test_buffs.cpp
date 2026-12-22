@@ -2,6 +2,8 @@
 
 #include "doctest.h"
 
+#include "ShippedContent.h"
+
 #include "Data/DataHandler/BuffData/BuffStorage.h"
 #include "Data/DataHandler/ItemData/ItemJsonStorage.h"
 #include "Data/GameData/BuffData/BuffDatabase.h"
@@ -402,7 +404,7 @@ TEST_CASE("Buffs: every item the shipped buffs name is in the shipped item data 
 {
     const std::filesystem::path data = std::filesystem::path(MU_TEST_DATA_DIR);
     const Data::Buffs::BuffsLoadResult buffs = Data::Buffs::LoadBuffsFile(data / "Buffs" / "Buffs.json");
-    const Data::Items::ItemDataLoadResult items = Data::Items::LoadItemDataDirectory(data / "Items");
+    const Data::Items::ItemDataLoadResult items = ShippedContent::Items();
     REQUIRE(buffs.issues.empty());
     REQUIRE(items.items.size() > 900);
     std::set<std::pair<int, int>> shipped;

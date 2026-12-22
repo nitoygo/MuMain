@@ -2,6 +2,8 @@
 
 #include "doctest.h"
 
+#include "ShippedContent.h"
+
 #include "Data/DataHandler/ItemData/ItemJsonStorage.h"
 #include "Data/DataHandler/LookData/LookDataHandler.h"
 #include "Data/GameData/ItemData/ItemType.h"
@@ -209,7 +211,7 @@ TEST_CASE("The shipped render styles name textures that exist, and items or mons
     RenderStylesLoadResult shipped = LoadRenderStyleFile(data / "Effects");
     REQUIRE_FALSE(Data::Items::HasFatal(shipped.issues));
     const Data::Items::ItemModelDataLoadResult models =
-        Data::Items::LoadItemModelDataDirectory(data / "Items" / "Models");
+        ShippedContent::ItemModels();
     REQUIRE_FALSE(Data::Items::HasFatal(models.issues));
     // The looks the shipped monsters and monster models name (MN8).
     const Data::Monsters::MonsterDataLoadResult monsters =
@@ -330,7 +332,7 @@ TEST_CASE("The shipped effects are used by items [looks][checks]")
     RenderStylesLoadResult shipped = LoadLookFile(data / "Effects", LookKind::Effect);
     REQUIRE_FALSE(Data::Items::HasFatal(shipped.issues));
     const Data::Items::ItemModelDataLoadResult models =
-        Data::Items::LoadItemModelDataDirectory(data / "Items" / "Models");
+        ShippedContent::ItemModels();
     REQUIRE_FALSE(Data::Items::HasFatal(models.issues));
     std::vector<ItemDataIssue> issues;
     const RenderStyleCheckInput input{.models = models.models, .meshCount = [](int) { return 0; }};

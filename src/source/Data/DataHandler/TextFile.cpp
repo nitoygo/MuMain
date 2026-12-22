@@ -3,6 +3,9 @@
 #include "TextFile.h"
 
 #include "Core/Content/ContentStore.h"
+#include "Data/DataHandler/TableFile.h"
+
+#include <SDL3/SDL_log.h>
 
 #include <cstddef>
 #include <fstream>
@@ -53,6 +56,21 @@ bool PutBack(const std::filesystem::path& path, const std::optional<std::string>
 
 std::optional<std::string> ReadTextFile(const std::filesystem::path& path)
 {
+    if (path.is_relative() && path.extension() == ".json")
+    {
+        const std::u8string name = path.generic_u8string();
+        if (const std::optional<TableLayout> layout =
+                TableLayoutOf(std::string_view(reinterpret_cast<const char*>(name.data()), name.size())))
+        {
+            std::vector<std::string> problems;
+            std::optional<std::string> table = ReadTableFile(path, *layout, problems);
+            for (const std::string& problem : problems)
+            {
+                SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Table: %s", problem.c_str());
+            }
+            return table;
+        }
+    }
     std::optional<std::string> text = Content::ReadFile(path);
     if (text && text->starts_with(Utf8ByteOrderMark))
     {

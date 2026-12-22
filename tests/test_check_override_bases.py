@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """check_override_bases.py against throwaway client folders."""
 
+import json
 import subprocess
 import sys
 import tempfile
@@ -55,6 +56,42 @@ class CheckOverrideBasesTests(unittest.TestCase):
         self.run_check("--update")
         (self.client / "Data/Gate.txt").write_bytes(b"one\r\ntwo\r\n")
         self.assertEqual(self.run_check().returncode, 0)
+
+    def write_table(self, logical, entries):
+        self.write(logical, json.dumps({"formatVersion": 1, "items": entries}))
+
+    def table_client(self):
+        self.write("Data/Tables.json", json.dumps(
+            {"formatVersion": 1, "tables": [{"files": "Data/Items/Group*.json", "entries": "items", "key": "number"}]}))
+        self.write_table("Data/Items/Group08_Armor.json", [{"number": 0, "name": "Bronze"}, {"number": 1, "name": "Dragon"}])
+        self.write_table("Override/Data/Items/Group08_Armor.json",
+                         [{"number": 1, "name": "Dragon, ours"}, {"number": 7, "name": "New"}])
+        self.assertEqual(self.run_check("--update").returncode, 0)
+
+    def test_a_table_records_only_the_shipped_entries_it_replaces(self):
+        self.table_client()
+        bases = json.loads((self.client / "Override/Bases.json").read_text(encoding="utf-8"))["bases"]
+        self.assertEqual(list(bases[0]["entries"]), ["1"])
+
+    def test_a_table_passes_when_shipped_entries_it_leaves_alone_change(self):
+        self.table_client()
+        self.write_table("Data/Items/Group08_Armor.json",
+                         [{"number": 0, "name": "Bronze, changed"}, {"number": 1, "name": "Dragon"}, {"number": 2}])
+        self.assertEqual(self.run_check().returncode, 0)
+
+    def test_a_table_fails_when_a_replaced_entry_changes(self):
+        self.table_client()
+        self.write_table("Data/Items/Group08_Armor.json", [{"number": 0}, {"number": 1, "name": "Dragon, changed"}])
+        result = self.run_check()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("entry 1 changed", result.stdout)
+
+    def test_a_table_fails_when_the_shipped_side_adds_a_key_the_override_uses(self):
+        self.table_client()
+        self.write_table("Data/Items/Group08_Armor.json", [{"number": 0}, {"number": 1, "name": "Dragon"}, {"number": 7}])
+        result = self.run_check()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("entry 7 is replaced", result.stdout)
 
     def test_an_override_without_a_base_needs_no_record(self):
         self.write("Override/Data/New.glb", "mine")
