@@ -631,18 +631,14 @@ struct Reader
             Float(value, name, setup.outline);
         else if (key == "subType")
         {
-            if (!value.is_string())
+            if (value.is_string())
             {
+                setup.subType = FindPlayerLookModel(value.get<std::string>());
+                if (!setup.subType)
+                    Error(name, value.get<std::string>() + " is not a model a player-shaped monster draws");
+            }
+            else
                 Whole(value, name, setup.subType);
-                return;
-            }
-            const std::optional<int> model = FindMonsterLookModel(value.get_ref<const std::string&>());
-            if (!model)
-            {
-                Fatal(name, "must be a whole number or the name of a monster look model, e.g. \"MODEL_SKELETON1\"");
-                return;
-            }
-            setup.subType = model;
         }
         else if (key == "lookLevel")
             WholeIn(value, name, 0, MaxLookLevel, setup.lookLevel);
@@ -1379,8 +1375,8 @@ OrderedJson WriteField(std::string_view key, const MonsterSetup& setup)
         return WriteOptional(setup.outline);
     if (key == "subType")
     {
-        const std::string_view model = GetMonsterLookModelSymbol(*setup.subType);
-        return model.empty() ? WriteOptional(setup.subType) : OrderedJson(std::string(model));
+        const std::string_view look = GetPlayerLookModelSymbol(*setup.subType);
+        return look.empty() ? WriteOptional(setup.subType) : OrderedJson(std::string(look));
     }
     if (key == "lookLevel")
         return WriteOptional(setup.lookLevel);

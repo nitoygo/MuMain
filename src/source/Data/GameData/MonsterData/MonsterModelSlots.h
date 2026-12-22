@@ -50,4 +50,10 @@ std::string GetMonsterModelReference(int slot);
 // drawing code uses: "BITMAP_MONSTER_SKIN", "BITMAP_MONSTER_SKIN+1",
 // "BITMAP_ROBE+3", "BITMAP_ROBE+5". nullopt for other texts.
 std::optional<int> FindMonsterModelBitmapSlot(std::string_view symbol);
+
+// The models a player-shaped monster draws in place of its parts, its "subType", by the code's
+// names ("MODEL_SKELETON1"): a number would move whenever a model range before it grows.
+// nullopt or empty for others.
+std::optional<int> FindPlayerLookModel(std::string_view symbol);
+std::string_view GetPlayerLookModelSymbol(int slot);
 } // namespace Data::Monsters

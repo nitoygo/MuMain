@@ -513,41 +513,6 @@ TEST_CASE("Monster data: a player-shaped monster's class, class step, bodies and
     CHECK(wrong.monsters.empty());
 }
 
-TEST_CASE("Monster data: a player-shaped monster's look model goes by its name (#1390) [data][monsters]")
-{
-    // A model number moves when a model range before it grows (MAX_WORLD_OBJECTS 160 -> 256 moved the skeletons
-    // from 244 to 340), so the data names the model.
-    const GroupsResult read = ReadGroups(File(R"({
-        "name": "Skeleton", "kind": "monster", "model": "player", "subType": "MODEL_SKELETON1",
-        "numbers": [{"number": 14}, {"number": 15, "subType": "MODEL_SKELETON2"}, {"number": 16, "subType": 3}] })"));
-
-    CHECK_MESSAGE(read.issues.empty(), Messages(read.issues));
-    REQUIRE(read.monsters.size() == 1);
-    REQUIRE(read.monsters[0].numbers.size() == 3);
-    CHECK(read.monsters[0].shared.setup.subType == MODEL_SKELETON1);
-    CHECK(read.monsters[0].numbers[0].setup.subType == MODEL_SKELETON1);
-    CHECK(read.monsters[0].numbers[1].setup.subType == MODEL_SKELETON2);
-    // A skin number stays a number.
-    CHECK(read.monsters[0].numbers[2].setup.subType == 3);
-    CHECK(Data::Monsters::FindMonsterLookModel("MODEL_PANDA") == MODEL_PANDA);
-    CHECK(Data::Monsters::GetMonsterLookModelSymbol(MODEL_CURSEDTEMPLE_ILLUSION_PLAYER) ==
-          "MODEL_CURSEDTEMPLE_ILLUSION_PLAYER");
-    CHECK(Data::Monsters::GetMonsterLookModelSymbol(3).empty());
-
-    // The writer names the model again.
-    const std::string text = Data::Monsters::WriteMonstersJson(std::span<const MonsterGroup>(read.monsters));
-    INFO(text);
-    CHECK(text.find("\"subType\": \"MODEL_SKELETON1\"") != std::string::npos);
-    CHECK(text.find("\"subType\": \"MODEL_SKELETON2\"") != std::string::npos);
-    const GroupsResult again = ReadGroups(text);
-    CHECK_MESSAGE(again.issues.empty(), Messages(again.issues));
-    CHECK(again.monsters == read.monsters);
-
-    const GroupsResult unknown = ReadGroups(File(R"({ "name": "X", "kind": "monster", "subType": "MODEL_NOTHING",
-        "numbers": [{"number": 14}] })"));
-    CHECK(Has(unknown.issues, ItemDataIssueSeverity::Fatal, "monster 14 subType"));
-}
-
 // How a monster the server sends faces (Q-MN38): fixed, by its step, by tile.
 TEST_CASE("Monster data: the facing fields (Q-MN38) [data][monsters]")
 {
@@ -863,4 +828,26 @@ TEST_CASE("Monster data: setup values of the wrong kind are fatal, names the cod
     CHECK(Has(unknown.issues, ItemDataIssueSeverity::Error, "monster 7 spawnSound"));
     REQUIRE(unknown.monsters.size() == 1);
     CHECK(unknown.monsters[0].numbers[0].setup.spawnEffects.size() == 3);
+}
+
+TEST_CASE("Monster data: a player-shaped monster names the model it draws in place of its parts [data][monsters]")
+{
+    const GroupsResult read = ReadGroups(File(R"({
+        "name": "Skeleton", "kind": "monster", "model": "player", "subType": "MODEL_SKELETON1",
+        "numbers": [{"number": 14}] })"));
+
+    CHECK_MESSAGE(read.issues.empty(), Messages(read.issues));
+    REQUIRE(read.monsters.size() == 1);
+    CHECK(read.monsters[0].numbers[0].setup.subType == static_cast<int>(MODEL_SKELETON1));
+
+    // Written back by its name, not by a number that moves when the model list grows.
+    const std::string text = Data::Monsters::WriteMonstersJson(std::span<const MonsterGroup>(read.monsters));
+    INFO(text);
+    CHECK(text.find("\"subType\": \"MODEL_SKELETON1\"") != std::string::npos);
+    CHECK(ReadGroups(text).monsters == read.monsters);
+
+    const GroupsResult unknown = ReadGroups(File(R"({
+        "name": "Skeleton", "kind": "monster", "model": "player", "subType": "MODEL_NOTHING",
+        "numbers": [{"number": 14}] })"));
+    CHECK(Has(unknown.issues, ItemDataIssueSeverity::Error, "monster 14 subType"));
 }

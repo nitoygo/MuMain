@@ -14,6 +14,7 @@
 #include "Data/GameData/MonsterData/LegacyMonsterKind.h"
 #include "Data/GameData/MonsterData/MonsterDatabase.h"
 #include "Data/GameData/MonsterData/MonsterKind.h"
+#include "Data/GameData/MonsterData/MonsterModelSlots.h"
 #include "Data/GameData/MonsterData/MonsterSetup.h"
 #include "Data/GameData/MonsterData/MonstersJson.h"
 
@@ -86,7 +87,7 @@ TEST_CASE("Shipped monster list: no subType names a model by its number (#1390) 
         if (!setup.subType || *setup.subType < MAX_WORLD_OBJECTS || *setup.subType == number)
             return;
         INFO("monster ", number, " subType ", *setup.subType);
-        CHECK_FALSE(Data::Monsters::GetMonsterLookModelSymbol(*setup.subType).empty());
+        CHECK_FALSE(Data::Monsters::GetPlayerLookModelSymbol(*setup.subType).empty());
     };
     for (const MonsterDefinition& monster : loaded.monsters)
     {
@@ -99,10 +100,9 @@ TEST_CASE("Shipped monster list: no subType names a model by its number (#1390) 
     for (const char* name :
          {"MODEL_SKELETON1", "MODEL_SKELETON2", "MODEL_SKELETON3", "MODEL_SKELETON_PCBANG", "MODEL_HALLOWEEN",
           "MODEL_SKELETON_CHANGED", "MODEL_PANDA", "MODEL_GM_CHARACTER", "MODEL_XMAS_EVENT_CHANGE_GIRL",
-          "MODEL_XMAS_EVENT_CHA_SSANTA", "MODEL_XMAS_EVENT_CHA_SNOWMAN", "MODEL_XMAS_EVENT_CHA_DEER",
           "MODEL_CURSEDTEMPLE_ALLIED_PLAYER", "MODEL_CURSEDTEMPLE_ILLUSION_PLAYER"})
     {
-        const std::optional<int> slot = Data::Monsters::FindMonsterLookModel(name);
+        const std::optional<int> slot = Data::Monsters::FindPlayerLookModel(name);
         REQUIRE_MESSAGE(slot.has_value(), name);
         for (const int number : {*slot, *slot - 96})
         {

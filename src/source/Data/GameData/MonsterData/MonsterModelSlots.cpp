@@ -378,6 +378,21 @@ constexpr SlotSymbol OtherAreaModels[] = {
     {"MODEL_BALL", MODEL_BALL},
 };
 
+// What player-shaped monsters draw in place of their parts.
+constexpr SlotSymbol PlayerLookModels[] = {
+    {"MODEL_SKELETON1", MODEL_SKELETON1},
+    {"MODEL_SKELETON2", MODEL_SKELETON2},
+    {"MODEL_SKELETON3", MODEL_SKELETON3},
+    {"MODEL_SKELETON_PCBANG", MODEL_SKELETON_PCBANG},
+    {"MODEL_SKELETON_CHANGED", MODEL_SKELETON_CHANGED},
+    {"MODEL_HALLOWEEN", MODEL_HALLOWEEN},
+    {"MODEL_PANDA", MODEL_PANDA},
+    {"MODEL_XMAS_EVENT_CHANGE_GIRL", MODEL_XMAS_EVENT_CHANGE_GIRL},
+    {"MODEL_GM_CHARACTER", MODEL_GM_CHARACTER},
+    {"MODEL_CURSEDTEMPLE_ALLIED_PLAYER", MODEL_CURSEDTEMPLE_ALLIED_PLAYER},
+    {"MODEL_CURSEDTEMPLE_ILLUSION_PLAYER", MODEL_CURSEDTEMPLE_ILLUSION_PLAYER},
+};
+
 constexpr std::string_view PlayerModel = "player";
 constexpr std::string_view NoModel = "none";
 
@@ -474,6 +489,26 @@ std::string GetMonsterModelReference(int slot)
     if (slot >= MODEL_WORLD_OBJECT && slot < MAX_WORLD_OBJECTS)
         return std::string(MapObjectPrefix) + std::to_string(slot);
     return std::string(GetMonsterModelSymbol(slot));
+}
+
+std::optional<int> FindPlayerLookModel(std::string_view symbol)
+{
+    for (const SlotSymbol& look : PlayerLookModels)
+    {
+        if (look.symbol == symbol)
+            return look.value;
+    }
+    return std::nullopt;
+}
+
+std::string_view GetPlayerLookModelSymbol(int slot)
+{
+    for (const SlotSymbol& look : PlayerLookModels)
+    {
+        if (look.value == slot)
+            return look.symbol;
+    }
+    return {};
 }
 
 std::optional<int> FindMonsterModelBitmapSlot(std::string_view symbol)
