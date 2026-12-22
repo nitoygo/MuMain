@@ -4,6 +4,7 @@
 
 #include "CharacterMachineScope.h"
 #include "ClientDataScope.h"
+#include "ShippedContent.h"
 #include "ItemModelDatabaseScope.h"
 #include "ItemOptionsScope.h"
 #include "LookEditsScope.h"
@@ -250,7 +251,7 @@ const ItemDefinition* FindItem(const std::vector<ItemDefinition>& items, int ite
 
 TEST_CASE("Shipped item data loads without problems [data][items]")
 {
-    const ItemDataLoadResult result = LoadItemDataDirectory(DataDirectory / "Items");
+    const ItemDataLoadResult result = ShippedContent::Items();
 
     for (const ItemDataIssue& issue : result.issues)
     {
@@ -262,7 +263,7 @@ TEST_CASE("Shipped item data loads without problems [data][items]")
 
 TEST_CASE("The shipped item names are in languages the game shows [data][items]")
 {
-    const ItemDataLoadResult result = LoadItemDataDirectory(DataDirectory / "Items");
+    const ItemDataLoadResult result = ShippedContent::Items();
     std::vector<ItemDataIssue> issues;
     ValidateNameLocales(result.items, I18N::GetAvailableLocales(), issues);
     for (const ItemDataIssue& issue : issues)
@@ -274,7 +275,7 @@ TEST_CASE("The shipped item names are in languages the game shows [data][items]"
 
 TEST_CASE("The shipped descriptions' placeholders and shared texts are known [data][items]")
 {
-    const ItemDataLoadResult result = LoadItemDataDirectory(DataDirectory / "Items");
+    const ItemDataLoadResult result = ShippedContent::Items();
     const ItemStatsLoadResult stats = LoadItemStatsFile(DataDirectory / "Items" / "Stats" / ItemStatsFileName);
     REQUIRE_FALSE(HasFatal(stats.issues));
     const ItemTooltipLoadResult tooltips =
@@ -298,7 +299,7 @@ TEST_CASE("The shipped ground labels load without problems and are written as th
     const GroundLabelsLoadResult labels = LoadGroundLabelsFile(file);
     std::vector<ItemDataIssue> issues = labels.issues;
     // Every style the items and the standard rules name is in the file, and every style of the file is used.
-    ValidateGroundLabels(LoadItemDataDirectory(DataDirectory / "Items").items, labels.file, GroundLabelsFileName,
+    ValidateGroundLabels(ShippedContent::Items().items, labels.file, GroundLabelsFileName,
                          issues);
     for (const ItemDataIssue& issue : issues)
     {
@@ -324,7 +325,7 @@ TEST_CASE("The shipped option files load without problems and are written as the
     ValidateOptionTextLocales(texts.texts, I18N::GetAvailableLocales(), OptionTextsFileName, issues);
     ValidateItemOptions(definitions.definitions, texts.texts, OptionTextsFileName, issues);
     ValidateOptionRules(rules.rules, definitions.definitions, OptionRulesFileName, issues);
-    const std::vector<ItemDefinition> items = LoadItemDataDirectory(DataDirectory / "Items").items;
+    const std::vector<ItemDefinition> items = ShippedContent::Items().items;
     const ItemOptionDatabase options(definitions.definitions, texts.texts, rules.rules);
     ValidateItemOptionLinks(items, options, issues);
     ValidateOptionDefinitionUse(items, options, issues);
@@ -362,7 +363,7 @@ TEST_CASE("Every shipped item's option list is the one the option rules give [da
     const OptionRulesLoadResult rules = LoadOptionRulesFile(DataDirectory / "Items" / "Options" / OptionRulesFileName);
     REQUIRE(rules.issues.empty());
     int withOptions = 0;
-    for (const ItemDefinition& item : LoadItemDataDirectory(DataDirectory / "Items").items)
+    for (const ItemDefinition& item : ShippedContent::Items().items)
     {
         if (!item.Exists())
         {
@@ -576,7 +577,7 @@ std::string EnglishOldWingLine(const OldWingLine& line)
 
 TEST_CASE("The wings', capes' and pets' tooltip values come from their data as from the old formulas [data][items]")
 {
-    const ItemDataLoadResult result = LoadItemDataDirectory(DataDirectory / "Items");
+    const ItemDataLoadResult result = ShippedContent::Items();
     const ItemStatsLoadResult stats = LoadItemStatsFile(DataDirectory / "Items" / "Stats" / ItemStatsFileName);
     REQUIRE_FALSE(HasFatal(stats.issues));
     const ItemStatProfiles profiles(stats.file);
@@ -718,7 +719,7 @@ TEST_CASE("The tooltip texts by item level come from the descriptions as from th
 {
     constexpr std::pair<int, int> items[] = {{13, 7},  {13, 11}, {13, 14}, {13, 15}, {13, 16}, {13, 17},
                                              {13, 18}, {13, 31}, {14, 7},  {14, 10}, {14, 21}};
-    const ItemDataLoadResult result = LoadItemDataDirectory(DataDirectory / "Items");
+    const ItemDataLoadResult result = ShippedContent::Items();
     const ItemStatsLoadResult stats = LoadItemStatsFile(DataDirectory / "Items" / "Stats" / ItemStatsFileName);
     REQUIRE_FALSE(HasFatal(stats.issues));
     const ItemStatProfiles profiles(stats.file);
@@ -918,7 +919,7 @@ const std::vector<OldChainItem>& OldChainLines()
 
 TEST_CASE("The second item chain's tooltip texts come from the descriptions as from the old code [data][items]")
 {
-    const ItemDataLoadResult result = LoadItemDataDirectory(DataDirectory / "Items");
+    const ItemDataLoadResult result = ShippedContent::Items();
     for (const OldChainItem& old : OldChainLines())
     {
         INFO(old.group << "/" << old.number);
@@ -941,7 +942,7 @@ TEST_CASE("The second item chain's tooltip texts come from the descriptions as f
 // shared text is checked by that text of the tooltip file.
 TEST_CASE("The second item chain's tooltip texts keep their translations [data][items]")
 {
-    const ItemDataLoadResult result = LoadItemDataDirectory(DataDirectory / "Items");
+    const ItemDataLoadResult result = ShippedContent::Items();
     std::ifstream file(std::filesystem::path(MU_TEST_CHAIN_TEXTS_BEFORE));
     REQUIRE(file);
     const nlohmann::json before = nlohmann::json::parse(file).at("texts");
@@ -1028,7 +1029,7 @@ TEST_CASE("The tooltip texts by item level are the game's texts in every languag
 {
     // Archer, Spearman, Scroll of Guardian and Place Life Stone are item names from the data now, not game texts.
     constexpr std::pair<int, int> items[] = {{13, 15}};
-    const ItemDataLoadResult result = LoadItemDataDirectory(DataDirectory / "Items");
+    const ItemDataLoadResult result = ShippedContent::Items();
     const ItemStatsLoadResult stats = LoadItemStatsFile(DataDirectory / "Items" / "Stats" / ItemStatsFileName);
     REQUIRE_FALSE(HasFatal(stats.issues));
     const ItemStatProfiles profiles(stats.file);
@@ -1180,7 +1181,7 @@ TEST_CASE("The original items' tooltip texts are in their descriptions [data][it
         {14, 160, "Jewel used for repairing a Lucky Item."},
         {14, 161, "Jewel for item reinforcement"},
     };
-    const ItemDataLoadResult result = LoadItemDataDirectory(DataDirectory / "Items");
+    const ItemDataLoadResult result = ShippedContent::Items();
     for (const DescribedItem& item : described)
     {
         INFO(item.group << "/" << item.number);
@@ -1345,6 +1346,7 @@ TEST_CASE("The shipped weapon kinds are the ones their groups give [data][items]
 
 TEST_CASE("Saved item data loads back the same [data][items]")
 {
+    // The shipped files themselves, no mount's copy over them: the writer writes them as they are stored.
     const ItemDataLoadResult shipped = LoadItemDataDirectory(DataDirectory / "Items");
     TemporaryClientFolder folder;
     const std::filesystem::path savedDirectory = folder.Directory() / GetItemDataDirectory();
@@ -1503,7 +1505,7 @@ TEST_CASE("Bmd import reads a name that only looks like UTF-8 as Windows-1252 [d
 
 TEST_CASE("A folder that cannot be written is a write failure, not a data error [data][items]")
 {
-    const ItemDataLoadResult shipped = LoadItemDataDirectory(DataDirectory / "Items");
+    const ItemDataLoadResult shipped = ShippedContent::Items();
     TemporaryClientFolder folder;
     // A file where the item folder should be: nothing can be written there.
     const std::filesystem::path blocked = folder.Directory() / "blocked";
@@ -1518,7 +1520,7 @@ TEST_CASE("A folder that cannot be written is a write failure, not a data error 
 
 TEST_CASE("A file that cannot be replaced is a write failure and leaves no temporary file [data][items]")
 {
-    const ItemDataLoadResult shipped = LoadItemDataDirectory(DataDirectory / "Items");
+    const ItemDataLoadResult shipped = ShippedContent::Items();
     TemporaryClientFolder folder;
     folder.CopyShippedItems();
     const std::filesystem::path itemDirectory = folder.Directory() / GetItemDataDirectory();
@@ -1538,9 +1540,9 @@ TEST_CASE("A file that cannot be replaced is a write failure and leaves no tempo
 
 TEST_CASE("Every number with a model has an entry in the item files [data][items]")
 {
-    const ItemDataLoadResult items = LoadItemDataDirectory(DataDirectory / "Items");
+    const ItemDataLoadResult items = ShippedContent::Items();
     REQUIRE_FALSE(HasFatal(items.issues));
-    const ItemModelDataLoadResult models = LoadItemModelDataDirectory(DataDirectory / "Items" / "Models");
+    const ItemModelDataLoadResult models = ShippedContent::ItemModels();
     std::vector<ItemDataIssue> issues;
     ValidateModelsHaveItemEntries(items.items, models.models, issues);
     for (const ItemDataIssue& issue : issues)
@@ -1570,9 +1572,9 @@ TEST_CASE("Every number with a model has an entry in the item files [data][items
 // on disk.
 TEST_CASE("A save that cannot write all its files replaces none of them [data][items]")
 {
-    const ItemDataLoadResult shipped = LoadItemDataDirectory(DataDirectory / "Items");
+    const ItemDataLoadResult shipped = ShippedContent::Items();
     REQUIRE_FALSE(HasFatal(shipped.issues));
-    const ItemModelDataLoadResult shippedModels = LoadItemModelDataDirectory(DataDirectory / "Items" / "Models");
+    const ItemModelDataLoadResult shippedModels = ShippedContent::ItemModels();
     REQUIRE_FALSE(HasFatal(shippedModels.issues));
     ItemModelDatabase models;
     models.Build(shippedModels.models, Data::Effects::GlowColorList{});

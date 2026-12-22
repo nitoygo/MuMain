@@ -4,6 +4,7 @@
 #include "Data/GameData/ItemData/ItemModelDefinition.h"
 #include "Data/GameData/ItemData/PartModel.h"
 #include "Data/GameData/ItemData/SharedItemModel.h"
+#include "Data/GameData/Common/DataJson.h"
 
 #include <span>
 #include <string>
@@ -73,4 +74,8 @@ void ReadPartModelsJson(std::string_view text, const std::string& source, std::v
                         std::vector<ItemDataIssue>& issues);
 
 std::string WritePartModelsJson(std::span<const PartModel> parts);
+
+// A model file's text from its JSON (a group, the shared or the part model file), as its writer lays it out: for a
+// save of part of the file.
+std::string LayOutItemModelJson(const Json::OrderedJson& root);
 } // namespace Data::Items

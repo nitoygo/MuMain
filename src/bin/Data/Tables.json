@@ -1,0 +1,25 @@
+{
+  "formatVersion": 1,
+  "tables": [
+    {
+      "files": "Data/Items/Group*.json",
+      "entries": "items",
+      "key": "number"
+    },
+    {
+      "files": "Data/Items/Models/Group*.json",
+      "entries": "models",
+      "key": "number"
+    },
+    {
+      "files": "Data/Items/Models/SharedModels.json",
+      "entries": "models",
+      "key": "name"
+    },
+    {
+      "files": "Data/Items/Models/PartModels.json",
+      "entries": "partModels",
+      "key": "name"
+    }
+  ]
+}

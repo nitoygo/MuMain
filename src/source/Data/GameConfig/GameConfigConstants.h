@@ -124,6 +124,9 @@ namespace CfgKeys
     // "folder@at" for one folder of it (Content::MountsFromText). Read once at startup and never written back, so a
     // client's default reaches every player; the texture pack is mounted above them.
     inline constexpr wchar_t CfgKeyContentMounts[] = L"Mounts";
+    // The mount folder the editors save content to (Data::SetSaveLayer): a fork or mod's own, such as "Override",
+    // which then holds only what it changes; empty for the game's own files. Read once at startup.
+    inline constexpr wchar_t CfgKeyContentSaveTo[] = L"SaveTo";
 }
 
 namespace CfgDefaults
@@ -224,6 +227,7 @@ namespace CfgDefaults
     inline constexpr wchar_t CfgDefaultTexturePack[] = L""; // The original textures
     inline constexpr bool CfgDefaultUseS6PlayerModels = true;
     inline constexpr wchar_t CfgDefaultContentMounts[] = L"Override";
+    inline constexpr wchar_t CfgDefaultContentSaveTo[] = L""; // The game's own files
 
     // "default" = the target's pick (its GPU device adapter: Vulkan on Windows to avoid
     // D3D12's vsync-cap bug; SDL's own auto-pick elsewhere). Other accepted values:

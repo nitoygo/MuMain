@@ -1,6 +1,7 @@
 #include "stdafx.h"
 
 #include "ItemJsonStorage.h"
+#include "Data/DataHandler/ContentSave.h"
 #include "Data/DataHandler/TextFile.h"
 #include "Data/GameData/ItemData/ItemDataValidation.h"
 #include "Data/GameData/ItemData/ItemJsonFormat.h"
@@ -85,11 +86,12 @@ void ReadJsonFiles(const std::filesystem::path& directory, const char* noFilesMe
     }
 }
 
-// A file a save writes, with its new content.
+// A file a save writes, with its new content; a table's file with how its writer lays out part of it.
 struct FileToSave
 {
     std::filesystem::path path;
     std::string text;
+    LayOutJson layOut;
 };
 
 bool WriteTemporaryFile(const FileToSave& file, std::vector<ItemDataIssue>& issues)
@@ -114,37 +116,66 @@ bool ReplaceWithTemporaryFile(const std::filesystem::path& path, std::vector<Ite
     return true;
 }
 
-// Writes the files whose content changed. No old file is replaced before all
-// the new ones are written, so a failed write changes nothing.
+bool RemoveSavedFile(const std::filesystem::path& path, std::vector<ItemDataIssue>& issues)
+{
+    Content::RefreshAfterWrite refresh;
+    std::error_code error;
+    std::filesystem::remove(path, error);
+    if (error)
+    {
+        AddFatal(issues, path.string(), "could not be removed: " + error.message());
+        return false;
+    }
+    return true;
+}
+
+// Saves the files whose content changed, each to the save layer (ContentSave.h). No old file is replaced before all
+// the new ones are written, so a failed write changes nothing; a file that can't be saved there stops the save first.
 ItemDataSaveResult WriteChangedFiles(std::span<const FileToSave> files, std::vector<ItemDataIssue>& issues)
 {
-    std::vector<const FileToSave*> changedFiles;
+    std::vector<ContentSave> changedFiles;
+    bool refused = false;
     for (const FileToSave& file : files)
     {
-        if (ReadTextFile(file.path) != file.text)
+        std::string problem;
+        std::optional<ContentSave> save =
+            PlanContentSave(file.path, file.text, file.layOut ? &file.layOut : nullptr, problem);
+        if (!save)
         {
-            changedFiles.push_back(&file);
+            AddFatal(issues, file.path.generic_string(), problem);
+            refused = true;
+            continue;
         }
+        if (save->current != save->text)
+        {
+            changedFiles.push_back(std::move(*save));
+        }
+    }
+    if (refused)
+    {
+        return ItemDataSaveResult::InvalidData;
     }
 
     for (size_t index = 0; index < changedFiles.size(); ++index)
     {
-        if (WriteTemporaryFile(*changedFiles[index], issues))
+        const ContentSave& save = changedFiles[index];
+        if (!save.text || WriteTemporaryFile({save.file, *save.text, {}}, issues))
         {
             continue;
         }
         std::error_code error;
         for (size_t written = 0; written < index; ++written)
         {
-            std::filesystem::remove(GetTemporaryPath(changedFiles[written]->path), error);
+            std::filesystem::remove(GetTemporaryPath(changedFiles[written].file), error);
         }
         return ItemDataSaveResult::WriteFailed;
     }
 
     bool success = true;
-    for (const FileToSave* file : changedFiles)
+    for (const ContentSave& save : changedFiles)
     {
-        success = ReplaceWithTemporaryFile(file->path, issues) && success;
+        success =
+            (save.text ? ReplaceWithTemporaryFile(save.file, issues) : RemoveSavedFile(save.file, issues)) && success;
     }
     return success ? ItemDataSaveResult::Saved : ItemDataSaveResult::WriteFailed;
 }
@@ -163,7 +194,8 @@ void AddItemGroupFiles(const std::filesystem::path& directory, std::span<const I
 {
     for (int group = 0; group < MAX_ITEM_TYPE; ++group)
     {
-        files.push_back({directory / GetItemGroupFileName(group), WriteItemGroupJson(group, entries)});
+        files.push_back(
+            {directory / GetItemGroupFileName(group), WriteItemGroupJson(group, entries), LayOutItemGroupJson});
     }
 }
 
@@ -198,17 +230,19 @@ void AddItemModelFiles(const ItemModelSave& models, std::vector<FileToSave>& fil
     {
         if (models.groups.test(static_cast<size_t>(group)))
         {
-            files.push_back(
-                {models.directory / GetItemGroupFileName(group), WriteItemModelGroupJson(group, models.models)});
+            files.push_back({models.directory / GetItemGroupFileName(group),
+                             WriteItemModelGroupJson(group, models.models), LayOutItemModelJson});
         }
     }
     if (models.sharedModelsChanged)
     {
-        files.push_back({models.directory / SharedItemModelsFileName, WriteSharedItemModelsJson(models.sharedModels)});
+        files.push_back({models.directory / SharedItemModelsFileName, WriteSharedItemModelsJson(models.sharedModels),
+                         LayOutItemModelJson});
     }
     if (models.partModelsChanged)
     {
-        files.push_back({models.directory / PartModelsFileName, WritePartModelsJson(models.partModels)});
+        files.push_back(
+            {models.directory / PartModelsFileName, WritePartModelsJson(models.partModels), LayOutItemModelJson});
     }
     if (models.glowColorsChanged)
     {

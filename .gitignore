@@ -44,6 +44,8 @@ build-linux/
 !src/bin/Data/Interface/MapNameOrnament/**
 # RmlUi UI content (RML/RCSS documents and themes) is authored source, not build output.
 !src/bin/Data/
+# Which data tables merge their mounts' copies by key (Data/Tables.json, docs/content-access.md).
+!src/bin/Data/Tables.json
 !src/bin/Data/Interface/
 !src/bin/Data/Interface/RmlUi/
 !src/bin/Data/Interface/RmlUi/**

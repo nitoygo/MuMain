@@ -70,4 +70,6 @@ bool ReadItemJson(const Json::OrderedJson& json, const std::string& source, int 
                   std::vector<ItemDataIssue>& issues, bool nameRequired = true);
 // The layout of the item files (some lists and objects on one line) for a text with items.
 std::string LayOutItemJsonText(const std::string& text);
+// An item group file's text from its JSON, as WriteItemGroupJson writes it: for a save of part of the file.
+std::string LayOutItemGroupJson(const Json::OrderedJson& root);
 } // namespace Data::Items

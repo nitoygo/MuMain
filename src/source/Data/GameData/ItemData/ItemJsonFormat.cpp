@@ -1607,6 +1607,11 @@ std::string WriteItemGroupJson(int group, std::span<const ItemDefinition> items)
         root[Keys::Items].push_back(WriteItemObject(*definition));
     }
 
+    return LayOutItemGroupJson(root);
+}
+
+std::string LayOutItemGroupJson(const OrderedJson& root)
+{
     // Names are UTF-8 already; replace (instead of throwing on) anything that
     // is not, so a bad name can never stop a save half-way.
     return LayOutItemJsonText(root.dump(Json::Indent, ' ', false, OrderedJson::error_handler_t::replace)) + "\n";
