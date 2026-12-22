@@ -246,7 +246,7 @@ void DeleteEffect(int efftype)
 
 bool DeleteParticle(int iType)
 {
-    if (!g_pOption->GetRenderAllEffects())
+    if (!FullEffectsEnabled())
     {
         return false;
     }
@@ -8903,7 +8903,7 @@ static void UpdateDrawnEffectSprites(OBJECT* o)
 // The steps and spawns of the ground marks RenderEffectShadows draws, where the main scene draws them.
 static void UpdateDrawnEffectShadowState(OBJECT* o)
 {
-    if (SceneFlag != MAIN_SCENE || g_pOption == nullptr || !g_pOption->GetRenderAllEffects())
+    if (SceneFlag != MAIN_SCENE || !FullEffectsEnabled())
         return;
 
     if (o->Type == BITMAP_LIGHTNING + 1)
@@ -9401,7 +9401,7 @@ void DescribeEffectShadow(const OBJECT& effect, Render::EffectDrawing::EffectDra
 
 void RenderEffectShadows()
 {
-    if (!g_pOption->GetRenderAllEffects())
+    if (!FullEffectsEnabled())
     {
         return;
     }

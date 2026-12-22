@@ -21,7 +21,7 @@
 #include "GameLogic/Events/CSChaosCastle.h"
 #include "World/MapInfra/MapManager.h"
 #include "World/MapInfra/w_MapHeaders.h"
-#include "UI/Core/WindowSystem.h"
+#include "Scenes/MainScene.h"
 #include "Core/Utilities/Random.h"
 
 #include <cmath>
@@ -254,7 +254,7 @@ bool CreateLorenciaLeaf(PARTICLE* o)
 
 bool CreateHeavenRain(PARTICLE* o, int index)
 {
-    if (!g_pOption->GetRenderAllEffects())
+    if (!FullEffectsEnabled())
     {
         return false;
     }
@@ -434,7 +434,7 @@ void MoveEtcLeaf(PARTICLE* o)
 
 bool MoveLeaves()
 {
-    if (!g_pOption->GetRenderAllEffects())
+    if (!FullEffectsEnabled())
     {
         return false;
     }
@@ -532,7 +532,7 @@ void RenderLeaves()
 {
     using Render::EffectDrawing::Blend;
     Render::EffectDrawing::EffectDrawer& out = Render::EffectDrawing::ActiveEffectDrawer();
-    if (!g_pOption->GetRenderAllEffects())
+    if (!FullEffectsEnabled())
     {
         return;
     }

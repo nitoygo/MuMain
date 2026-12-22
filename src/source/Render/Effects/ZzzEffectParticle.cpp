@@ -64,7 +64,7 @@ int CreateParticleFpsChecked(int Type, vec3_t Position, vec3_t Angle, vec3_t Lig
 int CreateParticle(int Type, vec3_t Position, vec3_t Angle, vec3_t Light, int SubType, float Scale, OBJECT* Owner)
 {
     Diagnostics::DrawSpawnCheck::Note("particle");
-    if (g_pOption && !g_pOption->GetRenderAllEffects())
+    if (!FullEffectsEnabled())
     {
         return false;
     }
@@ -3866,7 +3866,7 @@ void MoveParticles()
             Particles[i].LifeTime = 0;
     }
 
-    if (g_pOption && !g_pOption->GetRenderAllEffects())
+    if (!FullEffectsEnabled())
     {
         return;
     }
@@ -9358,7 +9358,7 @@ void DescribeParticle(const PARTICLE& particle, int i, float Width, float Height
 void RenderParticles(BYTE byRenderOneMore)
 {
     // As RenderSprites: without the option window (a test, the editor's preview before the UI) every effect draws.
-    if (g_pOption && !g_pOption->GetRenderAllEffects())
+    if (!FullEffectsEnabled())
     {
         return;
     }

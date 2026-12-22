@@ -547,9 +547,13 @@ bool IsBodyShadowsDisabledDebug()
 {
     return g_bDisableBodyShadowsDebug;
 }
+bool FullEffectsEnabled()
+{
+    return g_pOption == nullptr || g_pOption->GetRenderAllEffects();
+}
 bool ModelShadowsEnabled()
 {
-    return (g_pOption == nullptr || g_pOption->GetRenderAllEffects()) && !IsBodyShadowsDisabledDebug();
+    return FullEffectsEnabled() && !IsBodyShadowsDisabledDebug();
 }
 
 static bool g_bDisableJointsDebug = false;

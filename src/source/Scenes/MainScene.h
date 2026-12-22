@@ -19,7 +19,7 @@ bool IsEffectsDisabledDebug();
 // DXP-23 diagnostic, finer-grained bisection: `$effects off` (above) confirmed effect rendering is
 // the dominant GPU cost during a multi-caster fight, but not WHICH effect system inside it -- these
 // three isolate the three separate object systems SkillCast.cpp/pet-action code can populate.
-// Sprites/Particles are checked additionally to g_pOption->GetRenderAllEffects() in RenderSprites()/
+// Sprites/Particles are checked additionally to FullEffectsEnabled() in RenderSprites()/
 // RenderParticles() (zzzeffectsprite.cpp/ZzzEffectParticle.cpp); SkillEffectModels is checked inside
 // RenderEffects()'s loop (ZzzEffect.cpp) to skip only the g_SkillEffects half of its iteration range,
 // leaving the legacy Effects[] array (impact/hit-type effects, not skill casts) still rendering.
@@ -51,12 +51,14 @@ bool IsWingShadowDisabledDebug();
 // Every BMD::RenderBodyShadow() draw: characters, their wings and pets, objects and boids.
 void SetDisableBodyShadows(bool disabled);
 bool IsBodyShadowsDisabledDebug();
+// Whether the Render full effects option is on; on where no option window exists (tools, tests).
+[[nodiscard]] bool FullEffectsEnabled();
 // Whether models cast shadows: of their bodies, and in the sun's map. Disable Shadows and Render full effects decide.
 [[nodiscard]] bool ModelShadowsEnabled();
 
 // DXP-23 diagnostic: RenderJoints() (ZzzEffectJoint.cpp) -- the beam/tail-trail effect system Wing of
 // Ruin's growing tail-light AND Beam Knight's lightning beam both use (CreateTail(), MaxTails-capped
-// per-tail but NOT gated by g_pOption->GetRenderAllEffects() at all, so $effects off never covered
+// per-tail but NOT gated by FullEffectsEnabled() at all, so $effects off never covered
 // this). MoveJoints() (tail growth) runs at the fixed 50Hz tick; RenderJoints() (the actual draw of
 // the whole accumulated tail) runs at full uncapped render rate -- a long tail's geometry gets
 // resubmitted every single render frame, not just once per tick.

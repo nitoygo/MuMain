@@ -1338,7 +1338,7 @@ void MoveTornado(OBJECT* o)
 
 void MoveBoidGroup(OBJECT* o, int index)
 {
-    if (!g_pOption->GetRenderAllEffects())
+    if (!FullEffectsEnabled())
     {
         return;
     }
@@ -1480,7 +1480,7 @@ static void UpdateDrawnBoidEffects()
 
 void MoveBoids()
 {
-    if (!g_pOption->GetRenderAllEffects())
+    if (!FullEffectsEnabled())
     {
         return;
     }
@@ -1806,7 +1806,7 @@ void CullBoids()
 
 void RenderBoids(bool bAfterCharacter)
 {
-    if (!g_pOption->GetRenderAllEffects())
+    if (!FullEffectsEnabled())
     {
         return;
     }
@@ -1864,7 +1864,7 @@ void RenderBoids(bool bAfterCharacter)
 
 void RenderFishs()
 {
-    if (!g_pOption->GetRenderAllEffects())
+    if (!FullEffectsEnabled())
     {
         return;
     }
@@ -1906,7 +1906,7 @@ void RenderFishs()
 
 void MoveFishs()
 {
-    if (!g_pOption->GetRenderAllEffects())
+    if (!FullEffectsEnabled())
     {
         return;
     }

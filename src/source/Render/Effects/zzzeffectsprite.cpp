@@ -78,7 +78,7 @@ void BeginSpriteDraws()
 int CreateSprite(int Type, vec3_t Position, float Scale, vec3_t Light, OBJECT* Owner, float Rotation, int SubType)
 {
     Diagnostics::DrawSpawnCheck::Note("sprite");
-    if (g_pOption && !g_pOption->GetRenderAllEffects())
+    if (!FullEffectsEnabled())
     {
         return false;
     }
@@ -205,7 +205,7 @@ Render::EffectDrawing::SpriteDraw DescribeSprite(const OBJECT& sprite, bool bloo
 
 void RenderSprites(BYTE byRenderOneMore)
 {
-    if (g_pOption && !g_pOption->GetRenderAllEffects())
+    if (!FullEffectsEnabled())
     {
         return;
     }
