@@ -70,16 +70,15 @@ struct TextureDecodeResult
     double mipSeconds = 0.0;
 };
 
-// Reads and decodes a texture file: the pack's copy first, then the original
-// when the pack has none or its copy does not decode. It touches no shared
-// state, so it can run on any thread.
-TextureDecodeResult DecodeTextureFile(const Textures::TexturePackFiles& pack, const TextureDecodeRequest& request);
+// Reads and decodes a texture file: the first of its copies (Content::Stack: a texture pack's, Override's, then its
+// own) that decodes. It touches no shared state, so it can run on any thread.
+TextureDecodeResult DecodeTextureFile(const TextureDecodeRequest& request);
 
 // The memory a decoded texture's pixels hold until it commits.
 std::size_t DecodedBytes(const TextureDecodeResult& result);
 
-// Whether the file a load reads is there, in the pack or in Data, without reading it.
-bool TextureFileExists(const Textures::TexturePackFiles& pack, const std::wstring& path);
+// Whether the file a load reads is there, in a mount or in the content, without reading it.
+bool TextureFileExists(const std::wstring& path);
 
 // The loads of a load batch (TextureLoadBatch), decoding on the pool until
 // they are committed.

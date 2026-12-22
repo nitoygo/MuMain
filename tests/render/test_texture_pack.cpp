@@ -7,12 +7,12 @@
 #include <doctest.h>
 
 #include "Render/Textures/TexturePack.h"
-#include "Render/Textures/TexturePackFiles.h"
+#include "../core/ContentMemoryStorage.h"
+#include "Core/Content/ContentStore.h"
 
 namespace
 {
 namespace TexturePack = Render::Textures::TexturePack;
-using Render::Textures::TexturePackFiles;
 
 // A fresh folder under the temp directory, removed when the test ends; one per process, so parallel cases
 // cannot delete each other's files.
@@ -30,23 +30,6 @@ struct TempFolder
     ~TempFolder() { std::filesystem::remove_all(path); }
 };
 
-void WriteFile(const std::filesystem::path& path)
-{
-    std::filesystem::create_directories(path.parent_path());
-    std::ofstream(path) << "texture";
-}
-
-// A pack folder with a texture in World1 and one in Interface.
-struct PackFolder
-{
-    TempFolder folder;
-
-    PackFolder()
-    {
-        WriteFile(folder.path / "World1" / "TileGrass01.OZJ");
-        WriteFile(folder.path / "Interface" / "newui_button.ozt");
-    }
-};
 } // namespace
 
 TEST_CASE("a pack name is a plain folder name [render][texture_pack]")
@@ -89,57 +72,21 @@ TEST_CASE("a missing packs folder has no packs [render][texture_pack]")
     CHECK(TexturePack::ListPacks(std::filesystem::temp_directory_path() / "mu_no_such_folder").empty());
 }
 
-TEST_CASE("a file in Data has its copy in the pack [render][texture_pack]")
+TEST_CASE("a pack is a mount of its folder at Data [render][texture_pack]")
 {
-    const PackFolder pack;
-    const TexturePackFiles files = TexturePackFiles::List(pack.folder.path);
+    Content::Open(ContentMemoryStorage::Open(std::make_shared<ContentMemoryStorage::Files>(
+        ContentMemoryStorage::Files{{"Data/TexturePacks/upscaled/World1/TileGrass01.OZJ", "x"}})));
 
-    REQUIRE(files.Count() == 2);
-    const std::filesystem::path* copy = files.Find(L"Data\\World1\\TileGrass01.OZJ");
-    REQUIRE(copy != nullptr);
-    CHECK(*copy == pack.folder.path / "World1" / "TileGrass01.OZJ");
-}
+    std::string problem;
+    const std::optional<Content::Mount> mount = TexturePack::MountOf(L"upscaled", &problem);
+    REQUIRE(mount);
+    CHECK(*mount == Content::Mount{"Data/TexturePacks/upscaled", "Data"});
+    CHECK(problem.empty());
 
-TEST_CASE("a copy matches in any case and with either separator [render][texture_pack]")
-{
-    const PackFolder pack;
-    const TexturePackFiles files = TexturePackFiles::List(pack.folder.path);
-
-    CHECK(files.Find(L"data\\world1\\tilegrass01.ozj") != nullptr);
-    CHECK(files.Find(L"DATA/World1/TileGrass01.OZJ") != nullptr);
-    const std::filesystem::path* copy = files.Find(L"Data\\Interface\\NewUI_Button.OZT");
-    REQUIRE(copy != nullptr);
-    CHECK(*copy == pack.folder.path / "Interface" / "newui_button.ozt");
-}
-
-TEST_CASE("a file the pack lacks, or one outside Data, has no copy [render][texture_pack]")
-{
-    const PackFolder pack;
-    const TexturePackFiles files = TexturePackFiles::List(pack.folder.path);
-
-    CHECK(files.Find(L"Data\\World1\\TileGrass02.OZJ") == nullptr);
-    CHECK(files.Find(L"Data\\World2\\TileGrass01.OZJ") == nullptr);
-    CHECK(files.Find(L"Data2\\World1\\TileGrass01.OZJ") == nullptr);
-    CHECK(files.Find(L"Database\\World1\\TileGrass01.OZJ") == nullptr);
-    CHECK(files.Find(L"World1\\TileGrass01.OZJ") == nullptr);
-    CHECK(files.Find(L"Data") == nullptr);
-}
-
-TEST_CASE("only OZJ and OZT files are listed [render][texture_pack]")
-{
-    const TempFolder folder;
-    WriteFile(folder.path / "World1" / "TileGrass01.OZJ");
-    WriteFile(folder.path / "World1" / "TileGrass01.jpg");
-    WriteFile(folder.path / "readme.txt");
-
-    const TexturePackFiles files = TexturePackFiles::List(folder.path);
-    CHECK(files.Count() == 1);
-    CHECK(files.Find(L"Data\\World1\\TileGrass01.jpg") == nullptr);
-}
-
-TEST_CASE("no pack, or a missing pack folder, has no files [render][texture_pack]")
-{
-    CHECK(TexturePackFiles{}.Empty());
-    CHECK(TexturePackFiles{}.Find(L"Data\\World1\\TileGrass01.OZJ") == nullptr);
-    CHECK(TexturePackFiles::List(std::filesystem::temp_directory_path() / "mu_no_such_folder").Empty());
+    CHECK_FALSE(TexturePack::MountOf(L""));
+    CHECK_FALSE(TexturePack::MountOf(L"missing", &problem));
+    CHECK(problem == "Data/TexturePacks/missing is not there");
+    CHECK_FALSE(TexturePack::MountOf(L"../up", &problem));
+    CHECK(problem == "the name is not a plain folder name");
+    Content::Close();
 }

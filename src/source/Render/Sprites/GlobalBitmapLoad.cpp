@@ -106,10 +106,8 @@ std::unique_ptr<BITMAP_t> CreateBitmapStorage(GLuint index, const std::wstring& 
     return bitmap;
 }
 
-std::optional<TextureFileBytes> ReadTextureFile(const std::filesystem::path& source, std::wstring path,
-                                                bool fromTexturePack)
+std::optional<TextureFileBytes> AsTextureFile(const std::optional<std::string>& bytes, std::wstring path)
 {
-    const std::optional<std::string> bytes = Content::ReadFile(source);
     if (!bytes)
     {
         return std::nullopt;
@@ -117,27 +115,49 @@ std::optional<TextureFileBytes> ReadTextureFile(const std::filesystem::path& sou
     TextureFileBytes file;
     file.bytes.assign(bytes->begin(), bytes->end());
     file.path = std::move(path);
-    file.fromTexturePack = fromTexturePack;
     return file;
 }
 
-std::optional<TextureFileBytes> ReadOriginal(const std::wstring& path)
+std::optional<Content::Path> AsContentPath(const std::wstring& path)
 {
-    return ReadTextureFile(path, path, false);
-}
-
-// The copy of a texture file in the active pack; nothing when no pack is
-// active or the pack has no such file.
-std::optional<TextureFileBytes> ReadPackCopy(const Render::Textures::TexturePackFiles& pack, const std::wstring& path)
-{
-    const std::filesystem::path* copy = pack.Find(path);
-    if (copy == nullptr)
+    if (!std::filesystem::path(path).is_relative())
     {
         return std::nullopt;
     }
-    const std::u8string utf8 = copy->u8string();
-    std::wstring copyPath = mu_utf8_to_wchar(std::string(utf8.begin(), utf8.end()));
-    return ReadTextureFile(*copy, std::move(copyPath), true);
+    return Content::Path::From(mu_wchar_to_utf8(path.c_str()));
+}
+
+// The files a texture can be read from, the one read first first: a content file's copy in each mount (a texture
+// pack, Override), then its own; a file outside the content is its only copy.
+std::vector<std::wstring> TextureCopies(const std::wstring& path)
+{
+    const std::optional<Content::Path> content = AsContentPath(path);
+    if (!content)
+    {
+        return {path};
+    }
+    std::vector<std::wstring> copies;
+    for (const Content::Path& copy : Content::Stack(*content))
+    {
+        copies.push_back(mu_utf8_to_wchar(copy.str()));
+    }
+    return copies;
+}
+
+// One of TextureCopies: exactly that file, no mount read in its place.
+std::optional<TextureFileBytes> ReadCopy(const std::wstring& copy)
+{
+    if (const std::optional<Content::Path> content = AsContentPath(copy))
+    {
+        return AsTextureFile(Content::ReadStored(*content), copy);
+    }
+    return AsTextureFile(Content::ReadFile(copy), copy);
+}
+
+// The file a texture of this name reads: the first of its copies.
+std::optional<TextureFileBytes> ReadOriginal(const std::wstring& path)
+{
+    return AsTextureFile(Content::ReadFile(path), path);
 }
 
 template <typename Read> std::optional<TextureFileBytes> TimedRead(double& seconds, Read&& read)
@@ -409,7 +429,7 @@ bool CGlobalBitmap::LoadImage(GLuint uiBitmapIndex, const std::wstring& filename
         // here, at once: callers look for a texture in several folders by what this returns.
         // shortcut: a file that is there but does not decode fails only when it commits, so such a
         // search stops at it; check the header here too if a broken file in an early folder matters.
-        queued = m_pending != nullptr && !keepPixels && Render::Sprites::TextureFileExists(m_texturePack, request.path);
+        queued = m_pending != nullptr && !keepPixels && Render::Sprites::TextureFileExists(request.path);
         if (queued)
         {
             QueueLoad(std::move(request));
@@ -417,7 +437,7 @@ bool CGlobalBitmap::LoadImage(GLuint uiBitmapIndex, const std::wstring& filename
         }
         else
         {
-            loaded = CommitTexture(request, Render::Sprites::DecodeTextureFile(m_texturePack, request));
+            loaded = CommitTexture(request, Render::Sprites::DecodeTextureFile(request));
         }
     }
     m_textureLoadSeconds += std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
@@ -694,7 +714,7 @@ std::optional<DecodedTexture> DecodeJpeg(const TextureDecodeRequest& request, co
     pNewBitmap->worldTexture = request.worldTexture;
     pNewBitmap->wrapRepeat = request.wrapMode == GL_REPEAT;
     pNewBitmap->scale = static_cast<std::uint8_t>(upscaled ? scale : 1);
-    pNewBitmap->fromTexturePack = file.fromTexturePack;
+    pNewBitmap->sourceFile = file.path;
     decoded.rgba = PadRGBToRGBA(pNewBitmap->Buffer, decoded.uploadWidth, decoded.uploadHeight);
     decoded.mips = PlanMipLevels(upscaled || (request.worldTexture && request.filteringEnabled), decoded.rgba.data(),
                                  decoded.uploadWidth, decoded.uploadHeight, false, result.mipSeconds);
@@ -760,7 +780,7 @@ std::optional<DecodedTexture> DecodeTga(const TextureDecodeRequest& request, con
     pNewBitmap->worldTexture = request.worldTexture;
     pNewBitmap->wrapRepeat = request.wrapMode == GL_REPEAT;
     pNewBitmap->scale = static_cast<std::uint8_t>(upscaled ? scale : 1);
-    pNewBitmap->fromTexturePack = file.fromTexturePack;
+    pNewBitmap->sourceFile = file.path;
     decoded.mips = PlanMipLevels(upscaled || (request.worldTexture && request.filteringEnabled), pNewBitmap->Buffer,
                                  decoded.uploadWidth, decoded.uploadHeight, true, result.mipSeconds);
     decoded.bitmap = std::move(pNewBitmap);
@@ -768,36 +788,44 @@ std::optional<DecodedTexture> DecodeTga(const TextureDecodeRequest& request, con
 }
 } // namespace
 
-TextureDecodeResult Render::Sprites::DecodeTextureFile(const Render::Textures::TexturePackFiles& pack,
-                                                       const TextureDecodeRequest& request)
+TextureDecodeResult Render::Sprites::DecodeTextureFile(const TextureDecodeRequest& request)
 {
     const char* loader = request.jpeg ? "OpenJpegTurbo" : "OpenTga";
     TextureDecodeResult result;
     const auto decode = [&](const TextureFileBytes& file)
     { return request.jpeg ? DecodeJpeg(request, file, result) : DecodeTga(request, file, result); };
 
-    if (const std::optional<TextureFileBytes> packCopy =
-            TimedRead(result.readSeconds, [&] { return ReadPackCopy(pack, request.path); }))
+    // A copy that does not load (a broken file in a texture pack) gives way to the next one.
+    const std::vector<std::wstring> copies = TextureCopies(request.path);
+    bool opened = false;
+    for (std::size_t i = 0; i < copies.size(); ++i)
     {
-        result.texture = decode(*packCopy);
+        const std::optional<TextureFileBytes> file = TimedRead(result.readSeconds, [&] { return ReadCopy(copies[i]); });
+        if (!file)
+        {
+            continue;
+        }
+        opened = true;
+        result.texture = decode(*file);
         if (result.texture)
         {
-            mu::log::Get("render")->debug("{} -- read from the texture pack: {}", loader,
-                                          mu_wchar_to_utf8(packCopy->path.c_str()));
+            if (i + 1 < copies.size())
+            {
+                mu::log::Get("render")->debug("{} -- read {} for {}", loader, mu_wchar_to_utf8(file->path.c_str()),
+                                              mu_wchar_to_utf8(request.path.c_str()));
+            }
             return result;
         }
-        mu::log::Get("render")->warn("{} -- the texture pack's copy did not load, using the original: {}", loader,
-                                     mu_wchar_to_utf8(packCopy->path.c_str()));
+        if (i + 1 < copies.size())
+        {
+            mu::log::Get("render")->warn("{} -- {} did not load, reading the next copy", loader,
+                                         mu_wchar_to_utf8(file->path.c_str()));
+        }
     }
-
-    const std::optional<TextureFileBytes> original =
-        TimedRead(result.readSeconds, [&] { return ReadOriginal(request.path); });
-    if (!original)
+    if (!opened)
     {
         mu::log::Get("render")->debug("{} -- file open failed: {}", loader, mu_wchar_to_utf8(request.path.c_str()));
-        return result;
     }
-    result.texture = decode(*original);
     return result;
 }
 
@@ -837,9 +865,9 @@ void CGlobalBitmap::QueueLoad(TextureDecodeRequest&& request)
 {
     const GLuint index = request.index;
     auto decode = std::make_shared<std::packaged_task<TextureDecodeResult()>>(
-        [request, &pack = m_texturePack, &decodedBytes = m_pending->decodedBytes]
+        [request, &decodedBytes = m_pending->decodedBytes]
         {
-            TextureDecodeResult result = Render::Sprites::DecodeTextureFile(pack, request);
+            TextureDecodeResult result = Render::Sprites::DecodeTextureFile(request);
             decodedBytes += Render::Sprites::DecodedBytes(result);
             return result;
         });
@@ -948,9 +976,9 @@ std::size_t Render::Sprites::DecodedBytes(const TextureDecodeResult& result)
     return bytes;
 }
 
-bool Render::Sprites::TextureFileExists(const Render::Textures::TexturePackFiles& pack, const std::wstring& path)
+bool Render::Sprites::TextureFileExists(const std::wstring& path)
 {
-    return pack.Find(path) != nullptr || Content::Probe(path) == Content::Found::File;
+    return Content::Probe(path) == Content::Found::File;
 }
 
 bool CGlobalBitmap::CommitTexture(const TextureDecodeRequest& request, TextureDecodeResult&& result)
@@ -1072,37 +1100,6 @@ void CGlobalBitmap::SetTextureFiltering(bool enabled, int anisotropy)
     m_textureFilteringRequested = enabled;
     m_requestedAnisotropy = anisotropy;
     m_textureFilteringSwitchPending = true;
-}
-
-void CGlobalBitmap::SetTexturePack(const std::wstring& pack)
-{
-    namespace TexturePack = Render::Textures::TexturePack;
-
-    // The queued decodes read the pack's files.
-    FlushAllPending();
-    m_texturePack = {};
-    if (pack.empty())
-    {
-        return;
-    }
-    if (!TexturePack::IsValidName(pack))
-    {
-        mu::log::Get("render")->warn("Texture pack name not valid, using the original textures: {}",
-                                     mu_wchar_to_utf8(pack.c_str()));
-        return;
-    }
-
-    const std::wstring folder = TexturePack::PackFolder(pack);
-    const std::filesystem::path root(folder);
-    if (Content::Probe(root) != Content::Found::Folder)
-    {
-        mu::log::Get("render")->warn("Texture pack not found, using the original textures: {}",
-                                     mu_wchar_to_utf8(folder.c_str()));
-        return;
-    }
-
-    m_texturePack = Render::Textures::TexturePackFiles::List(root);
-    mu::log::Get("render")->info("Texture pack: {} ({} files)", mu_wchar_to_utf8(pack.c_str()), m_texturePack.Count());
 }
 
 void CGlobalBitmap::UpdateTextureFiltering()
@@ -1283,7 +1280,7 @@ bool CGlobalBitmap::ReadBitmapPixels(const BITMAP_t& bitmap, std::vector<std::ui
     ExchangeExt(filename, jpeg ? L"OZJ" : L"OZT", packed);
     // The file the texture was loaded from, so the mip levels match level 0.
     const std::optional<TextureFileBytes> read =
-        bitmap.fromTexturePack ? ReadPackCopy(m_texturePack, packed) : ReadOriginal(packed);
+        bitmap.sourceFile.empty() ? ReadOriginal(packed) : ReadCopy(bitmap.sourceFile);
     if (!read)
     {
         return false;
