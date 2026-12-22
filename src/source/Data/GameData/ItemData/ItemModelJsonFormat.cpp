@@ -558,6 +558,11 @@ void ReadSharedItemModelsJson(std::string_view text, const std::string& source, 
                   });
 }
 
+std::string LayOutItemModelJson(const OrderedJson& root)
+{
+    return DumpModelFile(root);
+}
+
 std::string WriteSharedItemModelsJson(std::span<const SharedItemModel> models)
 {
     std::vector<const SharedItemModel*> sorted;

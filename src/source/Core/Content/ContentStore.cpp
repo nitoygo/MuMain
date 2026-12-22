@@ -410,21 +410,46 @@ bool Exists(const Path& path)
 
 std::vector<Path> Stack(const Path& path)
 {
-    State& state = GetState();
     std::vector<Path> stack;
-    for (const std::string& candidate : Candidates(state, path.str()))
+    for (Layer& layer : Layers(path))
     {
-        SDL_PathInfo info{};
-        const std::optional<std::string> stored = Resolve(state, candidate, info);
-        if (stored && info.type == SDL_PATHTYPE_FILE)
+        if (layer.stored)
         {
-            if (std::optional<Path> found = Path::From(*stored))
-            {
-                stack.push_back(std::move(*found));
-            }
+            stack.push_back(std::move(*layer.stored));
         }
     }
     return stack;
+}
+
+std::vector<Layer> Layers(const Path& path)
+{
+    State& state = GetState();
+    std::vector<Layer> layers;
+    const auto add = [&](std::string folder, std::string_view candidate)
+    {
+        std::optional<Path> place = Path::From(candidate);
+        if (!place)
+        {
+            return;
+        }
+        SDL_PathInfo info{};
+        const std::optional<std::string> stored = Resolve(state, candidate, info);
+        std::optional<Path> found;
+        if (stored && info.type == SDL_PATHTYPE_FILE)
+        {
+            found = Path::From(*stored);
+        }
+        layers.push_back({std::move(folder), std::move(*place), std::move(found)});
+    };
+    for (const Mount& mount : state.mounts)
+    {
+        if (const std::optional<std::string> inMount = InMount(mount, path.str()))
+        {
+            add(mount.folder, *inMount);
+        }
+    }
+    add("", path.str());
+    return layers;
 }
 
 std::vector<Entry> List(std::string_view folder)

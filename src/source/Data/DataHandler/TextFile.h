@@ -27,9 +27,12 @@ bool WriteTemporaryFile(const std::filesystem::path& path, std::string_view text
 // the reason in `error`, when it could not; the temporary file is removed then.
 bool ReplaceWithTemporaryFile(const std::filesystem::path& path, std::string& error);
 
-// Writes the text to "<path>.tmp" first, which then takes the old file's place:
-// a write that fails leaves the old file as it was. False, with the reason in
-// `error`, when the file could not be written or replaced.
+// Saves the text as the file: a relative path is content, saved to the save
+// layer's copy with what the copies under it lack (ContentSave.h), which may
+// remove that copy. The text goes to "<file>.tmp" first, which then takes the
+// old file's place: a write that fails leaves the old file as it was. False,
+// with the reason in `error`, when the file could not be saved, written or
+// replaced.
 bool WriteTextFile(const std::filesystem::path& path, std::string_view text, std::string& error);
 
 // A file that WriteTextFiles writes, with its new text.
@@ -39,7 +42,7 @@ struct TextFileToWrite
     std::string_view text;
 };
 
-// Writes several files, all or none: every text is written to its temporary
+// Saves several files as WriteTextFile does, all or none: every text is written to its temporary
 // file before any file is replaced, and when a file then cannot be replaced
 // (a read-only or locked file), the files replaced before it get their old
 // content back. False, with the file and the reason in `failed` and `error`,

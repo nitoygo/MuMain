@@ -88,7 +88,8 @@ thread-safe, and run only while nothing reads.
 
 Writes stay on the file system. After writing into the content folder, call
 `Content::Refresh()` so that later lookups list that folder again and find the new file in any
-case. `Data::WriteTextFile(s)` and the look files already call it.
+case. `Data::WriteTextFile(s)` and the look files already call it. A relative path written with
+`Data::WriteTextFile(s)` is content, saved to the save layer (see Saving under Mounts).
 
 ## Where the content comes from
 
@@ -162,6 +163,24 @@ For a table, `Bases.json` records the hash of each shipped entry the override re
 Shipped entries it leaves alone can change freely; the check fails when a replaced one changes or
 goes, or when the shipped table gets an entry with a key the override already uses, which the
 override would hide.
+
+#### Saving
+
+The editors save content to one layer, `[Content] SaveTo` in `config.ini`: a mount's folder, such
+as `Override` for a fork or a mod, or empty (the default) for the game's own files. The layer's
+copy holds only what the copies under it lack (`Data::PlanContentSave`,
+`Data/DataHandler/ContentSave.h`):
+
+- A table keeps the entries that are new or differ from the merged copies under it, laid out as its
+  writer lays out the whole file. A copy that would hold nothing new is removed.
+- Any other file is written whole, or not at all (an existing copy removed) when the copy under it
+  has the same text.
+- A save is refused, and nothing is written, when a copy over the save layer would hide it, when it
+  leaves out an entry a copy under it has (a copy adds and replaces entries; it can't take one
+  away), or when part of a table is to be written and its writer gives no layout for a part.
+
+`Data::WriteTextFile(s)` and the item editor's save go through it. A writer of a table passes a
+`Data::LayOutJson` (`LayOutItemGroupJson`, `LayOutItemModelJson`) so a part keeps its format.
 
 Content starts with `DefaultMounts()` (`Override`), so tests and tools read through the same
 mounts as the game unless they set others.

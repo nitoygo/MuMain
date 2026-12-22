@@ -166,20 +166,9 @@ std::optional<TableLayout> TableLayoutOf(std::string_view path)
     return std::nullopt;
 }
 
-std::optional<std::string> ReadTableFile(const std::filesystem::path& path, const TableLayout& layout,
-                                         std::vector<std::string>& problems)
+std::optional<OrderedJson> MergeTable(std::span<const Content::Path> copies, const TableLayout& layout,
+                                      std::vector<std::string>& problems)
 {
-    const std::optional<Content::Path> content = AsContent(path);
-    if (!content)
-    {
-        return WithoutByteOrderMark(Content::ReadFile(path));
-    }
-    const std::vector<Content::Path> copies = Content::Stack(*content);
-    if (copies.size() < 2)
-    {
-        return WithoutByteOrderMark(Content::ReadAll(*content));
-    }
-
     // The bottom copy that reads and parses is the base; the ones above it merge over it in turn.
     std::optional<OrderedJson> merged;
     for (const Content::Path& copy : copies | std::views::reverse)
@@ -204,6 +193,24 @@ std::optional<std::string> ReadTableFile(const std::filesystem::path& path, cons
             MergeCopy(*merged, std::move(*json), copy, layout, problems);
         }
     }
+    return merged;
+}
+
+std::optional<std::string> ReadTableFile(const std::filesystem::path& path, const TableLayout& layout,
+                                         std::vector<std::string>& problems)
+{
+    const std::optional<Content::Path> content = AsContent(path);
+    if (!content)
+    {
+        return WithoutByteOrderMark(Content::ReadFile(path));
+    }
+    const std::vector<Content::Path> copies = Content::Stack(*content);
+    if (copies.size() < 2)
+    {
+        return WithoutByteOrderMark(Content::ReadAll(*content));
+    }
+
+    const std::optional<OrderedJson> merged = MergeTable(copies, layout, problems);
     if (!merged)
     {
         // The table's own reader tells what is wrong with the copy read first.

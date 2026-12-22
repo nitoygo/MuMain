@@ -53,6 +53,20 @@ std::vector<Mount> MountsFromText(std::string_view text, std::vector<std::string
 // for a reader that falls back to the next copy when one does not load. Each is a content path.
 std::vector<Path> Stack(const Path& path);
 
+// One place `path` can be stored: a mount that covers it, or the content itself.
+struct Layer
+{
+    // The mount's folder; empty for the content's own files.
+    std::string folder;
+    // Where the place holds `path`, as written.
+    Path place;
+    // The copy stored there, its name as stored; nullopt when the place has none.
+    std::optional<Path> stored;
+};
+// Every place `path` can be stored, the one read first first, whether it holds a copy or not: for a writer that
+// picks the place a save goes to (Stack gives the copies only).
+std::vector<Layer> Layers(const Path& path);
+
 // The file's bytes; nullopt when it is missing, a folder, or can't be read, with "<path>: <reason>" in `error`.
 std::optional<std::string> ReadAll(const Path& path, std::string* error = nullptr);
 // The file stored at `path` itself, no mount read in its place: for a copy Stack named.

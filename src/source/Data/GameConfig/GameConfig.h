@@ -269,6 +269,12 @@ public:
         return m_contentMounts;
     }
 
+    // The mount folder the editors save content to (CfgKeyContentSaveTo), as written. Read only.
+    std::wstring GetContentSaveTo() const
+    {
+        return m_contentSaveTo;
+    }
+
     // Checked means original S6 bodies; unchecked means updated bodies. Read at startup.
     bool GetUseS6PlayerModels() const
     {
@@ -362,6 +368,7 @@ private:
     int m_fpsCap;
     std::wstring m_texturePack;
     std::wstring m_contentMounts;
+    std::wstring m_contentSaveTo;
     bool m_useS6PlayerModels;
 
     // Every write to config.ini: one entry (a null value removes the key, a null key the section).

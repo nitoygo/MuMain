@@ -33,6 +33,7 @@
 #include "Data/DataHandler/MonsterData/MonsterDataHandler.h"
 #include "GameLogic/Monsters/MonsterNames.h"
 #include "World/GameMaps/MonsterSpawnWorld.h"
+#include "Data/DataHandler/ContentSave.h"
 #include "Data/GameConfig/GameConfig.h"
 #include "UI/Core/UIManager.h"
 #include "Render/Textures/ZzzOpenglUtil.h"
@@ -2101,7 +2102,8 @@ static std::string OpenContent()
 }
 
 // The content folders read before the game's own files: the texture pack the player chose, then the client's
-// mounts (config.ini [Content] Mounts, Override by default). Returns the line for the error report.
+// mounts (config.ini [Content] Mounts, Override by default); and the one editors save to ([Content] SaveTo).
+// Returns the line for the error report.
 static std::string MountContent(const GameConfig& config)
 {
     std::vector<Content::Mount> mounts;
@@ -2125,13 +2127,18 @@ static std::string MountContent(const GameConfig& config)
         mu::log::Get("core")->warn("Content mount not used, not a content folder: {}", entry);
     }
     Content::SetMounts(mounts);
+    Data::SetSaveLayer(mu_wchar_to_utf8(config.GetContentSaveTo().c_str()));
 
     std::string line;
     for (const Content::Mount& mount : Content::Mounts())
     {
         line += (line.empty() ? "" : ", ") + mount.folder + (mount.at.empty() ? "" : " at " + mount.at);
     }
-    return line.empty() ? "none" : line;
+    if (line.empty())
+    {
+        line = "none";
+    }
+    return Data::SaveLayer().empty() ? line : line + "; saves to " + Data::SaveLayer();
 }
 
 // The language the player reads: SetLocale falls back to en for a locale it doesn't know.

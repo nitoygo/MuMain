@@ -1,7 +1,11 @@
 #pragma once
 
+#include "Core/Content/ContentPath.h"
+#include "Data/GameData/Common/DataJson.h"
+
 #include <filesystem>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -35,4 +39,9 @@ std::optional<TableLayout> TableLayoutOf(std::string_view path);
 // reader to say what is wrong; nullopt when none can be read. Without a byte order mark, as ReadTextFile.
 std::optional<std::string> ReadTableFile(const std::filesystem::path& path, const TableLayout& layout,
                                          std::vector<std::string>& problems);
+
+// The copies (content paths as Content::Stack gives them, the one read first first) merged as ReadTableFile merges
+// them; nullopt when none parses.
+std::optional<Json::OrderedJson> MergeTable(std::span<const Content::Path> copies, const TableLayout& layout,
+                                            std::vector<std::string>& problems);
 } // namespace Data
