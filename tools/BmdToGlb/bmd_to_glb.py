@@ -4,12 +4,15 @@ GLB conventions (docs/glb-models.md, `mu` conventions 1), and keep the BMD facts
 
     python -I bmd_to_glb.py Monster14.bmd Monster14.glb --held 6 --model MODEL_ELITE_YETI
     python -I bmd_to_glb.py Monster14.bmd Monster14.glb --embed-textures path/to/Data/Monster
+    python -I bmd_to_glb.py Monster14.bmd Data/Monster/Monster14.glb --link-textures Data/Monster,Data/Player
 
-Standard library only. Without --embed-textures each mesh names its texture in extras (what the game wants: the
-loader opens it from the model's texture folders); with it, OZT textures are embedded as PNG and OZJ as the JPEG
-they hold, which MuMain's loader and viewers read as they are.
+Standard library only. Each mesh names its texture in extras (the loader opens it from the model's texture folders).
+--link-textures also links each texture as a glTF image uri, relative to the GLB, to the first of the folders that
+holds it in any form, named as the standard file (x.jpg, x.png): the game loads the texture of that name, OZJ/OZT
+included, through its texture packs; viewers open the standard files. --embed-textures instead embeds the textures in
+the file, OZT as PNG and OZJ as the JPEG it holds.
 """
-import argparse, json, math, os, struct, sys, zlib
+import argparse, json, math, os, struct, sys, urllib.parse, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bmd
 from bmd import part_names
@@ -123,6 +126,26 @@ def find_texture(folder, name):
     return None
 
 
+# The standard file a texture name is linked as, and the files that hold it, standard first (TextureForms in the game).
+TEXTURE_FORMS = {'.jpg': ('.jpg', ('.jpg', '.ozj')), '.tga': ('.png', ('.png', '.ozt'))}
+
+
+def texture_link(folders, name, glb_dir):
+    """The uri of texture `name` from the first of `folders` that holds it in any form, relative to `glb_dir`, named
+    as its standard file; None when no folder holds it or the name is no .jpg/.tga texture."""
+    stem, ext = os.path.splitext(name)
+    form = TEXTURE_FORMS.get(ext.lower())
+    if not form:
+        return None
+    standard, stored = form
+    for folder in folders:
+        files = {f.lower() for f in os.listdir(folder)} if os.path.isdir(folder) else set()
+        if any((stem + e).lower() in files for e in stored):
+            relative = os.path.relpath(os.path.join(folder, stem + standard), glb_dir).replace(os.sep, '/')
+            return urllib.parse.quote(relative, safe='/')
+    return None
+
+
 # ---- glTF writing ---------------------------------------------------------------------------------------------
 
 class Glb:
@@ -174,7 +197,7 @@ def finite_keys(values, src, bone, action):
     return out
 
 
-def convert(src, dst, held=(), model=None, embed=None):
+def convert(src, dst, held=(), model=None, embed=None, link=None):
     m = bmd.parse(open(src, 'rb').read(), keep_anim=True)
     bones, actions = m['bones'], m['actions']
     g = Glb()
@@ -238,11 +261,21 @@ def convert(src, dst, held=(), model=None, embed=None):
         material = {'name': names[mi], 'pbrMetallicRoughness': {'metallicFactor': 0.0, 'roughnessFactor': 1.0},
                     'doubleSided': True, 'alphaMode': 'OPAQUE', 'extras': {'texture': mesh['texture']}}
         image = find_texture(embed, mesh['texture']) if embed else None
+        uri = texture_link(link, mesh['texture'], os.path.dirname(os.path.abspath(dst))) if link else None
+        index = None
         if image:
             images.append({'name': mesh['texture'], 'mimeType': image[0], 'bufferView': g.view(image[1])})
-            material['pbrMetallicRoughness']['baseColorTexture'] = {'index': len(images) - 1}
-        elif embed:
-            print(f'{src}: mesh {mi} texture {mesh["texture"]} not found in {embed}', file=sys.stderr)
+            index = len(images) - 1
+        elif uri:
+            index = next((i for i, x in enumerate(images) if x.get('uri') == uri), None)
+            if index is None:
+                images.append({'name': mesh['texture'], 'uri': uri})
+                index = len(images) - 1
+        elif embed or link:
+            print(f'{src}: mesh {mi} texture {mesh["texture"]} not found in {embed or ", ".join(link)}',
+                  file=sys.stderr)
+        if index is not None:
+            material['pbrMetallicRoughness']['baseColorTexture'] = {'index': index}
         materials.append(material)
         prims.append({'attributes': {'POSITION': g.accessor('VEC3', 5126, pos, 3, 34962, minmax=True),
                                      'NORMAL': g.accessor('VEC3', 5126, nrm, 3, 34962),
@@ -304,10 +337,14 @@ def main():
     ap.add_argument('glb')
     ap.add_argument('--held', default='', help='actions that stop on their last key, e.g. 6 (a monster\'s die)')
     ap.add_argument('--model', help='MuMain model code name, recorded in asset.extras.mu')
-    ap.add_argument('--embed-textures', metavar='DIR', help='folder holding the textures the meshes name')
+    textures = ap.add_mutually_exclusive_group()
+    textures.add_argument('--embed-textures', metavar='DIR', help='folder holding the textures the meshes name')
+    textures.add_argument('--link-textures', metavar='DIR[,DIR...]',
+                          help='folders searched in order for the textures the meshes name, linked by uri')
     a = ap.parse_args()
     held = {int(x) for x in a.held.split(',') if x.strip()}
-    m = convert(a.bmd, a.glb, held, a.model, a.embed_textures)
+    link = [x for x in a.link_textures.split(',') if x.strip()] if a.link_textures else None
+    m = convert(a.bmd, a.glb, held, a.model, a.embed_textures, link)
     print(f'{a.glb}: {len(m["bones"])} bones, {len(m["meshes"])} meshes, {len(m["actions"])} actions')
 
 

@@ -13,8 +13,11 @@
 #include <SDL3/SDL_surface.h>
 #include <turbojpeg.h>
 
+#include <algorithm>
 #include <cstring>
+#include <cwctype>
 #include <memory>
+#include <string_view>
 
 namespace Render::Models::Gltf
 {
@@ -45,7 +48,7 @@ bool FitsModelTexture(int width, int height, std::string& reason)
 }
 
 // A JPEG decoded as the OZJ textures are (TurboJPEG), opaque.
-bool DecodeJpeg(const EmbeddedImage& image, DecodedImage& decoded, std::string& reason)
+bool DecodeJpeg(const ModelImage& image, DecodedImage& decoded, std::string& reason)
 {
     const std::unique_ptr<void, int (*)(tjhandle)> handle{tjInitDecompress(), tjDestroy};
     const auto* bytes = reinterpret_cast<const unsigned char*>(image.bytes.data());
@@ -74,7 +77,7 @@ bool DecodeJpeg(const EmbeddedImage& image, DecodedImage& decoded, std::string& 
 }
 } // namespace
 
-bool DecodeEmbeddedImage(const EmbeddedImage& image, DecodedImage& decoded, std::string& reason)
+bool DecodeEmbeddedImage(const ModelImage& image, DecodedImage& decoded, std::string& reason)
 {
     if (image.mimeType == JpegMimeType)
     {
@@ -144,8 +147,12 @@ public:
     }
 
 private:
-    GLuint Load(const EmbeddedImage& embedded) const
+    GLuint Load(const ModelImage& embedded) const
     {
+        if (!embedded.file.empty())
+        {
+            return LoadLinked(embedded);
+        }
         DecodedImage decoded;
         std::string reason;
         if (!DecodeEmbeddedImage(embedded, decoded, reason))
@@ -162,6 +169,26 @@ private:
         {
             MU_LOG_WARN(mu::log::Get("render"), "Image {} of {} could not be loaded as texture.", embedded.name,
                         Core::Text::ToUtf8(modelFile_.c_str()));
+        }
+        return texture;
+    }
+
+    // A linked image loads as the texture it names, sampled as a texture of that name found in a model's texture
+    // folders is: a ".tga" one always sharp.
+    GLuint LoadLinked(const ModelImage& linked) const
+    {
+        const std::wstring_view tail =
+            std::wstring_view(linked.file).substr(linked.file.size() >= 4 ? linked.file.size() - 4 : 0);
+        const bool tga =
+            std::equal(tail.begin(), tail.end(), std::wstring_view(L".tga").begin(), std::wstring_view(L".tga").end(),
+                       [](wchar_t left, wchar_t right) { return std::towlower(left) == right; });
+        const GLuint texture =
+            Bitmaps.LoadImage(linked.file, tga ? GL_NEAREST : static_cast<GLuint>(filter_), static_cast<GLuint>(wrap_));
+        if (texture == BITMAP_UNKNOWN)
+        {
+            MU_LOG_WARN(mu::log::Get("render"),
+                        "Image {} of {} links {}, which is not found or not readable; its meshes keep their texture.",
+                        linked.name, Core::Text::ToUtf8(modelFile_.c_str()), Core::Text::ToUtf8(linked.file.c_str()));
         }
         return texture;
     }

@@ -137,6 +137,22 @@ std::optional<TextureEncoding> EncodingOf(const std::wstring& path)
     return std::nullopt;
 }
 
+std::optional<std::wstring> AskedNameOf(const std::wstring& path)
+{
+    const std::wstring_view extension = ExtensionOf(path);
+    for (const FormRule& rule : Rules)
+    {
+        for (const auto& [formExtension, encoding] : rule.forms)
+        {
+            if (SameExtension(extension, formExtension))
+            {
+                return path.substr(0, path.size() - extension.size()) + rule.asked;
+            }
+        }
+    }
+    return std::nullopt;
+}
+
 std::vector<TextureForm> StoredCopies(const std::wstring& name)
 {
     const std::vector<TextureForm> forms = FormsOf(name);

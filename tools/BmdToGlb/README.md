@@ -13,6 +13,10 @@ without it they embed as JPEG, which viewers such as Blender read but the loader
 # For the game: meshes name their texture in extras; the loader opens it from the model's texture folders.
 python -I tools/BmdToGlb/bmd_to_glb.py src/bin/Data/Monster/Monster14.bmd Monster14.glb --held 6 --model MODEL_ELITE_YETI
 
+# Also linking each texture by uri (viewers open the .jpg/.png files; the game loads OZJ/OZT under the same name):
+# the first folder that holds the texture, written relative to the GLB.
+python -I tools/BmdToGlb/bmd_to_glb.py Monster14.bmd src/bin/Data/Monster/Monster14.glb --link-textures src/bin/Data/Monster,src/bin/Data/Player
+
 # With the textures inside (Blender, or a self-contained file): OZT as PNG, OZJ as PNG with Pillow, else JPEG.
 python -I tools/BmdToGlb/bmd_to_glb.py src/bin/Data/Player/HelmMale02.bmd HelmMale02.glb --embed-textures src/bin/Data/Player
 ```

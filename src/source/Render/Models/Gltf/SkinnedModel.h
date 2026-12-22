@@ -108,13 +108,18 @@ struct SkinnedVertex
     std::array<float, 4> bindTangent{};
 };
 
-// An image the file carries (a material's base colour texture), still encoded.
-struct EmbeddedImage
+// An image a material uses: one the file carries, still encoded, or one it links to (glTF images[].uri).
+struct ModelImage
 {
     // The image's name in the file, else "image<index>".
     std::string name;
     std::string mimeType;
+    // The bytes of an image the file carries.
     std::vector<std::uint8_t> bytes;
+    // For a linked image: the texture it names as the game asks for it, a path from the content root with the
+    // ".jpg"/".tga" extension (Render::Textures::AskedNameOf), e.g. "Data\Item\x.tga" for a link to "x.png" next to
+    // "Data\Item\Sword34.glb". It loads like any texture of that name: a texture pack or Override may replace it.
+    std::wstring file;
 };
 
 // A mesh's normal map, as SkinnedModel and LodMesh keep it: the image
@@ -144,7 +149,8 @@ struct LodMesh
     std::vector<std::array<float, 2>> texCoords;
     // Vertex indices of each triangle.
     std::vector<std::array<int, 3>> triangles;
-    // The material's extras.texture (the BMD texture it stands for), may be empty.
+    // The material's extras.texture (the BMD texture it stands for), else the name of its linked base colour
+    // image; may be empty.
     std::string texture;
     // Index into SkinnedModel::images of the base colour image, -1 for none.
     int image = -1;
@@ -178,9 +184,9 @@ public:
     std::vector<std::optional<float>> actionCrossfades;
     // Per BMD mesh, per vertex (the mesh's vertex and normal i are vertex i here).
     std::vector<std::vector<SkinnedVertex>> meshVertices;
-    // The images the meshes' materials use as base colour texture.
-    std::vector<EmbeddedImage> images;
-    // Per BMD mesh: index into `images`, -1 when its material has no embedded
+    // The images the meshes' materials use: base colour and normal maps.
+    std::vector<ModelImage> images;
+    // Per BMD mesh: index into `images`, -1 when its material has no base colour
     // image (the mesh's texture is then looked up by its name, as for a BMD).
     std::vector<int> meshImages;
     // Per BMD mesh: its material's normal map (Enhanced lighting only).

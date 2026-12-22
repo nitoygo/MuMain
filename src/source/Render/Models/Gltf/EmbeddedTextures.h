@@ -8,7 +8,7 @@ class BMD;
 
 namespace Render::Models::Gltf
 {
-struct EmbeddedImage;
+struct ModelImage;
 
 // An embedded image decoded to RGBA8, rows top first.
 struct DecodedImage
@@ -24,13 +24,14 @@ struct DecodedImage
 // OZJ texture is). False, with the reason, for another type, an image that
 // cannot be read or one above the bitmap size limit
 // (Render/Sprites/BitmapTextureLimits.h).
-bool DecodeEmbeddedImage(const EmbeddedImage& image, DecodedImage& decoded, std::string& reason);
+bool DecodeEmbeddedImage(const ModelImage& image, DecodedImage& decoded, std::string& reason);
 
-// Gives every mesh of `model` (loaded from a glTF binary) whose material carries
-// an image that image as texture (BMD::IndexTexture), loaded under the name
-// "<modelFile>#<image name>". A mesh without one, or whose image cannot be
-// used (logged), keeps the texture it has. Returns the number of meshes that
-// got an embedded image. Also sets the textures of the coarser LODs' meshes
+// Gives every mesh of `model` (loaded from a glTF binary) whose material has
+// an image that image as texture (BMD::IndexTexture): an image the file carries
+// is loaded under the name "<modelFile>#<image name>", a linked one as the
+// texture it names (ModelImage::file), through the texture packs and mounts.
+// A mesh without one, or whose image cannot be used (logged), keeps the
+// texture it has. Returns the number of meshes that got an image. Also sets the textures of the coarser LODs' meshes
 // (SkinnedModel::lodTextures): their image, else the texture of the BMD mesh
 // with the same texture name, else that of the BMD mesh of the same index -
 // so it runs after the BMD's textures were opened - and loads the normal maps

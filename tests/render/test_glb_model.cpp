@@ -1508,7 +1508,7 @@ TEST_CASE("glb_model: the image a model file carries is the mesh's texture and d
     unsigned char* compressed = nullptr;
     unsigned long length = 0;
     REQUIRE(tjCompress2(compressor, rgb.data(), 6, 0, 2, TJPF_RGB, &compressed, &length, TJSAMP_444, 95, 0) == 0);
-    Render::Models::Gltf::EmbeddedImage jpeg;
+    Render::Models::Gltf::ModelImage jpeg;
     jpeg.mimeType = "image/jpeg";
     jpeg.bytes.assign(compressed, compressed + length);
     tjFree(compressed);
@@ -1525,12 +1525,12 @@ TEST_CASE("glb_model: the image a model file carries is the mesh's texture and d
     jpeg.bytes.resize(8);
     CHECK_FALSE(Render::Models::Gltf::DecodeEmbeddedImage(jpeg, decoded, reason));
     CHECK(reason.find("JPEG") != std::string::npos);
-    Render::Models::Gltf::EmbeddedImage webp = skinned->images[0];
+    Render::Models::Gltf::ModelImage webp = skinned->images[0];
     webp.mimeType = "image/webp";
     CHECK_FALSE(Render::Models::Gltf::DecodeEmbeddedImage(webp, decoded, reason));
     CHECK(reason.find("image/webp") != std::string::npos);
 
-    Render::Models::Gltf::EmbeddedImage garbage = skinned->images[0];
+    Render::Models::Gltf::ModelImage garbage = skinned->images[0];
     garbage.bytes.resize(8);
     CHECK_FALSE(Render::Models::Gltf::DecodeEmbeddedImage(garbage, decoded, reason));
     CHECK(reason.find("PNG") != std::string::npos);
@@ -1539,7 +1539,7 @@ TEST_CASE("glb_model: the image a model file carries is the mesh's texture and d
 namespace
 {
 // An embedded PNG image of `width` x `height` opaque texels.
-Render::Models::Gltf::EmbeddedImage EmbeddedPng(int width, int height)
+Render::Models::Gltf::ModelImage EmbeddedPng(int width, int height)
 {
     SDL_Surface* surface = SDL_CreateSurface(width, height, SDL_PIXELFORMAT_RGB24);
     REQUIRE(surface != nullptr);
@@ -1548,7 +1548,7 @@ Render::Models::Gltf::EmbeddedImage EmbeddedPng(int width, int height)
     const bool saved = SDL_SavePNG(surface, path.string().c_str());
     SDL_DestroySurface(surface);
     REQUIRE(saved);
-    Render::Models::Gltf::EmbeddedImage image;
+    Render::Models::Gltf::ModelImage image;
     image.name = path.filename().string();
     image.mimeType = "image/png";
     image.bytes = ReadBytes(path);
@@ -3326,4 +3326,74 @@ TEST_CASE("glb_model: every converted BMD opens like its BMD")
     for (const auto& [kind, count] : problems)
         MESSAGE(kind << ": " << count);
     CHECK(checked > 0);
+}
+
+TEST_CASE("glb_model: a linked image names the texture the game asks for, from the model file's folder")
+{
+    using Render::Models::Gltf::LinkedTextureOf;
+    std::string reason;
+    CHECK(LinkedTextureOf("Data\\Item\\Sword34.glb", "x.png", reason) == std::wstring(L"Data\\Item\\x.tga"));
+    CHECK(LinkedTextureOf("Data/Item/Sword34.glb", "x.jpg", reason) == std::wstring(L"Data\\Item\\x.jpg"));
+    CHECK(LinkedTextureOf("Data\\Item\\Sword34.glb", "../Texture/Shared%20Skin.OZT", reason) ==
+          std::wstring(L"Data\\Texture\\Shared Skin.tga"));
+    CHECK(LinkedTextureOf("Data\\Item\\Sword34.glb", "sub\\x.OZJ", reason) == std::wstring(L"Data\\Item\\sub\\x.jpg"));
+
+    for (const char* refused : {"data:image/png;base64,iVBORw0KGgo=", "https://example.com/x.png", "/x.png", "C:/x.png",
+                                "../../../x.png", "x.webp", ""})
+    {
+        reason.clear();
+        INFO(refused);
+        CHECK_FALSE(LinkedTextureOf("Data\\Item\\Sword34.glb", refused, reason).has_value());
+        CHECK_FALSE(reason.empty());
+    }
+}
+
+namespace
+{
+// The Yeti with its base colour image replaced by a link to `uri`, and without the texture names its extras give.
+Glb YetiLinking(const std::string& uri)
+{
+    Glb glb = Glb::Read(YetiGlb);
+    auto& image = glb.json["images"][0];
+    image.erase("bufferView");
+    image.erase("mimeType");
+    image["uri"] = uri;
+    for (auto& mesh : glb.json["meshes"])
+        for (auto& primitive : mesh["primitives"])
+            if (primitive.contains("extras"))
+                primitive["extras"].erase("texture");
+    for (auto& material : glb.json["materials"])
+        if (material.contains("extras"))
+            material["extras"].erase("texture");
+    return glb;
+}
+} // namespace
+
+TEST_CASE("glb_model: a material's linked image is kept as the texture it names, and names the mesh's texture")
+{
+    Glb glb = YetiLinking("../Skin/snow%20man.png");
+    TemporaryFile file;
+    glb.Write(file.Path());
+    const auto model = OpenYetiGlb(file.Path());
+    const auto* skinned = SkinnedModelOf(*model);
+    REQUIRE(skinned->images.size() == 1);
+    CHECK(skinned->meshImages[0] == 0);
+    CHECK(skinned->images[0].bytes.empty());
+    std::wstring expected = (file.Path().parent_path().parent_path() / "Skin" / "snow man.tga").wstring();
+    std::replace(expected.begin(), expected.end(), L'/', L'\\');
+    CHECK(skinned->images[0].file == expected);
+    // Without extras.texture the mesh is named by the texture the link stands for.
+    CHECK(std::string(model->Textures[0].FileName) == "snow man.tga");
+}
+
+TEST_CASE("glb_model: a link to no texture is not used, and the mesh keeps its texture name")
+{
+    Glb glb = YetiLinking("snow.webp");
+    TemporaryFile file;
+    glb.Write(file.Path());
+    const auto model = OpenYetiGlb(file.Path());
+    const auto* skinned = SkinnedModelOf(*model);
+    CHECK(skinned->images.empty());
+    CHECK(skinned->meshImages[0] == -1);
+    CHECK(std::string(model->Textures[0].FileName).empty());
 }

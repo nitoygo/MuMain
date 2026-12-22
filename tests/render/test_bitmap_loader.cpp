@@ -884,4 +884,10 @@ TEST_CASE("a texture's forms: the standard image, then MU's [texture_forms]")
     CHECK(Render::Textures::FormsOf(L"Data/a.b/hair").empty());
     CHECK(Render::Textures::EncodingOf(L"x.ozt") == TextureEncoding::MuTga);
     CHECK_FALSE(Render::Textures::EncodingOf(L"x.bmp"));
+    CHECK(Render::Textures::AskedNameOf(L"Data\\Item\\x.png") == std::wstring(L"Data\\Item\\x.tga"));
+    CHECK(Render::Textures::AskedNameOf(L"x.OZT") == std::wstring(L"x.tga"));
+    CHECK(Render::Textures::AskedNameOf(L"x.ozj") == std::wstring(L"x.jpg"));
+    CHECK(Render::Textures::AskedNameOf(L"x.JPG") == std::wstring(L"x.jpg"));
+    CHECK_FALSE(Render::Textures::AskedNameOf(L"x.tga"));
+    CHECK_FALSE(Render::Textures::AskedNameOf(L"x.bmp"));
 }
