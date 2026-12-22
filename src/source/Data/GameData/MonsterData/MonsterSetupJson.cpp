@@ -630,7 +630,16 @@ struct Reader
         else if (key == "outline")
             Float(value, name, setup.outline);
         else if (key == "subType")
-            Whole(value, name, setup.subType);
+        {
+            if (value.is_string())
+            {
+                setup.subType = FindPlayerLookModel(value.get<std::string>());
+                if (!setup.subType)
+                    Error(name, value.get<std::string>() + " is not a model a player-shaped monster draws");
+            }
+            else
+                Whole(value, name, setup.subType);
+        }
         else if (key == "lookLevel")
             WholeIn(value, name, 0, MaxLookLevel, setup.lookLevel);
         else if (key == "renderStyle" || key == "effect")
@@ -1365,7 +1374,10 @@ OrderedJson WriteField(std::string_view key, const MonsterSetup& setup)
     if (key == "outline")
         return WriteOptional(setup.outline);
     if (key == "subType")
-        return WriteOptional(setup.subType);
+    {
+        const std::string_view look = GetPlayerLookModelSymbol(*setup.subType);
+        return look.empty() ? WriteOptional(setup.subType) : OrderedJson(std::string(look));
+    }
     if (key == "lookLevel")
         return WriteOptional(setup.lookLevel);
     if (key == "renderStyle")

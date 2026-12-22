@@ -829,3 +829,25 @@ TEST_CASE("Monster data: setup values of the wrong kind are fatal, names the cod
     REQUIRE(unknown.monsters.size() == 1);
     CHECK(unknown.monsters[0].numbers[0].setup.spawnEffects.size() == 3);
 }
+
+TEST_CASE("Monster data: a player-shaped monster names the model it draws in place of its parts [data][monsters]")
+{
+    const GroupsResult read = ReadGroups(File(R"({
+        "name": "Skeleton", "kind": "monster", "model": "player", "subType": "MODEL_SKELETON1",
+        "numbers": [{"number": 14}] })"));
+
+    CHECK_MESSAGE(read.issues.empty(), Messages(read.issues));
+    REQUIRE(read.monsters.size() == 1);
+    CHECK(read.monsters[0].numbers[0].setup.subType == static_cast<int>(MODEL_SKELETON1));
+
+    // Written back by its name, not by a number that moves when the model list grows.
+    const std::string text = Data::Monsters::WriteMonstersJson(std::span<const MonsterGroup>(read.monsters));
+    INFO(text);
+    CHECK(text.find("\"subType\": \"MODEL_SKELETON1\"") != std::string::npos);
+    CHECK(ReadGroups(text).monsters == read.monsters);
+
+    const GroupsResult unknown = ReadGroups(File(R"({
+        "name": "Skeleton", "kind": "monster", "model": "player", "subType": "MODEL_NOTHING",
+        "numbers": [{"number": 14}] })"));
+    CHECK(Has(unknown.issues, ItemDataIssueSeverity::Error, "monster 14 subType"));
+}
