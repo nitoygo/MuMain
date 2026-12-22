@@ -70,11 +70,13 @@ mu_add_test(
         mu_test_effect_data
 )
 
-# Effect systems (docs/effect-system.md): reading their files (units, values, parameters, extends, overrides).
+# Effect systems (docs/effect-system.md): reading their files (units, values, parameters, extends, overrides) and
+# playing them (spawning, lifetimes, curves, facing, owners, events, renderers).
 mu_add_test(
     NAME test_effect_systems
     SOURCES
         systems/test_system_json.cpp
+        systems/test_system_world.cpp
     LINK_LIBS
         MuClient
 )
