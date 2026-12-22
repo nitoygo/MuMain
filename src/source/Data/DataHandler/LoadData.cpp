@@ -297,7 +297,7 @@ void CLoadData::OpenModelTextures(int Model, std::span<const std::wstring> SubFo
 
         const bool hidden = Data::Items::IsHiddenTexture(fileName);
         // Other types keep the texture they have; item models report them.
-        if (Problems != nullptr && !hidden && !Data::Items::GetStoredTextureFileName(fileName))
+        if (Problems != nullptr && !hidden && Data::Items::GetStoredTextureFileNames(fileName).empty())
         {
             Problems->push_back({i, textureFileName, L"", true});
             continue;

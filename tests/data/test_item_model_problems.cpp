@@ -54,22 +54,23 @@ TEST_CASE("A missing item model texture names the item, the model, the file and 
 
     CHECK(MakeMissingTexture(1, "Item762_Armor.jpg").ToString(items) ==
           StormHardGloveEntry +
-              ": texture Item762_Armor.jpg (Item762_Armor.OZJ) of mesh 1 of Data/Item/Sword34.bmd "
+              ": texture Item762_Armor.jpg (Item762_Armor.jpg or Item762_Armor.OZJ) of mesh 1 of Data/Item/Sword34.bmd "
               "not found or not readable in Data/Item/ " +
               SwordModels);
 
     ItemModelProblem tga = MakeMissingTexture(0, "hair.tga");
     tga.searchedFolders = {"Item", "Player", "Effect"};
-    CHECK(Contains(tga.ToString(items), "hair.tga (hair.OZT)"));
+    CHECK(Contains(tga.ToString(items), "hair.tga (hair.png or hair.OZT)"));
     CHECK(Contains(tga.ToString(items), "not found or not readable in Data/Item/, Data/Player/ or Data/Effect/"));
 }
 
 TEST_CASE("The log entry of an item model problem names the item type instead of the item [data][items]")
 {
-    CHECK(MakeMissingTexture(1, "Item762_Armor.jpg").ToLogString() ==
-          "(0,33): texture Item762_Armor.jpg (Item762_Armor.OZJ) of mesh 1 of Data/Item/Sword34.bmd "
-          "not found or not readable in Data/Item/ " +
-              SwordModels);
+    CHECK(
+        MakeMissingTexture(1, "Item762_Armor.jpg").ToLogString() ==
+        "(0,33): texture Item762_Armor.jpg (Item762_Armor.jpg or Item762_Armor.OZJ) of mesh 1 of Data/Item/Sword34.bmd "
+        "not found or not readable in Data/Item/ " +
+            SwordModels);
 }
 
 TEST_CASE("A texture of a type the game cannot load is an error [data][items]")
@@ -86,12 +87,13 @@ TEST_CASE("A texture of a type the game cannot load is an error [data][items]")
 
 TEST_CASE("The game reads .jpg and .tga textures from their encrypted copies [data][items]")
 {
-    CHECK(GetStoredTextureFileName("Sword01.jpg") == "Sword01.OZJ");
-    CHECK(GetStoredTextureFileName("hair.TGA") == "hair.OZT");
-    CHECK(GetStoredTextureFileName("level.2.jpg") == "level.2.OZJ");
-    CHECK_FALSE(GetStoredTextureFileName("Sword01.bmp").has_value());
-    CHECK_FALSE(GetStoredTextureFileName("Sword01.jpeg").has_value());
-    CHECK_FALSE(GetStoredTextureFileName("Sword01").has_value());
+    using Names = std::vector<std::string>;
+    CHECK(GetStoredTextureFileNames("Sword01.jpg") == Names{"Sword01.jpg", "Sword01.OZJ"});
+    CHECK(GetStoredTextureFileNames("hair.TGA") == Names{"hair.png", "hair.OZT"});
+    CHECK(GetStoredTextureFileNames("level.2.jpg") == Names{"level.2.jpg", "level.2.OZJ"});
+    CHECK(GetStoredTextureFileNames("Sword01.bmp").empty());
+    CHECK(GetStoredTextureFileNames("Sword01.jpeg").empty());
+    CHECK(GetStoredTextureFileNames("Sword01").empty());
 
     CHECK(IsHiddenTexture("hide.jpg"));
     CHECK_FALSE(IsHiddenTexture("Hide.jpg"));

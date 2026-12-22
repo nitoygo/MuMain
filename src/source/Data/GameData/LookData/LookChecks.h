@@ -56,7 +56,8 @@ void CheckItemEffects(std::span<const LookDefinition> looks, const std::string& 
 void CheckLooks(LookKind kind, std::span<const LookDefinition> looks, const std::string& source,
                 const RenderStyleCheckInput& input, std::vector<Items::ItemDataIssue>& issues);
 
-// "Effect/Chrome01.jpg" as the file the game reads, "Data/Effect/Chrome01.OZJ" (.tga: .OZT); empty when the game
-// loads no texture of that kind.
-std::string GetTextureFilePath(const std::string& texture);
+// "Effect/Chrome01.jpg" as the files the game reads it from, the standard image first: "Data/Effect/Chrome01.jpg",
+// "Data/Effect/Chrome01.OZJ" (.tga: .png, .OZT; Render/Textures/TextureForms.h); empty when the game loads no texture
+// of that kind.
+std::vector<std::string> GetTextureFilePaths(const std::string& texture);
 } // namespace Data::Looks

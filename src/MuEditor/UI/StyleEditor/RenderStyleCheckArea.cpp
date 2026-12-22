@@ -11,6 +11,7 @@
 #include "../MuEditor/Core/MuEditorCore.h"
 #include "../MuEditor/UI/Common/MuEditorWindowIds.h"
 #include "../MuEditor/UI/ItemTools/ItemSelection.h"
+#include "Core/Content/ContentStore.h"
 #include "Data/DataHandler/EffectData/EffectTypeStorage.h"
 #include "Data/GameData/ItemData/ItemDatabase.h"
 #include "Data/GameData/ItemData/ItemJsonCommon.h"
@@ -23,10 +24,7 @@
 #include "Render/Models/ZzzBMD.h"
 #include "imgui.h"
 
-#ifndef _WIN32
-#include "Core/Platform/PathResolve.h"
-#endif
-
+#include <algorithm>
 #include <charconv>
 #include <filesystem>
 #include <iterator>
@@ -41,12 +39,8 @@ using Data::Items::ItemDataIssue;
 
 bool TextureFileExists(const std::string& texture)
 {
-    std::string file = Data::Looks::GetTextureFilePath(texture);
-#ifndef _WIN32
-    file = MuResolvePath(file.c_str());
-#endif
-    std::error_code error;
-    return std::filesystem::exists(file, error);
+    return std::ranges::any_of(Data::Looks::GetTextureFilePaths(texture), [](const std::string& file)
+                               { return Content::Probe(std::filesystem::path(file)) == Content::Found::File; });
 }
 
 int MeshCount(int itemType)

@@ -15,6 +15,8 @@
 #include "Render/Textures/AlphaTestHoles.h"
 #include "Render/Textures/MipChain.h"
 #include "Render/Textures/OztFile.h"
+#include "Render/Textures/PngImage.h"
+#include "Render/Textures/TextureForms.h"
 #include "Render/Textures/TextureFiltering.h"
 #include "Render/Textures/TexturePack.h"
 #include "Render/Textures/UpscaleMarker.h"
@@ -127,24 +129,7 @@ std::optional<Content::Path> AsContentPath(const std::wstring& path)
     return Content::Path::From(mu_wchar_to_utf8(path.c_str()));
 }
 
-// The files a texture can be read from, the one read first first: a content file's copy in each mount (a texture
-// pack, Override), then its own; a file outside the content is its only copy.
-std::vector<std::wstring> TextureCopies(const std::wstring& path)
-{
-    const std::optional<Content::Path> content = AsContentPath(path);
-    if (!content)
-    {
-        return {path};
-    }
-    std::vector<std::wstring> copies;
-    for (const Content::Path& copy : Content::Stack(*content))
-    {
-        copies.push_back(mu_utf8_to_wchar(copy.str()));
-    }
-    return copies;
-}
-
-// One of TextureCopies: exactly that file, no mount read in its place.
+// One of a texture's stored copies (Render::Textures::StoredCopies): exactly that file, no mount read in its place.
 std::optional<TextureFileBytes> ReadCopy(const std::wstring& copy)
 {
     if (const std::optional<Content::Path> content = AsContentPath(copy))
@@ -152,12 +137,6 @@ std::optional<TextureFileBytes> ReadCopy(const std::wstring& copy)
         return AsTextureFile(Content::ReadStored(*content), copy);
     }
     return AsTextureFile(Content::ReadFile(copy), copy);
-}
-
-// The file a texture of this name reads: the first of its copies.
-std::optional<TextureFileBytes> ReadOriginal(const std::wstring& path)
-{
-    return AsTextureFile(Content::ReadFile(path), path);
 }
 
 template <typename Read> std::optional<TextureFileBytes> TimedRead(double& seconds, Read&& read)
@@ -403,20 +382,14 @@ bool CGlobalBitmap::LoadImage(GLuint uiBitmapIndex, const std::wstring& filename
         }
     }
 
-    std::wstring ext;
-    SplitExt(filename, ext, false);
-
-    const bool jpeg = 0 == _wcsicmp(ext.c_str(), L"jpg");
     const auto start = std::chrono::steady_clock::now();
     bool loaded = false;
     bool queued = false;
-    if (jpeg || 0 == _wcsicmp(ext.c_str(), L"tga"))
+    if (!Render::Textures::FormsOf(filename).empty())
     {
         Render::Sprites::TextureDecodeRequest request;
         request.index = uiBitmapIndex;
         request.filename = filename;
-        ExchangeExt(filename, jpeg ? L"OZJ" : L"OZT", request.path);
-        request.jpeg = jpeg;
         request.filter = uiFilter;
         request.wrapMode = uiWrapMode;
         request.worldTexture = Render::Textures::IsWorldTexturePath(filename);
@@ -429,7 +402,7 @@ bool CGlobalBitmap::LoadImage(GLuint uiBitmapIndex, const std::wstring& filename
         // here, at once: callers look for a texture in several folders by what this returns.
         // shortcut: a file that is there but does not decode fails only when it commits, so such a
         // search stops at it; check the header here too if a broken file in an early folder matters.
-        queued = m_pending != nullptr && !keepPixels && Render::Sprites::TextureFileExists(request.path);
+        queued = m_pending != nullptr && !keepPixels && Render::Sprites::TextureFileExists(request.filename);
         if (queued)
         {
             QueueLoad(std::move(request));
@@ -618,25 +591,35 @@ std::wstring TurboError(const wchar_t* context, const std::wstring& path, tjhand
     return FormatError(L"[TurboJPEG] %ls %ls: %hs", context, path.c_str(), message);
 }
 
+constexpr std::size_t OzjHeaderSize = 24;
+
+// The bytes before the JPEG data: OZJ's header, none in a plain JPEG.
+std::size_t JpegOffset(Render::Textures::TextureEncoding encoding)
+{
+    return encoding == Render::Textures::TextureEncoding::MuJpeg ? OzjHeaderSize : 0;
+}
+
 std::optional<DecodedTexture> DecodeJpeg(const TextureDecodeRequest& request, const TextureFileBytes& file,
-                                         TextureDecodeResult& result)
+                                         Render::Textures::TextureEncoding encoding, TextureDecodeResult& result)
 {
     const std::vector<unsigned char>& jpegBuf = file.bytes;
-    if (jpegBuf.size() <= 24)
+    const std::size_t headerSize = JpegOffset(encoding);
+    if (jpegBuf.size() <= headerSize)
     {
         result.errors.push_back(
             FormatError(L"OpenJpegTurbo: file too small %ls (%zu bytes)\r\n", file.path.c_str(), jpegBuf.size()));
         return std::nullopt;
     }
 
-    // A marked file holds an image up to its scale times the largest original.
-    const int markedScale = Render::Textures::Upscale::ReadMarkedScale(jpegBuf);
+    // A marked file holds an image up to its scale times the largest original. Only MU's files carry the marker.
+    const bool marked = encoding == Render::Textures::TextureEncoding::MuJpeg;
+    const int markedScale =
+        marked ? Render::Textures::Upscale::ReadMarkedScale(jpegBuf) : Render::Textures::Upscale::NoScale;
     const int maxWidth = Render::Sprites::kBitmapMaximumWidth * markedScale;
     const int maxHeight = Render::Sprites::kBitmapMaximumHeight * markedScale;
 
-    // Skip first 24 bytes (OZJ header)
-    const unsigned char* jpegData = jpegBuf.data() + 24;
-    const auto jpegSize = static_cast<unsigned long>(jpegBuf.size() - 24);
+    const unsigned char* jpegData = jpegBuf.data() + headerSize;
+    const auto jpegSize = static_cast<unsigned long>(jpegBuf.size() - headerSize);
 
     int jpegWidth = 0, jpegHeight = 0;
     int jpegSubsamp = TJSAMP_444;
@@ -675,7 +658,8 @@ std::optional<DecodedTexture> DecodeJpeg(const TextureDecodeRequest& request, co
 
     const int textureWidth = request.padToPowerOfTwo ? NextPowerOfTwo(jpegWidth, maxWidth) : jpegWidth;
     const int textureHeight = request.padToPowerOfTwo ? NextPowerOfTwo(jpegHeight, maxHeight) : jpegHeight;
-    const int scale = Render::Textures::Upscale::ReadScale(jpegBuf, textureWidth, textureHeight);
+    const int scale = marked ? Render::Textures::Upscale::ReadScale(jpegBuf, textureWidth, textureHeight)
+                             : Render::Textures::Upscale::NoScale;
     const bool upscaled = scale > Render::Textures::Upscale::NoScale && !request.keepPixels;
 
     auto pNewBitmap = CreateBitmapStorage(request.index, request.filename, textureWidth, textureHeight, 3);
@@ -786,33 +770,100 @@ std::optional<DecodedTexture> DecodeTga(const TextureDecodeRequest& request, con
     decoded.bitmap = std::move(pNewBitmap);
     return decoded;
 }
+
+// A plain PNG, as DecodeTga lays out an OZT: RGBA, rows top first, padded to the texture's size.
+std::optional<DecodedTexture> DecodePng(const TextureDecodeRequest& request, const TextureFileBytes& file,
+                                        TextureDecodeResult& result)
+{
+    const int maxWidth = Render::Sprites::kBitmapMaximumWidth;
+    const int maxHeight = Render::Sprites::kBitmapMaximumHeight;
+    Render::Textures::PngImage image;
+    std::string error;
+    if (!Render::Textures::DecodePng(file.bytes, maxWidth, maxHeight, image, error))
+    {
+        result.errors.push_back(
+            FormatError(L"OpenPng: %ls: %ls\r\n", file.path.c_str(), mu_utf8_to_wchar(error.c_str()).c_str()));
+        return std::nullopt;
+    }
+
+    const int Width = request.padToPowerOfTwo ? NextPowerOfTwo(image.width, maxWidth) : image.width;
+    const int Height = request.padToPowerOfTwo ? NextPowerOfTwo(image.height, maxHeight) : image.height;
+    auto pNewBitmap = CreateBitmapStorage(request.index, request.filename, Width, Height, 4);
+    const std::size_t BufferSize = pNewBitmap->BufferStorage.size();
+    const std::size_t imageRowBytes = static_cast<std::size_t>(image.width) * 4u;
+    const std::size_t textureRowBytes = static_cast<std::size_t>(Width) * 4u;
+    for (int row = 0; row < image.height; ++row)
+    {
+        std::memcpy(pNewBitmap->Buffer + static_cast<std::size_t>(row) * textureRowBytes,
+                    image.rgba.data() + static_cast<std::size_t>(row) * imageRowBytes, imageRowBytes);
+    }
+    pNewBitmap->hasHoles = Render::Textures::HasAlphaTestHoles(
+        std::span<const std::uint8_t>(pNewBitmap->Buffer, BufferSize), image.width, image.height, Width);
+    if (request.premultiplyAlpha)
+    {
+        Render::RmlUi::PremultiplyAlpha(pNewBitmap->Buffer, BufferSize / 4u);
+    }
+
+    DecodedTexture decoded;
+    decoded.uploadWidth = Width;
+    decoded.uploadHeight = Height;
+    pNewBitmap->TextureNumber = request.index;
+    pNewBitmap->worldTexture = request.worldTexture;
+    pNewBitmap->wrapRepeat = request.wrapMode == GL_REPEAT;
+    pNewBitmap->scale = 1;
+    pNewBitmap->sourceFile = file.path;
+    decoded.mips = PlanMipLevels(request.worldTexture && request.filteringEnabled, pNewBitmap->Buffer,
+                                 decoded.uploadWidth, decoded.uploadHeight, true, result.mipSeconds);
+    decoded.bitmap = std::move(pNewBitmap);
+    return decoded;
+}
 } // namespace
 
 TextureDecodeResult Render::Sprites::DecodeTextureFile(const TextureDecodeRequest& request)
 {
-    const char* loader = request.jpeg ? "OpenJpegTurbo" : "OpenTga";
+    using Render::Textures::TextureEncoding;
     TextureDecodeResult result;
-    const auto decode = [&](const TextureFileBytes& file)
-    { return request.jpeg ? DecodeJpeg(request, file, result) : DecodeTga(request, file, result); };
+    const auto loaderOf = [](TextureEncoding encoding)
+    {
+        return encoding == TextureEncoding::Png                                           ? "OpenPng"
+               : encoding == TextureEncoding::Jpeg || encoding == TextureEncoding::MuJpeg ? "OpenJpegTurbo"
+                                                                                          : "OpenTga";
+    };
+    const auto decode = [&](const TextureFileBytes& file, TextureEncoding encoding)
+    {
+        switch (encoding)
+        {
+        case TextureEncoding::Jpeg:
+        case TextureEncoding::MuJpeg:
+            return DecodeJpeg(request, file, encoding, result);
+        case TextureEncoding::Png:
+            return DecodePng(request, file, result);
+        case TextureEncoding::MuTga:
+            break;
+        }
+        return DecodeTga(request, file, result);
+    };
 
     // A copy that does not load (a broken file in a texture pack) gives way to the next one.
-    const std::vector<std::wstring> copies = TextureCopies(request.path);
+    const std::vector<Render::Textures::TextureForm> copies = Render::Textures::StoredCopies(request.filename);
     bool opened = false;
     for (std::size_t i = 0; i < copies.size(); ++i)
     {
-        const std::optional<TextureFileBytes> file = TimedRead(result.readSeconds, [&] { return ReadCopy(copies[i]); });
+        const std::optional<TextureFileBytes> file =
+            TimedRead(result.readSeconds, [&] { return ReadCopy(copies[i].path); });
         if (!file)
         {
             continue;
         }
         opened = true;
-        result.texture = decode(*file);
+        const char* loader = loaderOf(copies[i].encoding);
+        result.texture = decode(*file, copies[i].encoding);
         if (result.texture)
         {
             if (i + 1 < copies.size())
             {
                 mu::log::Get("render")->debug("{} -- read {} for {}", loader, mu_wchar_to_utf8(file->path.c_str()),
-                                              mu_wchar_to_utf8(request.path.c_str()));
+                                              mu_wchar_to_utf8(request.filename.c_str()));
             }
             return result;
         }
@@ -824,7 +875,7 @@ TextureDecodeResult Render::Sprites::DecodeTextureFile(const TextureDecodeReques
     }
     if (!opened)
     {
-        mu::log::Get("render")->debug("{} -- file open failed: {}", loader, mu_wchar_to_utf8(request.path.c_str()));
+        mu::log::Get("render")->debug("texture -- no file for {}", mu_wchar_to_utf8(request.filename.c_str()));
     }
     return result;
 }
@@ -976,9 +1027,9 @@ std::size_t Render::Sprites::DecodedBytes(const TextureDecodeResult& result)
     return bytes;
 }
 
-bool Render::Sprites::TextureFileExists(const std::wstring& path)
+bool Render::Sprites::TextureFileExists(const std::wstring& name)
 {
-    return Content::Probe(path) == Content::Found::File;
+    return !Render::Textures::StoredCopies(name).empty();
 }
 
 bool CGlobalBitmap::CommitTexture(const TextureDecodeRequest& request, TextureDecodeResult&& result)
@@ -1267,20 +1318,21 @@ void CGlobalBitmap::ReleaseFilteredSamplers()
 bool CGlobalBitmap::ReadBitmapPixels(const BITMAP_t& bitmap, std::vector<std::uint8_t>& rgba)
 {
     namespace Ozt = Render::Textures::Ozt;
+    using Render::Textures::TextureEncoding;
 
-    const std::wstring filename = bitmap.FileName;
-    std::wstring ext;
-    SplitExt(filename, ext, false);
-    const bool jpeg = 0 == _wcsicmp(ext.c_str(), L"jpg");
-    if (!jpeg && 0 != _wcsicmp(ext.c_str(), L"tga"))
-    {
-        return false;
-    }
-    std::wstring packed;
-    ExchangeExt(filename, jpeg ? L"OZJ" : L"OZT", packed);
     // The file the texture was loaded from, so the mip levels match level 0.
-    const std::optional<TextureFileBytes> read =
-        bitmap.sourceFile.empty() ? ReadOriginal(packed) : ReadCopy(bitmap.sourceFile);
+    std::wstring source = bitmap.sourceFile;
+    if (source.empty())
+    {
+        const std::vector<Render::Textures::TextureForm> copies = Render::Textures::StoredCopies(bitmap.FileName);
+        if (copies.empty())
+        {
+            return false;
+        }
+        source = copies.front().path;
+    }
+    const std::optional<TextureEncoding> encoding = Render::Textures::EncodingOf(source);
+    const std::optional<TextureFileBytes> read = encoding ? ReadCopy(source) : std::nullopt;
     if (!read)
     {
         return false;
@@ -1291,7 +1343,7 @@ bool CGlobalBitmap::ReadBitmapPixels(const BITMAP_t& bitmap, std::vector<std::ui
     const auto width = static_cast<int>(bitmap.Width);
     const auto height = static_cast<int>(bitmap.Height);
     rgba.assign(static_cast<std::size_t>(width) * static_cast<std::size_t>(height) * 4u, 0u);
-    if (!jpeg)
+    if (*encoding == TextureEncoding::MuTga)
     {
         const Ozt::Header header = Ozt::ReadHeader(file, width, height);
         if (header.status != Ozt::Status::Valid)
@@ -1301,15 +1353,32 @@ bool CGlobalBitmap::ReadBitmapPixels(const BITMAP_t& bitmap, std::vector<std::ui
         Ozt::CopyPixels(file, header, rgba, width);
         return true;
     }
+    if (*encoding == TextureEncoding::Png)
+    {
+        Render::Textures::PngImage image;
+        std::string error;
+        if (!Render::Textures::DecodePng(file, width, height, image, error))
+        {
+            return false;
+        }
+        const std::size_t imageRowBytes = static_cast<std::size_t>(image.width) * 4u;
+        for (int row = 0; row < image.height; ++row)
+        {
+            std::memcpy(rgba.data() + static_cast<std::size_t>(row) * static_cast<std::size_t>(width) * 4u,
+                        image.rgba.data() + static_cast<std::size_t>(row) * imageRowBytes, imageRowBytes);
+        }
+        return true;
+    }
 
     TurboJpegHandle tjHandle;
     int jpegWidth = 0, jpegHeight = 0, jpegSubsamp = 0, jpegColorspace = 0;
-    if (file.size() <= 24 || !tjHandle.valid())
+    const std::size_t offset = JpegOffset(*encoding);
+    if (file.size() <= offset || !tjHandle.valid())
     {
         return false;
     }
-    const unsigned char* jpegData = file.data() + 24;
-    const auto jpegSize = static_cast<unsigned long>(file.size() - 24);
+    const unsigned char* jpegData = file.data() + offset;
+    const auto jpegSize = static_cast<unsigned long>(file.size() - offset);
     if (tjDecompressHeader3(tjHandle.get(), jpegData, jpegSize, &jpegWidth, &jpegHeight, &jpegSubsamp,
                             &jpegColorspace) != 0 ||
         jpegWidth <= 0 || jpegHeight <= 0 || jpegWidth > width || jpegHeight > height)

@@ -5,16 +5,19 @@
 #include "Render/Renderer/MuRenderer.h"
 #include "../data/ClientFolderScope.h"
 #include "Core/Content/ContentStore.h"
+#include "Render/Textures/TextureForms.h"
 #include "Render/Textures/TexturePack.h"
 
 #include <doctest.h>
 #include <turbojpeg.h>
 #include <SDL3/SDL_gpu.h>
+#include <SDL3/SDL_surface.h>
 #include <array>
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <map>
 #include <span>
 #include <string>
@@ -146,6 +149,36 @@ void WriteJpeg(const std::filesystem::path& path)
     out.write(reinterpret_cast<const char*>(compressed), static_cast<std::streamsize>(length));
     tjFree(compressed);
     tjDestroy(handle);
+}
+
+// A plain PNG of 2x2 RGBA pixels, each channel `shade` plus its index, rows top first.
+std::vector<std::uint8_t> PngPixels(std::uint8_t shade)
+{
+    std::vector<std::uint8_t> rgba(16);
+    for (std::size_t i = 0; i < rgba.size(); ++i)
+    {
+        rgba[i] = static_cast<std::uint8_t>(shade + i);
+    }
+    return rgba;
+}
+void WritePng(const std::filesystem::path& path, std::uint8_t shade)
+{
+    std::vector<std::uint8_t> rgba = PngPixels(shade);
+    SDL_Surface* surface = SDL_CreateSurfaceFrom(2, 2, SDL_PIXELFORMAT_RGBA32, rgba.data(), 8);
+    REQUIRE(surface != nullptr);
+    std::filesystem::create_directories(path.parent_path());
+    CHECK(SDL_SavePNG(surface, path.string().c_str()));
+    SDL_DestroySurface(surface);
+}
+// A plain JPEG: WriteJpeg's image without OZJ's 24-byte header.
+void WritePlainJpeg(const std::filesystem::path& path)
+{
+    WriteJpeg(path);
+    std::ifstream in(path, std::ios::binary);
+    std::vector<char> bytes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    in.close();
+    std::ofstream out(path, std::ios::binary | std::ios::trunc);
+    out.write(bytes.data() + 24, static_cast<std::streamsize>(bytes.size() - 24));
 }
 
 // A fixture folder for one test, emptied first and removed afterwards.
@@ -528,7 +561,6 @@ TEST_CASE("decoding a texture file reaches neither the uploader nor the registry
     Render::Sprites::TextureDecodeRequest tga;
     tga.index = 520u;
     tga.filename = (dir / "frame.tga").wstring();
-    tga.path = (dir / "frame.OZT").wstring();
     const Render::Sprites::TextureDecodeResult tgaResult = Render::Sprites::DecodeTextureFile(tga);
     REQUIRE(tgaResult.texture);
     CHECK(tgaResult.errors.empty());
@@ -543,8 +575,6 @@ TEST_CASE("decoding a texture file reaches neither the uploader nor the registry
     Render::Sprites::TextureDecodeRequest jpeg;
     jpeg.index = 521u;
     jpeg.filename = (dir / "photo.jpg").wstring();
-    jpeg.path = (dir / "photo.OZJ").wstring();
-    jpeg.jpeg = true;
     const Render::Sprites::TextureDecodeResult jpegResult = Render::Sprites::DecodeTextureFile(jpeg);
     REQUIRE(jpegResult.texture);
     CHECK(jpegResult.texture->bitmap->Components == 3);
@@ -566,14 +596,13 @@ TEST_CASE("a texture file that does not decode comes back with its error")
 
     Render::Sprites::TextureDecodeRequest request;
     request.filename = (dir / "frame.tga").wstring();
-    request.path = (dir / "frame.OZT").wstring();
     const Render::Sprites::TextureDecodeResult truncated = Render::Sprites::DecodeTextureFile(request);
     CHECK_FALSE(truncated.texture);
     REQUIRE(truncated.errors.size() == 1);
     CHECK(truncated.errors[0].find(L"file too small") != std::wstring::npos);
 
     // A missing file is not an error report line, as before.
-    request.path = (dir / "missing.OZT").wstring();
+    request.filename = (dir / "missing.tga").wstring();
     const Render::Sprites::TextureDecodeResult missing = Render::Sprites::DecodeTextureFile(request);
     CHECK_FALSE(missing.texture);
     CHECK(missing.errors.empty());
@@ -781,4 +810,78 @@ TEST_CASE("a load batch commits older loads instead of holding every decoded fil
     CHECK(record.calls == files);
     CHECK(bitmaps.GetNumberOfTexture() == files);
     bitmaps.UnloadAllImages();
+}
+
+TEST_CASE("a .tga texture stored as a plain PNG loads its pixels as they are [texture_forms]")
+{
+    record = {};
+    const FixtureFolder fixture("png");
+    WritePng(fixture.path / "Data" / "Interface" / "frame.png", 50);
+    const ClientFolderScope client(fixture.path);
+    CGlobalBitmap bitmaps;
+
+    REQUIRE(bitmaps.LoadImage(900u, L"Data\\Interface\\frame.tga"));
+    CHECK(record.pixels == PngPixels(50));
+    bitmaps.UnloadAllImages();
+}
+
+TEST_CASE("a .jpg texture stored as a plain JPEG loads as its OZJ does [texture_forms]")
+{
+    record = {};
+    const FixtureFolder fixture("plain_jpeg");
+    WriteJpeg(fixture.path / "Data" / "Interface" / "packed.OZJ");
+    WritePlainJpeg(fixture.path / "Data" / "Interface" / "plain.jpg");
+    const ClientFolderScope client(fixture.path);
+    CGlobalBitmap bitmaps;
+
+    REQUIRE(bitmaps.LoadImage(901u, L"Data\\Interface\\packed.jpg"));
+    const std::vector<std::uint8_t> packed = record.pixels;
+    REQUIRE(bitmaps.LoadImage(902u, L"Data\\Interface\\plain.jpg"));
+    CHECK_FALSE(packed.empty());
+    CHECK(record.pixels == packed);
+    bitmaps.UnloadAllImages();
+}
+
+TEST_CASE("in one place the standard image wins over MU's file, and a place read first wins over both "
+          "[texture_forms]")
+{
+    record = {};
+    const FixtureFolder fixture("form_order");
+    const auto& dir = fixture.path;
+    WriteTga(dir / "Data" / "Interface" / "frame.OZT");
+    WritePng(dir / "Data" / "Interface" / "frame.png", 50);
+    const ClientFolderScope client(dir);
+    {
+        CGlobalBitmap bitmaps;
+        REQUIRE(bitmaps.LoadImage(903u, L"Data\\Interface\\frame.tga"));
+        CHECK(record.pixels == PngPixels(50));
+        bitmaps.UnloadAllImages();
+    }
+
+    WriteTga(dir / "Data" / "TexturePacks" / "test" / "Interface" / "frame.OZT", PackShade);
+    const PackMounted pack(L"test");
+    CGlobalBitmap bitmaps;
+    REQUIRE(bitmaps.LoadImage(904u, L"Data\\Interface\\frame.tga"));
+    CHECK(record.pixels[0] == FirstPixel(PackShade));
+    CHECK(FromPack(bitmaps.FindTexture(904u)));
+    bitmaps.UnloadAllImages();
+}
+
+TEST_CASE("a texture's forms: the standard image, then MU's [texture_forms]")
+{
+    using Render::Textures::TextureEncoding;
+    const std::vector<Render::Textures::TextureForm> jpg = Render::Textures::FormsOf(L"Data/Item/Sword01.JPG");
+    REQUIRE(jpg.size() == 2);
+    CHECK(jpg[0].path == L"Data/Item/Sword01.jpg");
+    CHECK(jpg[0].encoding == TextureEncoding::Jpeg);
+    CHECK(jpg[1].path == L"Data/Item/Sword01.OZJ");
+    CHECK(jpg[1].encoding == TextureEncoding::MuJpeg);
+    const std::vector<Render::Textures::TextureForm> tga = Render::Textures::FormsOf(L"hair.tga");
+    REQUIRE(tga.size() == 2);
+    CHECK(tga[0].path == L"hair.png");
+    CHECK(tga[1].path == L"hair.OZT");
+    CHECK(Render::Textures::FormsOf(L"hair.png").empty());
+    CHECK(Render::Textures::FormsOf(L"Data/a.b/hair").empty());
+    CHECK(Render::Textures::EncodingOf(L"x.ozt") == TextureEncoding::MuTga);
+    CHECK_FALSE(Render::Textures::EncodingOf(L"x.bmp"));
 }

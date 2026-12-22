@@ -2,6 +2,8 @@
 
 #include "LookChecks.h"
 
+#include "Render/Textures/TextureForms.h"
+
 #include "Data/GameData/ItemData/ItemType.h"
 #include "Data/GameData/LookData/BoneThingTypes.h"
 #include "Data/GameData/LookData/LookJson.h"
@@ -164,19 +166,6 @@ std::vector<NamedMesh> NamedMeshes(const LookDefinition& look, std::size_t index
     return named;
 }
 
-std::string LowerExtension(const std::string& file)
-{
-    const std::size_t dot = file.rfind('.');
-    if (dot == std::string::npos || file.find('/', dot) != std::string::npos)
-    {
-        return "";
-    }
-    std::string extension = file.substr(dot + 1);
-    std::ranges::transform(extension, extension.begin(),
-                           [](unsigned char character) { return static_cast<char>(std::tolower(character)); });
-    return extension;
-}
-
 void CheckTextures(const LookDefinition& look, std::size_t index, const std::string& source,
                    const RenderStyleCheckInput& input, std::vector<ItemDataIssue>& issues)
 {
@@ -188,8 +177,8 @@ void CheckTextures(const LookDefinition& look, std::size_t index, const std::str
             continue;
         }
         const std::string field = LayerField(index, i) + ".texture";
-        const std::string file = GetTextureFilePath(texture);
-        if (file.empty())
+        const std::vector<std::string> files = GetTextureFilePaths(texture);
+        if (files.empty())
         {
             issues.push_back({ItemDataIssueSeverity::Error, source, ItemDataIssue::NoItem, ItemDataIssue::NoItem, field,
                               "\"" + texture +
@@ -199,7 +188,8 @@ void CheckTextures(const LookDefinition& look, std::size_t index, const std::str
         else if (input.textureExists && !input.textureExists(texture))
         {
             issues.push_back({ItemDataIssueSeverity::Error, source, ItemDataIssue::NoItem, ItemDataIssue::NoItem, field,
-                              "\"" + texture + "\" is not found (" + file + "); the layer is skipped"});
+                              "\"" + texture + "\" is not found (" + files.front() + " or " + files.back() +
+                                  "); the layer is skipped"});
         }
     }
 }
@@ -324,15 +314,14 @@ void CheckUsers(const LookDefinition& look, std::size_t index, const std::string
 }
 } // namespace
 
-std::string GetTextureFilePath(const std::string& texture)
+std::vector<std::string> GetTextureFilePaths(const std::string& texture)
 {
-    const std::string extension = LowerExtension(texture);
-    const char* packed = extension == "jpg" ? "OZJ" : extension == "tga" ? "OZT" : nullptr;
-    if (packed == nullptr)
+    std::vector<std::string> paths = Render::Textures::FormNamesOf(texture);
+    for (std::string& path : paths)
     {
-        return "";
+        path = "Data/" + path;
     }
-    return "Data/" + texture.substr(0, texture.size() - extension.size()) + packed;
+    return paths;
 }
 
 void CheckRenderStyles(std::span<const LookDefinition> looks, const std::string& source,

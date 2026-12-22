@@ -42,7 +42,13 @@ Choose **Original** under **Texture Pack** and restart the game, then delete the
 
 ## Making a pack
 
-A pack holds OZJ and OZT files under the same paths as in `Data/`. A file at the original size
+A pack holds texture files under the same paths as in `Data/`. A texture the game names `X.jpg`
+can be stored as a plain JPEG `X.jpg` or as MU's `X.OZJ`, and one named `X.tga` as a PNG `X.png` or
+as MU's `X.OZT`. In each folder (the pack, `Override`, then the original files) a standard file is
+read before MU's, so a pack may hold either. A standard file loads at the original size: the scale
+marker below exists only in OZJ and OZT files.
+
+A file at the original size
 needs nothing more. A file at 2 or 4 times the original size has to be marked, so the game keeps
 working with the original size: its first 4 bytes are `M`, `U`, `X` and the scale (2 or 4). The
 loaders skip those bytes, so they carry no image data. Without the marker the client takes the

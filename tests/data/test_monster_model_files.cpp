@@ -129,13 +129,18 @@ std::vector<std::string> TexturesNotInFolders(const std::string& file, const std
                 name = replaced;
             }
         }
-        const std::optional<std::string> stored = Data::Items::GetStoredTextureFileName(name);
-        if (Data::Items::IsHiddenTexture(name) || !stored)
+        const std::vector<std::string> stored = Data::Items::GetStoredTextureFileNames(name);
+        if (Data::Items::IsHiddenTexture(name) || stored.empty())
         {
             continue;
         }
-        const bool found = std::any_of(folders.begin(), folders.end(), [&](const std::string& textureFolder)
-                                       { return !FindIgnoringCase(ClientData / textureFolder, *stored).empty(); });
+        const bool found = std::any_of(folders.begin(), folders.end(),
+                                       [&](const std::string& textureFolder)
+                                       {
+                                           return std::ranges::any_of(
+                                               stored, [&](const std::string& form)
+                                               { return !FindIgnoringCase(ClientData / textureFolder, form).empty(); });
+                                       });
         if (!found)
         {
             missing.push_back(name);
