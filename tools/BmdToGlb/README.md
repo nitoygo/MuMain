@@ -69,6 +69,17 @@ python -I tools/BmdToGlb/glb_diff.py report origin/main HEAD       # HEAD omitte
 git config diff.glb.textconv "python -I tools/BmdToGlb/glb_diff.py textconv"   # git diff shows a GLB's JSON
 ```
 
+## Adding actions from another BMD
+
+`append_clips.py` appends picked actions of another BMD (a newer client's, read straight from its zip) as new
+`actionNN` clips after the GLB's last, joints matched by bone name. A bone the GLB lacks, or holds under another
+parent, stops the run; the GLB's own content stays identical, checked with `compare_glb.py`. `action_map.json` beside
+the output maps each source action to its new clip.
+
+```
+python -I tools/BmdToGlb/append_clips.py player.glb newer.zip:Data/Player/player.bmd 0x26-0x2e,0x156 out/player.glb
+```
+
 ## Limits
 
 - A GLB beside its BMD, with its name, replaces that model; the monster list may name a GLB directly.
