@@ -21,10 +21,9 @@ namespace Render::Sprites
 struct TextureDecodeRequest
 {
     GLuint index = 0;
-    // The name the bitmap is known by (.jpg or .tga) and the file read for it (.OZJ or .OZT).
+    // The name the bitmap is known by (.jpg or .tga); the file read is one of its stored copies
+    // (Render/Textures/TextureForms.h).
     std::wstring filename;
-    std::wstring path;
-    bool jpeg = false;
     GLuint filter = GL_NEAREST;
     GLuint wrapMode = GL_CLAMP_TO_EDGE;
     bool worldTexture = false;
@@ -77,8 +76,9 @@ TextureDecodeResult DecodeTextureFile(const TextureDecodeRequest& request);
 // The memory a decoded texture's pixels hold until it commits.
 std::size_t DecodedBytes(const TextureDecodeResult& result);
 
-// Whether the file a load reads is there, in a mount or in the content, without reading it.
-bool TextureFileExists(const std::wstring& path);
+// Whether the texture asked for as `name` (.jpg or .tga) has a stored copy, in a mount or in the content, in any of
+// its forms, without reading it.
+bool TextureFileExists(const std::wstring& name);
 
 // The loads of a load batch (TextureLoadBatch), decoding on the pool until
 // they are committed.

@@ -2,6 +2,8 @@
 
 #include "ItemTextureFiles.h"
 
+#include "Render/Textures/TextureForms.h"
+
 #include <algorithm>
 #include <array>
 #include <cctype>
@@ -10,13 +12,6 @@ namespace Data::Items
 {
 namespace
 {
-struct StoredTextureExtension
-{
-    std::string_view textureExtension;
-    std::string_view storedExtension;
-};
-
-constexpr std::array<StoredTextureExtension, 2> StoredTextureExtensions = {{{".jpg", ".OZJ"}, {".tga", ".OZT"}}};
 constexpr std::string_view HiddenTexturePrefix = "hid";
 } // namespace
 
@@ -38,22 +33,8 @@ bool IsHiddenTexture(std::string_view textureFileName)
     return textureFileName.starts_with(HiddenTexturePrefix);
 }
 
-std::optional<std::string> GetStoredTextureFileName(std::string_view textureFileName)
+std::vector<std::string> GetStoredTextureFileNames(std::string_view textureFileName)
 {
-    const size_t dot = textureFileName.rfind('.');
-    if (dot == std::string_view::npos)
-    {
-        return std::nullopt;
-    }
-
-    const std::string_view extension = textureFileName.substr(dot);
-    for (const StoredTextureExtension& stored : StoredTextureExtensions)
-    {
-        if (EqualsIgnoringCase(extension, stored.textureExtension))
-        {
-            return std::string(textureFileName.substr(0, dot)) + std::string(stored.storedExtension);
-        }
-    }
-    return std::nullopt;
+    return Render::Textures::FormNamesOf(textureFileName);
 }
 } // namespace Data::Items

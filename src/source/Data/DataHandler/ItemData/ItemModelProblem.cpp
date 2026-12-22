@@ -15,11 +15,16 @@ namespace
 {
 constexpr const char* TextureRootFolder = "Data/";
 
-// "Sword01.jpg (Sword01.OZJ)": the name in the model and the file the game reads.
+// "Sword01.jpg (Sword01.jpg or Sword01.OZJ)": the name in the model and the files the game reads for it.
 std::string DescribeTexture(const std::string& texture)
 {
-    const std::optional<std::string> storedName = GetStoredTextureFileName(texture);
-    return storedName ? texture + " (" + *storedName + ")" : texture;
+    const std::vector<std::string> storedNames = GetStoredTextureFileNames(texture);
+    std::string stored;
+    for (const std::string& name : storedNames)
+    {
+        stored += (stored.empty() ? "" : " or ") + name;
+    }
+    return stored.empty() ? texture : texture + " (" + stored + ")";
 }
 
 // "Data/Item/ or Data/Skill/"

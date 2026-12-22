@@ -137,15 +137,20 @@ std::string ToLower(std::string text)
     return text;
 }
 
-// The file the game reads for a texture of a model, in lower case. Empty for
+// The files the game reads for a texture of a model, in lower case. Empty for
 // textures the game does not load: hidden ones and other file types.
-std::string GetStoredTextureName(const std::string& texture)
+std::vector<std::string> GetStoredTextureNames(const std::string& texture)
 {
     if (IsHiddenTexture(texture))
     {
         return {};
     }
-    return ToLower(GetStoredTextureFileName(texture).value_or(""));
+    std::vector<std::string> names = GetStoredTextureFileNames(texture);
+    for (std::string& name : names)
+    {
+        name = ToLower(name);
+    }
+    return names;
 }
 
 // The files of a folder below Data/ in lower case, because the game finds
@@ -164,10 +169,14 @@ const std::set<std::string>& GetFolderFiles(const std::string& folder)
     return entry->second;
 }
 
-bool IsInFolders(const std::string& storedName, const std::vector<std::string>& folders)
+bool IsInFolders(const std::vector<std::string>& storedNames, const std::vector<std::string>& folders)
 {
     return std::any_of(folders.begin(), folders.end(),
-                       [&](const std::string& folder) { return GetFolderFiles(folder).contains(storedName); });
+                       [&](const std::string& folder)
+                       {
+                           return std::ranges::any_of(storedNames, [&](const std::string& name)
+                                                      { return GetFolderFiles(folder).contains(name); });
+                       });
 }
 
 // Opens a model file as the game does: a .glb from itself alone, a .bmd with BMD::Open2.
@@ -207,8 +216,8 @@ std::vector<std::string> FindTexturesOutsideFolders(const ItemModelDefinition& m
     for (size_t mesh = 0; mesh < textures.size(); ++mesh)
     {
         const std::string& texture = textures[mesh];
-        const std::string storedName = GetStoredTextureName(texture);
-        if (!storedName.empty() && !IsInFolders(storedName, model.textureFolders))
+        const std::vector<std::string> storedNames = GetStoredTextureNames(texture);
+        if (!storedNames.empty() && !IsInFolders(storedNames, model.textureFolders))
         {
             missing.push_back("mesh " + std::to_string(mesh) + ": " + texture);
         }
@@ -1010,7 +1019,7 @@ TEST_CASE("Every texture of a shipped item model is a .jpg or .tga texture or hi
         for (const std::string& texture : ReadMeshTextures(model))
         {
             INFO("(" << model.group << "," << model.number << ") " << model.file << " " << texture);
-            CHECK((IsHiddenTexture(texture) || GetStoredTextureFileName(texture).has_value()));
+            CHECK((IsHiddenTexture(texture) || !GetStoredTextureFileNames(texture).empty()));
         }
     }
 }

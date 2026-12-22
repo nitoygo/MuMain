@@ -8,6 +8,7 @@
 #include "Core/Platform/Quit.h"
 #include "Core/Text/Utf8.h"
 #include "Core/Utilities/Log/MuLogger.h"
+#include "Render/Textures/TextureForms.h"
 #include <setjmp.h>
 #include <array>
 #include <cstdio>
@@ -180,11 +181,11 @@ bool OpenJpegBuffer(wchar_t* filename, float* BufferFloat)
     {
         newFileName.resize(dotPos);
     }
-    std::wstring fileName = L"Data\\";
-    fileName += newFileName;
-    fileName += L".OZJ";
+    const std::wstring fileName = L"Data\\" + newFileName + L".jpg";
 
-    const Content::Stream compressedFile = Content::OpenIO(fileName);
+    // The texture's first stored copy: a plain JPEG, or an OZJ with its header before the JPEG.
+    const std::vector<Render::Textures::TextureForm> copies = Render::Textures::StoredCopies(fileName);
+    const Content::Stream compressedFile = copies.empty() ? Content::Stream() : Content::OpenIO(copies.front().path);
     if (compressedFile == nullptr)
     {
         wchar_t Text[256];
@@ -194,14 +195,15 @@ bool OpenJpegBuffer(wchar_t* filename, float* BufferFloat)
         return false;
     }
 
+    const Sint64 headerSize = copies.front().encoding == Render::Textures::TextureEncoding::MuJpeg ? 24 : 0;
     const auto fileSize = SDL_GetIOSize(compressedFile.get());
-    if (fileSize < 24)
+    if (fileSize <= headerSize)
     {
         return false;
     }
 
-    SDL_SeekIO(compressedFile.get(), 24, SDL_IO_SEEK_SET);
-    const auto jpegSize = fileSize - 24;
+    SDL_SeekIO(compressedFile.get(), headerSize, SDL_IO_SEEK_SET);
+    const auto jpegSize = fileSize - headerSize;
     std::vector<unsigned char> jpegBuf(static_cast<size_t>(jpegSize));
     const bool complete = DataFileIO::ReadExact(compressedFile.get(), jpegBuf.data(), jpegBuf.size());
     if (!complete)
