@@ -129,8 +129,7 @@ void OpenPlayers()
         gLoadData.AccessModel(MODEL_SHADOW_BODY + i, L"Data\\Player\\", L"Shadow", i + 1);
 
     // The head the file names (attach.head), else the Biped's (Bip01 Head).
-    const int playerHead = Models[MODEL_PLAYER].FindAttachment("head");
-    Models[MODEL_PLAYER].BoneHead = playerHead >= 0 ? playerHead : 20;
+    Models[MODEL_PLAYER].BoneHead = Models[MODEL_PLAYER].AttachmentOr("head", 20);
     Models[MODEL_PLAYER].BoneFoot[0] = 6;
     Models[MODEL_PLAYER].BoneFoot[1] = 13;
 

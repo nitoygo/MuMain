@@ -2,7 +2,7 @@
 src/source/Data/DataHandler/MonsterData/MonsterModelLoader.cpp	bone	1
 src/source/Engine/AI/GOBoid.h	link bone	2
 src/source/Engine/Object/ZzzCharacter.cpp	bone	40
-src/source/Engine/Object/ZzzCharacter.cpp	link bone	6
+src/source/Engine/Object/ZzzCharacter.cpp	link bone	4
 src/source/Engine/Object/ZzzObject.cpp	bone	16
 src/source/Engine/Object/ZzzObject.cpp	mesh	104
 src/source/Engine/Object/ZzzOpenData.cpp	mesh	1

@@ -250,6 +250,8 @@ public:
     std::vector<std::pair<std::string, short>> Attachments;
     // The bone of the role `role`, -1 when the model's file names none.
     int FindAttachment(std::string_view role) const;
+    // The bone of the role `role`, else `fallback` (the bone the role had before files named it).
+    int AttachmentOr(std::string_view role, int fallback) const;
 
     int           BoneFoot[4];
     float         BodyScale;

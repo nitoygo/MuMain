@@ -6,7 +6,8 @@ An attachment point is a glTF node "attach.<role>" with no transform, a child of
 (docs/glb-models.md). For each Monsters/Models.json entry, `headBone` becomes the role `head` and a two-bone
 `linkBones` the roles `weapon.right` and `weapon.left`; the keys then leave the entry (the game reads the file's roles
 where data names none). A one-bone or empty `linkBones` stays: it leaves a hand as it was, which the roles can't say.
-The player gets the bones the code used (head 20, weapons 33 and 42). Refuses, before changing any file, a bone the
+The player gets the bones the code used (head 20, weapons 33 and 42, Phoenix glove hands 28 and 37, worn wing
+47, cape cloth 19, Imp 34). Refuses, before changing any file, a bone the
 file lacks, a file two entries share, and a role the file already gives another bone. Re-runnable.
 """
 import json, os, re, sys
@@ -17,7 +18,8 @@ import glb_parts
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 BIN = os.path.join(ROOT, 'src', 'bin')
 MODELS = os.path.join(BIN, 'Data', 'Monsters', 'Models.json')
-PLAYER = ('Data/Player/player.glb', {'head': 20, 'weapon.right': 33, 'weapon.left': 42})
+PLAYER = ('Data/Player/player.glb', {'head': 20, 'weapon.right': 33, 'weapon.left': 42, 'hand.right': 28,
+                                     'hand.left': 37, 'wing': 47, 'cape': 19, 'helper': 34})
 
 
 def bone_name(document, bone):

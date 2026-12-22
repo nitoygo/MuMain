@@ -11403,7 +11403,7 @@ void PrepareHeldWeapons(CHARACTER* c)
     for (int i = 0; i < 2; i++)
     {
         if (g_CMonkSystem.EqualItemModelType(c->Weapon[i].Type) == MODEL_PHOENIX_SOUL_STAR)
-            c->Weapon[i].LinkBone = PhoenixGloveBone(i);
+            c->Weapon[i].LinkBone = static_cast<BYTE>(PhoenixGloveBone(Models[c->Object.Type], i));
     }
 
     OBJECT* o = &c->Object;
@@ -11887,8 +11887,8 @@ void SpawnImpLight(CHARACTER* c, OBJECT* o)
     {
         Vector(20.f, 0.f, 15.f, vRelativePos);
     }
-    constexpr int ImpLinkBone = 34;
-    Models[o->Type].TransformPosition(o->BoneTransform[ImpLinkBone], vRelativePos, vPos, true);
+    const int impBone = Models[o->Type].AttachmentOr("helper", 34);
+    Models[o->Type].TransformPosition(o->BoneTransform[impBone], vRelativePos, vPos, true);
     float fLuminosity = (float)(Random::Rand() % 30 + 70) * 0.01f;
     Vector(fLuminosity * 0.5f, 0.f, 0.f, vLight);
     CreateSprite(BITMAP_LIGHT, vPos, 1.5f, vLight, o);
@@ -13953,19 +13953,21 @@ void PrepareCarriedParts(CHARACTER* c)
 
     if (!gMapManager.InChaosCastle() && w->Type != -1)
     {
-        w->LinkBone = IsLinkedCape(w->Type) ? 19 : 47;
+        // A linked cape hangs from the file's cape role, a wing from its wing role.
+        w->LinkBone = static_cast<BYTE>(IsLinkedCape(w->Type) ? Models[o->Type].AttachmentOr("cape", 19)
+                                                              : Models[o->Type].AttachmentOr("wing", 47));
         w->PlaySpeed = IsFlying(o) ? (w->Type == MODEL_WING_OF_STORM ? 0.5f : 1.f) : 0.25f;
     }
     else if (BloodCastleQuestItem(c) != 0)
     {
         // The quest item plays on the wing part.
-        w->LinkBone = 47;
+        w->LinkBone = static_cast<BYTE>(Models[o->Type].AttachmentOr("wing", 47));
         w->PlaySpeed = QuestItemPlaySpeed(o);
     }
 
     if (!gMapManager.InChaosCastle() && c->Helper.Type == MODEL_IMP)
     {
-        c->Helper.LinkBone = 34;
+        c->Helper.LinkBone = static_cast<BYTE>(Models[o->Type].AttachmentOr("helper", 34));
         c->Helper.PlaySpeed = 0.5f;
     }
 
@@ -14090,7 +14092,7 @@ void PlanAttachments(CHARACTER* c)
         if (g_CMonkSystem.EqualItemModelType(c->Weapon[i].Type) != MODEL_PHOENIX_SOUL_STAR)
             continue;
         const LinkOffset at = PhoenixGloveOffset(i);
-        plan(at.x, at.y, at.z, &c->Weapon[i], MODEL_SWORD_35_WING, true, true, PhoenixGloveBone(i),
+        plan(at.x, at.y, at.z, &c->Weapon[i], MODEL_SWORD_35_WING, true, true, PhoenixGloveBone(Models[o->Type], i),
              c->Weapon[i].PlaySpeed, o->Scale);
     }
 

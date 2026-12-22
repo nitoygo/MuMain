@@ -1833,7 +1833,7 @@ TEST_CASE("Which passes draw a carried part, and in what order, changes nothing 
     CHECK(none.helper.animationFrame == doctest::Approx(1.f));
     CHECK(none.wingPosed == none.wing.animationFrame);
     CHECK(none.impPosed == none.helper.animationFrame);
-    CHECK(c->Weapon[0].LinkBone == PhoenixGloveBone(0));
+    CHECK(c->Weapon[0].LinkBone == PhoenixGloveBone(Models[c->Object.Type], 0));
 
     CHECK(run(normal) == none);
     CHECK(run([&] { normal(); wingOnly(); }) == none);

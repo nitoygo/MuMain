@@ -43,10 +43,8 @@ void ApplyLinkBones(CHARACTER& character, const Data::Monsters::MonsterModelBody
     if (!body.linkBones)
     {
         // The model file's weapon roles, else the Biped's hands.
-        const int right = model.FindAttachment("weapon.right");
-        const int left = model.FindAttachment("weapon.left");
-        character.Weapon[0].LinkBone = static_cast<BYTE>(right >= 0 ? right : DefaultRightHandBone);
-        character.Weapon[1].LinkBone = static_cast<BYTE>(left >= 0 ? left : DefaultLeftHandBone);
+        character.Weapon[0].LinkBone = static_cast<BYTE>(model.AttachmentOr("weapon.right", DefaultRightHandBone));
+        character.Weapon[1].LinkBone = static_cast<BYTE>(model.AttachmentOr("weapon.left", DefaultLeftHandBone));
         return;
     }
     for (size_t hand = 0; hand < body.linkBones->size() && hand < 2; ++hand)

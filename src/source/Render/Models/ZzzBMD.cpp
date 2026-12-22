@@ -4284,6 +4284,12 @@ int BMD::FindAttachment(std::string_view role) const
     return -1;
 }
 
+int BMD::AttachmentOr(std::string_view role, int fallback) const
+{
+    const int bone = FindAttachment(role);
+    return bone >= 0 ? bone : fallback;
+}
+
 int BMD::FindMesh(std::string_view name) const
 {
     for (std::size_t i = 0; i < PartNames.size() && i < static_cast<std::size_t>(NumMeshs); ++i)
