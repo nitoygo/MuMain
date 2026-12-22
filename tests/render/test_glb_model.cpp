@@ -777,6 +777,72 @@ TEST_CASE("glb_model: the exported Elite Yeti's bone matrices equal the BMD's at
     MESSAGE("largest difference: rotation " << largest.rotation << ", translation " << largest.translation);
 }
 
+TEST_CASE("glb_model: a clip made elsewhere is timed by its length, whatever rate it was sampled at")
+{
+    using Render::Models::Gltf::ClipKeysOfLength;
+    // One key per 0.04 s; a locked or held clip has one more, as MU wraps or stops it a key early.
+    CHECK(ClipKeysOfLength(0.8f, false, false) == 20);
+    CHECK(ClipKeysOfLength(0.8f, false, true) == 21);
+    CHECK(ClipKeysOfLength(0.24f, true, false) == 7);
+    CHECK(ClipKeysOfLength(0.f, false, false) == 1);
+    // Sampled at 30 fps or 60 fps, a one-second clip is 25 keys long.
+    CHECK(ClipKeysOfLength(30.f / 30.f, false, false) == 25);
+    CHECK(ClipKeysOfLength(60.f / 60.f, false, false) == 25);
+}
+
+TEST_CASE("glb_model: the Elite Yeti without its MU keys plays the BMD's poses at the BMD's times")
+{
+    // The exported clips with bmd_keys and source_keys removed are clips made elsewhere: timed by their length, each
+    // action keeps the BMD's key count and every pose of ordinary playback is the BMD's. The locked action gets its
+    // root offsets, as the shipped files carry them (this older test file lacks them).
+    auto bmd = OpenYetiBmd();
+    Glb glb = Glb::Read(YetiGlb);
+    for (auto& animation : glb.json["animations"])
+    {
+        auto& extras = animation["extras"];
+        const Action_t& action = bmd->Actions[extras["bmd_action"].get<int>()];
+        if (action.LockPositions)
+        {
+            extras["bmd_positions"] = nlohmann::json::array();
+            for (int key = 0; key < action.NumAnimationKeys; ++key)
+                extras["bmd_positions"].push_back(
+                    {action.Positions[key][0], action.Positions[key][1], action.Positions[key][2]});
+        }
+        extras.erase("bmd_keys");
+        extras.erase("source_keys");
+    }
+    TemporaryFile file;
+    glb.Write(file.Path());
+    auto timed = std::make_unique<BMD>();
+    std::string reason;
+    REQUIRE(Render::Models::Gltf::LoadGlbAsModel(*timed, file.Path(), reason));
+    REQUIRE(timed->NumActions == bmd->NumActions);
+    for (int action = 0; action < YetiActions; ++action)
+    {
+        CAPTURE(action);
+        CHECK(timed->Actions[action].NumAnimationKeys == bmd->Actions[action].NumAnimationKeys);
+        CHECK(timed->Actions[action].LockPositions == bmd->Actions[action].LockPositions);
+    }
+    PrepareLikeTheGame(*bmd);
+    PrepareLikeTheGame(*timed);
+    const vec3_t still = {0.f, 0.f, 0.f};
+    Difference largest;
+    for (unsigned short action = 0; action < YetiActions; ++action)
+    {
+        const Action_t& timeline = bmd->Actions[action];
+        const float period =
+            static_cast<float>(timeline.LockPositions ? timeline.NumAnimationKeys - 1 : timeline.NumAnimationKeys);
+        for (float frame = 0.f; frame < FrameLimit(timeline); frame += 0.13f)
+        {
+            float prior = frame - timeline.PlaySpeed;
+            if (prior < 0.f)
+                prior = timeline.Loop ? 0.f : prior + period;
+            CheckPose(*bmd, *timed, {action, frame, action, prior}, still, largest);
+        }
+    }
+    MESSAGE("largest difference: rotation " << largest.rotation << ", translation " << largest.translation);
+}
+
 TEST_CASE("glb_model: the exported Elite Yeti follows the BMD when keys are skipped and on an action change")
 {
     auto bmd = OpenYetiBmd();

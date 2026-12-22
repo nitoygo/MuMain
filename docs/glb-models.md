@@ -21,6 +21,11 @@ behind, and for fixes that keep the original model. The file carries what the
 BMD carried: one clip `actionNN` per action, with the key count and locked root
 in the clip's extras (`bmd_keys`, `lock_positions`, `bmd_positions`;
 `tools/BmdToGlb/bmd_to_glb.py` writes them), and the meshes in BMD order.
+A clip made elsewhere (no `bmd_keys`) is timed by its length: one key per
+0.04 s, the 25 fps reference frame, plus one for a clip whose extras say
+`"loops": false` (it stops on its last key) or `"lock_positions": true` (MU
+wraps it a key early). Its sample rate doesn't matter, and a play speed of 1
+plays it as long as it was made.
 Textures are opened by the names the meshes carry from the model's texture
 folders; an image the file carries wins. A file without `actionNN` clips is
 refused and the BMD is used. `MU_DATA_OVERLAY` does not reach this route: the
