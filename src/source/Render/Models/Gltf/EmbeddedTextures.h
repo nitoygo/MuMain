@@ -20,8 +20,9 @@ struct DecodedImage
     std::vector<std::uint8_t> rgba;
 };
 
-// Decodes a PNG image a model file carries. False, with the reason, for
-// another type, a PNG that cannot be read or one above the bitmap size limit
+// Decodes a PNG or JPEG image a model file carries (a JPEG is opaque, as an
+// OZJ texture is). False, with the reason, for another type, an image that
+// cannot be read or one above the bitmap size limit
 // (Render/Sprites/BitmapTextureLimits.h).
 bool DecodeEmbeddedImage(const EmbeddedImage& image, DecodedImage& decoded, std::string& reason);
 

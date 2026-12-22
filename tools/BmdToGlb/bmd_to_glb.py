@@ -6,8 +6,8 @@ GLB conventions (docs/glb-models.md, `mu` conventions 1), and keep the BMD facts
     python -I bmd_to_glb.py Monster14.bmd Monster14.glb --embed-textures path/to/Data/Monster
 
 Standard library only. Without --embed-textures each mesh names its texture in extras (what the game wants: the
-loader opens it from the model's texture folders); with it, OZT textures are embedded as PNG and OZJ as JPEG
-(viewers read JPEG; MuMain's loader takes PNG only and keeps the named texture for those meshes).
+loader opens it from the model's texture folders); with it, OZT textures are embedded as PNG and OZJ as the JPEG
+they hold, which MuMain's loader and viewers read as they are.
 """
 import argparse, json, math, os, struct, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -104,18 +104,6 @@ def tga_to_png(data):
     return png(width, height, bytes(rgba))
 
 
-def jpeg_as_png(jpeg):
-    """('image/png', bytes) of a JPEG when Pillow is installed, else None. MuMain's loader takes embedded PNG only;
-    the standard library has no JPEG decoder, so without Pillow a JPEG texture stays JPEG (fine for viewers)."""
-    try:
-        from PIL import Image
-    except ImportError:
-        return None
-    import io
-    image = Image.open(io.BytesIO(jpeg)).convert('RGBA')
-    return 'image/png', png(image.width, image.height, image.tobytes())
-
-
 def find_texture(folder, name):
     """The image a BMD texture name stands for: (mime, bytes) or None. OZJ = 24-byte header + JPEG, OZT = 4 + TGA."""
     stem, ext = os.path.splitext(name)
@@ -128,7 +116,7 @@ def find_texture(folder, name):
         data = open(os.path.join(folder, real), 'rb').read()
         if e in ('.ozj', '.jpg'):
             jpeg = data[24:] if e == '.ozj' else data
-            return jpeg_as_png(jpeg) or ('image/jpeg', jpeg)
+            return 'image/jpeg', jpeg
         if e in ('.ozt', '.tga'):
             return 'image/png', tga_to_png(data[4:] if e == '.ozt' else data)
         return 'image/png', data[4:] if e == '.ozp' else data

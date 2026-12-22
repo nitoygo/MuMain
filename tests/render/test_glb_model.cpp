@@ -32,6 +32,7 @@
 
 #include <spdlog/sinks/ringbuffer_sink.h>
 #include <SDL3/SDL_surface.h>
+#include <turbojpeg.h>
 
 #include <algorithm>
 #include <atomic>
@@ -1500,10 +1501,34 @@ TEST_CASE("glb_model: the image a model file carries is the mesh's texture and d
     CHECK_FALSE(decoded.hasAlpha);
     CHECK(decoded.rgba.size() == 4u * 4u * 4u);
 
-    Render::Models::Gltf::EmbeddedImage jpeg = skinned->images[0];
+    // A JPEG, as a viewer or Blender writes one, decodes as an OZJ texture does: opaque RGBA.
+    tjhandle compressor = tjInitCompress();
+    REQUIRE(compressor != nullptr);
+    const std::vector<unsigned char> rgb(6u * 2u * 3u, 200);
+    unsigned char* compressed = nullptr;
+    unsigned long length = 0;
+    REQUIRE(tjCompress2(compressor, rgb.data(), 6, 0, 2, TJPF_RGB, &compressed, &length, TJSAMP_444, 95, 0) == 0);
+    Render::Models::Gltf::EmbeddedImage jpeg;
     jpeg.mimeType = "image/jpeg";
+    jpeg.bytes.assign(compressed, compressed + length);
+    tjFree(compressed);
+    tjDestroy(compressor);
+    const bool jpegOk = Render::Models::Gltf::DecodeEmbeddedImage(jpeg, decoded, reason);
+    INFO(reason);
+    REQUIRE(jpegOk);
+    CHECK(decoded.width == 6);
+    CHECK(decoded.height == 2);
+    CHECK_FALSE(decoded.hasAlpha);
+    CHECK(decoded.rgba.size() == 6u * 2u * 4u);
+    CHECK(decoded.rgba[3] == 255);
+    CHECK(std::abs(static_cast<int>(decoded.rgba[0]) - 200) <= 2);
+    jpeg.bytes.resize(8);
     CHECK_FALSE(Render::Models::Gltf::DecodeEmbeddedImage(jpeg, decoded, reason));
-    CHECK(reason.find("image/jpeg") != std::string::npos);
+    CHECK(reason.find("JPEG") != std::string::npos);
+    Render::Models::Gltf::EmbeddedImage webp = skinned->images[0];
+    webp.mimeType = "image/webp";
+    CHECK_FALSE(Render::Models::Gltf::DecodeEmbeddedImage(webp, decoded, reason));
+    CHECK(reason.find("image/webp") != std::string::npos);
 
     Render::Models::Gltf::EmbeddedImage garbage = skinned->images[0];
     garbage.bytes.resize(8);

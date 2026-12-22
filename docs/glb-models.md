@@ -112,8 +112,8 @@ The loader matches the file to the model's BMD. It refuses a file (see
 - **Textures:** a PNG the material's base colour texture carries in the file
   is the mesh's texture. A mesh without one uses the texture its primitive's
   or material's `"extras": {"texture": "<name>"}` names in the monster's
-  texture folders (`Data/Monsters/Models.json`), opened as for the BMD. Embedded images are PNG, at most
-  2048 × 2048.
+  texture folders (`Data/Monsters/Models.json`), opened as for the BMD. Embedded images are PNG or
+  JPEG (opaque, as an OZJ texture is), at most 2048 × 2048.
 - **Normal maps (Enhanced lighting only):** a material's `normalTexture`
   (PNG, tangent space, +Y up, its `scale` applied to xy) needs a TANGENT
   attribute (4 components, w = ±1 for the handedness). Classic lighting
@@ -166,7 +166,7 @@ whose parts differ between models: those need a role.
 |---|---|
 | `[data] Model MODEL_… is drawn from <file>` | The file replaced the BMD's bones and meshes. |
 | `[render] Model file <file> is not used, <reason>; the BMD stays.` | The file was refused; the monster is drawn from its BMD. |
-| `[render] Image <name> of <file> is not used, <reason>; its meshes keep their texture.` | An embedded image could not be decoded (not a PNG, unreadable, or above 2048 × 2048). |
+| `[render] Image <name> of <file> is not used, <reason>; its meshes keep their texture.` | An embedded image could not be decoded (neither PNG nor JPEG, unreadable, or above 2048 × 2048). |
 | `[render] Image <name> of <file> could not be loaded as texture.` | The decoded image could not be uploaded. |
 | `[render] Model MODEL_… (<file>): mesh N has no texture <name>` | A mesh names a texture that is not in the monster's folder and carries no image. |
 | `[render] Model <name> has no bone "<bone>"; the root bone stands in for it.` | A by-name bone lookup missed (logged once per model and name). |
