@@ -8,6 +8,7 @@ will name effect types with these names instead of numbers; the effect code
 keeps using the numbers.
 
 Design and plans: [effect catalogue design](superpowers/specs/2026-10-02-effect-catalogue-design.md).
+Where effects go from here, and how the C++ that remains is tracked: [effect system](effect-system.md).
 
 ---
 
