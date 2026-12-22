@@ -6,6 +6,7 @@
 #include "LogCapture.h"
 #include "TemporaryMonsterFolder.h"
 
+#include "Core/Globals/_enum.h"
 #include "Data/DataHandler/ItemData/ItemDataHandler.h"
 #include "Data/DataHandler/MonsterData/MonsterDataHandler.h"
 #include "Data/DataHandler/MonsterData/MonsterJsonStorage.h"
@@ -13,10 +14,12 @@
 #include "Data/GameData/MonsterData/LegacyMonsterKind.h"
 #include "Data/GameData/MonsterData/MonsterDatabase.h"
 #include "Data/GameData/MonsterData/MonsterKind.h"
+#include "Data/GameData/MonsterData/MonsterSetup.h"
 #include "Data/GameData/MonsterData/MonstersJson.h"
 
 #include <algorithm>
 #include <filesystem>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -67,6 +70,46 @@ TEST_CASE("Shipped monster list: written in the writer's format [data][monsters]
 
     REQUIRE(text.has_value());
     CHECK(Data::Monsters::WriteMonstersJson(loaded.groups, loaded.unknown, loaded.talkTexts) == *text);
+}
+
+TEST_CASE("Shipped monster list: no subType names a model by its number (#1390) [data][monsters]")
+{
+    // A model number moves when a model range before it grows, so a model past the map objects goes by its name.
+    // The one number left there is the Chaos Card Master's own monster number, which the old code set as its
+    // SubType and nothing reads.
+    const Data::Monsters::MonsterDataLoadResult loaded =
+        Data::Monsters::LoadMonstersFile(ClientData / "Monsters" / "Monsters.json");
+    const auto text = Data::ReadTextFile(ClientData / "Monsters" / "Monsters.json");
+    REQUIRE(text.has_value());
+    const auto check = [](int number, const Data::Monsters::MonsterSetup& setup)
+    {
+        if (!setup.subType || *setup.subType < MAX_WORLD_OBJECTS || *setup.subType == number)
+            return;
+        INFO("monster ", number, " subType ", *setup.subType);
+        CHECK_FALSE(Data::Monsters::GetMonsterLookModelSymbol(*setup.subType).empty());
+    };
+    for (const MonsterDefinition& monster : loaded.monsters)
+    {
+        check(monster.number, monster.setup);
+        for (const auto& variant : monster.mapVariants)
+            check(monster.number, variant.setup);
+    }
+    // A number under MAX_WORLD_OBJECTS loads as a skin, so the file is checked for the look models' numbers as they
+    // are and as they were before the map objects grew by 96.
+    for (const char* name :
+         {"MODEL_SKELETON1", "MODEL_SKELETON2", "MODEL_SKELETON3", "MODEL_SKELETON_PCBANG", "MODEL_HALLOWEEN",
+          "MODEL_SKELETON_CHANGED", "MODEL_PANDA", "MODEL_GM_CHARACTER", "MODEL_XMAS_EVENT_CHANGE_GIRL",
+          "MODEL_XMAS_EVENT_CHA_SSANTA", "MODEL_XMAS_EVENT_CHA_SNOWMAN", "MODEL_XMAS_EVENT_CHA_DEER",
+          "MODEL_CURSEDTEMPLE_ALLIED_PLAYER", "MODEL_CURSEDTEMPLE_ILLUSION_PLAYER"})
+    {
+        const std::optional<int> slot = Data::Monsters::FindMonsterLookModel(name);
+        REQUIRE_MESSAGE(slot.has_value(), name);
+        for (const int number : {*slot, *slot - 96})
+        {
+            INFO(name, " as ", number);
+            CHECK(text->find("\"subType\": " + std::to_string(number) + ",") == std::string::npos);
+        }
+    }
 }
 
 TEST_CASE("Shipped monster list: the names the old name file test asked for [data][monsters]")

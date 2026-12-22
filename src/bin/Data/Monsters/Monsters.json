@@ -344,7 +344,7 @@
       "kind": "monster",
       "model": "player",
       "scale": 0.95,
-      "subType": 244,
+      "subType": "MODEL_SKELETON1",
       "equipment": {
         "weapons": [
           {
@@ -367,7 +367,7 @@
       "kind": "monster",
       "model": "player",
       "scale": 1.1,
-      "subType": 245,
+      "subType": "MODEL_SKELETON2",
       "lookLevel": 1,
       "equipment": {
         "weapons": [
@@ -388,7 +388,7 @@
       "kind": "monster",
       "model": "player",
       "scale": 1.2,
-      "subType": 246,
+      "subType": "MODEL_SKELETON3",
       "lookLevel": 1,
       "equipment": {
         "weapons": [
@@ -1054,7 +1054,7 @@
       "kind": "monster",
       "model": "player",
       "scale": 1.4,
-      "subType": 244,
+      "subType": "MODEL_SKELETON1",
       "lookLevel": 1,
       "equipment": {
         "weapons": [
@@ -1074,7 +1074,7 @@
       "kind": "monster",
       "model": "player",
       "scale": 0.8,
-      "subType": 244,
+      "subType": "MODEL_SKELETON1",
       "equipment": {
         "weapons": [
           {
@@ -3064,7 +3064,7 @@
       "kind": "npc",
       "model": "player",
       "scale": 1,
-      "subType": 245,
+      "subType": "MODEL_SKELETON2",
       "lookLevel": 8,
       "numbers": [
         {"number": 236, "maps": [0]}
@@ -4587,7 +4587,7 @@
       "kind": "monster",
       "model": "player",
       "scale": 0.95,
-      "subType": 247,
+      "subType": "MODEL_SKELETON_PCBANG",
       "numbers": [
         {"number": 372}
       ]
@@ -4597,7 +4597,7 @@
       "kind": "monster",
       "model": "player",
       "scale": 0.95,
-      "subType": 248,
+      "subType": "MODEL_HALLOWEEN",
       "numbers": [
         {"number": 373}
       ]
@@ -4607,7 +4607,7 @@
       "kind": "monster",
       "model": "player",
       "scale": 0.85,
-      "subType": 198,
+      "subType": "MODEL_XMAS_EVENT_CHANGE_GIRL",
       "numbers": [
         {"number": 374}
       ]
@@ -4687,7 +4687,7 @@
       "kind": "monster",
       "model": "player",
       "scale": 1,
-      "subType": 194,
+      "subType": "MODEL_GM_CHARACTER",
       "numbers": [
         {"number": 378}
       ]
@@ -4823,7 +4823,7 @@
       "kind": "monster",
       "model": "player",
       "scale": 1,
-      "subType": 256,
+      "subType": "MODEL_CURSEDTEMPLE_ALLIED_PLAYER",
       "numbers": [
         {"number": 404}
       ]
@@ -4833,7 +4833,7 @@
       "kind": "monster",
       "model": "player",
       "scale": 1,
-      "subType": 257,
+      "subType": "MODEL_CURSEDTEMPLE_ILLUSION_PLAYER",
       "numbers": [
         {"number": 405}
       ]
@@ -6061,7 +6061,7 @@
       "name": {"en": "Transformed Panda", "es": "Panda transformado", "pt": "Panda transformado"},
       "kind": "monster",
       "model": "player",
-      "subType": 537,
+      "subType": "MODEL_PANDA",
       "numbers": [
         {"number": 503}
       ]
@@ -6905,7 +6905,7 @@
       "name": {"en": "Transformed Skeleton", "es": "Esqueleto transformado", "pt": "Esqueleto transformado"},
       "kind": "monster",
       "model": "player",
-      "subType": 555,
+      "subType": "MODEL_SKELETON_CHANGED",
       "numbers": [
         {"number": 548}
       ]

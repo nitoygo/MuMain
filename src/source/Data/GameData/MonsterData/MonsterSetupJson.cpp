@@ -630,7 +630,20 @@ struct Reader
         else if (key == "outline")
             Float(value, name, setup.outline);
         else if (key == "subType")
-            Whole(value, name, setup.subType);
+        {
+            if (!value.is_string())
+            {
+                Whole(value, name, setup.subType);
+                return;
+            }
+            const std::optional<int> model = FindMonsterLookModel(value.get_ref<const std::string&>());
+            if (!model)
+            {
+                Fatal(name, "must be a whole number or the name of a monster look model, e.g. \"MODEL_SKELETON1\"");
+                return;
+            }
+            setup.subType = model;
+        }
         else if (key == "lookLevel")
             WholeIn(value, name, 0, MaxLookLevel, setup.lookLevel);
         else if (key == "renderStyle" || key == "effect")
@@ -1365,7 +1378,10 @@ OrderedJson WriteField(std::string_view key, const MonsterSetup& setup)
     if (key == "outline")
         return WriteOptional(setup.outline);
     if (key == "subType")
-        return WriteOptional(setup.subType);
+    {
+        const std::string_view model = GetMonsterLookModelSymbol(*setup.subType);
+        return model.empty() ? WriteOptional(setup.subType) : OrderedJson(std::string(model));
+    }
     if (key == "lookLevel")
         return WriteOptional(setup.lookLevel);
     if (key == "renderStyle")

@@ -319,6 +319,43 @@ std::string GetMonsterBodyPartSymbol(int slot)
     return {};
 }
 
+namespace
+{
+struct LookModel
+{
+    std::string_view symbol;
+    int slot;
+};
+constexpr LookModel LookModels[] = {
+    {"MODEL_SKELETON1", MODEL_SKELETON1},
+    {"MODEL_SKELETON2", MODEL_SKELETON2},
+    {"MODEL_SKELETON3", MODEL_SKELETON3},
+    {"MODEL_SKELETON_PCBANG", MODEL_SKELETON_PCBANG},
+    {"MODEL_HALLOWEEN", MODEL_HALLOWEEN},
+    {"MODEL_SKELETON_CHANGED", MODEL_SKELETON_CHANGED},
+    {"MODEL_PANDA", MODEL_PANDA},
+    {"MODEL_GM_CHARACTER", MODEL_GM_CHARACTER},
+    {"MODEL_XMAS_EVENT_CHANGE_GIRL", MODEL_XMAS_EVENT_CHANGE_GIRL},
+    {"MODEL_XMAS_EVENT_CHA_SSANTA", MODEL_XMAS_EVENT_CHA_SSANTA},
+    {"MODEL_XMAS_EVENT_CHA_SNOWMAN", MODEL_XMAS_EVENT_CHA_SNOWMAN},
+    {"MODEL_XMAS_EVENT_CHA_DEER", MODEL_XMAS_EVENT_CHA_DEER},
+    {"MODEL_CURSEDTEMPLE_ALLIED_PLAYER", MODEL_CURSEDTEMPLE_ALLIED_PLAYER},
+    {"MODEL_CURSEDTEMPLE_ILLUSION_PLAYER", MODEL_CURSEDTEMPLE_ILLUSION_PLAYER},
+};
+} // namespace
+
+std::optional<int> FindMonsterLookModel(std::string_view symbol)
+{
+    const auto found = std::ranges::find(LookModels, symbol, &LookModel::symbol);
+    return found != std::end(LookModels) ? std::optional<int>(found->slot) : std::nullopt;
+}
+
+std::string_view GetMonsterLookModelSymbol(int slot)
+{
+    const auto found = std::ranges::find(LookModels, slot, &LookModel::slot);
+    return found != std::end(LookModels) ? found->symbol : std::string_view();
+}
+
 std::optional<int> FindMountLook(std::string_view name)
 {
     if (name.empty())

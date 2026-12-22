@@ -67,6 +67,12 @@ struct MonsterItem
 // text. And the symbol of such a slot; empty for another slot.
 std::optional<int> FindMonsterBodyPartSlot(std::string_view symbol);
 std::string GetMonsterBodyPartSymbol(int slot);
+// The models a player-shaped monster's subType names, by the code's names: the
+// skeletons, the event characters, the Illusion Temple players ("MODEL_SKELETON1").
+// A model number moves whenever a model range before it grows, so the data names
+// these models. nullopt for another text, and an empty symbol for another slot.
+std::optional<int> FindMonsterLookModel(std::string_view symbol);
+std::string_view GetMonsterLookModelSymbol(int slot);
 // The horse looks a Dark Horse helper may name, and the mount's SubType of one.
 std::optional<int> FindMountLook(std::string_view name);
 // Whether the item is the Dark Horse, the helper that brings a horse (Q-MN57).

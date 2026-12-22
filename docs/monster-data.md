@@ -210,7 +210,7 @@ any character.
 |---|---|
 | `scale` | Its size, or `"character"`: the size a player has with its equipment |
 | `outline` | The thickness of its outline when pointed at |
-| `subType` | Its skin |
+| `subType` | Its skin, a number; or, for a player-shaped monster, the model it is drawn as, by the code's name (`"MODEL_SKELETON1"`, `"MODEL_PANDA"`, the Illusion Temple players `"MODEL_CURSEDTEMPLE_ALLIED_PLAYER"` and the other models `Data::Monsters::FindMonsterLookModel` lists). A model goes by its name because its number moves whenever a model range before it grows |
 | `lookLevel` | Its render tier (the glow of higher levels), 0 to 65535 |
 | `renderStyle`, `effect` | The looks it is drawn with, in place of its model's ([Looks](#looks)): a render style of `Data/Effects/RenderStyles.json` and an effect of `Data/Effects/Effects.json` by name, or `"none"` for none where its model names one |
 | `glowMesh`, `glowLight` | The mesh that glows, and its light |
