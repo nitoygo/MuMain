@@ -120,13 +120,10 @@ namespace mu::ui::window
         static constexpr float WND_WIDTH = CChatInputBox::CHATBOX_WIDTH;
         static constexpr float FONT_LEADING = 4.0f;
         static constexpr float WND_TOP_BOTTOM_EDGE = 2.0f;
-        static constexpr float WND_LEFT_RIGHT_EDGE = 4.0f;
         static constexpr float RESIZING_BTN_WIDTH = WND_WIDTH;
         static constexpr float RESIZING_BTN_HEIGHT = 10.0f;
-        static constexpr float SCROLL_BAR_WIDTH = 7.0f;
         static constexpr float SCROLL_TOP_BOTTOM_PART_HEIGHT = 3.0f;
         static constexpr float SCROLL_MIDDLE_PART_HEIGHT = 15.0f;
-        static constexpr float CLIENT_WIDTH = WND_WIDTH - SCROLL_BAR_WIDTH * 2.0f - (WND_LEFT_RIGHT_EDGE * 2.0f);
         typedef std::wstring type_string;
         typedef std::vector<CMessageText*>	type_vector_msgs;
         typedef std::vector<type_string>	type_vector_filters;
@@ -268,8 +265,10 @@ namespace mu::ui::window
         type_vector_msgs* GetMsgs(MESSAGE_TYPE MsgType);
         void ProcessAddText(const type_string& strID, const type_string& strText, MESSAGE_TYPE MsgType, MESSAGE_TYPE ErrMsgType);
 
-        void SeparateText(IN const type_string& strID, IN const type_string& strText, MESSAGE_TYPE MsgType,
-                          OUT type_string& strText1, OUT type_string& strText2);
+        static void AppendLine(type_vector_msgs& messages, const type_string& sender, const type_string& text,
+                               MESSAGE_TYPE type);
+        // The lines a message takes in the log, measured in the font the log draws it in.
+        std::vector<type_string> SplitLines(const type_string& sender, const type_string& text, MESSAGE_TYPE type);
 
         bool CheckFilterText(const type_string& strTestText);
         void AddFilterWord(const type_string& strWord);

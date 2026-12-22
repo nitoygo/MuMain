@@ -1269,6 +1269,7 @@ void CSystem::Hide(DWORD dwKey)
         {
             Hide(INTERFACE_INVENTORY_EXT);
         }
+        m_pNewUIMng->ShowInterface(INTERFACE_STORAGE_EXT, false);
         m_pNewUIMng->ShowInterface(INTERFACE_INVENTORY, false);
         Show(INTERFACE_MU_HELPER_BAR);
     }

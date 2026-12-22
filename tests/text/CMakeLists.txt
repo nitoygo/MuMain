@@ -61,3 +61,12 @@ mu_add_test(
         test_incoming_filters.cpp
         ${CMAKE_SOURCE_DIR}/src/source/UI/Chat/IncomingFilters.cpp
 )
+
+# How a chat message is spread over the chat log's lines.
+mu_add_test(
+    NAME chat_line_split_tests
+    SOURCES
+        test_chat_line_split.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/UI/Chat/ChatLineSplit.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/Core/Text/TextLineWrap.cpp
+)

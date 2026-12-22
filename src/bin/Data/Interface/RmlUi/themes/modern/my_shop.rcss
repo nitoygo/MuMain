@@ -15,16 +15,17 @@
 
 /* Shop-name field: placement/size only -- the forged-metal fill, border and focus/error/disabled
    states all come from base.rcss's shared .text-field. Same 169x26 @ (12,49) box the #edit_bg strip
-   occupied before the field itself became RmlUi; padding-left keeps the first glyph where the native
-   CUITextInputBox drew it (SetPosition(m_Pos.x + 50, ...)). */
+   occupied before the field itself became RmlUi. The original's text began at x 50, behind the
+   chest on #edit_bg; without that art the whole field is the name's. The size keeps a name of the
+   full length (25 characters) in the field at the largest text size; the top padding centres it. */
 .my-shop-title-field {
 	position: absolute;
 	left: 12px;
 	top: 49px;
 	width: 169px;
 	height: 26px;
-	padding: 6px 6px 0 38px;
-	font-size: calc(12px * var(--text-scale, 1));
+	padding: calc(12px - 5px * var(--text-scale, 1)) 6px 0 6px;
+	font-size: calc(8.5px * var(--text-scale, 1));
 }
 
 /* Buttons: base.rcss's shared .modern-icon-btn-px family at its default 37x26/top:392 geometry --

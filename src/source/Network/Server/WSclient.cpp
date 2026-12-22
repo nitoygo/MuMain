@@ -7447,7 +7447,7 @@ BOOL ReceiveTrade(const BYTE* ReceiveBuffer, BOOL bEncrypted)
 {
     auto Data = (LPPCHATING)ReceiveBuffer;
     wchar_t requester[MAX_USERNAME_SIZE + 1]{};
-    CMultiLanguage::ConvertFromUtf8(requester, Data->ID);
+    CMultiLanguage::ConvertFromUtf8(requester, Data->ID, MAX_USERNAME_SIZE);
     const bool asked = UI::Trade::RequestReceived(requester);
     App::Control::Events::RecordTradeRequested(Data->ID, asked);
 

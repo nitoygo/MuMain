@@ -109,7 +109,17 @@
 .checkbox-row { position: absolute; width: 24px; height: 24px; }
 .checkbox-box { width: 24px; height: 24px; decorator: image(trade-classic-accept); }
 .checkbox-box.checked { decorator: image(trade-classic-accepted); }
-.confirm-your { left: 140px; top: 185px; cursor: default; pointer-events: none; }
+/* Inside the notice's flow (#trade_help, in physical px): it floats at (140, 185). */
+.confirm-your {
+	position: static;
+	float: right;
+	width: calc(24px * var(--root-scale));
+	height: calc(24px * var(--root-scale));
+	margin-left: calc(6px * var(--root-scale));
+	cursor: default;
+	pointer-events: none;
+}
+.confirm-your .checkbox-box { width: 100%; height: 100%; }
 .confirm-my { left: 97px; top: 390px; cursor: pointer; pointer-events: auto; }
 .confirm-my.waiting .checkbox-box { image-color: rgb(255, 0, 0); }
 
@@ -130,28 +140,22 @@
 .trade-btn-zen  { left: 26px; decorator: image(trade-classic-zen); }
 .trade-btn-zen:active { decorator: image(trade-classic-zen-pressed); }
 
-.warning-label {
+/* The warning lines from (20, 185), wrapping beside the partner's accept mark down to my name at
+   y 250 (legacy trade.rml's one flow). */
+#trade_help {
 	position: absolute;
 	left: 20px;
 	top: 185px;
-	color: #d20000;
+	--flow-w: 144px;
+	line-height: 1.05;
 	font-weight: bold;
-	font-size: 1em;
-	white-space: nowrap;
+	white-space: normal;
 	pointer-events: none;
 }
-.notice-line {
-	position: absolute;
-	left: 20px;
-	color: rgb(255, 230, 210);
-	font-weight: bold;
-	font-size: 1em;
-	white-space: nowrap;
-	pointer-events: none;
-}
-.notice-line1 { left: 45px; top: 185px; }
-.notice-line2 { top: 200px; }
-.notice-line3 { top: 215px; }
+.warning-label { display: inline-block; color: #d20000; }
+.notice-line { color: rgb(255, 230, 210); }
+/* RmlUi drops the white space between two elements, so the gap between the lines of one flow is theirs. */
+.warning-label, .notice-line { margin-right: 0.3em; }
 
 .item-warning-badge {
 	position: absolute;

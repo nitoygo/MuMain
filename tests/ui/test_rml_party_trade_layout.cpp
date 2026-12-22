@@ -1,9 +1,13 @@
 #include "stdafx.h"
 
+#include <algorithm>
 #include <doctest.h>
 #include "RmlLayoutFixture.h"
 
 #include "Data/GameConfig/GameConfig.h"
+#include "Core/Utilities/StringUtils.h"
+#include "UI/Chat/ChatLineMeasure.h"
+#include "UI/Chat/ChatLineSplit.h"
 #include "UI/RmlBridge/RmlElementBox.h"
 #include "UI/RmlBridge/RmlPanelGeometry.h"
 #include "UI/RmlBridge/RmlPointer.h"
@@ -12,6 +16,7 @@
 #include "UI/Scaling/UITransform.h"
 
 #include <RmlUi/Core.h>
+#include <RmlUi/Core/ComputedValues.h>
 
 #include <filesystem>
 #include <cmath>
@@ -98,10 +103,37 @@ void CheckHelpExcludesConfirm(Rml::ElementDocument* trade)
     for (int index = 0; index < span->GetNumBoxes(); ++index)
     {
         Rml::Vector2f relative;
-        const auto size = span->GetBox(index, relative).GetSize(Rml::BoxArea::Border);
-        const auto offset = span->GetAbsoluteOffset(Rml::BoxArea::Border) + relative;
+        auto size = span->GetBox(index, relative).GetSize(Rml::BoxArea::Border);
+        auto offset = span->GetAbsoluteOffset(Rml::BoxArea::Border) + relative;
+        CAPTURE(offset.y);
+        CAPTURE(size.y);
+        CAPTURE(span->GetLineHeight());
+        CAPTURE(confirmOffset.y + confirmSize.y);
+        // The font's box may be taller than its line; the line is what the flow keeps clear of the mark.
+        const float overhang = std::max(0.f, size.y - span->GetLineHeight()) / 2.f;
+        offset.y += overhang;
+        size.y -= 2.f * overhang;
         CHECK((offset.x + size.x <= confirmOffset.x || offset.x >= confirmOffset.x + confirmSize.x ||
                offset.y + size.y <= confirmOffset.y || offset.y >= confirmOffset.y + confirmSize.y));
+    }
+}
+
+// Where two of the notice's texts meet on one line, a gap parts the words.
+void CheckNoticeWordsApart(Rml::ElementDocument* trade)
+{
+    Rml::ElementList text;
+    trade->QuerySelectorAll(text, ".warning-label, .notice-line");
+    for (size_t index = 1; index < text.size(); ++index)
+    {
+        const int last = text[index - 1]->GetNumBoxes() - 1;
+        REQUIRE(last >= 0);
+        Rml::Vector2f relative;
+        const auto size = text[index - 1]->GetBox(last, relative).GetSize(Rml::BoxArea::Border);
+        const auto end = text[index - 1]->GetAbsoluteOffset(Rml::BoxArea::Border) + relative;
+        const auto next = text[index]->GetAbsoluteOffset(Rml::BoxArea::Border);
+        const bool sameLine = std::abs(next.y - end.y) < size.y / 2.f;
+        if (sameLine)
+            CHECK(next.x > end.x + size.x + 1.f);
     }
 }
 
@@ -191,6 +223,144 @@ TEST_CASE("legacy trade notice flows around confirmation without moving item gri
         CHECK(offset.y + size.y <= 241.f * scale);
         CheckTradeAnchors(trade, scale);
         CheckHelpExcludesConfirm(trade);
+        CheckNoticeWordsApart(trade);
         fixture.context->UnloadDocument(trade);
+    }
+}
+
+TEST_CASE("classic trade notice stays between the wallet and my name, beside the accept mark [ui][trade]")
+{
+    LayoutFixture fixture;
+    for (const std::string locale : {"en", "de", "es", "pl", "ru"})
+    for (int percent : {75, 100, 125, 150})
+    {
+        CAPTURE(locale);
+        CAPTURE(percent);
+        const Rml::Vector2i Viewport(1920, 1080);
+        fixture.Configure(Viewport, percent);
+        const float scale = UI::Scaling::DockRightTransform(Viewport.x, Viewport.y).scaleX;
+        auto* trade = fixture.Load("classic", "trade");
+        UI::RmlBridge::SlotPlacement placement;
+        placement.Set(0.f, 0.f, scale);
+        placement.Apply(trade, "panel");
+        auto* help = trade->GetElementById("trade_help");
+        help->SetProperty("font-size", std::to_string(UI::Scaling::NativeTextPixelSize(
+            UI::Scaling::FontRole::Normal, Viewport.x, Viewport.y)) + "px");
+        FillTradeHelp(trade, locale);
+        fixture.Refresh();
+        Rml::Vector2f offset, size;
+        Drawn(help, offset, size);
+        CHECK(offset.y == doctest::Approx(185.f * scale));
+        CHECK(offset.y + size.y <= 250.f * scale);
+        Drawn(trade->GetElementById("your_confirm"), offset, size);
+        CHECK(offset.x == doctest::Approx(140.f * scale));
+        CHECK(offset.y == doctest::Approx(185.f * scale));
+        CHECK(size.x == doctest::Approx(24.f * scale));
+        CHECK(size.y == doctest::Approx(24.f * scale));
+        CheckHelpExcludesConfirm(trade);
+        CheckNoticeWordsApart(trade);
+        fixture.context->UnloadDocument(trade);
+    }
+}
+
+TEST_CASE("trade and expanded vault titles are centred on their window at every scale [ui][trade][vault]")
+{
+    LayoutFixture fixture;
+    for (const auto& [theme, window] : {std::pair{"legacy", "trade"}, {"legacy", "storage_ext"},
+                                       {"classic", "trade"}, {"classic", "storage_ext"}})
+    for (int percent : {75, 100, 150})
+    {
+        CAPTURE(std::string(theme));
+        CAPTURE(std::string(window));
+        CAPTURE(percent);
+        const Rml::Vector2i Viewport(1920, 1080);
+        fixture.Configure(Viewport, percent);
+        const float scale = UI::Scaling::DockRightTransform(Viewport.x, Viewport.y).scaleX;
+        auto* document = fixture.Load(theme, window);
+        UI::RmlBridge::SlotPlacement placement;
+        placement.Set(0.f, 0.f, scale);
+        placement.Apply(document, "panel");
+        document->GetElementById("title")->SetInnerRML("Expanded Vault");
+        fixture.Refresh();
+        Rml::Vector2f panelOffset, panelSize, offset, size;
+        Drawn(document->GetElementById("panel"), panelOffset, panelSize);
+        Drawn(document->GetElementById("title"), offset, size);
+        CHECK(offset.x + size.x / 2.f == doctest::Approx(panelOffset.x + panelSize.x / 2.f).epsilon(0.01));
+        fixture.context->UnloadDocument(document);
+    }
+}
+
+TEST_CASE("every theme's chat log is wide enough for the lines messages are split into [ui][chat]")
+{
+    constexpr int LineCount = 60;
+    LayoutFixture fixture;
+    for (const char* theme : {"legacy", "classic", "modern"})
+    for (bool framed : {false, true})
+    {
+        CAPTURE(std::string(theme));
+        CAPTURE(framed);
+        fixture.Configure({1920, 1080}, 100);
+        auto* log = fixture.Load(theme, "chat_log");
+        log->GetElementById("panel")->SetClass("framed", framed);
+        auto* lines = log->GetElementById("lines");
+        // More lines than the log shows, so its scrollbar takes its width.
+        Rml::String content;
+        for (int line = 0; line < LineCount; ++line)
+            content += "<div class=\"chat-line chat-line--chat\" style=\"height: 15dp;\">W</div>";
+        lines->SetProperty("height", "100dp");
+        lines->SetInnerRML(content);
+        fixture.Refresh();
+        const Rml::Box& box = lines->GetFirstChild()->GetBox();
+        const float edges = box.GetSize(Rml::BoxArea::Border).x - box.GetSize(Rml::BoxArea::Content).x;
+        const float dp = fixture.context->GetDensityIndependentPixelRatio();
+        CHECK(lines->GetClientWidth() - edges >= UI::Chat::ChatLineWidth * dp);
+        fixture.context->UnloadDocument(log);
+    }
+}
+
+TEST_CASE("a split chat message is drawn inside the framed log in every theme [ui][chat]")
+{
+    const std::wstring Message = L"testing Bloody Summoner gjpqy selling full ancient set and wings in Noria";
+    LayoutFixture fixture;
+    for (const char* theme : {"legacy", "classic", "modern"})
+    for (Rml::Vector2i viewport : {Rml::Vector2i(1024, 768), {1920, 1080}, {3440, 1440}})
+    for (bool bold : {false, true})
+    {
+        CAPTURE(std::string(theme));
+        CAPTURE(viewport.x);
+        CAPTURE(bold);
+        fixture.Configure(viewport, 100);
+        auto* log = fixture.Load(theme, "chat_log");
+        log->GetElementById("panel")->SetClass("framed", true);
+        auto* lines = log->GetElementById("lines");
+        lines->SetProperty("height", "15dp");
+        fixture.Refresh();
+        const float dp = fixture.context->GetDensityIndependentPixelRatio();
+        // What chat_log.rml binds the lines' font-size to.
+        const float fontPx =
+            UI::Scaling::NativeTextPixelSize(UI::Scaling::FontRole::Normal, viewport.x, viewport.y);
+        const auto split = UI::Chat::SplitChatLines(
+            L"test300Elf", Message, static_cast<int>(UI::Chat::ChatLineWidth * dp), [&](const wchar_t* line, size_t length)
+            { return UI::Chat::DrawnLineWidth(*lines, std::wstring(line, length), fontPx, bold); });
+        REQUIRE(split.size() > 1);
+        Rml::String content;
+        for (size_t index = 0; index < split.size(); ++index)
+        {
+            const std::wstring text = index == 0 ? L"test300Elf" + std::wstring(UI::Chat::SenderSeparator) + split[index]
+                                                 : split[index];
+            content += std::string("<div class=\"chat-line chat-line--") + (bold ? "gm" : "chat") +
+                       "\" style=\"height: 15dp; font-size: " + std::to_string(fontPx) + "px;\"><span>" + StringUtils::WideToNarrow(text.c_str()) + "</span></div>";
+        }
+        lines->SetInnerRML(content);
+        fixture.Refresh();
+        const float right = lines->GetAbsoluteOffset(Rml::BoxArea::Padding).x + lines->GetClientWidth();
+        for (int index = 0; index < lines->GetNumChildren(); ++index)
+        {
+            auto* span = lines->GetChild(index)->GetFirstChild();
+            CHECK(span->GetComputedValues().font_size() == doctest::Approx(fontPx));
+            CHECK(span->GetAbsoluteOffset(Rml::BoxArea::Border).x + span->GetBox().GetSize(Rml::BoxArea::Border).x <=
+                  right);
+        }
+        fixture.context->UnloadDocument(log);
     }
 }

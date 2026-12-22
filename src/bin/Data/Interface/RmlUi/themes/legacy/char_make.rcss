@@ -102,14 +102,14 @@ body.scene-dialog-scale { font-size: 1px; }
 
 .stat-row {
 	position: absolute;
-	left: 22rem;
+	left: 14rem;
 }
 .stat-label {
 	color: token(text-primary);
 }
 .stat-value {
 	position: absolute;
-	left: 54rem;
+	left: 62rem;
 	color: #ffb400;
 }
 
