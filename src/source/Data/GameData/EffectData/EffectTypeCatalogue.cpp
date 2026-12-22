@@ -25,6 +25,7 @@ void EffectTypeCatalogue::Build(EffectKind kind, std::span<const EffectTypeEntry
 
     std::vector<NamedType> named;
     std::vector<EffectTypeCreateParams> createParams;
+    std::vector<TypeSystems> systems;
     for (const EffectTypeEntry& entry : types)
     {
         const auto found = typeOfCode.find(entry.code);
@@ -37,9 +38,15 @@ void EffectTypeCatalogue::Build(EffectKind kind, std::span<const EffectTypeEntry
         {
             createParams.push_back({found->second, *entry.create});
         }
+        if (kind == EffectKind::Effect && (!entry.system.empty() || !entry.systemVariants.empty()))
+        {
+            systems.push_back({found->second, entry.system, entry.systemVariants});
+        }
     }
     if (kind == EffectKind::Effect)
     {
+        std::ranges::sort(systems, {}, &TypeSystems::type);
+        m_systems = std::move(systems);
         std::sort(createParams.begin(), createParams.end(),
                   [](const EffectTypeCreateParams& left, const EffectTypeCreateParams& right)
                   { return left.type < right.type; });
@@ -101,5 +108,37 @@ std::vector<std::string_view> EffectTypeCatalogue::GetNames(EffectKind kind) con
 std::span<const EffectTypeCreateParams> EffectTypeCatalogue::GetCreateParams() const
 {
     return m_createParams;
+}
+std::string_view EffectTypeCatalogue::SystemOf(int type, int subType) const
+{
+    const auto found = std::ranges::lower_bound(m_systems, type, {}, &TypeSystems::type);
+    if (found == m_systems.end() || found->type != type)
+    {
+        return {};
+    }
+    for (const EffectSystemVariant& variant : found->variants)
+    {
+        if (std::ranges::find(variant.subTypes, subType) != variant.subTypes.end())
+        {
+            return variant.system;
+        }
+    }
+    return found->system;
+}
+
+std::vector<std::string_view> EffectTypeCatalogue::SystemNames() const
+{
+    std::vector<std::string_view> names;
+    for (const TypeSystems& systems : m_systems)
+    {
+        if (!systems.system.empty())
+            names.push_back(systems.system);
+        for (const EffectSystemVariant& variant : systems.variants)
+            names.push_back(variant.system);
+    }
+    std::ranges::sort(names);
+    const auto [first, last] = std::ranges::unique(names);
+    names.erase(first, last);
+    return names;
 }
 } // namespace Data::Effects

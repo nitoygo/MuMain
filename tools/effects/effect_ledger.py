@@ -341,17 +341,34 @@ def registry_places() -> list[tuple[Place, str]]:
     return places
 
 
-def catalogue_places() -> list[tuple[Place, str]]:
-    places = []
+def catalogue_rows() -> list[tuple[str, str, dict]]:
+    rows = []
     for kind, rel in CATALOGUES.items():
-        if not (DATA / rel).exists():
-            continue
-        for row in json.loads((DATA / rel).read_text(encoding="utf-8"))["types"]:
-            for stage in ("create", "move", "draw"):
-                if stage in row:
-                    place = Place("type", "Data/" + rel, row["name"], f"{kind}.{stage}", normalize_label(row["code"]))
-                    places.append((place, "data:" + rel))
+        if (DATA / rel).exists():
+            rows.extend((kind, rel, row) for row in json.loads((DATA / rel).read_text(encoding="utf-8"))["types"])
+    return rows
+
+
+def catalogue_places() -> list[tuple[Place, str]]:
+    """Creation values in the catalogue, and the systems a type or some of its SubTypes play in the code's place."""
+    places = []
+    for kind, rel, row in catalogue_rows():
+        code = normalize_label(row["code"])
+        for stage in ("create", "move", "draw"):
+            if stage in row:
+                places.append((Place("type", "Data/" + rel, row["name"], f"{kind}.{stage}", code), "data:" + rel))
+        if "system" in row:
+            places.append((Place("type", "Data/" + rel, row["name"], f"{kind}.system", code), "system:" + row["system"]))
+        for variant in row.get("systemVariants", []):
+            sub_types = ",".join(str(n) for n in variant["subTypes"])
+            place = Place("type", "Data/" + rel, row["name"], f"{kind}.system.subTypes {sub_types}", code)
+            places.append((place, "system:" + variant["system"]))
     return places
+
+
+def catalogue_systems() -> dict[str, str]:
+    """The system each type plays for every SubType, by its code: what replaced the type's cases in the code."""
+    return {normalize_label(row["code"]): row["system"] for _, _, row in catalogue_rows() if "system" in row}
 
 
 def scan(listed: set[tuple]) -> tuple[Counter, dict[tuple, str]]:
@@ -387,7 +404,11 @@ def read_ledger() -> list[tuple[tuple, int, str]]:
     return rows
 
 
-def build(rows: list[tuple[tuple, int, str]], native: Counter, fixed: dict[tuple, str]) -> list[tuple[tuple, int, str]]:
+def build(rows: list[tuple[tuple, int, str]], native: Counter, fixed: dict[tuple, str],
+          systems: dict[str, str] | None = None) -> list[tuple[tuple, int, str]]:
+    """`systems`: the system each type code plays in the code's place; a case of such a type that left the code is
+    accounted for by it."""
+    systems = systems or {}
     by_key: dict[tuple, list[list]] = defaultdict(list)
     for key, n, status in rows:
         by_key[key].append([n, status])
@@ -407,7 +428,7 @@ def build(rows: list[tuple[tuple, int, str]], native: Counter, fixed: dict[tuple
             for entry in live[:want]:
                 entry[1] = "native"
             for entry in live[want:]:
-                entry[1] = "missing"
+                entry[1] = "system:" + systems[key[4]] if key[0] == "type" and key[4] in systems else "missing"
             next_n = max((e[0] for e in entries), default=0)
             for _ in range(want - len(live)):
                 next_n += 1
@@ -451,7 +472,7 @@ def main() -> int:
 
     current = read_ledger()
     native, fixed = scan({key for key, _, _ in current})
-    rows = build(current, native, fixed)
+    rows = build(current, native, fixed, catalogue_systems())
 
     if arguments.command == "update":
         LEDGER.parent.mkdir(parents=True, exist_ok=True)

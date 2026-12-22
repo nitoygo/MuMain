@@ -27,6 +27,9 @@ constexpr const char* Kind = "kind";
 constexpr const char* Types = "types";
 constexpr const char* Name = "name";
 constexpr const char* Code = "code";
+constexpr const char* System = "system";
+constexpr const char* SystemVariants = "systemVariants";
+constexpr const char* SubTypes = "subTypes";
 } // namespace Keys
 
 constexpr const char* UnknownField = "unknown field, ignored";
@@ -114,8 +117,64 @@ void ReadCreateParams(const OrderedJson& json, const std::string& field, const s
     }
 }
 
+// Reads the system an effect entry plays, and its SubTypes' own, if it names them.
+void ReadSystems(const OrderedJson& json, const std::string& field, const std::string& source, EffectTypeEntry& entry,
+                 std::vector<ItemDataIssue>& issues)
+{
+    if (const auto system = json.find(Keys::System); system != json.end())
+    {
+        if (!system->is_string() || system->get<std::string>().empty())
+            AddFatal(issues, source, field + "." + Keys::System, "must be the name of an effect system");
+        else
+            entry.system = system->get<std::string>();
+    }
+    const auto variants = json.find(Keys::SystemVariants);
+    if (variants == json.end())
+    {
+        return;
+    }
+    const std::string variantsField = field + "." + Keys::SystemVariants;
+    if (!variants->is_array())
+    {
+        AddFatal(issues, source, variantsField, "must be a list of {\"subTypes\": [...], \"system\": ...}");
+        return;
+    }
+    std::set<int> listed;
+    for (size_t i = 0; i < variants->size(); ++i)
+    {
+        const OrderedJson& variant = (*variants)[i];
+        const std::string variantField = variantsField + "[" + std::to_string(i) + "]";
+        EffectSystemVariant read;
+        const auto subTypes = variant.is_object() ? variant.find(Keys::SubTypes) : variant.end();
+        const auto system = variant.is_object() ? variant.find(Keys::System) : variant.end();
+        if (subTypes == variant.end() || !subTypes->is_array() || subTypes->empty() || system == variant.end() ||
+            !system->is_string() || system->get<std::string>().empty())
+        {
+            AddFatal(issues, source, variantField, "must have a list of subTypes and the name of a system");
+            continue;
+        }
+        for (const OrderedJson& subType : *subTypes)
+        {
+            if (!subType.is_number_integer())
+            {
+                AddFatal(issues, source, variantField + "." + Keys::SubTypes, "must be whole numbers");
+                continue;
+            }
+            const int number = subType.get<int>();
+            if (!listed.insert(number).second)
+            {
+                AddFatal(issues, source, variantField + "." + Keys::SubTypes,
+                         "SubType " + std::to_string(number) + " is listed more than once");
+            }
+            read.subTypes.push_back(number);
+        }
+        read.system = system->get<std::string>();
+        entry.systemVariants.push_back(std::move(read));
+    }
+}
+
 // Reads entry `index` of "types"; false when it has no name or code. Only
-// effects have creation values.
+// effects have creation values and systems.
 bool ReadEntry(const OrderedJson& json, size_t index, const std::string& source, EffectKind kind,
                EffectTypeEntry& entry, std::vector<ItemDataIssue>& issues)
 {
@@ -140,10 +199,16 @@ bool ReadEntry(const OrderedJson& json, size_t index, const std::string& source,
     if (kindHasCreateParams)
     {
         ReadCreateParams(json, field, source, entry, issues);
+        ReadSystems(json, field, source, entry, issues);
+        if (entry.create && (!entry.system.empty() || !entry.systemVariants.empty()))
+        {
+            AddFatal(issues, source, field, "has creation values and a system; a type plays one or the other");
+        }
     }
     for (const auto& [key, value] : json.items())
     {
-        if (key != Keys::Name && key != Keys::Code && !(kindHasCreateParams && key == CreateKey))
+        const bool effectKey = key == CreateKey || key == Keys::System || key == Keys::SystemVariants;
+        if (key != Keys::Name && key != Keys::Code && !(kindHasCreateParams && effectKey))
         {
             AddIssue(issues, ItemDataIssueSeverity::Warning, source, field + "." + key, UnknownField);
         }
@@ -272,6 +337,22 @@ std::string WriteEffectTypesJson(EffectKind kind, std::span<const EffectTypeEntr
         if (entry->create && kind == EffectKind::Effect)
         {
             json[CreateKey] = WriteEffectCreateParams(*entry->create);
+        }
+        if (!entry->system.empty() && kind == EffectKind::Effect)
+        {
+            json[Keys::System] = entry->system;
+        }
+        if (!entry->systemVariants.empty() && kind == EffectKind::Effect)
+        {
+            OrderedJson variants = OrderedJson::array();
+            for (const EffectSystemVariant& variant : entry->systemVariants)
+            {
+                OrderedJson row;
+                row[Keys::SubTypes] = variant.subTypes;
+                row[Keys::System] = variant.system;
+                variants.push_back(std::move(row));
+            }
+            json[Keys::SystemVariants] = std::move(variants);
         }
         root[Keys::Types].push_back(std::move(json));
     }

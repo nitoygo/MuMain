@@ -126,6 +126,25 @@ class EffectLedgerTests(unittest.TestCase):
         self.run_tool("update")
         self.assertIn("PlayBuffer(SOUND_SKILL_SWORD2)\t1\thook:PlayDeathStabSound", self.ledger())
 
+    def test_a_type_whose_catalogue_entry_names_a_system_accounts_for_its_cases(self):
+        self.run_tool("update")
+        catalogue = self.root / "src" / "bin" / "Data" / "Effects" / "EffectTypes.json"
+        catalogue.parent.mkdir(parents=True)
+        catalogue.write_text(json.dumps({"formatVersion": 1, "kind": "effect", "types": [
+            {"name": "spear", "code": "MODEL_SPEAR", "system": "skill.spear"},
+            {"name": "spear2", "code": "MODEL_SPEAR+1", "systemVariants": [{"subTypes": [1], "system": "skill.spear"}]},
+        ]}), encoding="utf-8")
+        self.write("Render/Effects/ZzzEffect.cpp", EFFECT_SWITCHES.replace("    case MODEL_SPEAR:\n", ""))
+        self.run_tool("update")
+        ledger = self.ledger()
+        self.assertIn("type\tRender/Effects/ZzzEffect.cpp\tCreateEffect\teffect.create\tMODEL_SPEAR\t1\tsystem:skill.spear",
+                      ledger)
+        self.assertIn("type\tData/Effects/EffectTypes.json\tspear\teffect.system\tMODEL_SPEAR\t1\tsystem:skill.spear", ledger)
+        self.assertIn("effect.system.subTypes 1\tMODEL_SPEAR+1\t1\tsystem:skill.spear", ledger)
+        # Its case's own child moved with it: that is the system's to account for.
+        result = self.run_tool("check")
+        self.assertIn("no effect system named 'skill.spear'", result.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

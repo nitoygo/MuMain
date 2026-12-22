@@ -9,6 +9,7 @@
 #include "Camera/CameraMove.h"
 #include "GameLogic/Events/Cinematic/CDirection.h"
 #include "Audio/DSPlaySound.h"
+#include "Render/Effects/Systems/GameSystems.h"
 #include "Render/Items/LookDrawing.h"
 #include "Render/Sprites/GlobalBitmap.h"
 #include "Data/DataHandler/LoadData.h"
@@ -1412,6 +1413,7 @@ void CMapManager::DeleteObjects()
         Operates[i].Live = false;
     for (int i = 0; i < MAX_EFFECTS; i++)
         Effects[i].Live = false;
+    Render::Effects::Systems::GameSystemWorld().Clear();
 }
 
 bool CMapManager::InChaosCastle(int iMap)

@@ -237,6 +237,30 @@ python tools/effects/effect_ledger.py summary   # how much is still native
 After `update`, a row whose place left the code is `missing`; give it the system, cue or hook that replaces it, or
 `removed:` and the reason.
 
+### Playing a system in a type's place
+
+A type moves by naming its system in the effect catalogue, the one file where the `MODEL_*` names stay
+(`Data/Effects/EffectTypes.json`). `CreateEffect` then starts the system instead of filling a pool slot:
+
+```json
+{"name": "gate", "code": "MODEL_GATE", "system": "map.gate.debris",
+ "systemVariants": [{"subTypes": [2], "system": "map.gate.debris.small"}]}
+```
+
+A SubType a variant lists plays the variant's system; the others play `system`, or the C++ when the entry has none.
+A type plays its system or its creation values (`create`), not both. The system starts at the call's position,
+facing the call's `Angle[2]`, owned by its owner, and its parameters of these names get the call's values:
+
+| Parameter | Type | From the call |
+|---|---|---|
+| `owner` | `object` | `Owner` |
+| `light` | `color` | `Light` |
+| `angle` | `vector` | `Angle`, in degrees |
+| `scale` | `number` | `Scale` as passed: 0 when the call left it out (the C++ then took 0.9) |
+| `subType` | `number` | `SubType` |
+
+A system declares the ones it reads. The game stops loading when the catalogue names a system no file has.
+
 ### Proving a move
 
 Moving a type or a cue must not change what the player sees

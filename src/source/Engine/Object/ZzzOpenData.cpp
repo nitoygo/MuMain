@@ -67,6 +67,7 @@
 #include "Data/GameData/MonsterData/MonsterModelSlots.h"
 #include "Audio/SoundNumbers.h"
 #include "Data/GameData/EffectData/EffectTypeCatalogue.h"
+#include "Render/Effects/Systems/GameSystems.h"
 #include "Render/Effects/EffectRegistry.h"
 #include "Render/Items/ItemEffects.h"
 #include "Render/Items/LookDrawing.h"
@@ -501,6 +502,10 @@ static void OpenEffectTypeData()
         return;
     }
     Render::Effects::BuildRegistry(g_EffectTypeCatalogue.GetCreateParams());
+    if (!Render::Effects::Systems::LoadGameSystems(errorMessage))
+    {
+        StopOnDataError("Effect system data error", errorMessage);
+    }
 }
 
 // Loads the item models (Data/Items/Models); without them no item could be
