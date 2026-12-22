@@ -2086,6 +2086,8 @@ static void SetWorkingDirectoryToBasePath()
 
 // The game's content is read from the client folder, named the same way on every platform (Core/Content). Returns
 // the line for the error report: where content is read from, or why the working directory is read instead.
+// A folder Override in the client folder, laid out like the client folder, replaces the files it has: a fork or a
+// mod changes the game's files without editing them.
 static std::string OpenContent()
 {
     const std::string root = reinterpret_cast<const char*>(ClientFolder().u8string().c_str());
@@ -2094,9 +2096,17 @@ static std::string OpenContent()
     {
         return "cannot open " + root + " (" + SDL_GetError() + "), reading the working directory";
     }
-    Content::Open(storage);
+    const std::u8string overrideFolder = (ClientFolder() / "Override").u8string();
+    const char* const overridePath = reinterpret_cast<const char*>(overrideFolder.c_str());
+    SDL_PathInfo info{};
+    SDL_Storage* overrides = nullptr;
+    if (SDL_GetPathInfo(overridePath, &info) && info.type == SDL_PATHTYPE_DIRECTORY)
+    {
+        overrides = SDL_OpenTitleStorage(overridePath, 0);
+    }
+    Content::Open(storage, {overrides});
     Content::Audit::StartFromEnvironment();
-    return root;
+    return overrides ? root + " (Override first)" : root;
 }
 
 // The language the player reads: SetLocale falls back to en for a locale it doesn't know.

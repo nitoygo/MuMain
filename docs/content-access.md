@@ -101,6 +101,25 @@ it to `Content::Open`. The error report then names the folder in its `> Content:
   `SDL_StorageInterface` that implements `ready`, `enumerate`, `info` and `read_file`. Nothing
   else in the game changes.
 
+### Overrides
+
+`Content::Open` also takes override storages, read before the content and in the order given.
+
+- A file an override has replaces the content's file of that path, matched in any case on either side.
+- A file it lacks is read from the next layer, so an override holds only what it changes or adds.
+- `List` gives the files of every layer once, an override's spelling first.
+- An override can't take a file away.
+
+On desktop, a folder `Override` in the client folder, laid out like the client folder, is such an
+override when it exists: `Override/Data/Player/player.glb` replaces `Data/Player/player.glb`. A fork
+or a mod puts the files it changes there and leaves the shipped ones as they are, so taking a newer
+client brings no conflicts in them. The error report's `> Content:` line then ends with
+`(Override first)`. When the shipped file changes, its override still wins; whoever keeps the
+override remakes it from the new file.
+
+A texture pack (`Data/TexturePacks`) is separate: a player's choice of textures, applied on top of
+whichever layer a texture came from.
+
 If nothing is opened (some tests and tools), content is read relative to the working directory.
 Names still match in any case there, but a folder is listed again on every lookup that misses,
 because a test may have changed the working directory.

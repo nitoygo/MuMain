@@ -27,12 +27,20 @@ namespace
 // A folder's names by their lower case, each to its stored spelling.
 using Listing = std::unordered_map<std::string, std::string>;
 
-struct State
+// One storage content is read from, with its folders' listings: each storage spells its names its own way.
+struct Layer
 {
     SDL_Storage* storage = nullptr;
-    std::shared_mutex mutex;
     // By the folder's stored spelling ("" for the root).
     std::unordered_map<std::string, Listing> listings;
+};
+
+struct State
+{
+    Layer base;
+    // Read before the base, the first one first.
+    std::vector<Layer> overrides;
+    std::shared_mutex mutex;
     // Counts Refresh and Close calls, so a listing taken before one isn't kept after it.
     std::uint64_t generation = 0;
 };
@@ -51,9 +59,22 @@ SDL_Storage* WorkingDirectory()
     return storage;
 }
 
-SDL_Storage* CurrentStorage(const State& state)
+SDL_Storage* StorageOf(const Layer& layer)
 {
-    return state.storage ? state.storage : WorkingDirectory();
+    return layer.storage ? layer.storage : WorkingDirectory();
+}
+
+// The layers in the order they are read: the overrides, then the base.
+std::vector<Layer*> Layers(State& state)
+{
+    std::vector<Layer*> layers;
+    layers.reserve(state.overrides.size() + 1);
+    for (Layer& layer : state.overrides)
+    {
+        layers.push_back(&layer);
+    }
+    layers.push_back(&state.base);
+    return layers;
 }
 
 std::optional<Path> AsContent(const std::filesystem::path& path)
@@ -131,10 +152,10 @@ std::optional<std::string> Lookup(const Listing& listing, const std::string& key
 
 // The stored spelling of `name` in `folder` (stored spelling), ignoring case. An opened storage's folders are listed
 // once; the working directory's every time, since a test may have moved it.
-std::optional<std::string> FindStored(State& state, const std::string& folder, std::string_view name)
+std::optional<std::string> FindStored(State& state, Layer& layer, const std::string& folder, std::string_view name)
 {
     const std::string key = Lower(name);
-    if (state.storage == nullptr)
+    if (layer.storage == nullptr)
     {
         return Lookup(MakeListing(WorkingDirectory(), folder), key);
     }
@@ -142,28 +163,29 @@ std::optional<std::string> FindStored(State& state, const std::string& folder, s
     std::uint64_t generation = 0;
     {
         std::shared_lock lock(state.mutex);
-        if (const auto listing = state.listings.find(folder); listing != state.listings.end())
+        if (const auto listing = layer.listings.find(folder); listing != layer.listings.end())
         {
             return Lookup(listing->second, key);
         }
         generation = state.generation;
     }
 
-    Listing listing = MakeListing(state.storage, folder);
+    Listing listing = MakeListing(layer.storage, folder);
     std::optional<std::string> stored = Lookup(listing, key);
     std::unique_lock lock(state.mutex);
     if (state.generation == generation)
     {
-        state.listings.try_emplace(folder, std::move(listing));
+        layer.listings.try_emplace(folder, std::move(listing));
     }
     return stored;
 }
 
-// The stored spelling of a logical path: as written when that exists, else found folder by folder ignoring case.
-std::optional<std::string> Resolve(State& state, std::string_view logical, SDL_PathInfo& info)
+// The stored spelling of a logical path in one layer: as written when that exists, else found folder by folder
+// ignoring case.
+std::optional<std::string> Resolve(State& state, Layer& layer, std::string_view logical, SDL_PathInfo& info)
 {
     const std::string written(logical);
-    SDL_Storage* const storage = CurrentStorage(state);
+    SDL_Storage* const storage = StorageOf(layer);
     if (storage == nullptr)
     {
         return std::nullopt;
@@ -182,7 +204,8 @@ std::optional<std::string> Resolve(State& state, std::string_view logical, SDL_P
         {
             end = logical.size();
         }
-        const std::optional<std::string> stored = FindStored(state, resolved, logical.substr(start, end - start));
+        const std::optional<std::string> stored =
+            FindStored(state, layer, resolved, logical.substr(start, end - start));
         if (!stored)
         {
             return std::nullopt;
@@ -196,23 +219,55 @@ std::optional<std::string> Resolve(State& state, std::string_view logical, SDL_P
     }
     return resolved;
 }
+
+struct Located
+{
+    SDL_Storage* storage = nullptr;
+    std::string stored;
+};
+
+// The first layer that has the path, and its spelling there.
+std::optional<Located> Locate(State& state, std::string_view logical, SDL_PathInfo& info)
+{
+    for (Layer* layer : Layers(state))
+    {
+        if (std::optional<std::string> stored = Resolve(state, *layer, logical, info))
+        {
+            return Located{StorageOf(*layer), std::move(*stored)};
+        }
+    }
+    return std::nullopt;
+}
 } // namespace
 
-void Open(SDL_Storage* storage)
+void Open(SDL_Storage* storage, std::vector<SDL_Storage*> overrides)
 {
     Close();
-    GetState().storage = storage;
+    State& state = GetState();
+    state.base.storage = storage;
+    for (SDL_Storage* layer : overrides)
+    {
+        if (layer != nullptr)
+        {
+            state.overrides.push_back(Layer{layer, {}});
+        }
+    }
 }
 
 void Close()
 {
     State& state = GetState();
-    if (state.storage != nullptr)
+    for (Layer& layer : state.overrides)
     {
-        SDL_CloseStorage(state.storage);
-        state.storage = nullptr;
+        SDL_CloseStorage(layer.storage);
     }
-    state.listings.clear();
+    state.overrides.clear();
+    if (state.base.storage != nullptr)
+    {
+        SDL_CloseStorage(state.base.storage);
+        state.base.storage = nullptr;
+    }
+    state.base.listings.clear();
     ++state.generation;
 }
 
@@ -220,9 +275,9 @@ std::optional<std::string> ReadAll(const Path& path, std::string* error)
 {
     State& state = GetState();
     SDL_PathInfo info{};
-    const std::optional<std::string> stored = Resolve(state, path.str(), info);
+    const std::optional<Located> located = Locate(state, path.str(), info);
     const char* reason = nullptr;
-    if (!stored)
+    if (!located)
     {
         reason = "not found";
     }
@@ -233,7 +288,7 @@ std::optional<std::string> ReadAll(const Path& path, std::string* error)
     else
     {
         std::string bytes(static_cast<std::size_t>(info.size), '\0');
-        if (bytes.empty() || SDL_ReadStorageFile(CurrentStorage(state), stored->c_str(), bytes.data(), info.size))
+        if (bytes.empty() || SDL_ReadStorageFile(located->storage, located->stored.c_str(), bytes.data(), info.size))
         {
             // A file read, not one looked for under a name it does not have: the lists name files that exist.
             Audit::NoteRead(path.str());
@@ -251,34 +306,52 @@ std::optional<std::string> ReadAll(const Path& path, std::string* error)
 bool Exists(const Path& path)
 {
     SDL_PathInfo info{};
-    return Resolve(GetState(), path.str(), info) && info.type == SDL_PATHTYPE_FILE;
+    return Locate(GetState(), path.str(), info) && info.type == SDL_PATHTYPE_FILE;
 }
 
 std::vector<Entry> List(std::string_view folder)
 {
     State& state = GetState();
-    std::string stored;
-    if (!folder.empty())
+    const std::optional<Path> logical = folder.empty() ? std::nullopt : Path::From(folder);
+    if (!folder.empty() && !logical)
     {
-        const std::optional<Path> logical = Path::From(folder);
-        SDL_PathInfo info{};
-        const std::optional<std::string> resolved = logical ? Resolve(state, logical->str(), info) : std::nullopt;
-        if (!resolved || info.type != SDL_PATHTYPE_DIRECTORY)
-        {
-            return {};
-        }
-        stored = *resolved;
+        return {};
     }
 
-    SDL_Storage* const storage = CurrentStorage(state);
+    // Each layer's entries, those a layer before it already named (in any case) left out.
     std::vector<Entry> entries;
-    for (std::string& name : EnumerateNames(storage, stored))
+    std::set<std::string, std::less<>> named;
+    for (Layer* layer : Layers(state))
     {
-        SDL_PathInfo info{};
-        const bool folderEntry =
-            SDL_GetStoragePathInfo(storage, Join(stored, name).c_str(), &info) && info.type == SDL_PATHTYPE_DIRECTORY;
-        entries.push_back({std::move(name), folderEntry});
+        std::string stored;
+        if (logical)
+        {
+            SDL_PathInfo info{};
+            const std::optional<std::string> resolved = Resolve(state, *layer, logical->str(), info);
+            if (!resolved || info.type != SDL_PATHTYPE_DIRECTORY)
+            {
+                continue;
+            }
+            stored = *resolved;
+        }
+        SDL_Storage* const storage = StorageOf(*layer);
+        std::set<std::string, std::less<>> namedHere;
+        for (std::string& name : EnumerateNames(storage, stored))
+        {
+            std::string key = Lower(name);
+            if (named.contains(key))
+            {
+                continue;
+            }
+            SDL_PathInfo info{};
+            const bool folderEntry = SDL_GetStoragePathInfo(storage, Join(stored, name).c_str(), &info) &&
+                                     info.type == SDL_PATHTYPE_DIRECTORY;
+            entries.push_back({std::move(name), folderEntry});
+            namedHere.insert(std::move(key));
+        }
+        named.merge(namedHere);
     }
+    std::stable_sort(entries.begin(), entries.end(), [](const Entry& a, const Entry& b) { return a.name < b.name; });
     return entries;
 }
 
@@ -341,7 +414,7 @@ Found Probe(const std::filesystem::path& requested)
     if (const std::optional<Path> content = AsContent(requested))
     {
         SDL_PathInfo info{};
-        if (!Resolve(GetState(), content->str(), info))
+        if (!Locate(GetState(), content->str(), info))
         {
             return Found::Nothing;
         }
@@ -424,7 +497,10 @@ void Refresh()
 {
     State& state = GetState();
     std::unique_lock lock(state.mutex);
-    state.listings.clear();
+    for (Layer* layer : Layers(state))
+    {
+        layer->listings.clear();
+    }
     ++state.generation;
 }
 } // namespace Content
