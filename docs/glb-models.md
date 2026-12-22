@@ -121,6 +121,18 @@ no bone for falls back to the root bone, with one log line. Wherever data
 names a bone (a look's things on bones, a monster's link, named and spawn
 bones, a worn item's bone), it may give the bone's name instead of its number.
 
+### Attachment points
+
+A node named `attach.<role>` with no transform, a child of a joint, says the
+role hangs from that bone (`BMD::FindAttachment`). The game asks for
+`weapon.right` and `weapon.left` (where a monster's weapons hang) and `head`
+(the bone the head turns with) when data names none (`linkBones`, `headBone`);
+the player's head falls back to bone 20, its weapons to 33 and 42.
+An attach node with a transform, a mesh or no joint above is left out and logged: offsets
+aren't read yet. `tools/BmdToGlb/attach_points.py` moved the monsters' head and
+two-hand link bones out of `Models.json` into their files, and gave the player
+its head and weapon roles.
+
 ### Part names and roles
 
 Each mesh is a part, named by its glTF material: by default the texture's file

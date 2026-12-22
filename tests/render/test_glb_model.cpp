@@ -482,6 +482,50 @@ TEST_CASE("glb_model: a model names its parts: a BMD by its textures, a glTF fil
     CHECK(shared.PartNames == model->PartNames);
 }
 
+TEST_CASE("glb_model: an attach.<role> node below a joint names the bone the role hangs from")
+{
+    Glb glb = Glb::Read(YetiGlb);
+    auto& nodes = glb.json["nodes"];
+    auto nodeNamed = [&](std::string_view name)
+    {
+        for (size_t i = 0; i < nodes.size(); ++i)
+        {
+            if (nodes[i].value("name", "") == name)
+            {
+                return static_cast<int>(i);
+            }
+        }
+        return -1;
+    };
+    auto attach = [&](int parent, nlohmann::json node)
+    {
+        nodes.push_back(std::move(node));
+        nodes[parent]["children"].push_back(static_cast<int>(nodes.size()) - 1);
+    };
+    const int head = nodeNamed("Bip01 Head");
+    REQUIRE(head >= 0);
+    attach(head, {{"name", "attach.head"}});
+    // An offset isn't read yet: that node is left out rather than placed wrong.
+    attach(nodeNamed("Box03"), {{"name", "attach.breath"}, {"translation", {0.0, 5.0, 0.0}}});
+    // Not below a joint: no bone to hang from.
+    attach(0, {{"name", "attach.loose"}});
+    TemporaryFile file;
+    glb.Write(file.Path());
+    auto model = std::make_unique<BMD>();
+    std::string reason;
+    REQUIRE(Render::Models::Gltf::LoadGlbAsModel(*model, file.Path(), reason));
+    CHECK(model->FindAttachment("head") == model->FindBone("Bip01 Head"));
+    CHECK(model->FindAttachment("breath") == -1);
+    CHECK(model->FindAttachment("loose") == -1);
+    CHECK(model->FindAttachment("weapon.right") == -1);
+
+    // A slot sharing the model's data shares its roles; a BMD has none.
+    BMD shared;
+    shared.ShareFrom(*model);
+    CHECK(shared.FindAttachment("head") == model->FindAttachment("head"));
+    CHECK(OpenYetiBmd()->FindAttachment("head") == -1);
+}
+
 TEST_CASE("glb_model: a file with more than MAX_BONES joints is refused")
 {
     Glb glb = Glb::Read(YetiGlb);

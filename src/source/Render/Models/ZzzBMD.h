@@ -245,6 +245,11 @@ public:
     // the data; 0 without names. What data keeps for a model's names (a look's mesh numbers) is found by it.
     std::uint32_t NamesId = 0;
     void SetPartNames(std::vector<std::string> names);
+    // The roles the model's file names (a glTF node "attach.<role>" below a joint) and the bone each hangs from, set
+    // when the model loads; none for a BMD. Data and code ask for a role, e.g. "weapon.right" or "head".
+    std::vector<std::pair<std::string, short>> Attachments;
+    // The bone of the role `role`, -1 when the model's file names none.
+    int FindAttachment(std::string_view role) const;
 
     int           BoneFoot[4];
     float         BodyScale;

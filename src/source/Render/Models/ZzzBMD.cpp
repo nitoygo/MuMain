@@ -3423,6 +3423,7 @@ void BMD::ShareFrom(BMD& owner)
     std::copy(std::begin(owner.HeadTurnBones), std::end(owner.HeadTurnBones), std::begin(HeadTurnBones));
     PonytailBone = owner.PonytailBone;
     PartNames = owner.PartNames;
+    Attachments = owner.Attachments;
     NamesId = owner.NamesId;
     m_bSharedData = true;
     // What Init sets for this slot; the bounding boxes of the bones are the owner's.
@@ -3453,6 +3454,7 @@ void BMD::SwapData(BMD& other)
     std::swap(IndexTexture, other.IndexTexture);
     std::swap(GltfModel, other.GltfModel);
     std::swap(PartNames, other.PartNames);
+    std::swap(Attachments, other.Attachments);
     std::swap(NamesId, other.NamesId);
     std::swap(HeadTurnBones, other.HeadTurnBones);
     std::swap(PonytailBone, other.PonytailBone);
@@ -3510,6 +3512,7 @@ void BMD::Release()
         NumActions = 0;
         NumMeshs = 0;
         PartNames.clear();
+        Attachments.clear();
         NamesId = 0;
         m_bSharedData = false;
         m_bCompletedAlloc = false;
@@ -3601,6 +3604,7 @@ void BMD::Release()
     NumActions = 0;
     NumMeshs = 0;
     PartNames.clear();
+    Attachments.clear();
     NamesId = 0;
     m_bSharedData = false;
     m_bCompletedAlloc = false;
@@ -4266,6 +4270,18 @@ std::vector<int> BMD::MeshesOfPart(std::string_view name) const
         }
     }
     return meshes;
+}
+
+int BMD::FindAttachment(std::string_view role) const
+{
+    for (const auto& [name, bone] : Attachments)
+    {
+        if (name == role)
+        {
+            return bone;
+        }
+    }
+    return -1;
 }
 
 int BMD::FindMesh(std::string_view name) const

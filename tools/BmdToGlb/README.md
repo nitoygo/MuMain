@@ -69,6 +69,16 @@ python -I tools/BmdToGlb/glb_diff.py report origin/main HEAD       # HEAD omitte
 git config diff.glb.textconv "python -I tools/BmdToGlb/glb_diff.py textconv"   # git diff shows a GLB's JSON
 ```
 
+## Attachment points
+
+`attach_points.py` writes `attach.<role>` nodes (`weapon.right`, `weapon.left`, `head`) into the files whose
+`Models.json` entry names those bones, and drops the keys there; the player gets its head and weapon roles. It refuses
+a missing or doubly named bone, a shared file and a role already on another bone, before changing anything.
+
+```
+python -I tools/BmdToGlb/attach_points.py [--dry-run]
+```
+
 ## Adding actions from another BMD
 
 `append_clips.py` appends picked actions of another BMD (a newer client's, read straight from its zip) as new

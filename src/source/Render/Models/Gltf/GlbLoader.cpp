@@ -1013,6 +1013,34 @@ private:
         finishPart();
     }
 
+    // The file's attachment points: a node "attach.<role>" whose parent is a joint names the bone the role hangs
+    // from. An offset on the node isn't read yet, so such a node is left out rather than placed wrong.
+    std::vector<std::pair<std::string, short>> AttachmentsOf() const
+    {
+        constexpr std::string_view prefix = "attach.";
+        std::vector<std::pair<std::string, short>> roles;
+        for (cgltf_size n = 0; n < data_->nodes_count; ++n)
+        {
+            const cgltf_node& node = data_->nodes[n];
+            const std::string name = NodeName(&node);
+            if (!name.starts_with(prefix) || name.size() == prefix.size() || jointOfNode_.contains(&node))
+            {
+                continue;
+            }
+            const auto joint = jointOfNode_.find(node.parent);
+            if (joint == jointOfNode_.end() || node.has_translation || node.has_rotation || node.has_scale ||
+                node.has_matrix || node.mesh)
+            {
+                MU_LOG_WARN(mu::log::Get("render"),
+                            "Model file {}: \"{}\" is left out; an attachment point is a plain node below a joint.",
+                            file_.generic_string(), name);
+                continue;
+            }
+            roles.emplace_back(name.substr(prefix.size()), static_cast<short>(joint->second));
+        }
+        return roles;
+    }
+
     // The primitives of the mesh nodes of LOD `lod`; false when a node breaks the conventions.
     bool LodPrimitives(int lod, std::vector<const cgltf_primitive*>& primitives, std::string& reason) const
     {
@@ -1442,6 +1470,7 @@ private:
         model_.IndexTexture = textureIndices;
         model_.NumMeshs = static_cast<short>(meshCount);
         model_.SetPartNames(PartNamesOf(parts_));
+        model_.Attachments = AttachmentsOf();
         model_.CreateBoundingBox();
         ApplyCoarserLods(imageIndices);
         skinned_->ComputeRestBounds();
