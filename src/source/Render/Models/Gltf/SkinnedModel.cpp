@@ -274,18 +274,64 @@ NormalMapTexture SkinnedModel::NormalMapTextureFor(int lod, int mesh) const
     if (lodMesh)
     {
         texture = lodNormalTextures[static_cast<size_t>(lod - 1)][static_cast<size_t>(mesh)];
-        scale = lodMesh->normalMap.scale;
+        scale = MaterialOf(lod, mesh).normalMap.scale;
     }
     else if (!absent && mesh >= 0 && mesh < static_cast<int>(meshNormalTextures.size()))
     {
         texture = meshNormalTextures[static_cast<size_t>(mesh)];
-        scale = meshNormalMaps[static_cast<size_t>(mesh)].scale;
+        scale = MaterialOf(0, mesh).normalMap.scale;
     }
     if (texture == BITMAP_UNKNOWN)
     {
         return {};
     }
     return {texture, scale};
+}
+
+MeshMaterial SkinnedModel::MaterialOf(int lod, int mesh) const
+{
+    if (selectedVariant >= 0 && selectedVariant < static_cast<int>(variants.size()))
+    {
+        const auto& changed = variants[static_cast<size_t>(selectedVariant)].meshes;
+        if (const auto found = changed.find({lod, mesh}); found != changed.end())
+        {
+            return found->second;
+        }
+    }
+    if (lod == 0)
+    {
+        if (mesh < 0 || mesh >= static_cast<int>(meshImages.size()))
+        {
+            return {};
+        }
+        const auto index = static_cast<size_t>(mesh);
+        return {meshImages[index], index < meshNormalMaps.size() ? meshNormalMaps[index] : NormalMap{}};
+    }
+    if (lod < 0 || lod > static_cast<int>(lods.size()) || mesh < 0 ||
+        mesh >= static_cast<int>(lods[static_cast<size_t>(lod - 1)].size()))
+    {
+        return {};
+    }
+    const LodMesh& lodMesh = lods[static_cast<size_t>(lod - 1)][static_cast<size_t>(mesh)];
+    return {lodMesh.image, lodMesh.normalMap};
+}
+
+bool SkinnedModel::SelectMaterialVariant(std::string_view name) const
+{
+    selectedVariant = -1;
+    if (name.empty())
+    {
+        return true;
+    }
+    for (size_t i = 0; i < variants.size(); ++i)
+    {
+        if (variants[i].name == name)
+        {
+            selectedVariant = static_cast<int>(i);
+            return true;
+        }
+    }
+    return false;
 }
 
 void SkinnedModel::ComputeRestBounds()

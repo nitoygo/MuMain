@@ -126,6 +126,13 @@ The loader matches the file to the model's BMD. It refuses a file (see
   game's files, or one to another file type is not used, with a log line.
   Without `extras.texture`, the mesh's texture name is the linked file's
   (`skin01.tga`).
+- **Material variants:** a file may give meshes other materials by name
+  (`KHR_materials_variants`, for every LOD). A monster model's `mapVariants`
+  (`Data/Monsters/Models.json`, [monster-data.md](monster-data.md)) picks the
+  variant on some maps, for the textures, maps and factors of those meshes;
+  the meshes keep their texture names. This is how a model looks different on
+  one map (the Chaos Castle soldiers) without a second file. A normal map in a
+  variant's material needs the TANGENT attribute as the default's does.
 - **Normal maps (Enhanced lighting only):** a material's `normalTexture`
   (PNG, tangent space, +Y up, its `scale` applied to xy) needs a TANGENT
   attribute (4 components, w = ±1 for the handedness). Classic lighting

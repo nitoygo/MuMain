@@ -3397,3 +3397,43 @@ TEST_CASE("glb_model: a link to no texture is not used, and the mesh keeps its t
     CHECK(skinned->meshImages[0] == -1);
     CHECK(std::string(model->Textures[0].FileName).empty());
 }
+
+TEST_CASE("glb_model: a material variant gives a mesh its material while it is selected")
+{
+    Glb glb = YetiLinking("snow.png");
+    auto& json = glb.json;
+    json["images"].push_back({{"name", "snow_npc"}, {"uri", "../NPC/snow.png"}});
+    json["textures"].push_back({{"source", json["images"].size() - 1}});
+    auto& primitive = json["meshes"][0]["primitives"][0];
+    nlohmann::json variantMaterial = json["materials"][primitive.value("material", 0)];
+    variantMaterial["pbrMetallicRoughness"]["baseColorTexture"] = {{"index", json["textures"].size() - 1}};
+    json["materials"].push_back(variantMaterial);
+    primitive["extensions"]["KHR_materials_variants"]["mappings"] =
+        nlohmann::json::array({{{"material", json["materials"].size() - 1}, {"variants", {0}}}});
+    json["extensions"]["KHR_materials_variants"]["variants"] = nlohmann::json::array({{{"name", "chaosCastle"}}});
+    json["extensionsUsed"] = nlohmann::json::array({"KHR_materials_variants"});
+    TemporaryFile file;
+    glb.Write(file.Path());
+    const auto model = OpenYetiGlb(file.Path());
+    const auto* skinned = SkinnedModelOf(*model);
+    REQUIRE(skinned->variants.size() == 1);
+    CHECK(skinned->variants[0].name == "chaosCastle");
+
+    const auto fileOf = [&](int image) { return skinned->images[static_cast<size_t>(image)].file; };
+    const auto endsWith = [](const std::wstring& text, const std::wstring& tail)
+    { return text.size() >= tail.size() && text.compare(text.size() - tail.size(), tail.size(), tail) == 0; };
+    REQUIRE(skinned->MaterialOf(0, 0).image >= 0);
+    CHECK(endsWith(fileOf(skinned->MaterialOf(0, 0).image), L"\\snow.tga"));
+
+    CHECK(skinned->SelectMaterialVariant("chaosCastle"));
+    REQUIRE(skinned->MaterialOf(0, 0).image >= 0);
+    CHECK(endsWith(fileOf(skinned->MaterialOf(0, 0).image), L"\\NPC\\snow.tga"));
+    // The default material stays the file's.
+    CHECK(endsWith(fileOf(skinned->meshImages[0]), L"\\snow.tga"));
+
+    CHECK_FALSE(skinned->SelectMaterialVariant("bloodCastle"));
+    CHECK(skinned->selectedVariant == -1);
+    CHECK_FALSE(endsWith(fileOf(skinned->MaterialOf(0, 0).image), L"\\NPC\\snow.tga"));
+    CHECK(skinned->SelectMaterialVariant(""));
+    CHECK(skinned->selectedVariant == -1);
+}

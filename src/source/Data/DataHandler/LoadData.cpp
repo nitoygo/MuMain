@@ -254,7 +254,7 @@ std::wstring DescribeSearchedPaths(std::span<const std::wstring> subFolders, con
 bool HasEmbeddedImage(const BMD& model, int mesh)
 {
     const Render::Models::Gltf::SkinnedModel* skinned = Render::Models::Gltf::SkinnedModelOf(model);
-    return skinned != nullptr && mesh < static_cast<int>(skinned->meshImages.size()) && skinned->meshImages[mesh] >= 0;
+    return skinned != nullptr && skinned->MaterialOf(0, mesh).image >= 0;
 }
 
 void ShowMissingTexture(const std::wstring& modelFile, int model, std::span<const std::wstring> subFolders,

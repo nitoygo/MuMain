@@ -17,6 +17,10 @@ python -I tools/BmdToGlb/bmd_to_glb.py src/bin/Data/Monster/Monster14.bmd Monste
 # the first folder that holds the texture, written relative to the GLB.
 python -I tools/BmdToGlb/bmd_to_glb.py Monster14.bmd src/bin/Data/Monster/Monster14.glb --link-textures src/bin/Data/Monster,src/bin/Data/Player
 
+# A material variant per look (KHR_materials_variants): the meshes whose texture is elsewhere in the variant's folders
+# get a material linking that copy; Data/Monsters/Models.json "mapVariants" picks the variant by map.
+python -I tools/BmdToGlb/bmd_to_glb.py Monster71.bmd src/bin/Data/Monster/Monster71.glb --link-textures src/bin/Data/Monster --variant chaosCastle=src/bin/Data/NPC
+
 # With the textures inside (Blender, or a self-contained file): OZT as PNG, OZJ as PNG with Pillow, else JPEG.
 python -I tools/BmdToGlb/bmd_to_glb.py src/bin/Data/Player/HelmMale02.bmd HelmMale02.glb --embed-textures src/bin/Data/Player
 ```

@@ -37,8 +37,7 @@ void LogTextureProblems(const BMD& model, const ModelFileEntry& entry, std::span
     const Render::Models::Gltf::SkinnedModel* skinned = Render::Models::Gltf::SkinnedModelOf(model);
     for (const TextureProblem& problem : problems)
     {
-        const bool hasImage = skinned && problem.mesh < static_cast<int>(skinned->meshImages.size()) &&
-                              skinned->meshImages[problem.mesh] >= 0;
+        const bool hasImage = skinned && skinned->MaterialOf(0, problem.mesh).image >= 0;
         if (hasImage)
         {
             continue;

@@ -406,6 +406,7 @@ without a model (the glow, marks and message only in the game).
 | `file` | The `.bmd` file |
 | `textureFolders` | The folders below `Data/` its textures are searched in, in this order; at least one |
 | `mapTextureFolders` | Other folders on some maps: `[{"maps": [18, 19], "folders": ["NPC"]}]` (the Chaos Castle knights) |
+| `mapVariants` | The material variant of the model's GLB (`KHR_materials_variants`, [glb-models.md](glb-models.md)) drawn on some maps instead of its default materials: `[{"maps": [18, 19], "variant": "chaosCastle"}]`. The first entry that names the map wins; a name the file has no variant of is logged and the defaults are drawn |
 | `textureNames` | A texture name that replaces the file's, by mesh: `{"0": "xmassanta1.jpg"}` (the Little Santas share one file) |
 | `animations` | The speeds that differ from the range's defaults, in frames per game frame, by animation: `stop1`, `stop2`, `walk`, `attack1`, `attack2`, `shock`, `die`, `appear`, `attack3`, `attack4`, `run`, `attack5`, then the number (`"12"`). The monster range plays stop1 at 0.25, stop2 at 0.2, walk at 0.34, attack1 and attack2 at 0.33, shock at 0.5, die at 0.55 and the others at 0; the NPC range plays all at 0.25 |
 | `holdLastFrame` | The animations that stop at their last frame instead of starting again. Without it: die in the monster range, none in the NPC range |

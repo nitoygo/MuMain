@@ -10,7 +10,8 @@ Standard library only. Each mesh names its texture in extras (the loader opens i
 --link-textures also links each texture as a glTF image uri, relative to the GLB, to the first of the folders that
 holds it in any form, named as the standard file (x.jpg, x.png): the game loads the texture of that name, OZJ/OZT
 included, through its texture packs; viewers open the standard files. --embed-textures instead embeds the textures in
-the file, OZT as PNG and OZJ as the JPEG it holds.
+the file, OZT as PNG and OZJ as the JPEG it holds. --variant NAME=DIR[,DIR...] (with --link-textures) adds a material
+variant (KHR_materials_variants) linking the textures from those folders instead.
 """
 import argparse, json, math, os, struct, sys, urllib.parse, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -197,7 +198,7 @@ def finite_keys(values, src, bone, action):
     return out
 
 
-def convert(src, dst, held=(), model=None, embed=None, link=None):
+def convert(src, dst, held=(), model=None, embed=None, link=None, variants=()):
     m = bmd.parse(open(src, 'rb').read(), keep_anim=True)
     bones, actions = m['bones'], m['actions']
     g = Glb()
@@ -236,7 +237,7 @@ def convert(src, dst, held=(), model=None, embed=None, link=None):
     # Meshes: one primitive per BMD mesh, one vertex per distinct corner (BMD vertex, normal and UV), each on its
     # one bone at weight 1. Shared corners keep a mesh within MAX_VERTICES as the BMD is, so the loader keeps it
     # one mesh and mesh indices stay the BMD's.
-    materials, images, prims = [], [], []
+    materials, images, prims, varied = [], [], [], []
     names = part_names([mesh['texture'] for mesh in m['meshes']])
     def on_bone(node):  # BMD::Open2 puts a vertex on bone 0 when its bone is out of range (shipped files use -8888)
         return node if 0 <= node < len(bones) else 0
@@ -277,6 +278,10 @@ def convert(src, dst, held=(), model=None, embed=None, link=None):
         if index is not None:
             material['pbrMetallicRoughness']['baseColorTexture'] = {'index': index}
         materials.append(material)
+        for vi, (_, folders) in enumerate(variants):
+            other = texture_link(folders, mesh['texture'], os.path.dirname(os.path.abspath(dst)))
+            if other and other != uri:
+                varied.append((mi, vi, other))
         prims.append({'attributes': {'POSITION': g.accessor('VEC3', 5126, pos, 3, 34962, minmax=True),
                                      'NORMAL': g.accessor('VEC3', 5126, nrm, 3, 34962),
                                      'TEXCOORD_0': g.accessor('VEC2', 5126, uv, 2, 34962),
@@ -285,6 +290,21 @@ def convert(src, dst, held=(), model=None, embed=None, link=None):
                       'indices': g.accessor('SCALAR', 5125 if len(pos) > 65535 else 5123, indices, 1, 34963),
                       'mode': 4, 'material': mi,
                       'extras': {'texture': mesh['texture'], 'bmd_mesh': mi, 'bmd_texture': mesh['tex']}})
+    # KHR_materials_variants: a variant gives a mesh a copy of its material that links the texture from the variant's
+    # folders, where that differs from the default's link.
+    for mi, vi, other in varied:
+        index = next((i for i, x in enumerate(images) if x.get('uri') == other), None)
+        if index is None:
+            images.append({'name': m['meshes'][mi]['texture'], 'uri': other})
+            index = len(images) - 1
+        copy = json.loads(json.dumps(materials[mi]))
+        copy['pbrMetallicRoughness']['baseColorTexture'] = {'index': index}
+        materials.append(copy)
+        prims[mi].setdefault('extensions', {}).setdefault('KHR_materials_variants', {'mappings': []})['mappings'].append(
+            {'material': len(materials) - 1, 'variants': [vi]})
+    if variants:
+        j['extensions'] = {'KHR_materials_variants': {'variants': [{'name': name} for name, _ in variants]}}
+        j['extensionsUsed'] = ['KHR_materials_variants']
     j['materials'] = materials
     if images:
         j['images'] = images
@@ -341,10 +361,21 @@ def main():
     textures.add_argument('--embed-textures', metavar='DIR', help='folder holding the textures the meshes name')
     textures.add_argument('--link-textures', metavar='DIR[,DIR...]',
                           help='folders searched in order for the textures the meshes name, linked by uri')
+    ap.add_argument('--variant', action='append', default=[], metavar='NAME=DIR[,DIR...]',
+                    help='with --link-textures: a material variant (KHR_materials_variants) linking the textures from '
+                         'these folders instead; repeatable')
     a = ap.parse_args()
+    if a.variant and not a.link_textures:
+        ap.error('--variant needs --link-textures')
+    variants = []
+    for v in a.variant:
+        name, _, folders = v.partition('=')
+        if not name or not folders:
+            ap.error(f'--variant {v}: expected NAME=DIR[,DIR...]')
+        variants.append((name, [x for x in folders.split(',') if x.strip()]))
     held = {int(x) for x in a.held.split(',') if x.strip()}
     link = [x for x in a.link_textures.split(',') if x.strip()] if a.link_textures else None
-    m = convert(a.bmd, a.glb, held, a.model, a.embed_textures, link)
+    m = convert(a.bmd, a.glb, held, a.model, a.embed_textures, link, variants)
     print(f'{a.glb}: {len(m["bones"])} bones, {len(m["meshes"])} meshes, {len(m["actions"])} actions')
 
 
