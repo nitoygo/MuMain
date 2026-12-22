@@ -35,6 +35,10 @@ std::vector<std::string> FormNamesOf(std::string_view name);
 // How the file at `path` is encoded, by its extension (any case); nullopt for a file that is no texture form.
 std::optional<TextureEncoding> EncodingOf(const std::wstring& path);
 
+// The name the game asks for the texture stored as `path`, the inverse of FormsOf: X.png and X.OZT are "X.tga",
+// X.jpg and X.OZJ are "X.jpg"; nullopt for a file that is no texture form.
+std::optional<std::wstring> AskedNameOf(const std::wstring& path);
+
 // Each stored copy of the texture asked for as `name`, the one read first first: for each place that can hold it (a
 // texture pack, Override, the content's own files: Content::Layers), its standard form, then MU's. A name outside the
 // content gives its forms that are files on disk.

@@ -27,7 +27,7 @@ A clip made elsewhere (no `bmd_keys`) is timed by its length: one key per
 wraps it a key early). Its sample rate doesn't matter, and a play speed of 1
 plays it as long as it was made.
 Textures are opened by the names the meshes carry from the model's texture
-folders; an image the file carries wins. A file without `actionNN` clips is
+folders; an image the file carries or links to wins. A file without `actionNN` clips is
 refused and the BMD is used. `MU_DATA_OVERLAY` does not reach this route: the
 file goes in the game's `Data/`.
 
@@ -109,11 +109,23 @@ The loader matches the file to the model's BMD. It refuses a file (see
   same skin; LOD 2 needs LOD 1, and mesh *i* of a LOD stands in for BMD mesh
   *i* (from one mesh up to LOD 0's count). The LOD drawn also casts the
   planar shadow.
-- **Textures:** a PNG the material's base colour texture carries in the file
-  is the mesh's texture. A mesh without one uses the texture its primitive's
-  or material's `"extras": {"texture": "<name>"}` names in the monster's
-  texture folders (`Data/Monsters/Models.json`), opened as for the BMD. Embedded images are PNG or
+- **Textures:** the image of the material's base colour texture is the
+  mesh's texture: one the file carries, or one it links to by `uri`. A mesh
+  without one uses the texture its primitive's or material's
+  `"extras": {"texture": "<name>"}` names in the monster's texture folders
+  (`Data/Monsters/Models.json`), opened as for the BMD. Embedded images are PNG or
   JPEG (opaque, as an OZJ texture is), at most 2048 × 2048.
+- **Linked images:** an image's `uri` is a path relative to the model file,
+  `%`-escaped as glTF requires (`../Texture/skin01.png`), to a `.jpg` or
+  `.png` file. The game loads it as the texture of that name with its `.jpg`
+  or `.tga` extension (`Data/Texture/skin01.tga`), so its stored forms, a
+  texture pack and `Override` apply as for any texture
+  ([texture-packs.md](texture-packs.md)). This holds for the normal map
+  below too. A link with a scheme
+  (`data:` included), a drive or a leading `/`, one that leads out of the
+  game's files, or one to another file type is not used, with a log line.
+  Without `extras.texture`, the mesh's texture name is the linked file's
+  (`skin01.tga`).
 - **Normal maps (Enhanced lighting only):** a material's `normalTexture`
   (PNG, tangent space, +Y up, its `scale` applied to xy) needs a TANGENT
   attribute (4 components, w = ±1 for the handedness). Classic lighting
@@ -168,6 +180,8 @@ whose parts differ between models: those need a role.
 | `[render] Model file <file> is not used, <reason>; the BMD stays.` | The file was refused; the monster is drawn from its BMD. |
 | `[render] Image <name> of <file> is not used, <reason>; its meshes keep their texture.` | An embedded image could not be decoded (neither PNG nor JPEG, unreadable, or above 2048 × 2048). |
 | `[render] Image <name> of <file> could not be loaded as texture.` | The decoded image could not be uploaded. |
+| `[render] Image <name> of <file> is not used, <reason> (<uri>).` | A linked image's `uri` is no relative path inside the game's files, or links a file that is no texture (`.jpg`, `.png`, `.OZJ`, `.OZT`). |
+| `[render] Image <name> of <file> links <texture>, which is not found or not readable; ...` | No stored form of the linked texture is in a texture pack, `Override` or the game's files, or none decodes. |
 | `[render] Model MODEL_… (<file>): mesh N has no texture <name>` | A mesh names a texture that is not in the monster's folder and carries no image. |
 | `[render] Model <name> has no bone "<bone>"; the root bone stands in for it.` | A by-name bone lookup missed (logged once per model and name). |
 | `[data] Data overlay <dir> is searched before <dir>` | `MU_DATA_OVERLAY` is in effect. |

@@ -10,6 +10,7 @@
 
 #include "Render/Models/Gltf/EmbeddedTextures.h"
 #include "Render/Models/Gltf/GlbLoader.h"
+#include "Render/Models/Gltf/SkinnedModel.h"
 #include "Render/Models/ZzzBMD.h"
 #include "Render/Textures/ZzzTexture.h"
 #include "Core/Text/Utf8.h"
@@ -249,6 +250,13 @@ std::wstring DescribeSearchedPaths(std::span<const std::wstring> subFolders, con
     return subFolders.size() > 1 ? text + L")" : text;
 }
 
+// Whether mesh `mesh` of a model loaded from a glTF binary has an image of its own (OpenEmbeddedTextures).
+bool HasEmbeddedImage(const BMD& model, int mesh)
+{
+    const Render::Models::Gltf::SkinnedModel* skinned = Render::Models::Gltf::SkinnedModelOf(model);
+    return skinned != nullptr && mesh < static_cast<int>(skinned->meshImages.size()) && skinned->meshImages[mesh] >= 0;
+}
+
 void ShowMissingTexture(const std::wstring& modelFile, int model, std::span<const std::wstring> subFolders,
                         const std::wstring& textureFileName)
 {
@@ -296,8 +304,10 @@ void CLoadData::OpenModelTextures(int Model, std::span<const std::wstring> SubFo
         GLuint& textureIndex = pModel->IndexTexture[i];
 
         const bool hidden = Data::Items::IsHiddenTexture(fileName);
+        // A mesh with an image of its own (OpenEmbeddedTextures, below) needs no texture from the folders.
+        const bool hasImage = HasEmbeddedImage(*pModel, i);
         // Other types keep the texture they have; item models report them.
-        if (Problems != nullptr && !hidden && Data::Items::GetStoredTextureFileNames(fileName).empty())
+        if (Problems != nullptr && !hidden && !hasImage && Data::Items::GetStoredTextureFileNames(fileName).empty())
         {
             Problems->push_back({i, textureFileName, L"", true});
             continue;
@@ -321,6 +331,10 @@ void CLoadData::OpenModelTextures(int Model, std::span<const std::wstring> SubFo
 
         const BITMAP_t* loaded = UseLoadedTexture(textureFileName);
         textureIndex = loaded != nullptr ? loaded->BitmapIndex : BITMAP_UNKNOWN;
+        if (hasImage)
+        {
+            continue;
+        }
         if (Problems != nullptr)
         {
             Problems->push_back({i, textureFileName, loaded != nullptr ? loaded->FileName : L""});
@@ -330,13 +344,10 @@ void CLoadData::OpenModelTextures(int Model, std::span<const std::wstring> SubFo
             ShowMissingTexture(GetModelFile(Model), Model, SubFolders, textureFileName);
         }
     }
-    if (Problems == nullptr)
+    const std::wstring modelFile = GetModelFile(Model);
+    if (modelFile.ends_with(L".glb"))
     {
-        const std::wstring modelFile = GetModelFile(Model);
-        if (modelFile.ends_with(L".glb"))
-        {
-            // A glTF binary in place of the BMD opens its own images; they win over the folder's.
-            Render::Models::Gltf::OpenEmbeddedTextures(*pModel, modelFile, Wrap, Type);
-        }
+        // A glTF binary in place of the BMD opens its own images, carried or linked; they win over the folders'.
+        Render::Models::Gltf::OpenEmbeddedTextures(*pModel, modelFile, Wrap, Type);
     }
 }

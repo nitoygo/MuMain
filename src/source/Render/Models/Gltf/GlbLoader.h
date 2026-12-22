@@ -4,6 +4,7 @@
 
 #include <filesystem>
 #include <map>
+#include <optional>
 #include <string>
 
 class BMD;
@@ -41,4 +42,12 @@ bool LoadGlbAsModel(BMD& model, const std::filesystem::path& file, std::string& 
 // clip (extras lock_positions) or one that holds its last key (extras loops false) has one key more, as MU stops or
 // wraps those a key early.
 int ClipKeysOfLength(float seconds, bool lockPositions, bool held);
+// The texture an image of the model file `modelFile` links to (glTF images[].uri, %-escapes decoded), as the game
+// asks for it (ModelImage::file): the uri taken from the model file's folder, '\' between folders, with the
+// ".jpg"/".tga" extension of its texture form (Render::Textures::AskedNameOf), so "x.png" next to
+// "Data\Item\Sword34.glb" is "Data\Item\x.tga". Nullopt, with the reason, for a uri that is no relative path
+// (a scheme, data: included, a drive or a leading slash), one that leads above the folder a relative `modelFile`
+// starts in, or a file that is no texture form.
+std::optional<std::wstring> LinkedTextureOf(const std::filesystem::path& modelFile, const char* uri,
+                                            std::string& reason);
 } // namespace Render::Models::Gltf
