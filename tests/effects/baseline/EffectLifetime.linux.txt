@@ -1,0 +1,3 @@
+# The lines of EffectLifetime.txt whose digest differs on this platform
+# (the baseline is written with MSVC on x64): the last bits of floats differ
+# between platforms. Filled by collect_lifetime_overrides.py from a test log.

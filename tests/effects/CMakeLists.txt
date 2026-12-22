@@ -36,6 +36,7 @@ mu_add_test(
     SOURCES
         EffectRecorder.cpp
         PinnedWorld.cpp
+        LifetimeBaseline.cpp
         test_particle_lifetime.cpp
         ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
     LINK_LIBS
@@ -68,4 +69,22 @@ mu_add_test(
     LINK_LIBS
         MuClient
         mu_test_effect_data
+)
+
+# Creates every effect type through CreateEffect and moves it through its lifetime with MoveEffects, recording each
+# frame in the effect recorder's pinned world. A binary of its own, as test_effect_creation.
+mu_add_test(
+    NAME test_effect_lifetime
+    SOURCES
+        EffectRecorder.cpp
+        PinnedWorld.cpp
+        LifetimeBaseline.cpp
+        test_effect_lifetime.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
+    LINK_LIBS
+        MuClient
+        mu_test_effect_data
+)
+target_compile_definitions(test_effect_lifetime PRIVATE
+    MU_EFFECT_LIFETIME_BASELINE="${CMAKE_CURRENT_SOURCE_DIR}/baseline/EffectLifetime.txt"
 )

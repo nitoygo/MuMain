@@ -1,5 +1,5 @@
-# The particle lifetime lines whose digest differs on this platform from
-# ParticleLifetime.txt (written with MSVC on x64): the last bits of floats differ
+# The lines of ParticleLifetime.txt whose digest differs on this platform
+# (the baseline is written with MSVC on x64): the last bits of floats differ
 # between platforms. Filled by collect_lifetime_overrides.py from a test log.
 cherryBlossomEventFlower subType 0 owner hero scale 1 frameFactor 0.5 pattern A	17775500129466528360
 cherryBlossomEventFlower subType 0 owner hero scale 1 frameFactor 0.5 pattern B	15890908526706973898

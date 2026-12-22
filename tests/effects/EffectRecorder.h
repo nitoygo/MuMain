@@ -97,9 +97,9 @@ struct ParticleCall
     float scale = 1.f;
 };
 
-// The most frames a lifetime recording moves the particles: a particle still alive then is recorded as truncated.
+// The most frames a lifetime recording moves: a particle or an effect still alive then is recorded as truncated.
 constexpr int LifetimeFrameLimit = 2000;
-// Frames a lifetime recording moves on after the particle died, for what its death leaves behind.
+// Frames a lifetime recording moves on after the particle or the effect died, for what its death leaves behind.
 constexpr int FramesAfterDeath = 2;
 
 struct RecordedValue
@@ -128,6 +128,18 @@ Record RecordCall(const EffectCall& call, const Conditions& conditions);
 // frame (and the creation) records the draws so far, everything that differs from before the call, the terrain light
 // and the sounds of that frame, its paths starting with "create: " or "frame <n>: ".
 Record RecordParticleLifetime(const ParticleCall& call, const Conditions& conditions);
+
+// The reference frames (at frame factor 1) after which an effect lifetime recording's owner leaves (its Live false),
+// as a character the game removes: the effects that live as long as their owner end then.
+constexpr int OwnerLeavesAfter = 100;
+
+// Creates the effect once, then runs MoveEffects frame by frame the same way until every effect slot the call made
+// live (in the effect and the skill effect pool) has died, and FramesAfterDeath more, at most LifetimeFrameLimit
+// reference frames (twice as many frames at frame factor 0.5); the owner leaves after OwnerLeavesAfter reference frames. Each frame starts without the sprites of the last,
+// as in the game. The particles and joints the effects make show in the frame they appear and are then freed: the
+// particle lifetimes record what the particles do afterwards. The creation also records what CreateEffect wrote into
+// the caller's position, angle and light.
+Record RecordEffectLifetime(const EffectCall& call, const Conditions& conditions);
 
 std::vector<Difference> Compare(const Record& expected, const Record& actual);
 std::optional<std::string> Find(const Record& record, std::string_view path);

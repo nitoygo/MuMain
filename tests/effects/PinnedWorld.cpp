@@ -5,8 +5,10 @@
 #include "EffectTestData.h"
 
 #include "Core/Platform/IPlatformAudio.h"
+#include "Render/Effects/EffectClock.h"
 #include "World/MapInfra/MapManager.h"
 
+#include <algorithm>
 #include <cstring>
 #include <memory>
 
@@ -37,6 +39,8 @@ void SetUpCharacter(CHARACTER* character, int model, unsigned char tileX, Bones&
     delete[] character->Object.BoneTransform;
     FillBones(bones, boneBase);
     character->Object.BoneTransform = bones.get();
+    // OBJECT's constructor leaves it as it was; the game sets it when a skill picks a target. No target here.
+    character->Object.m_sTargetIndex = -1;
 }
 } // namespace
 
@@ -55,6 +59,7 @@ World& GetWorld()
         FillBones(created.patternBones, 500.f);
         created.heroBefore = created.Hero()->Object;
         created.monsterBefore = created.Monster()->Object;
+        std::copy_n(created.characters.get(), MAX_CHARACTERS_CLIENT + 1, created.charactersBefore.get());
         CharactersClient = previousCharacters;
         Hero = previousHero;
         return created;
@@ -62,11 +67,36 @@ World& GetWorld()
     return world;
 }
 
+void World::ResetCharacters()
+{
+    std::copy_n(charactersBefore.get(), MAX_CHARACTERS_CLIENT + 1, characters.get());
+}
+
+World::~World()
+{
+    if (!models)
+        return;
+    for (int i = 0; i < MAX_MODELS; ++i)
+    {
+        if (models[i].Actions == actions.get())
+            models[i].Actions = nullptr;
+        if (models[i].Bones == bones.get())
+            models[i].Bones = nullptr;
+    }
+}
+
 void World::ResetModels()
 {
+    // The bones a model animates into: an empty model animates nothing, so code that reads them after would read what
+    // an earlier recording left.
+    std::memset(BoneTransform, 0, sizeof(BoneTransform));
     for (int i = 0; i < MAX_MODELS; ++i)
     {
         BMD& model = models[i];
+        if (model.Actions == actions.get())
+            model.Actions = nullptr; // not the model's to free
+        if (model.Bones == bones.get())
+            model.Bones = nullptr;
         std::destroy_at(&model);
         // BMD's constructor leaves most of its members as they were: zero them first.
         std::memset(static_cast<void*>(&model), 0, sizeof(BMD));
@@ -84,7 +114,16 @@ void World::ResetModels()
         model.PriorAction = 0;
         model.CurrentAnimation = 0.f;
         model.CurrentAnimationFrame = 0;
+        model.Actions = actions.get();
+        model.NumBones = MAX_BONES;
+        model.Bones = bones.get();
     }
+    // Non-zero, so a life of frames / PlaySpeed ends, and the speed most of the player's actions have
+    // (ZzzCharacter.cpp).
+    Action_t action{};
+    action.PlaySpeed = 0.25f;
+    std::fill_n(actions.get(), MaxActions, action);
+    std::fill_n(bones.get(), MAX_BONES, Bone_t{});
     // The owners' models have a fixed bone count within the owners' bone arrays, for code that picks a random
     // bone: the recorded picks stay the same when the arrays grow.
     constexpr short OwnerBones = 200;
@@ -102,28 +141,37 @@ void World::ResetModels()
 
 PinnedGlobals::PinnedGlobals(float frameFactor, mu::IPlatformAudio* audio)
     : m_frameFactor(FPS_ANIMATION_FACTOR), m_worldTime(WorldTime), m_scene(SceneFlag), m_world(gMapManager.WorldActive),
-      m_hero(Hero), m_characters(CharactersClient), m_audio(g_platformAudio), m_models(Models)
+      m_hero(Hero), m_characters(CharactersClient), m_audio(g_platformAudio), m_models(Models),
+      m_machine(CharacterMachine), m_attribute(CharacterAttribute)
 {
     World& world = GetWorld();
     g_platformAudio = audio;
     FPS_ANIMATION_FACTOR = frameFactor;
     WorldTime = PinnedWorldTime;
+    Render::Effects::Clock::Set([] { return PinnedEffectClock; });
     SceneFlag = MAIN_SCENE;
     gMapManager.WorldActive = PinnedMap;
     CharactersClient = world.characters.get();
     Hero = world.Hero();
     Models = world.models.get();
+    // Zeroed as the game starts it (Winmain's memset).
+    std::memset(static_cast<void*>(world.machine.get()), 0, sizeof(CHARACTER_MACHINE));
+    CharacterMachine = world.machine.get();
+    CharacterAttribute = &CharacterMachine->Character;
 }
 
 PinnedGlobals::~PinnedGlobals()
 {
     FPS_ANIMATION_FACTOR = m_frameFactor;
     WorldTime = m_worldTime;
+    Render::Effects::Clock::Set(nullptr);
     SceneFlag = m_scene;
     gMapManager.WorldActive = m_world;
     Hero = m_hero;
     CharactersClient = m_characters;
     g_platformAudio = m_audio;
     Models = m_models;
+    CharacterMachine = m_machine;
+    CharacterAttribute = m_attribute;
 }
 } // namespace PinnedWorld

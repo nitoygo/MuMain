@@ -1,10 +1,12 @@
 #pragma once
 
 #include "Engine/Object/ZzzCharacter.h"
+#include "Engine/Object/ZzzInfomation.h"
 #include "Engine/Object/ZzzObject.h"
 #include "Render/Models/ZzzBMD.h"
 #include "Scenes/SceneCore.h"
 
+#include <cstdint>
 #include <memory>
 
 namespace mu
@@ -19,6 +21,7 @@ namespace PinnedWorld
 {
 constexpr unsigned RecordSeed = 20261003;
 constexpr double PinnedWorldTime = 1234567.25;
+constexpr std::uint32_t PinnedEffectClock = 1234567;
 constexpr int PinnedMap = 0; // Lorencia
 constexpr unsigned char HeroTileX = 102;
 constexpr unsigned char HeroTileY = 98;
@@ -26,10 +29,13 @@ constexpr float OwnerAngle = 45.f;
 constexpr int MonsterModel = MODEL_PLAYER + 3; // any model number other than the player
 
 using Bones = std::unique_ptr<vec34_t[]>;
+constexpr int MaxActions = 256;
 
 struct World
 {
     std::unique_ptr<CHARACTER[]> characters{new CHARACTER[MAX_CHARACTERS_CLIENT + 1]{}};
+    // Every character as it was set up, the hero's and the monster's whole state with them.
+    std::unique_ptr<CHARACTER[]> charactersBefore{new CHARACTER[MAX_CHARACTERS_CLIENT + 1]{}};
     // Empty model slots, for code that looks up an owner's model.
     std::unique_ptr<BMD[]> models{new BMD[MAX_MODELS]};
     OBJECT patternObject; // what a slot's Owner/Target points at in pattern B
@@ -38,6 +44,14 @@ struct World
     Bones monsterBones{new vec34_t[MAX_BONES]{}};
     OBJECT heroBefore;
     OBJECT monsterBefore;
+    // The actions every model slot points at (none counted, so nothing animates by them), for code that reads or sets
+    // an action's play speed.
+    std::unique_ptr<Action_t[]> actions{new Action_t[MaxActions]{}};
+    // The bones every model slot points at, none of them a dummy, as many as an object's bone array: a loaded model
+    // has bones, and code that picks one by number leaves its result unset when the model has none.
+    std::unique_ptr<Bone_t[]> bones{new Bone_t[MAX_BONES]{}};
+    // The hero's stats and equipment, all zero, for code that reads CharacterMachine or CharacterAttribute.
+    std::unique_ptr<CHARACTER_MACHINE> machine{new CHARACTER_MACHINE};
 
     CHARACTER* Hero()
     {
@@ -47,22 +61,24 @@ struct World
     {
         return &characters[1];
     }
-    // The hero and the monster as they were set up.
-    void ResetOwners()
-    {
-        Hero()->Object = heroBefore;
-        Monster()->Object = monsterBefore;
-    }
+    // Every character as it was set up: what a recording changes in one (the hero's skill, target, weapon state) does
+    // not reach the next.
+    void ResetCharacters();
     // Every model slot empty again, the owners' with their bone counts: code that transforms by a model keeps
     // its origin and scale in it.
     void ResetModels();
+
+    World() = default;
+    World(World&&) = default;
+    // The model slots let go of the shared actions before they free what is theirs.
+    ~World();
 };
 
 // Set up once, with the game's own CreateCharacterPointer.
 World& GetWorld();
 
 // Pins the globals the effect code reads (the frame factor, the clock, the scene, the map, the hero, the characters,
-// the audio backend, the model slots) and restores them afterwards.
+// the audio backend, the model slots, the hero's stats) and restores them afterwards.
 class PinnedGlobals
 {
 public:
@@ -80,5 +96,7 @@ private:
     CHARACTER* m_characters;
     mu::IPlatformAudio* m_audio;
     BMD* m_models;
+    CHARACTER_MACHINE* m_machine;
+    CHARACTER_ATTRIBUTE* m_attribute;
 };
 } // namespace PinnedWorld
