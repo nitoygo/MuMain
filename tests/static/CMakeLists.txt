@@ -54,6 +54,11 @@ add_test(NAME content_io_goes_through_the_content_layer
     COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/check_content_io.py" "${MU_REPO_ROOT}")
 add_test(NAME content_io_check_fixtures
     COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/test_check_content_io.py")
+# An override in src/bin/Override is recorded against the shipped file it replaces, so a change to that file is noticed.
+add_test(NAME overrides_match_their_shipped_files
+    COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/check_override_bases.py" "${MU_REPO_ROOT}")
+add_test(NAME override_bases_check_fixtures
+    COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/test_check_override_bases.py")
 # Code names a model's bones and parts; the baseline holds the bone and mesh numbers still to name, and only goes down.
 add_test(NAME model_index_literals_only_go_down
     COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/check_model_index_literals.py" "${MU_REPO_ROOT}")
