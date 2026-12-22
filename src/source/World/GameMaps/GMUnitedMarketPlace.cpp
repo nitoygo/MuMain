@@ -78,7 +78,7 @@ bool GMUnitedMarketPlace::MoveObject(OBJECT* o)
 
         vec3_t vLightPosition, vRelativePos;
         Vector(0.0f, 0.0f, 0.0f, vRelativePos);
-        b->TransformPosition(BoneTransform[1], vRelativePos, vLightPosition, false);
+        b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone01")], vRelativePos, vLightPosition, false);
 
         float fLumi = (sinf(WorldTime * 0.002f) + 1.0f) * 0.2f + 0.6f;
         vec3_t vLightFire;
@@ -96,7 +96,7 @@ bool GMUnitedMarketPlace::MoveObject(OBJECT* o)
 
         vec3_t vLightPosition, vRelativePos;
         Vector(0.0f, 0.0f, 0.0f, vRelativePos);
-        b->TransformPosition(BoneTransform[2], vRelativePos, vLightPosition, false);
+        b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone02")], vRelativePos, vLightPosition, false);
 
         float fLumi = (sinf(WorldTime * 0.039f) + 1.0f) * 0.2f + 0.6f;
         vec3_t vLightFire;
@@ -326,25 +326,26 @@ bool GMUnitedMarketPlace::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
         Vector(0.8f, 0.8f, 0.8f, Light);
         vec3_t vAngle;
         Vector(10.0f, 0.0f, 0.0f, vAngle);
-        b->TransformPosition(o->BoneTransform[43], vRelativePos, vWorldPos, true);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("fire_of_pipe")], vRelativePos, vWorldPos, true);
         CreateParticleFpsChecked(BITMAP_SMOKELINE1 + Random::Rand() % 3, vWorldPos, o->Angle, Light, 1, 0.6f, o);
         CreateParticleFpsChecked(BITMAP_CLUD64, vWorldPos, o->Angle, Light, 6, 0.6f, o);
 
         Vector(1.0f, 1.0f, 1.0f, Light);
         Vector(0.0f, 0.0f, 0.0f, vRelativePos);
-        b->TransformPosition(o->BoneTransform[43], vRelativePos, vLightPosition, true);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("fire_of_pipe")], vRelativePos, vLightPosition, true);
         CreateSprite(BITMAP_FLARE_RED, vLightPosition, 0.24f, Light, o);
 
         vec3_t v3Angle;
         Vector(0.0f, 0.0f, 0.0f, v3Angle);
         Vector(0.f, 0.f, 0.f, vRelativePos);
         Vector(1.0f, 0.7f, 0.3f, Light);
-        b->TransformPosition(o->BoneTransform[79], vRelativePos, vWorldPos, true);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("sewing_machine01")], vRelativePos, vWorldPos, true);
         CreateSprite(BITMAP_LIGHT, vWorldPos, 0.6f, Light, o);
         CreateSprite(BITMAP_LIGHT, vWorldPos, 0.6f, Light, o);
 
         Vector(0.0f, 0.0f, 0.0f, vRelativePos);
-        b->TransformPosition(o->BoneTransform[78], vRelativePos, vLightPosition, true);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("sewing_machine_pin02")], vRelativePos, vLightPosition,
+                             true);
 
         float fLumi = (sinf(WorldTime * 0.030f) + 1.0f) * 0.4f + 0.6f;
         vec3_t vLightFire;
@@ -353,12 +354,12 @@ bool GMUnitedMarketPlace::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
 
         Vector(1.0f, 1.0f, 1.0f, Light);
         Vector(0.0f, 0.0f, 0.0f, vRelativePos);
-        b->TransformPosition(o->BoneTransform[77], vRelativePos, vLightPosition, true);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("gold_pig")], vRelativePos, vLightPosition, true);
         CreateSprite(BITMAP_FLARE_RED, vLightPosition, 0.5f, Light, o);
 
         Vector(1.0f, 0.7f, 0.3f, Light);
         Vector(0.0f, 0.0f, 0.0f, vRelativePos);
-        b->TransformPosition(o->BoneTransform[76], vRelativePos, vLightPosition, true);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("gold")], vRelativePos, vLightPosition, true);
         CreateSprite(BITMAP_FLARE, vLightPosition, 0.4f, Light, o);
     }
         return true;
@@ -376,14 +377,15 @@ void GMUnitedMarketPlace::RenderAfterObjectMesh(const OBJECT* o, DrawLook& look,
     {
     case 8:
     {
-        b->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-        b->RenderMesh(3, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-        b->RenderMesh(4, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
+        b->RenderMesh(b->FindMesh("chofountain01"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
+        b->RenderMesh(b->FindMesh("chofountain02"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
+        b->RenderMesh(b->FindMesh("chofountain03"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
         float fFlow_u = sinf(WorldTime * 0.0007f) * 0.05f;
         float fFlow_v = sinf(WorldTime * 0.001f) * 0.05f;
-        b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 1, 0.3f, look.blendMeshU,
-                      -(int)WorldTime % 10000 * 0.001f);
-        b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 0, 0.3f, fFlow_u, fFlow_v);
+        b->RenderMesh(b->FindMesh("waterfall_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                      b->FindMesh("waterfall_R"), 0.3f, look.blendMeshU, -(int)WorldTime % 10000 * 0.001f);
+        b->RenderMesh(b->FindMesh("chowater01_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                      b->FindMesh("chowater01_R"), 0.3f, fFlow_u, fFlow_v);
     }
     break;
     case 30:

@@ -570,8 +570,8 @@ bool RenderHellasObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
                 if (b->NumMeshs > 1)
                 {
                     b->BeginRender(look.alpha);
-                    b->RenderMesh(1, RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                                  look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+                    b->RenderMesh(b->FindMesh("Wreturn6"), RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
                     b->EndRender();
                 }
             }
@@ -810,28 +810,28 @@ void UpdateHellasObjectMeshEffects(OBJECT* o, BMD* b)
             {
                 vec3_t p, Position;
                 Vector(39.0f, -7.5f, -0.5, p);
-                b->TransformPosition(o->BoneTransform[4], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Spine1")], p, Position, true);
                 CreateEffect(MODEL_CUNDUN_PART8, Position, o->Angle, o->Light, 3, o, -130, 3);
                 Vector(24.0f, -7.5f, 32.5f, p);
-                b->TransformPosition(o->BoneTransform[4], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Spine1")], p, Position, true);
                 CreateEffect(MODEL_CUNDUN_PART1, Position, o->Angle, o->Light, 3, o, -130, 4);
                 Vector(24.0f, -8.5f, -32.5f, p);
-                b->TransformPosition(o->BoneTransform[4], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Spine1")], p, Position, true);
                 CreateEffect(MODEL_CUNDUN_PART2, Position, o->Angle, o->Light, 3, o, -130, 5);
                 Vector(-0.5f, 4.0f, 0.5f, p);
-                b->TransformPosition(o->BoneTransform[4], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Spine1")], p, Position, true);
                 CreateEffect(MODEL_CUNDUN_PART3, Position, o->Angle, o->Light, 2, o, -130, 6);
                 Vector(-2.5f, -22.0f, 54.0f, p);
-                b->TransformPosition(o->BoneTransform[4], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Spine1")], p, Position, true);
                 CreateEffect(MODEL_CUNDUN_PART4, Position, o->Angle, o->Light, 3, o, -130, 1);
                 Vector(-4.5f, -24.5f, -53, p);
-                b->TransformPosition(o->BoneTransform[4], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Spine1")], p, Position, true);
                 CreateEffect(MODEL_CUNDUN_PART5, Position, o->Angle, o->Light, 3, o, -130, 2);
                 Vector(-136.0f, -153.5f, 0, p);
-                b->TransformPosition(o->BoneTransform[4], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Spine1")], p, Position, true);
                 CreateEffect(MODEL_CUNDUN_PART6, Position, o->Angle, o->Light, 4, o, -10, 2);
                 Vector(-135.0f, -153.0f, 0.0f, p);
-                b->TransformPosition(o->BoneTransform[4], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Spine1")], p, Position, true);
                 CreateEffect(MODEL_CUNDUN_PART7, Position, o->Angle, o->Light, 5, o, -130, 2);
 
                 CreateEffect(MODEL_CUNDUN_SKILL, o->Position, o->Angle, o->Light, 2);
@@ -1075,7 +1075,7 @@ bool AttackEffect_HellasMonster(CHARACTER* c, CHARACTER* tc, OBJECT* o, OBJECT* 
                     vec3_t Angle;
                     Vector(0.f, 0.f, 0.f, p);
                     VectorCopy(o->Angle, Angle);
-                    b->TransformPosition(o->BoneTransform[60], p, Position, true);
+                    b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone12")], p, Position, true);
 
                     CreateJoint(BITMAP_FLARE + 1, Position, to->Position, Angle, 6, to, 30.f, 50);
                     Angle[2] -= 30.f;
@@ -1266,7 +1266,7 @@ bool MoveHellasMonsterVisual(OBJECT* o, BMD* b)
         if (rand_fps_check(2))
         {
             Vector(2.f, 30.f, 0.f, p);
-            b->TransformPosition(o->BoneTransform[6], p, Position, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Head")], p, Position, true);
             Vector(1.0f, 0.2f, 0.0f, Light);
             CreateParticle(BITMAP_SMOKE, Position, o->Angle, Light, 17);
         }
@@ -1291,7 +1291,7 @@ bool MoveHellasMonsterVisual(OBJECT* o, BMD* b)
             if (rand_fps_check(2))
             {
                 Vector(2.f, 30.f, 0.f, p);
-                b->TransformPosition(o->BoneTransform[31], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Head")], p, Position, true);
                 if (o->SubType == 9)
                 {
                     Vector(1.0f, 0.0f, 0.0f, Light);
@@ -1369,18 +1369,18 @@ bool UpdateHellasMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
 
             Vector(2.f, 2.f, 0.f, p);
             Vector(o->BlendMeshLight, o->BlendMeshLight, o->BlendMeshLight, Light);
-            b->TransformPosition(o->BoneTransform[8], p, Position, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone22")], p, Position, true);
             CreateSprite(BITMAP_ENERGY, Position, 0.2f, Light, o, 0.f);
             Vector(o->BlendMeshLight * 0.1f, o->BlendMeshLight * 0.1f, o->BlendMeshLight, Light);
             CreateSprite(BITMAP_SHINY + 1, Position, 1.f, Light, o, 0.f);
 
             Vector(0.f, 0.f, 0.f, p);
-            b->TransformPosition(o->BoneTransform[22], p, Position, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone45")], p, Position, true);
             CreateSprite(BITMAP_ENERGY, Position, 0.2f, Light, o, 0.f);
             Vector(o->BlendMeshLight * 0.1f, o->BlendMeshLight * 0.1f, o->BlendMeshLight, Light);
             CreateSprite(BITMAP_SHINY + 1, Position, 1.f, Light, o, 0.f);
 
-            b->TransformPosition(o->BoneTransform[15], p, Position, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone44")], p, Position, true);
             CreateSprite(BITMAP_ENERGY, Position, 0.2f, Light, o, 0.f);
             Vector(o->BlendMeshLight * 0.1f, o->BlendMeshLight * 0.1f, o->BlendMeshLight, Light);
             CreateSprite(BITMAP_SHINY + 1, Position, 1.f, Light, o, 0.f);
@@ -1412,18 +1412,18 @@ bool UpdateHellasMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
             Luminosity = (float)sin(WorldTime * 0.003f) * 0.2f + 0.8f;
             Vector(0, 0, 0, p);
             Vector(Luminosity * 1.0f, Luminosity * 0.0f, Luminosity * 0.0f, Light);
-            b->TransformPosition(o->BoneTransform[8], p, Position, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("EyE2")], p, Position, true);
             CreateSprite(BITMAP_ENERGY, Position, 0.4f, Light, o, 0.f);
 
             Vector(0, 0, 0, p);
             Vector(Luminosity * 1.0f, Luminosity * 0.0f, Luminosity * 0.0f, Light);
-            b->TransformPosition(o->BoneTransform[9], p, Position, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("EyE1")], p, Position, true);
             CreateSprite(BITMAP_ENERGY, Position, 0.4f, Light, o, 0.f);
 
             Vector(0, 0, 0, p);
             {
                 Vector(1.f, 1.f, 1.f, Light);
-                b->TransformPosition(o->BoneTransform[100], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("middle Fire")], p, Position, true);
                 float fRoar = 1.0f;
                 if (o->CurrentAction == MONSTER01_SHOCK)
                 {
@@ -1518,7 +1518,7 @@ bool UpdateHellasMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
                 {
                     o->LifeTime = 101;
                     vec3_t Position;
-                    b->TransformPosition(o->BoneTransform[49], p, Position, true);
+                    b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Right Hand")], p, Position, true);
                     float fHeight = Position[2];
                     Vector(o->Position[0], o->Position[1], fHeight, Position);
                     CreateEffectFpsChecked(MODEL_CUNDUN_SKILL, Position, o->Angle, o->Light, 0);
@@ -1536,7 +1536,7 @@ bool UpdateHellasMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
 
                     vec3_t Position;
                     Vector(0.f, 0.f, 0.f, p);
-                    b->TransformPosition(o->BoneTransform[49], p, Position, true);
+                    b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Right Hand")], p, Position, true);
                     Position[2] = 400;
                     CreateEffectFpsChecked(MODEL_CUNDUN_SKILL, Position, o->Angle, o->Light, 1);
                 }
@@ -1546,7 +1546,7 @@ bool UpdateHellasMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
 
                     vec3_t Position, Angle;
                     Vector(0.f, 0.f, 0.f, p);
-                    b->TransformPosition(o->BoneTransform[49], p, Position, true);
+                    b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Right Hand")], p, Position, true);
                     Position[2] = 400;
                     Angle[0] = 0;
                     Angle[1] = 0;
@@ -1583,44 +1583,44 @@ bool UpdateHellasMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
             Luminosity = (float)sin(WorldTime * 0.003f) * 0.2f + 0.8f;
             Vector(20.f, 30.f, -7.f, p);
             Vector(Luminosity * 1.0f, Luminosity * 0.9f, Luminosity * 0.9f, Light);
-            b->TransformPosition(o->BoneTransform[6], p, Position, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Head")], p, Position, true);
             CreateSprite(BITMAP_ENERGY, Position, 0.2f, Light, o, 0.f);
             Vector(Luminosity * 1.0f, Luminosity * 0.3f, Luminosity * 0.1f, Light);
             CreateSprite(BITMAP_SHINY + 1, Position, 1.f, Light, o, 0.f);
 
             Vector(20.f, 30.f, 7.f, p);
             Vector(Luminosity * 1.0f, Luminosity * 0.9f, Luminosity * 0.9f, Light);
-            b->TransformPosition(o->BoneTransform[6], p, Position, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Head")], p, Position, true);
             CreateSprite(BITMAP_ENERGY, Position, 0.2f, Light, o, 0.f);
             Vector(Luminosity * 1.0f, Luminosity * 0.3f, Luminosity * 0.1f, Light);
             CreateSprite(BITMAP_SHINY + 1, Position, 1.f, Light, o, 0.f);
 
             Vector(0.f, 0.f, 7.f, p);
             Vector(Luminosity * 1.0f, Luminosity * 0.9f, Luminosity * 0.9f, Light);
-            b->TransformPosition(o->BoneTransform[13], p, Position, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Ponytail1Nub")], p, Position, true);
             CreateSprite(BITMAP_ENERGY, Position, 0.1f, Light, o, 0.f);
             Vector(Luminosity * 1.0f, Luminosity * 0.5f, Luminosity * 0.1f, Light);
             CreateSprite(BITMAP_SHINY + 1, Position, 0.7f, Light, o, 0.f);
 
             Vector(0.f, 0.f, -7.f, p);
             Vector(Luminosity * 1.0f, Luminosity * 0.9f, Luminosity * 0.9f, Light);
-            b->TransformPosition(o->BoneTransform[19], p, Position, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Ponytail2Nub")], p, Position, true);
             CreateSprite(BITMAP_ENERGY, Position, 0.1f, Light, o, 0.f);
             Vector(Luminosity * 1.0f, Luminosity * 0.5f, Luminosity * 0.1f, Light);
             CreateSprite(BITMAP_SHINY + 1, Position, 0.7f, Light, o, 0.f);
 
             Vector(Luminosity * 1.0f, Luminosity * 0.8f, Luminosity * 0.8f, Light);
             Vector(0, 0, 0, p);
-            b->TransformPosition(o->BoneTransform[23], p, Position, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 L Hand")], p, Position, true);
             CreateSprite(BITMAP_LIGHT, Position, 3, Light, o, 0.f);
             Vector(-30, -25, 0, p);
-            b->TransformPosition(o->BoneTransform[25], p, Position, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 L Finger0Nub")], p, Position, true);
             CreateSprite(BITMAP_LIGHT, Position, 2.5f, Light, o, 0.f);
             Vector(0, 0, 0, p);
-            b->TransformPosition(o->BoneTransform[31], p, Position, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R Hand")], p, Position, true);
             CreateSprite(BITMAP_LIGHT, Position, 3, Light, o, 0.f);
             Vector(30, 25, 0, p);
-            b->TransformPosition(o->BoneTransform[33], p, Position, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R Finger0Nub")], p, Position, true);
             CreateSprite(BITMAP_LIGHT, Position, 2.5f, Light, o, 0.f);
         }
         return true;
@@ -1631,24 +1631,24 @@ bool UpdateHellasMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
             Luminosity = (float)sin(WorldTime * 0.005f) * 0.15f + 0.85f;
             Vector(4.f, 0.f, 5.f, p);
             Vector(Luminosity * 1.0f, Luminosity * 1.0f, Luminosity * 1.0f, Light);
-            b->TransformPosition(o->BoneTransform[9], p, Position, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone20")], p, Position, true);
             CreateSprite(BITMAP_ENERGY, Position, 0.1f, Light, o, 0.f);
             Vector(Luminosity * 0.3f, Luminosity * 0.6f, Luminosity * 1.f, Light);
             CreateSprite(BITMAP_SHINY + 1, Position, 1.f, Light, o, 0.f);
 
             Vector(4.f, 0.f, 5.f, p);
             Vector(Luminosity * 1.0f, Luminosity * 1.0f, Luminosity * 1.0f, Light);
-            b->TransformPosition(o->BoneTransform[10], p, Position, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone08")], p, Position, true);
             CreateSprite(BITMAP_ENERGY, Position, 0.1f, Light, o, 0.f);
             Vector(Luminosity * 0.3f, Luminosity * 0.6f, Luminosity * 1.f, Light);
             CreateSprite(BITMAP_SHINY + 1, Position, 1.f, Light, o, 0.f);
 
             Vector(0, 0, 0, p);
             Vector(0.7f, 0.6f, 1, Light);
-            b->TransformPosition(o->BoneTransform[3], p, Position, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Spine")], p, Position, true);
             CreateSprite(BITMAP_LIGHT, Position, 1.7f, Light, o, 0.f);
             CreateSprite(BITMAP_SHINY + 1, Position, 1.f, Light, o, (float)(Random::Rand() % 360));
-            b->TransformPosition(o->BoneTransform[4], p, Position, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Spine1")], p, Position, true);
             CreateSprite(BITMAP_LIGHT, Position, 1.7f, Light, o, 0.f);
             CreateSprite(BITMAP_SHINY + 1, Position, 1.f, Light, o, (float)(Random::Rand() % 360));
 
@@ -1680,7 +1680,7 @@ bool UpdateHellasMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
             if (c->MonsterIndex == MONSTER_DEATH_CENTURION_1)
             {
                 Vector(1.f, 0.f, 0.f, Light);
-                b->TransformPosition(o->BoneTransform[0], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01")], p, Position, true);
                 CreateSprite(BITMAP_FLARE_BLUE, Position, 2.f + (sinf(WorldTime * 0.001f) * 0.3f), Light, o, 0.f);
 
                 if (rand_fps_check(2))
@@ -1691,15 +1691,15 @@ bool UpdateHellasMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
             else
             {
                 Vector(1.f, 1.f, 1.f, Light);
-                b->TransformPosition(o->BoneTransform[0], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01")], p, Position, true);
                 CreateSprite(BITMAP_FLARE_BLUE, Position, 1.2f + (sinf(WorldTime * 0.001f) * 0.3f), Light, o, 0.f);
             }
 
             Vector(5.f, 0.f, 0.f, p);
             Vector(1.f, 1.f, 1.f, Light);
-            b->TransformPosition(o->BoneTransform[28], p, Position, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone04")], p, Position, true);
             CreateSprite(BITMAP_LIGHT, Position, 0.3f + (sinf(WorldTime * 0.001f) * 0.2f), Light, o, 0.f);
-            b->TransformPosition(o->BoneTransform[29], p, Position, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone02")], p, Position, true);
             CreateSprite(BITMAP_LIGHT, Position, 0.3f + (sinf(WorldTime * 0.001f) * 0.2f), Light, o, 0.f);
         }
         else
@@ -1718,9 +1718,9 @@ bool UpdateHellasMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
             Vector(5.f, 0.f, 0.f, p);
             Vector(1.f, 1.f, 1.f, Light);
             VectorCopy(o->Angle, Angle);
-            b->TransformPosition(o->BoneTransform[9], p, Position, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone05")], p, Position, true);
             CreateSprite(BITMAP_LIGHT, Position, 0.3f + (sinf(WorldTime * 0.001f) * 0.2f), Light, o, 0.f);
-            b->TransformPosition(o->BoneTransform[10], p, Position, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone04")], p, Position, true);
             CreateSprite(BITMAP_LIGHT, Position, 0.3f + (sinf(WorldTime * 0.001f) * 0.2f), Light, o, 0.f);
 
             Vector(0.f, 0.f, 0.f, p);
@@ -1734,7 +1734,7 @@ bool UpdateHellasMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
             {
                 Vector(Luminosity, Luminosity, Luminosity, Light);
             }
-            b->TransformPosition(o->BoneTransform[60], p, pos, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone12")], p, pos, true);
             CreateSprite(BITMAP_ENERGY, pos, 0.5f + (Luminosity * 0.2f), Light, o, WorldTime * 0.1f);
             CreateSprite(BITMAP_ENERGY, pos, 0.5f + (Luminosity * 0.2f), Light, o, -WorldTime * 0.1f);
             CreateParticleFpsChecked(BITMAP_LIGHT, pos, o->Angle, Light, 0, 1.1f);
@@ -1764,8 +1764,8 @@ bool UpdateHellasMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
             vec3_t Pos1, Pos2;
             Luminosity = (float)sin(WorldTime * 0.003f) * 0.2f + 0.8f;
             Vector(0, 0, 0, p);
-            b->TransformPosition(o->BoneTransform[33], p, Pos1, true);
-            b->TransformPosition(o->BoneTransform[34], p, Pos2, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone03")], p, Pos1, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone04")], p, Pos2, true);
             if (o->SubType == 9)
             {
                 Vector(Luminosity * 1.0f, Luminosity * 0.9f, Luminosity * 0.9f, Light);
@@ -1798,8 +1798,8 @@ bool UpdateHellasMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
             for (i = 0; i < 6; ++i)
             {
                 Vector(0.f, -40.f - i * 24.f, 0.f, p);
-                b->TransformPosition(o->BoneTransform[41], p, Pos1, true);
-                b->TransformPosition(o->BoneTransform[51], p, Pos2, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("sword01")], p, Pos1, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("sword02")], p, Pos2, true);
                 if (o->SubType == 9)
                 {
                     CreateParticleFpsChecked(BITMAP_FIRE + 1, Pos1, o->Angle, Light, 1, 7.2f / (i / 2 + 6));
@@ -1834,8 +1834,8 @@ bool RenderHellasMonsterObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
     {
         b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                       look.blendMeshV);
-        b->RenderMesh(0, RENDER_METAL | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV, BITMAP_CHROME);
+        b->RenderMesh(b->FindMesh("Ktutl"), RENDER_METAL | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, BITMAP_CHROME);
         success = true;
     }
     else if (o->Type == MODEL_ILLUSION_OF_KUNDUN)
@@ -1846,32 +1846,32 @@ bool RenderHellasMonsterObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
             b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                           look.blendMeshV, look.hiddenMesh);
             Vector(0.4f, 0.4f, 0.3f, b->BodyLight);
-            b->RenderMesh(1, RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(2, RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(3, RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(4, RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(5, RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(6, RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("cundunend"), RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("cundun1"), RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("cundunHead"), RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("cundunskin"), RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("cundun3"), RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("cundun2"), RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
 
             if (o->CurrentAction == MONSTER01_SHOCK)
             {
                 if ((o->AnimationFrame > 3.5f && o->AnimationFrame < 6.0f) ||
                     (o->AnimationFrame > 8.0f && o->AnimationFrame < 11.0f))
                 {
-                    b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                                  look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-                    b->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                                  look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-                    b->RenderMesh(3, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                                  look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-                    b->RenderMesh(5, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                                  look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+                    b->RenderMesh(b->FindMesh("cundunend"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+                    b->RenderMesh(b->FindMesh("cundun1"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+                    b->RenderMesh(b->FindMesh("cundunHead"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+                    b->RenderMesh(b->FindMesh("cundun3"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
                 }
             }
         }
@@ -1892,8 +1892,8 @@ bool RenderHellasMonsterObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
         b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU, look.blendMeshV,
                       look.hiddenMesh);
         Vector(0.5f, 0.1f, 0.0f, b->BodyLight);
-        b->RenderMesh(0, RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("lobster"), RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
         success = true;
     }
     else if (o->Type == MODEL_AEGIS)
@@ -1901,10 +1901,10 @@ bool RenderHellasMonsterObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
         b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                       look.blendMeshV);
         Vector(0.25f, 0.2f, 0.1f, b->BodyLight);
-        b->RenderMesh(0, RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-        b->RenderMesh(2, RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("stmop01"), RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("stmop02"), RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
         success = true;
     }
     else if (o->Type == MODEL_DEATH_CENTURION)
@@ -1916,32 +1916,32 @@ bool RenderHellasMonsterObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
         else
         {
         }
-        b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+        b->RenderMesh(b->FindMesh("mop02"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("mop01"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
                       look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-        b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV, look.hiddenMesh);
-        b->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV, look.hiddenMesh);
-        b->RenderMesh(3, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("mop03"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("mop03_2"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
         if (o->SubType == 9)
         {
             Vector(1.f, 0.6f, 0.3f, b->BodyLight);
-            b->RenderMesh(1, RENDER_CHROME | RENDER_BRIGHT, 0.5f, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("mop01"), RENDER_CHROME | RENDER_BRIGHT, 0.5f, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
             Vector(1.f, 1.f, 1.f, b->BodyLight);
-            b->RenderMesh(1, RENDER_CHROME2 | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("mop01"), RENDER_CHROME2 | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
             Vector(1.f, 0.6f, 0.1f, b->BodyLight);
         }
         else
         {
             Vector(0.1f, 0.6f, 1.f, b->BodyLight);
         }
-        b->RenderMesh(0, RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-        b->RenderMesh(2, RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("mop02"), RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("mop03"), RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
         success = true;
     }
     else if (o->Type == MODEL_NECRON)
@@ -1951,21 +1951,21 @@ bool RenderHellasMonsterObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
 
         float Luminosity = sinf(WorldTime * 0.002f) * 0.3f + 0.7f;
         Vector(0.5f, Luminosity, 0.5f, b->BodyLight);
-        b->RenderMesh(0, RENDER_CHROME | RENDER_BRIGHT, 0.8f, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("mop02"), RENDER_CHROME | RENDER_BRIGHT, 0.8f, look.blendMesh, look.blendMeshLight,
+                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
         success = true;
     }
     else if (o->Type == MODEL_SHRIKER)
     {
         b->BeginRender(1.f);
-        b->RenderMesh(0, RENDER_TEXTURE, look.alpha, -1, look.blendMeshLight, look.blendMeshU, look.blendMeshV,
-                      look.hiddenMesh);
-        b->RenderMesh(1, RENDER_TEXTURE, look.alpha, -1, look.blendMeshLight, look.blendMeshU, look.blendMeshV,
-                      look.hiddenMesh);
-        b->RenderMesh(3, RENDER_TEXTURE, look.alpha, -1, look.blendMeshLight, look.blendMeshU, look.blendMeshV,
-                      look.hiddenMesh);
-        b->RenderMesh(5, RENDER_TEXTURE, look.alpha, -1, look.blendMeshLight, look.blendMeshU, look.blendMeshV,
-                      look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("head"), RENDER_TEXTURE, look.alpha, -1, look.blendMeshLight, look.blendMeshU,
+                      look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("chest"), RENDER_TEXTURE, look.alpha, -1, look.blendMeshLight, look.blendMeshU,
+                      look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("legs"), RENDER_TEXTURE, look.alpha, -1, look.blendMeshLight, look.blendMeshU,
+                      look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("cloak"), RENDER_TEXTURE, look.alpha, -1, look.blendMeshLight, look.blendMeshU,
+                      look.blendMeshV, look.hiddenMesh);
 
         float Luminosity = sinf(WorldTime * 0.002f) * 0.3f + 0.7f;
         if (o->SubType == 9)
@@ -1979,31 +1979,33 @@ bool RenderHellasMonsterObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
             look.blendMeshLight = 1.f;
             Vector(Luminosity * 0.3f, Luminosity * 0.6f, Luminosity * 1.f, b->BodyLight);
         }
-        b->RenderMesh(2, RENDER_WAVE | RENDER_BRIGHT, look.alpha, 2, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV, look.hiddenMesh);
-        b->RenderMesh(4, RENDER_WAVE | RENDER_BRIGHT, look.alpha, 4, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("chest_R"), RENDER_WAVE | RENDER_BRIGHT, look.alpha, b->FindMesh("chest_R"),
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("legs_R"), RENDER_WAVE | RENDER_BRIGHT, look.alpha, b->FindMesh("legs_R"),
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
 
         if (o->SubType == 9)
         {
             Vector(1.f, 1.f, 1.f, b->BodyLight);
-            b->RenderMesh(0, RENDER_METAL | RENDER_BRIGHT, look.alpha, -1, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(1, RENDER_METAL | RENDER_BRIGHT, look.alpha, -1, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(3, RENDER_METAL | RENDER_BRIGHT, look.alpha, -1, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("head"), RENDER_METAL | RENDER_BRIGHT, look.alpha, -1, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("chest"), RENDER_METAL | RENDER_BRIGHT, look.alpha, -1, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("legs"), RENDER_METAL | RENDER_BRIGHT, look.alpha, -1, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
         }
         else
         {
             float Light = sinf(WorldTime * 0.002f) * 0.3f + 0.7f;
-            b->RenderMesh(2, RENDER_TEXTURE, look.alpha, 2, Light, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(4, RENDER_TEXTURE, look.alpha, 4, Light, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("chest_R"), RENDER_TEXTURE, look.alpha, b->FindMesh("chest_R"), Light,
+                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("legs_R"), RENDER_TEXTURE, look.alpha, b->FindMesh("legs_R"), Light,
+                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
         }
 
         look.blendMeshLight = sinf(WorldTime * 0.002f) * 0.1f + 0.05f;
-        b->RenderMesh(6, RENDER_TEXTURE, look.alpha, 6, look.blendMeshLight, look.blendMeshU, look.blendMeshV,
-                      look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("cloak_R"), RENDER_TEXTURE, look.alpha, b->FindMesh("cloak_R"), look.blendMeshLight,
+                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
         b->EndRender();
         success = true;
     }

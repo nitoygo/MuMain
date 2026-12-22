@@ -782,41 +782,54 @@ bool GMNewTown::RenderObject(const OBJECT* pObject, DrawLook& look, BMD* pModel)
         pModel->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                            look.blendMeshV, look.hiddenMesh);
         float fLumi = (sinf(WorldTime * 0.002f) + 1.f) * 0.5f;
-        pModel->RenderMesh(4, RENDER_BRIGHT, look.alpha, 4, fLumi);
+        pModel->RenderMesh(pModel->FindMesh("Sea3MagicShop"), RENDER_BRIGHT, look.alpha,
+                           pModel->FindMesh("Sea3MagicShop"), fLumi);
     }
     else if (pObject->Type == 113)
     {
         pModel->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                            look.blendMeshV, look.hiddenMesh);
-        pModel->RenderMesh(9, RENDER_BRIGHT | RENDER_CHROME, look.alpha, look.blendMesh, look.blendMeshLight);
+        pModel->RenderMesh(pModel->FindMesh("Sea3Weaponshop08"), RENDER_BRIGHT | RENDER_CHROME, look.alpha,
+                           look.blendMesh, look.blendMeshLight);
     }
     else if (pObject->Type == 114)
     {
         pModel->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                            look.blendMeshV, look.hiddenMesh);
-        pModel->RenderMesh(9, RENDER_BRIGHT | RENDER_CHROME, look.alpha, look.blendMesh, look.blendMeshLight);
+        pModel->RenderMesh(pModel->FindMesh("Sea3Weaponshop11"), RENDER_BRIGHT | RENDER_CHROME, look.alpha,
+                           look.blendMesh, look.blendMeshLight);
     }
     else if (pObject->Type == 121)
     {
-        pModel->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-        pModel->RenderMesh(3, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-        pModel->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
+        pModel->RenderMesh(pModel->FindMesh("totem0451"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                           look.blendMeshLight);
+        pModel->RenderMesh(pModel->FindMesh("totem222"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                           look.blendMeshLight);
+        pModel->RenderMesh(pModel->FindMesh("totemeye"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                           look.blendMeshLight);
         float fLumi = (sinf(WorldTime * 0.002f) + 1.f) * 0.5f;
-        pModel->RenderMesh(1, RENDER_BRIGHT, look.alpha, 1, fLumi);
+        pModel->RenderMesh(pModel->FindMesh("totemeye"), RENDER_BRIGHT, look.alpha, pModel->FindMesh("totemeye"),
+                           fLumi);
         fLumi = (sinf(WorldTime * 0.0015f) + 1.0f) * 0.1f + 0.1f;
-        pModel->RenderMesh(0, RENDER_BRIGHT | RENDER_CHROME, fLumi, 0, fLumi);
+        pModel->RenderMesh(pModel->FindMesh("core3"), RENDER_BRIGHT | RENDER_CHROME, fLumi, pModel->FindMesh("core3"),
+                           fLumi);
     }
     // NPC
     else if (pObject->Type == MODEL_ELBELAND_MARCE)
     {
-        pModel->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-        pModel->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-        pModel->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight);
+        pModel->RenderMesh(pModel->FindMesh("magicstore_body"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                           look.blendMeshLight);
+        pModel->RenderMesh(pModel->FindMesh("magicstore_furcloths"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                           look.blendMeshLight);
+        pModel->RenderMesh(pModel->FindMesh("blwind"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                           look.blendMeshLight);
     }
     else if (pObject->Type == MODEL_HIDEOUS_RABBIT)
     {
-        pModel->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-        pModel->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
+        pModel->RenderMesh(pModel->FindMesh("werewolf"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                           look.blendMeshLight);
+        pModel->RenderMesh(pModel->FindMesh("wolfhair"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                           look.blendMeshLight);
     }
     else if (pObject->Type == MODEL_TOTEM_GOLEM && pObject->CurrentAction == MONSTER01_DIE)
     {
@@ -845,9 +858,10 @@ void GMNewTown::RenderObjectAfterCharacter(const OBJECT* pObject, DrawLook& look
     }
     else if (pObject->Type == 110)
     {
-        pModel->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT | RENDER_CHROME2, look.alpha, look.blendMesh,
+        pModel->RenderMesh(pModel->FindMesh("crystal"), RENDER_TEXTURE | RENDER_BRIGHT | RENDER_CHROME2, look.alpha,
+                           look.blendMesh, look.blendMeshLight);
+        pModel->RenderMesh(pModel->FindMesh("corerune_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
                            look.blendMeshLight);
-        pModel->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight);
         pModel->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight);
     }
     else if (pObject->Type == 78)
@@ -901,8 +915,9 @@ void GMNewTown::MoveBlurEffect(CHARACTER* pCharacter, OBJECT* pObject, BMD* pMod
                 Vector(0.f, 0.f, 0.f, StartRelative);
                 Vector(0.f, 0.f, 0.f, EndRelative);
 
-                pModel->TransformPosition(BoneTransform[60], StartRelative, StartPos, false);
-                pModel->TransformPosition(BoneTransform[61], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone10")], StartRelative, StartPos,
+                                          false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone11")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, Light, 0);
 
                 fAnimationFrame += fSpeedPerFrame;
@@ -932,7 +947,8 @@ bool GMNewTown::UpdateMonsterEffects(CHARACTER* pCharacter, OBJECT* pObject, BMD
             Vector(0.f, 0.f, 0.f, vRelative);
             vRelative[0] = 20 + (Random::Rand() % 1000 - 500) * 0.1f;
             vRelative[1] = (Random::Rand() % 300 - 150) * 0.1f;
-            pModel->TransformPosition(pObject->BoneTransform[35], vRelative, vPos, true);
+            pModel->TransformPosition(pObject->BoneTransform[pModel->FindBoneOrRoot("Bip01 R Forearm")], vRelative,
+                                      vPos, true);
             CreateParticle(BITMAP_LIGHT, vPos, pObject->Angle, Light, 13, fScale, pObject);
             CreateParticle(BITMAP_LIGHT, vPos, pObject->Angle, Light, 12, fScale, pObject);
         }
@@ -940,7 +956,7 @@ bool GMNewTown::UpdateMonsterEffects(CHARACTER* pCharacter, OBJECT* pObject, BMD
     case MODEL_ELBELAND_MARCE:
     {
         Vector(10.0f, 0.0f, 0.0f, vRelative);
-        pModel->TransformPosition(pObject->BoneTransform[81], vRelative, vPos, true);
+        pModel->TransformPosition(pObject->BoneTransform[pModel->FindBoneOrRoot("Bone07")], vRelative, vPos, true);
         fScale = 1.5f;
 
         fLumi = (sinf(WorldTime * 0.001f) + 1.0f) * 0.3f + 0.4f;
@@ -955,7 +971,7 @@ bool GMNewTown::UpdateMonsterEffects(CHARACTER* pCharacter, OBJECT* pObject, BMD
         for (int i = 0; i < 4; ++i)
         {
             Vector(0, (Random::Rand() % 300 - 150) * 0.1f, (Random::Rand() % 200 - 100) * 0.1f, vRelative);
-            pModel->TransformPosition(pObject->BoneTransform[30], vRelative, vPos, true);
+            pModel->TransformPosition(pObject->BoneTransform[pModel->FindBoneOrRoot("Bone02")], vRelative, vPos, true);
             CreateParticleFpsChecked(BITMAP_FIRE_CURSEDLICH, vPos, pObject->Angle, pObject->Light, 0, 1, pObject);
         }
         break;
@@ -979,25 +995,32 @@ bool GMNewTown::UpdateMonsterEffects(CHARACTER* pCharacter, OBJECT* pObject, BMD
 
                 Vector(0.f, 0.f, 0.f, vRelativePos);
 
-                pModel->TransformPosition(pObject->BoneTransform[7], vRelativePos, vWorldPos, true);
+                pModel->TransformPosition(pObject->BoneTransform[pModel->FindBoneOrRoot("Bip01 Head")], vRelativePos,
+                                          vWorldPos, true);
                 CreateEffect(MODEL_TOTEMGOLEM_PART1, vWorldPos, pObject->Angle, Light, 0, pObject, 0, 0);
 
-                pModel->TransformPosition(pObject->BoneTransform[5], vRelativePos, vWorldPos, true);
+                pModel->TransformPosition(pObject->BoneTransform[pModel->FindBoneOrRoot("Bip01 Spine2")], vRelativePos,
+                                          vWorldPos, true);
                 CreateEffect(MODEL_TOTEMGOLEM_PART2, vWorldPos, pObject->Angle, Light, 0, pObject, 0, 0);
 
-                pModel->TransformPosition(pObject->BoneTransform[29], vRelativePos, vWorldPos, true);
+                pModel->TransformPosition(pObject->BoneTransform[pModel->FindBoneOrRoot("Bip01 L Forearm")],
+                                          vRelativePos, vWorldPos, true);
                 CreateEffect(MODEL_TOTEMGOLEM_PART3, vWorldPos, pObject->Angle, Light, 0, pObject, 0, 0);
 
-                pModel->TransformPosition(pObject->BoneTransform[64], vRelativePos, vWorldPos, true);
+                pModel->TransformPosition(pObject->BoneTransform[pModel->FindBoneOrRoot("Bip01 R Forearm")],
+                                          vRelativePos, vWorldPos, true);
                 CreateEffect(MODEL_TOTEMGOLEM_PART4, vWorldPos, pObject->Angle, Light, 0, pObject, 0, 0);
 
-                pModel->TransformPosition(pObject->BoneTransform[93], vRelativePos, vWorldPos, true);
+                pModel->TransformPosition(pObject->BoneTransform[pModel->FindBoneOrRoot("Bip01 L Calf")], vRelativePos,
+                                          vWorldPos, true);
                 CreateEffect(MODEL_TOTEMGOLEM_PART5, vWorldPos, pObject->Angle, Light, 0, pObject, 0, 0);
 
-                pModel->TransformPosition(pObject->BoneTransform[98], vRelativePos, vWorldPos, true);
+                pModel->TransformPosition(pObject->BoneTransform[pModel->FindBoneOrRoot("Bip01 R Calf")], vRelativePos,
+                                          vWorldPos, true);
                 CreateEffect(MODEL_TOTEMGOLEM_PART6, vWorldPos, pObject->Angle, Light, 0, pObject, 0, 0);
 
-                pModel->TransformPosition(pObject->BoneTransform[5], vRelativePos, vWorldPos, true);
+                pModel->TransformPosition(pObject->BoneTransform[pModel->FindBoneOrRoot("Bip01 Spine2")], vRelativePos,
+                                          vWorldPos, true);
                 VectorCopy(vWorldPos, vRelativePos);
 
                 for (int i = 0; i < 6; ++i)

@@ -54,6 +54,11 @@ add_test(NAME content_io_goes_through_the_content_layer
     COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/check_content_io.py" "${MU_REPO_ROOT}")
 add_test(NAME content_io_check_fixtures
     COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/test_check_content_io.py")
+# Code names a model's bones and parts; the baseline holds the bone and mesh numbers still to name, and only goes down.
+add_test(NAME model_index_literals_only_go_down
+    COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/check_model_index_literals.py" "${MU_REPO_ROOT}")
+add_test(NAME model_index_literals_check_fixtures
+    COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/test_check_model_index_literals.py")
 add_test(NAME model_files_check_fixtures
     COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/test_check_model_files.py")
 # A map's object types are its objectTypes (Data/Maps/Maps.json) under MAX_WORLD_OBJECTS, never a literal 159/160.

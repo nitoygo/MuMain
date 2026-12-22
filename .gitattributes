@@ -65,3 +65,5 @@ tests/data/baseline/*.txt text eol=lf
 # libraries it vendors), which are LF on every platform.
 cmake/patches/*.patch text eol=lf
 src/bin/Data/Camera/*.json text eol=lf
+# A GLB diffs as its JSON chunk once diff.glb.textconv is set (tools/BmdToGlb/README.md); otherwise as binary.
+*.glb binary diff=glb

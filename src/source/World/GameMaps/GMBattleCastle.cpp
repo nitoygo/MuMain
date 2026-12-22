@@ -1222,15 +1222,15 @@ namespace battleCastle
         if (o->Type == 12)
         {
             Vector(1.f, 1.f, 1.f, b->BodyLight);
-            b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV, BITMAP_INTERFACE_MAP);
+            b->RenderMesh(b->FindMesh("flag_pole"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("flag"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV, BITMAP_INTERFACE_MAP);
             return true;
         }
         else if (o->Type == 17)
         {
-            b->StreamMesh = 0;
+            b->StreamMesh = static_cast<char>(b->FindMesh("cswater"));
             Vector(0.45f, 0.45f, 0.45f, b->BodyLight);
             b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                           (int)WorldTime % 10000 * 0.0002f, look.hiddenMesh);
@@ -1239,7 +1239,7 @@ namespace battleCastle
         }
         else if (o->Type == 51)
         {
-            b->StreamMesh = 0;
+            b->StreamMesh = static_cast<char>(b->FindMesh("waterfall_R"));
             b->RenderBody(RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
                           -(int)WorldTime % 10000 * 0.0002f, look.blendMeshV, look.hiddenMesh);
             b->StreamMesh = -1;
@@ -1269,14 +1269,14 @@ namespace battleCastle
             if (IsBattleCastleStart())
             {
                 b->BeginRender(look.alpha);
-                b->RenderMesh(3, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                              look.blendMeshV);
+                b->RenderMesh(b->FindMesh("suhobody03"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                              look.blendMeshLight, look.blendMeshU, look.blendMeshV);
                 Vector(0.3f, 0.3f, 0.3f, b->BodyLight);
-                b->RenderMesh(3, RENDER_BRIGHT | RENDER_CHROME, look.alpha, look.blendMesh, look.blendMeshLight,
-                              look.blendMeshU, look.blendMeshV, BITMAP_CHROME);
+                b->RenderMesh(b->FindMesh("suhobody03"), RENDER_BRIGHT | RENDER_CHROME, look.alpha, look.blendMesh,
+                              look.blendMeshLight, look.blendMeshU, look.blendMeshV, BITMAP_CHROME);
                 Vector(0.2f, 0.2f, 0.5f, b->BodyLight);
-                b->RenderMesh(3, RENDER_BRIGHT | RENDER_METAL, look.alpha, look.blendMesh, look.blendMeshLight,
-                              look.blendMeshU, look.blendMeshV, BITMAP_CHROME);
+                b->RenderMesh(b->FindMesh("suhobody03"), RENDER_BRIGHT | RENDER_METAL, look.alpha, look.blendMesh,
+                              look.blendMeshLight, look.blendMeshU, look.blendMeshV, BITMAP_CHROME);
                 Vector(1.f, 1.f, 1.f, b->BodyLight);
                 b->EndRender();
             }
@@ -1719,14 +1719,14 @@ namespace battleCastle
 
                 Vector(0.f, 0.f, 0.f, p);
                 Vector(0.8f, 0.6f, 0.3f, Light);
-                b->TransformPosition(o->BoneTransform[1], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone02")], p, Position, true);
 
                 Position[2] += sinf(WorldTime * 0.001f) * 60.f + 60.f;
 
                 CreateSprite(BITMAP_LIGHT, Position, 3.f, Light, NULL);
                 CreateSprite(BITMAP_SHINY + 1, Position, 1.5f, Light, NULL, Random::Rand() % 360);
 
-                b->TransformPosition(o->BoneTransform[2], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone03")], p, Position, true);
                 CreateSprite(BITMAP_LIGHT, Position, 4.f, Light, NULL);
             }
             else
@@ -1860,7 +1860,7 @@ namespace battleCastle
             if (o->CurrentAction == 0 || o->AnimationFrame < 2.f || o->AnimationFrame >= 22.f)
             {
                 Vector(0.f, 0.f, 0.f, p);
-                b->TransformPosition(o->BoneTransform[12], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone02")], p, Position, true);
                 VectorCopy(Position, linkBmd->BodyOrigin);
                 linkBmd->Animation(BoneTransform, 0.f, 0.f, 0, o->Angle, o->Angle, true);
                 linkBmd->Transform(BoneTransform, Temp, Temp, &OBB, true);
@@ -1871,7 +1871,7 @@ namespace battleCastle
             if (o->CurrentAction == 1 && o->AnimationFrame > 13.f && o->AnimationFrame < 22.f)
             {
                 Vector(0.f, 0.f, 0.f, p);
-                b->TransformPosition(o->BoneTransform[44], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone03")], p, Position, true);
                 VectorCopy(Position, linkBmd->BodyOrigin);
                 linkBmd->Animation(BoneTransform, 0.f, 0.f, 0, o->Angle, o->Angle, true);
                 linkBmd->Transform(BoneTransform, Temp, Temp, &OBB, true);
@@ -1924,25 +1924,27 @@ namespace battleCastle
             Vector(look.blendMeshLight, look.blendMeshLight, look.blendMeshLight, b->BodyLight);
             if (o->m_byBuildTime >= 2)
             {
-                b->RenderMesh(0, RENDER_TEXTURE);
+                b->RenderMesh(b->FindMesh("Monster81"), RENDER_TEXTURE);
             }
             if (o->m_byBuildTime >= 3)
             {
-                b->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT);
+                b->RenderMesh(b->FindMesh("TowerGate_R"), RENDER_TEXTURE | RENDER_BRIGHT);
             }
             if (o->m_byBuildTime >= 4)
             {
                 Vector(look.blendMeshLight * 0.5f, look.blendMeshLight * 0.5f, look.blendMeshLight * 0.5f,
                        b->BodyLight);
-                b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT);
+                b->RenderMesh(b->FindMesh("Monster81_R2"), RENDER_TEXTURE | RENDER_BRIGHT);
             }
             if (o->m_byBuildTime >= 5)
             {
                 Vector(0.5f, 0.5f, 0.5f, b->BodyLight);
-                b->RenderMesh(3, RENDER_TEXTURE | RENDER_BRIGHT, 1.f, 3, 1.f, WorldTime * 0.0001f);
+                b->RenderMesh(b->FindMesh("floorlight2_R"), RENDER_TEXTURE | RENDER_BRIGHT, 1.f,
+                              b->FindMesh("floorlight2_R"), 1.f, WorldTime * 0.0001f);
 
                 Vector(0.2f, 0.2f, 0.2f, b->BodyLight);
-                b->RenderMesh(4, RENDER_TEXTURE | RENDER_BRIGHT, 1.f, 3, 1.f, WorldTime * 0.0001f);
+                b->RenderMesh(b->FindMesh("TowerGateplane_R"), RENDER_TEXTURE | RENDER_BRIGHT, 1.f, 3, 1.f,
+                              WorldTime * 0.0001f);
             }
             success = true;
             break;

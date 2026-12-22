@@ -435,20 +435,20 @@ bool M39Kanturu3rd::RenderKanturu3rdObjectMesh(const OBJECT* o, DrawLook& look, 
             if (g_Direction.m_CKanturu.GetMayaExplotion())
                 VectorCopy(o->Light, b->BodyLight);
 
-            b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(3, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(4, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(5, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(6, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(7, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
+            b->RenderMesh(b->FindMesh("maya05"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("maya03"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("maya04"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("maya02"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("maya02b"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("maya02a"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("maya02c"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
             b->RenderMesh(8, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                           look.blendMeshV);
 
@@ -460,14 +460,14 @@ bool M39Kanturu3rd::RenderKanturu3rdObjectMesh(const OBJECT* o, DrawLook& look, 
             {
                 Vector(1.0f, 1.0f, 1.0f, b->BodyLight);
             }
-            b->RenderMesh(1, RENDER_TEXTURE | RENDER_CHROME, look.alpha, look.blendMesh, look.blendMeshLight,
-                          look.blendMeshU, look.blendMeshV, BITMAP_CHROME);
+            b->RenderMesh(b->FindMesh("maya01"), RENDER_TEXTURE | RENDER_CHROME, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV, BITMAP_CHROME);
 
             // Her body's glow, which the update keeps in StartPosition.
             VectorCopy(o->StartPosition, b->BodyLight);
 
-            b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                          look.blendMeshU, look.blendMeshV, BITMAP_MAYA_BODY);
+            b->RenderMesh(b->FindMesh("maya01"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV, BITMAP_MAYA_BODY);
             if (g_Direction.m_CKanturu.GetMayaExplotion())
             {
                 VectorCopy(o->Light, b->BodyLight);
@@ -476,34 +476,35 @@ bool M39Kanturu3rd::RenderKanturu3rdObjectMesh(const OBJECT* o, DrawLook& look, 
             {
                 Vector(1.0f, 1.0f, 1.0f, b->BodyLight);
             }
-            b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
+            b->RenderMesh(b->FindMesh("maya01"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
         }
         return true;
         case 2:
         {
-            b->RenderMesh(0, RENDER_CHROME, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV, BITMAP_CHROME2);
+            b->RenderMesh(b->FindMesh("maya01"), RENDER_CHROME, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV, BITMAP_CHROME2);
             Vector(0.3f, 0.3f, 0.3f, b->BodyLight);
-            b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("maya01"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV);
         }
         return true;
         case 15:
         case 16:
         case 17:
         {
-            b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(1, RENDER_TEXTURE, look.alpha, 1, look.blendMeshLight, look.blendMeshU,
-                          -(int)WorldTime % 10000 * 0.0005f);
+            b->RenderMesh(b->FindMesh("so_k31bwa2"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("sok31bwa2_R"), RENDER_TEXTURE, look.alpha, b->FindMesh("sok31bwa2_R"),
+                          look.blendMeshLight, look.blendMeshU, -(int)WorldTime % 10000 * 0.0005f);
         }
         return true;
         case 33:
         {
-            b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 1, look.blendMeshLight, look.blendMeshU,
+            b->RenderMesh(b->FindMesh("so_k34wao01"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("sok34wao03_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                          b->FindMesh("sok34wao03_R"), look.blendMeshLight, look.blendMeshU,
                           -(int)WorldTime % 2000 * 0.0005f);
         }
         return true;
@@ -512,47 +513,49 @@ bool M39Kanturu3rd::RenderKanturu3rdObjectMesh(const OBJECT* o, DrawLook& look, 
         case 42:
         {
             Vector(0.6f, 0.7f, 1.f, b->BodyLight);
-            b->RenderMesh(1, RENDER_CHROME, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
+            b->RenderMesh(b->FindMesh("Mcry02"), RENDER_CHROME, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
             Vector(0.7f, 0.6, 0.7f, b->BodyLight);
-            b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 0, look.blendMeshLight, look.blendMeshU,
-                          -(int)WorldTime % 200000 * 0.00001f);
+            b->RenderMesh(b->FindMesh("Mcry_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, b->FindMesh("Mcry_R"),
+                          look.blendMeshLight, look.blendMeshU, -(int)WorldTime % 200000 * 0.00001f);
         }
         return true;
         case 43:
         {
             vec3_t Light;
             VectorCopy(b->BodyLight, Light);
-            b->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
+            b->RenderMesh(b->FindMesh("Mtower01_2"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
             Vector(1.0f, 1.0f, 1.0f, b->BodyLight);
-            b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 0, look.blendMeshLight, look.blendMeshU,
-                          -0.1f + (int)WorldTime % 5000 * 0.0001f, BITMAP_KANTURU3RD_OBJECT);
+            b->RenderMesh(b->FindMesh("Mtower01"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, b->FindMesh("Mtower01"),
+                          look.blendMeshLight, look.blendMeshU, -0.1f + (int)WorldTime % 5000 * 0.0001f,
+                          BITMAP_KANTURU3RD_OBJECT);
             VectorCopy(Light, b->BodyLight);
-            b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
+            b->RenderMesh(b->FindMesh("Mtower01"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
             b->BodyLight[0] = sinf(WorldTime * 0.0015f) * 0.2f + 0.4f;
             b->BodyLight[1] = sinf(WorldTime * 0.0015f) * 0.2f + 0.4f;
             b->BodyLight[2] = sinf(WorldTime * 0.0015f) * 0.2f + 0.4f;
-            b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
+            b->RenderMesh(b->FindMesh("Mcry02"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
         }
         return true;
         case MODEL_SMELTING_NPC:
         {
             Vector(1.f, 1.f, 1.f, b->BodyLight);
-            b->RenderMesh(0, RENDER_CHROME, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+            b->RenderMesh(b->FindMesh("kannpc02"), RENDER_CHROME, look.alpha, look.blendMesh, look.blendMeshLight,
                           look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("kannpc02"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV);
             Vector(10.f, 10.f, 10.f, b->BodyLight);
-            b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(3, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 3, look.blendMeshLight, look.blendMeshU,
+            b->RenderMesh(b->FindMesh("kannpc02"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("kannpc03"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("kannpc01"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("kannpc04_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                          b->FindMesh("kannpc04_R"), look.blendMeshLight, look.blendMeshU,
                           (int)WorldTime % 2000 * 0.001f);
         }
         return true;
@@ -605,38 +608,38 @@ void M39Kanturu3rd::RenderKanturu3rdAfterObjectMesh(const OBJECT* o, DrawLook& l
         {
         case 8:
         {
-            b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(3, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(4, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(5, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+            b->RenderMesh(b->FindMesh("han_c2"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
                           look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("han_c6"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("song_k202w1"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("han_c7"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("han_c3"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("songk3mmater0302_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV);
         }
         break;
         case 10:
         {
-            b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(3, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(4, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(5, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(6, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(7, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+            b->RenderMesh(b->FindMesh("han_c2"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
                           look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("han_c6"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("song_k202w1"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("han_c3"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("han_c5"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("han_c4"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("han_c7"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("songk3mmater0302_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV);
         }
         break;
         case 19:
@@ -646,8 +649,8 @@ void M39Kanturu3rd::RenderKanturu3rdAfterObjectMesh(const OBJECT* o, DrawLook& l
                           look.blendMeshV, look.hiddenMesh);
             look.hiddenMesh = -1;
 
-            b->RenderMesh(7, RENDER_TEXTURE, look.alpha, 7, look.blendMeshLight, look.blendMeshU,
-                          -(int)WorldTime % 10000 * 0.0001f);
+            b->RenderMesh(b->FindMesh("hanmcrystal2_R"), RENDER_TEXTURE, look.alpha, b->FindMesh("hanmcrystal2_R"),
+                          look.blendMeshLight, look.blendMeshU, -(int)WorldTime % 10000 * 0.0001f);
         }
         break;
         case 20:
@@ -657,8 +660,8 @@ void M39Kanturu3rd::RenderKanturu3rdAfterObjectMesh(const OBJECT* o, DrawLook& l
                           look.blendMeshV, look.hiddenMesh);
             look.hiddenMesh = -1;
 
-            b->RenderMesh(6, RENDER_TEXTURE, look.alpha, 6, look.blendMeshLight, look.blendMeshU,
-                          -(int)WorldTime % 10000 * 0.0001f);
+            b->RenderMesh(b->FindMesh("hanmcrystal2_R"), RENDER_TEXTURE, look.alpha, b->FindMesh("hanmcrystal2_R"),
+                          look.blendMeshLight, look.blendMeshU, -(int)WorldTime % 10000 * 0.0001f);
         }
         break;
         case 21:
@@ -666,31 +669,33 @@ void M39Kanturu3rd::RenderKanturu3rdAfterObjectMesh(const OBJECT* o, DrawLook& l
             b->BodyLight[0] = sinf(WorldTime * 0.002f) * 0.2f + 0.5f;
             b->BodyLight[1] = sinf(WorldTime * 0.002f) * 0.2f + 0.5f;
             b->BodyLight[2] = sinf(WorldTime * 0.002f) * 0.2f + 0.5f;
-            b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("hanmcrystal_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV);
         }
         break;
         case 24:
         case 25:
         {
-            b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
+            b->RenderMesh(b->FindMesh("han_x2"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("han_x4"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
             b->RenderMesh(3, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                           look.blendMeshV);
-            b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("songk3mmater0302_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV);
         }
         break;
         case 73:
         {
             if (!KanturuSuccessMap)
             {
-                b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 0, look.blendMeshLight, look.blendMeshU,
+                b->RenderMesh(b->FindMesh("hanmcrystal2_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                              b->FindMesh("hanmcrystal2_R"), look.blendMeshLight, look.blendMeshU,
                               (int)WorldTime % 10000 * 0.0002f);
-                b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 0, look.blendMeshLight,
-                              (int)WorldTime % 10000 * 0.0002f, look.blendMeshV);
+                b->RenderMesh(b->FindMesh("hanmcrystal2_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                              b->FindMesh("hanmcrystal2_R"), look.blendMeshLight, (int)WorldTime % 10000 * 0.0002f,
+                              look.blendMeshV);
             }
         }
         break;
@@ -841,7 +846,7 @@ bool M39Kanturu3rd::MoveKanturu3rdMonsterVisual(OBJECT* o, BMD* b)
         {
             Vector(1.0f, 1.0f, 1.0f, Light);
             Vector(0.0f, -50.0f, 0.0f, Position);
-            b->TransformPosition(o->BoneTransform[24], Position, Pos, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone45")], Position, Pos, true);
             CreateParticle(BITMAP_SMOKE + 3, Pos, o->Angle, Light, 3, 1.5f);
             CreateParticle(BITMAP_SMOKE + 3, Pos, o->Angle, Light, 4, 0.8f);
         }
@@ -870,7 +875,7 @@ bool M39Kanturu3rd::MoveKanturu3rdMonsterVisual(OBJECT* o, BMD* b)
         {
             Vector(1.0f, 1.0f, 1.0f, Light);
             Vector(50.0f, 0.0f, 0.0f, Position);
-            b->TransformPosition(o->BoneTransform[12], Position, Pos, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone39")], Position, Pos, true);
             CreateParticle(BITMAP_SMOKE + 3, Pos, o->Angle, Light, 3, 1.5f);
             CreateParticle(BITMAP_SMOKE + 3, Pos, o->Angle, Light, 4, 0.8f);
         }
@@ -920,8 +925,9 @@ void M39Kanturu3rd::MoveKanturu3rdBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                 Vector(10.f, 0.f, 0.f, StartRelative);
                 Vector(10.f, -10.f, 0.f, EndRelative);
 
-                b->TransformPosition(BoneTransform[32], StartRelative, StartPos, false);
-                b->TransformPosition(BoneTransform[38], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 R Finger01")], StartRelative, StartPos,
+                                     false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone12")], EndRelative, EndPos, false);
                 CreateBlur(c, StartPos, EndPos, Light, 3, true, 80);
             }
         }

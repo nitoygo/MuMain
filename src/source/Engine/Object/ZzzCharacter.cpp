@@ -1795,7 +1795,7 @@ void AttackEffect(CHARACTER* c)
                 Vector(-50.f, 100.f, 0.f, p);
                 VectorCopy(o->Angle, Angle);
                 Angle[0] += 45.f;
-                b->TransformPosition(o->BoneTransform[11], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Head")], p, Position, true);
                 VectorCopy(Position, o->StartPosition);
                 CreateEffect(MODEL_PIERCING + 1, Position, Angle, Light, 1, o);
                 PlayBuffer(SOUND_METEORITE01);
@@ -1807,7 +1807,7 @@ void AttackEffect(CHARACTER* c)
                 Vector(0.f, 0.f, 0.f, p);
                 VectorCopy(o->Angle, Angle);
                 Angle[0] += 45.f;
-                b->TransformPosition(o->BoneTransform[11], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Head")], p, Position, true);
                 c->SetLastAttackEffectTime();
             }
         }
@@ -1939,7 +1939,7 @@ void AttackEffect(CHARACTER* c)
         const int attackTime = (int)c->AttackTime;
         if (attackTime % 5 == 1 && c->CheckAttackTime(attackTime))
         {
-            b->TransformPosition(o->BoneTransform[63], p, Position, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Cone01")], p, Position, true);
             CreateEffect(BITMAP_BOSS_LASER + 1, Position, o->Angle, o->Light);
             c->SetLastAttackEffectTime();
         }
@@ -2041,7 +2041,7 @@ void AttackEffect(CHARACTER* c)
             {
                 Vector((float)(Random::Rand() % 32 - 16), (float)(Random::Rand() % 32 - 16),
                        (float)(Random::Rand() % 32 - 16), p);
-                b->TransformPosition(o->BoneTransform[2], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Box03")], p, Position, true);
                 CreateParticle(BITMAP_BUBBLE, Position, o->Angle, Light);
                 CreateParticle(BITMAP_BLOOD + 1, Position, o->Angle, Light);
             }
@@ -2114,7 +2114,7 @@ void AttackEffect(CHARACTER* c)
                 if (c->CheckAttackTime(14))
                 {
                     Vector(0.f, 0.f, 0.f, p);
-                    b->TransformPosition(o->BoneTransform[33], p, Position, true);
+                    b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("knife_gdf")], p, Position, true);
                     VectorCopy(o->Angle, Angle);
                     CreateEffect(MODEL_PIERCING + 1, Position, Angle, Light, 1);
                     CreateJoint(BITMAP_JOINT_THUNDER, Position, Position, Angle, 2, to, 50.f);
@@ -2133,7 +2133,7 @@ void AttackEffect(CHARACTER* c)
                 {
                     Vector(1.0f, 1.0f, 1.0f, Light);
                     Vector(60.f, 30.f, 0.f, p);
-                    b->TransformPosition(o->BoneTransform[6], p, Position, true);
+                    b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Head")], p, Position, true);
 
                     Vector(o->Angle[0], o->Angle[1], o->Angle[2], Angle);
                     CreateEffect(MODEL_FIRE, Position, Angle, o->Light, 5);
@@ -2145,7 +2145,7 @@ void AttackEffect(CHARACTER* c)
                 if (c->CheckAttackTime(14))
                 {
                     Vector(0.f, 0.f, 0.f, p);
-                    b->TransformPosition(o->BoneTransform[24], p, Position, true);
+                    b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone02")], p, Position, true);
                     /*for ( int i = 0; i < 10; ++i)
                     {
                         CreateEffect(MODEL_FIRE,Position,o->Angle,o->Light,3,to);
@@ -2166,7 +2166,7 @@ void AttackEffect(CHARACTER* c)
                         Vector(-50.f, 100.f, 0.f, p);
                         VectorCopy(o->Angle, Angle);
                         Angle[0] += 45.f;
-                        b->TransformPosition(o->BoneTransform[11], p, Position, true);
+                        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Head")], p, Position, true);
                         CreateEffect(MODEL_PIERCING + 1, Position, Angle, Light, 1);
                         CreateJoint(BITMAP_JOINT_THUNDER, Position, to->Position, Angle, 2, to, 50.f);
                         c->SetLastAttackEffectTime();
@@ -2405,13 +2405,13 @@ void AttackEffect(CHARACTER* c)
                 if (rand_fps_check(1))
                 {
                     Vector(8.f, 0.f, 0.f, Light);
-                    b->TransformPosition(o->BoneTransform[17], p, Position, true);
+                    b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 L Finger02")], p, Position, true);
                     Vector(-60.f, 0.f, o->Angle[2], Angle);
                     //CreateJoint(BITMAP_JOINT_THUNDER,Position,to->Position,Angle,0,to,50.f);
                     CreateJoint(BITMAP_JOINT_THUNDER, Position, to->Position, Angle, 21, to, 50.f);
                     CreateParticle(BITMAP_ENERGY, Position, o->Angle, Light);
 
-                    b->TransformPosition(o->BoneTransform[41], p, Position, true);
+                    b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R Finger02")], p, Position, true);
                     Vector(-60.f, 0.f, o->Angle[2], Angle);
                     //CreateJoint(BITMAP_JOINT_THUNDER,Position,to->Position,Angle,0,to,50.f);
                     CreateJoint(BITMAP_JOINT_THUNDER, Position, to->Position, Angle, 21, to, 50.f);
@@ -5796,40 +5796,40 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
             for (int i = 9; i < 11; ++i)
             {
                 if (i == 9)
-                    b->TransformPosition(o->BoneTransform[2], p, pos1, true);
+                    b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Pelvis")], p, pos1, true);
                 else
                     b->TransformPosition(o->BoneTransform[i], p, pos1, true);
                 b->TransformPosition(o->BoneTransform[i + 1], p, pos2, true);
                 CreateJoint(BITMAP_JOINT_THUNDER, pos1, pos2, o->Angle, 7, NULL, 14.f);
             }
 
-            b->TransformPosition(o->BoneTransform[2], p, pos1, true);
-            b->TransformPosition(o->BoneTransform[18], p, pos2, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Pelvis")], p, pos1, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Spine1")], p, pos2, true);
             CreateJoint(BITMAP_JOINT_THUNDER, pos1, pos2, o->Angle, 7, NULL, 14.f);
 
-            b->TransformPosition(o->BoneTransform[22], p, pos1, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R Clavicle")], p, pos1, true);
             CreateJoint(BITMAP_JOINT_THUNDER, pos2, pos1, o->Angle, 7, NULL, 14.f);
 
-            b->TransformPosition(o->BoneTransform[23], p, pos2, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R UpperArm")], p, pos2, true);
             CreateJoint(BITMAP_JOINT_THUNDER, pos1, pos2, o->Angle, 7, NULL, 14.f);
 
-            b->TransformPosition(o->BoneTransform[24], p, pos1, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R Forearm")], p, pos1, true);
             CreateJoint(BITMAP_JOINT_THUNDER, pos2, pos1, o->Angle, 7, NULL, 14.f);
 
-            b->TransformPosition(o->BoneTransform[25], p, pos2, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R Hand")], p, pos2, true);
             CreateJoint(BITMAP_JOINT_THUNDER, pos1, pos2, o->Angle, 7, NULL, 14.f);
 
-            b->TransformPosition(o->BoneTransform[18], p, pos1, true);
-            b->TransformPosition(o->BoneTransform[31], p, pos2, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Spine1")], p, pos1, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 L Clavicle")], p, pos2, true);
             CreateJoint(BITMAP_JOINT_THUNDER, pos1, pos2, o->Angle, 7, NULL, 14.f);
 
-            b->TransformPosition(o->BoneTransform[32], p, pos1, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 L UpperArm")], p, pos1, true);
             CreateJoint(BITMAP_JOINT_THUNDER, pos2, pos1, o->Angle, 7, NULL, 14.f);
 
-            b->TransformPosition(o->BoneTransform[33], p, pos2, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 L Forearm")], p, pos2, true);
             CreateJoint(BITMAP_JOINT_THUNDER, pos1, pos2, o->Angle, 7, NULL, 14.f);
 
-            b->TransformPosition(o->BoneTransform[34], p, pos1, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 L Hand")], p, pos1, true);
             CreateJoint(BITMAP_JOINT_THUNDER, pos2, pos1, o->Angle, 7, NULL, 14.f);
         }
         break;
@@ -5949,16 +5949,16 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
 
                 Vector(Luminosity, Luminosity * 0.5f, Luminosity * 0.5f, Light);
 
-                b->TransformPosition(o->BoneTransform[55], p, pos, true);
-                b->TransformPosition(o->BoneTransform[62], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Box03")], p, pos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone02")], p, Position, true);
                 MoveHumming(pos, angle, Position, 360.0f);
                 if (rand_fps_check(1))
                 {
                     CreateParticle(BITMAP_FLAME, Position, angle, Light, 1, 0.2f);
                 }
 
-                b->TransformPosition(o->BoneTransform[70], p, pos, true);
-                b->TransformPosition(o->BoneTransform[77], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Box27")], p, pos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone01")], p, Position, true);
                 MoveHumming(pos, angle, Position, 360.0f);
                 if (rand_fps_check(1))
                 {
@@ -5980,9 +5980,9 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
             {
                 if (rand_fps_check(1))
                 {
-                    b->TransformPosition(o->BoneTransform[6], p, Position, true);
+                    b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 L Foot")], p, Position, true);
                     CreateParticle(BITMAP_FIRE, Position, o->Angle, Light);
-                    b->TransformPosition(o->BoneTransform[13], p, Position, true);
+                    b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R Foot")], p, Position, true);
                     CreateParticle(BITMAP_FIRE, Position, o->Angle, Light);
                 }
 
@@ -6023,7 +6023,7 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
             if (rand_fps_check(2))
             {
                 Vector(0.f, 0.f, 0.f, p);
-                b->TransformPosition(o->BoneTransform[2], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Pelvis")], p, Position, true);
                 CreateParticle(BITMAP_FIRE, Position, o->Angle, Light);
             }
             break;
@@ -6038,28 +6038,28 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
             Vector(0.6f, 1.f, 0.8f, Light);
             if (o->CurrentAction == MONSTER01_ATTACK1 && rand_fps_check(1))
             {
-                b->TransformPosition(o->BoneTransform[33], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("attack_r01")], p, Position, true);
                 CreateParticle(BITMAP_ENERGY, Position, o->Angle, Light);
                 Vector(1.f, 0.6f, 1.f, Light);
                 CreateParticle(BITMAP_FIRE, Position, o->Angle, Light);
             }
             if (o->CurrentAction == MONSTER01_ATTACK2 && rand_fps_check(1))
             {
-                b->TransformPosition(o->BoneTransform[20], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("attack_l01")], p, Position, true);
                 CreateParticle(BITMAP_ENERGY, Position, o->Angle, Light);
                 Vector(1.f, 0.6f, 1.f, Light);
                 CreateParticle(BITMAP_FIRE, Position, o->Angle, Light);
             }
             if (o->CurrentAction == MONSTER01_ATTACK3 && rand_fps_check(1))
             {
-                b->TransformPosition(o->BoneTransform[41], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("attack_r03")], p, Position, true);
                 CreateParticle(BITMAP_ENERGY, Position, o->Angle, Light);
                 Vector(1.f, 0.6f, 1.f, Light);
                 CreateParticle(BITMAP_FIRE, Position, o->Angle, Light);
             }
             if (o->CurrentAction == MONSTER01_ATTACK4 && rand_fps_check(1))
             {
-                b->TransformPosition(o->BoneTransform[49], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("attack_r02")], p, Position, true);
                 CreateParticle(BITMAP_ENERGY, Position, o->Angle, Light);
                 Vector(1.f, 0.6f, 1.f, Light);
                 CreateParticle(BITMAP_FIRE, Position, o->Angle, Light);
@@ -6116,7 +6116,7 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
             Vector(0.f, 0.f, 0.f, p);
             if (o->CurrentAction == 0 && o->AnimationFrame >= 5.f && o->AnimationFrame <= 6.f && rand_fps_check(1))
             {
-                b->TransformPosition(o->BoneTransform[17], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Box03")], p, Position, true);
                 vec3_t Angle;
                 for (int i = 0; i < 4; i++)
                 {
@@ -6133,7 +6133,7 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
             {
                 Vector(Luminosity * 0.5f, Luminosity * 0.3f, Luminosity * 0.f, Light);
                 AddTerrainLight(o->Position[0], o->Position[1], Light, 3, PrimaryTerrainLight);
-                b->TransformPosition(o->BoneTransform[37], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("BoneP1")], p, Position, true);
                 vec3_t Angle;
                 for (int i = 0; i < 4; i++)
                 {
@@ -6159,7 +6159,7 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
                 vec3_t Light;
                 Vector(1.f, 1.f, 1.f, Light);
                 Vector(0.f, (float)(Random::Rand() % 32 + 32), 0.f, p);
-                b->TransformPosition(o->BoneTransform[7], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Head")], p, Position, true);
                 CreateParticle(BITMAP_FIRE, Position, o->Angle, Light, 1);
             }
         case MODEL_DARK_KNIGHT:
@@ -6168,7 +6168,7 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
             if (o->Type == MODEL_CHAIN_SCORPION)
             {
                 Vector(0.f, 0.f, 0.f, p);
-                b->TransformPosition(o->BoneTransform[7], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("light_point")], p, Position, true);
                 Vector(Luminosity * 1.f, Luminosity * 0.4f, Luminosity * 0.2f, Light);
                 CreateSprite(BITMAP_LIGHT, Position, 1.f, Light, o);
             }
@@ -6218,7 +6218,7 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
                 if (rand_fps_check(2))
                 {
                     Vector(0.f, -4.f, 0.f, p);
-                    b->TransformPosition(o->BoneTransform[24], p, Position, true);
+                    b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("smok_bone")], p, Position, true);
                     CreateParticle(BITMAP_SMOKE, Position, o->Angle, o->Light);
                 }
             }
@@ -8881,7 +8881,7 @@ bool UpdateCharacterTypeEffects(CHARACTER* c, OBJECT* o, BMD* b)
         Vector(Luminosity, Luminosity, Luminosity, Light);
 
         Vector(3.5f, -12.f, 10.f, p);
-        b->TransformPosition(o->BoneTransform[20], p, Position, 1);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone01")], p, Position, 1);
         CreateSprite(BITMAP_LIGHTNING + 1, Position, Scale, Light, o, (WorldTime / 50.0f));
         CreateSprite(BITMAP_LIGHTNING + 1, Position, Scale, Light, o, ((-WorldTime) / 50.0f));
 
@@ -8905,13 +8905,13 @@ bool UpdateCharacterTypeEffects(CHARACTER* c, OBJECT* o, BMD* b)
         fScale = fLumi / 2.0f;
 
         Vector(4.0f, 3.0f, -4.0f, vRelative);
-        b->TransformPosition(o->BoneTransform[2], vRelative, vPos, true);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone03")], vRelative, vPos, true);
 
         CreateSprite(BITMAP_LIGHT, vPos, fScale, Light, o);
         CreateSprite(BITMAP_KANTURU_2ND_EFFECT1, vPos, fScale, Light, o);
 
         Vector(5.0f, 3.0f, 2.0f, vRelative);
-        b->TransformPosition(o->BoneTransform[4], vRelative, vPos, true);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone02")], vRelative, vPos, true);
 
         CreateSprite(BITMAP_LIGHT, vPos, fScale, Light, o);
         CreateSprite(BITMAP_KANTURU_2ND_EFFECT1, vPos, fScale, Light, o);
@@ -8919,7 +8919,7 @@ bool UpdateCharacterTypeEffects(CHARACTER* c, OBJECT* o, BMD* b)
         if (rand_fps_check(4))
         {
             Vector(-20.0f, 10.0f, 0.0f, vRelative);
-            b->TransformPosition(o->BoneTransform[3], vRelative, vPos, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone01")], vRelative, vPos, true);
 
             vec3_t Angle;
             VectorCopy(o->Angle, Angle);
@@ -10479,41 +10479,41 @@ void UpdateMonsterBodyEffects(CHARACTER* c, OBJECT* o, BMD* b)
 
         Vector(1.0f, 0.6f, 0.1f, v3EffectLightColor);
 
-        b->TransformPosition(o->BoneTransform[0], p, v3EffectPosition, true);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01")], p, v3EffectPosition, true);
         CreateSprite(BITMAP_LIGHTMARKS, v3EffectPosition, 2.5f, v3EffectLightColor, o);
 
-        b->TransformPosition(o->BoneTransform[4], p, v3EffectPosition, true);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Neck")], p, v3EffectPosition, true);
         CreateSprite(BITMAP_LIGHTMARKS, v3EffectPosition, 2.5f, v3EffectLightColor, o);
 
-        b->TransformPosition(o->BoneTransform[57], p, v3EffectPosition, true);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Box12")], p, v3EffectPosition, true);
         CreateSprite(BITMAP_LIGHTMARKS, v3EffectPosition, 2.5f, v3EffectLightColor, o);
 
-        b->TransformPosition(o->BoneTransform[60], p, v3EffectPosition, true);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Box09")], p, v3EffectPosition, true);
         CreateSprite(BITMAP_LIGHTMARKS, v3EffectPosition, 2.5f, v3EffectLightColor, o);
 
-        b->TransformPosition(o->BoneTransform[87], p, v3EffectPosition, true);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Tail")], p, v3EffectPosition, true);
         CreateSprite(BITMAP_LIGHTMARKS, v3EffectPosition, 2.5f, v3EffectLightColor, o);
 
         Vector(1.0f, 0.8f, 0.1f, v3EffectLightColor);
         if (rand_fps_check(1))
         {
-            b->TransformPosition(o->BoneTransform[57], p, v3EffectPosition, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Box12")], p, v3EffectPosition, true);
             CreateEffect(MODEL_EFFECT_FIRE_HIK3_MONO, v3EffectPosition, o->Angle, v3EffectLightColor, 1, NULL, -1, 0, 0,
                          0, fEffectScale);
 
-            b->TransformPosition(o->BoneTransform[60], p, v3EffectPosition, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Box09")], p, v3EffectPosition, true);
             CreateEffect(MODEL_EFFECT_FIRE_HIK3_MONO, v3EffectPosition, o->Angle, v3EffectLightColor, 1, NULL, -1, 0, 0,
                          0, fEffectScale);
 
-            b->TransformPosition(o->BoneTransform[66], p, v3EffectPosition, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 L Foot")], p, v3EffectPosition, true);
             CreateEffect(MODEL_EFFECT_FIRE_HIK3_MONO, v3EffectPosition, o->Angle, v3EffectLightColor, 1, NULL, -1, 0, 0,
                          0, fEffectScale);
 
-            b->TransformPosition(o->BoneTransform[78], p, v3EffectPosition, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R Foot")], p, v3EffectPosition, true);
             CreateEffect(MODEL_EFFECT_FIRE_HIK3_MONO, v3EffectPosition, o->Angle, v3EffectLightColor, 1, NULL, -1, 0, 0,
                          0, fEffectScale);
 
-            b->TransformPosition(o->BoneTransform[91], p, v3EffectPosition, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Tail4")], p, v3EffectPosition, true);
             CreateEffect(MODEL_EFFECT_FIRE_HIK3_MONO, v3EffectPosition, o->Angle, v3EffectLightColor, 1, NULL, -1, 0, 0,
                          0, fEffectScale);
         }
@@ -10544,7 +10544,7 @@ void UpdateMonsterBodyEffects(CHARACTER* c, OBJECT* o, BMD* b)
     }
     else if (c->MonsterIndex == MONSTER_QUEEN_RAINER)
     {
-        b->TransformPosition(o->BoneTransform[20], p, Position, true);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Head")], p, Position, true);
         CreateSprite(BITMAP_LIGHT, Position, 0.8f, Light, o);
     }
     else if (c->MonsterIndex == MONSTER_DRAKAN || c->MonsterIndex == MONSTER_GREAT_DRAKAN)
@@ -11403,7 +11403,7 @@ void PrepareHeldWeapons(CHARACTER* c)
     for (int i = 0; i < 2; i++)
     {
         if (g_CMonkSystem.EqualItemModelType(c->Weapon[i].Type) == MODEL_PHOENIX_SOUL_STAR)
-            c->Weapon[i].LinkBone = PhoenixGloveBone(i);
+            c->Weapon[i].LinkBone = static_cast<BYTE>(PhoenixGloveBone(Models[c->Object.Type], i));
     }
 
     OBJECT* o = &c->Object;
@@ -11887,8 +11887,8 @@ void SpawnImpLight(CHARACTER* c, OBJECT* o)
     {
         Vector(20.f, 0.f, 15.f, vRelativePos);
     }
-    constexpr int ImpLinkBone = 34;
-    Models[o->Type].TransformPosition(o->BoneTransform[ImpLinkBone], vRelativePos, vPos, true);
+    const int impBone = Models[o->Type].AttachmentOr("helper", 34);
+    Models[o->Type].TransformPosition(o->BoneTransform[impBone], vRelativePos, vPos, true);
     float fLuminosity = (float)(Random::Rand() % 30 + 70) * 0.01f;
     Vector(fLuminosity * 0.5f, 0.f, 0.f, vLight);
     CreateSprite(BITMAP_LIGHT, vPos, 1.5f, vLight, o);
@@ -13953,19 +13953,21 @@ void PrepareCarriedParts(CHARACTER* c)
 
     if (!gMapManager.InChaosCastle() && w->Type != -1)
     {
-        w->LinkBone = IsLinkedCape(w->Type) ? 19 : 47;
+        // A linked cape hangs from the file's cape role, a wing from its wing role.
+        w->LinkBone = static_cast<BYTE>(IsLinkedCape(w->Type) ? Models[o->Type].AttachmentOr("cape", 19)
+                                                              : Models[o->Type].AttachmentOr("wing", 47));
         w->PlaySpeed = IsFlying(o) ? (w->Type == MODEL_WING_OF_STORM ? 0.5f : 1.f) : 0.25f;
     }
     else if (BloodCastleQuestItem(c) != 0)
     {
         // The quest item plays on the wing part.
-        w->LinkBone = 47;
+        w->LinkBone = static_cast<BYTE>(Models[o->Type].AttachmentOr("wing", 47));
         w->PlaySpeed = QuestItemPlaySpeed(o);
     }
 
     if (!gMapManager.InChaosCastle() && c->Helper.Type == MODEL_IMP)
     {
-        c->Helper.LinkBone = 34;
+        c->Helper.LinkBone = static_cast<BYTE>(Models[o->Type].AttachmentOr("helper", 34));
         c->Helper.PlaySpeed = 0.5f;
     }
 
@@ -14090,7 +14092,7 @@ void PlanAttachments(CHARACTER* c)
         if (g_CMonkSystem.EqualItemModelType(c->Weapon[i].Type) != MODEL_PHOENIX_SOUL_STAR)
             continue;
         const LinkOffset at = PhoenixGloveOffset(i);
-        plan(at.x, at.y, at.z, &c->Weapon[i], MODEL_SWORD_35_WING, true, true, PhoenixGloveBone(i),
+        plan(at.x, at.y, at.z, &c->Weapon[i], MODEL_SWORD_35_WING, true, true, PhoenixGloveBone(Models[o->Type], i),
              c->Weapon[i].PlaySpeed, o->Scale);
     }
 

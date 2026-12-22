@@ -21,6 +21,11 @@ behind, and for fixes that keep the original model. The file carries what the
 BMD carried: one clip `actionNN` per action, with the key count and locked root
 in the clip's extras (`bmd_keys`, `lock_positions`, `bmd_positions`;
 `tools/BmdToGlb/bmd_to_glb.py` writes them), and the meshes in BMD order.
+A clip made elsewhere (no `bmd_keys`) is timed by its length: one key per
+0.04 s, the 25 fps reference frame, plus one for a clip whose extras say
+`"loops": false` (it stops on its last key) or `"lock_positions": true` (MU
+wraps it a key early). Its sample rate doesn't matter, and a play speed of 1
+plays it as long as it was made.
 Textures are opened by the names the meshes carry from the model's texture
 folders; an image the file carries wins. A file without `actionNN` clips is
 refused and the BMD is used. `MU_DATA_OVERLAY` does not reach this route: the
@@ -107,8 +112,8 @@ The loader matches the file to the model's BMD. It refuses a file (see
 - **Textures:** a PNG the material's base colour texture carries in the file
   is the mesh's texture. A mesh without one uses the texture its primitive's
   or material's `"extras": {"texture": "<name>"}` names in the monster's
-  texture folders (`Data/Monsters/Models.json`), opened as for the BMD. Embedded images are PNG, at most
-  2048 × 2048.
+  texture folders (`Data/Monsters/Models.json`), opened as for the BMD. Embedded images are PNG or
+  JPEG (opaque, as an OZJ texture is), at most 2048 × 2048.
 - **Normal maps (Enhanced lighting only):** a material's `normalTexture`
   (PNG, tangent space, +Y up, its `scale` applied to xy) needs a TANGENT
   attribute (4 components, w = ±1 for the handedness). Classic lighting
@@ -120,6 +125,21 @@ bone's name; the Yeti's breath bone is found by `Box03`. A name the model has
 no bone for falls back to the root bone, with one log line. Wherever data
 names a bone (a look's things on bones, a monster's link, named and spawn
 bones, a worn item's bone), it may give the bone's name instead of its number.
+
+### Attachment points
+
+A node named `attach.<role>` with no transform, a child of a joint, says the
+role hangs from that bone (`BMD::FindAttachment`). The game asks for
+`weapon.right` and `weapon.left` (where a monster's weapons hang) and `head`
+(the bone the head turns with) when data names none (`linkBones`, `headBone`),
+else bones 20, 33 and 42. The player's file also names `hand.right` and
+`hand.left` (Phoenix Soul Star gloves, else 28 and 37), `wing` (a worn wing
+and the Blood Castle quest item, else 47), `cape` (a linked cape, else 19) and
+`helper` (the Imp, else 34).
+An attach node with a transform, a mesh or no joint above is left out and logged: offsets
+aren't read yet. `tools/BmdToGlb/attach_points.py` moved the monsters' head and
+two-hand link bones out of `Models.json` into their files, and gave the player
+its roles.
 
 ### Part names and roles
 
@@ -146,7 +166,7 @@ whose parts differ between models: those need a role.
 |---|---|
 | `[data] Model MODEL_… is drawn from <file>` | The file replaced the BMD's bones and meshes. |
 | `[render] Model file <file> is not used, <reason>; the BMD stays.` | The file was refused; the monster is drawn from its BMD. |
-| `[render] Image <name> of <file> is not used, <reason>; its meshes keep their texture.` | An embedded image could not be decoded (not a PNG, unreadable, or above 2048 × 2048). |
+| `[render] Image <name> of <file> is not used, <reason>; its meshes keep their texture.` | An embedded image could not be decoded (neither PNG nor JPEG, unreadable, or above 2048 × 2048). |
 | `[render] Image <name> of <file> could not be loaded as texture.` | The decoded image could not be uploaded. |
 | `[render] Model MODEL_… (<file>): mesh N has no texture <name>` | A mesh names a texture that is not in the monster's folder and carries no image. |
 | `[render] Model <name> has no bone "<bone>"; the root bone stands in for it.` | A by-name bone lookup missed (logged once per model and name). |

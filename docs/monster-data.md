@@ -409,7 +409,7 @@ without a model (the glow, marks and message only in the game).
 | `textureNames` | A texture name that replaces the file's, by mesh: `{"0": "xmassanta1.jpg"}` (the Little Santas share one file) |
 | `animations` | The speeds that differ from the range's defaults, in frames per game frame, by animation: `stop1`, `stop2`, `walk`, `attack1`, `attack2`, `shock`, `die`, `appear`, `attack3`, `attack4`, `run`, `attack5`, then the number (`"12"`). The monster range plays stop1 at 0.25, stop2 at 0.2, walk at 0.34, attack1 and attack2 at 0.33, shock at 0.5, die at 0.55 and the others at 0; the NPC range plays all at 0.25 |
 | `holdLastFrame` | The animations that stop at their last frame instead of starting again. Without it: die in the monster range, none in the NPC range |
-| `headBone` | The bone the head turns with; without it as the file has it |
+| `headBone` | The bone the head turns with; without it the file's `head` role, else as the file has it |
 | `streamMesh` | The mesh drawn as a stream; without it as the file has it |
 | `noneBlendMeshes` | Meshes drawn without blending |
 | `renderStyle`, `effect` | The looks every monster of the model is drawn with ([Looks](#looks)); a monster can name others |
@@ -419,7 +419,7 @@ without a model (the glow, marks and message only in the game).
 | `bitmaps` | Bitmaps loaded into fixed bitmap slots that the model's code draws with: `file` below `Data/`, `slot` (`BITMAP_MONSTER_SKIN`), `filter` (`linear` or `nearest`), `wrap` (`repeat` or `clamp`) |
 | `parts` | Models loaded with it: `slot` (an NPC slot) or `effect` (an effect type of the effect catalogue), `file`, `textureFolders`, `animations`, `holdLastFrame` (no range defaults), and `maps` for parts loaded with a map instead (the Kundun parts in Kalima, the Totem Golem's in Elbeland) |
 | `boundingBox` | `min` and `max` of a character's box; without one -60, -60, 0 to 50, 50, 150 |
-| `linkBones` | The bones the weapons hang on, right then left; without it 33 and 42. One bone sets the right hand's only |
+| `linkBones` | The bones the weapons hang on, right then left; without it the file's `weapon.right` and `weapon.left` roles, else 33 and 42. One bone sets the right hand's only |
 
 Maps are the numbers the server sends (`mapTextureFolders`, a sound set's
 `maps`, a part's `maps`, and a monster's map variants): Devil Square 1–4 is 9 and

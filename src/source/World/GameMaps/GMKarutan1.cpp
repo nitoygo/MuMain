@@ -200,10 +200,11 @@ void CGMKarutan1::RenderAfterObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
     switch (o->Type)
     {
     case 1:
-        b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-        b->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-        b->RenderMesh(3, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-        b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight);
+        b->RenderMesh(b->FindMesh("walld031"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
+        b->RenderMesh(b->FindMesh("walld051"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
+        b->RenderMesh(b->FindMesh("walld041"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
+        b->RenderMesh(b->FindMesh("lstone_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight);
         break;
     case 3:
     case 56:
@@ -214,7 +215,8 @@ void CGMKarutan1::RenderAfterObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
     case 54:
     {
         float fLumi = (sinf(WorldTime * 0.002f) + 0.5f) * 0.5f + 1.0f;
-        b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 0, fLumi);
+        b->RenderMesh(b->FindMesh("sokep04_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, b->FindMesh("sokep04_R"),
+                      fLumi);
     }
     break;
     case 55:
@@ -227,24 +229,29 @@ void CGMKarutan1::RenderAfterObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
     case 58:
     {
         float fLumi = (sinf(WorldTime * 0.001f) + 1.f) * 0.5f;
-        b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-        b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 1, fLumi);
-        b->RenderMesh(3, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-        b->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight);
+        b->RenderMesh(b->FindMesh("so_livea02"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
+        b->RenderMesh(b->FindMesh("solivea02_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                      b->FindMesh("solivea02_R"), fLumi);
+        b->RenderMesh(b->FindMesh("so_livea03"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
+        b->RenderMesh(b->FindMesh("livea05_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight);
     }
     break;
     case 63:
     {
         float fLumi = (sinf(WorldTime * 0.001f) + 1.f) * 0.5f;
-        b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 0, look.blendMeshLight);
-        b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-        b->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 2, fLumi);
-        b->RenderMesh(3, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
+        b->RenderMesh(b->FindMesh("soliveb03_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                      b->FindMesh("soliveb03_R"), look.blendMeshLight);
+        b->RenderMesh(b->FindMesh("so_liveb01"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
+        b->RenderMesh(b->FindMesh("soliveb02_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                      b->FindMesh("soliveb02_R"), fLumi);
+        b->RenderMesh(b->FindMesh("so_liveb02"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
     }
     break;
     case 66:
-        b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-        b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight);
+        b->RenderMesh(b->FindMesh("so_livec01"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
+        b->RenderMesh(b->FindMesh("solivec02_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight);
         break;
     case 119:
     {
@@ -283,13 +290,13 @@ bool CGMKarutan1::MoveMonsterVisual(OBJECT* o, BMD* b)
     {
     case MODEL_VENOMOUS_CHAIN_SCORPION:
         Vector(0.f, 0.f, 0.f, p);
-        b->TransformPosition(o->BoneTransform[15], p, Position, true);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone10")], p, Position, true);
         Vector(Luminosity * 1.f, Luminosity * 0.4f, Luminosity * 0.2f, Light);
         CreateSprite(BITMAP_LIGHT, Position, 1.5f, Light, o);
         return true;
     case MODEL_BONE_SCORPION:
         Vector(0.f, 0.f, 0.f, p);
-        b->TransformPosition(o->BoneTransform[8], p, Position, true);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone08")], p, Position, true);
         Vector(Luminosity * 1.f, Luminosity * 0.4f, Luminosity * 0.2f, Light);
         CreateSprite(BITMAP_LIGHT, Position, 2.0f, Light, o);
         return true;
@@ -322,27 +329,33 @@ bool CGMKarutan1::MoveMonsterVisual(OBJECT* o, BMD* b)
                 Vector(1.0f, 1.0f, 1.0f, Light);
                 Vector(0.f, 0.f, 0.f, vRelativePos);
 
-                b->TransformPosition(o->BoneTransform[12], vRelativePos, vWorldPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 L UpperArm")], vRelativePos, vWorldPos,
+                                     true);
                 CreateEffect(MODEL_CONDRA_ARM_L, vWorldPos, o->Angle, Light, 0, o, 0, 0);
-                b->TransformPosition(o->BoneTransform[13], vRelativePos, vWorldPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 L Forearm")], vRelativePos, vWorldPos,
+                                     true);
                 CreateEffect(MODEL_CONDRA_ARM_L2, vWorldPos, o->Angle, Light, 0, o, 0, 0);
-                b->TransformPosition(o->BoneTransform[33], vRelativePos, vWorldPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Cylinder01")], vRelativePos, vWorldPos, true);
                 CreateEffect(MODEL_CONDRA_SHOULDER, vWorldPos, o->Angle, Light, 0, o, 0, 0);
-                b->TransformPosition(o->BoneTransform[33], vRelativePos, vWorldPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Cylinder01")], vRelativePos, vWorldPos, true);
                 CreateEffect(MODEL_CONDRA_ARM_R, vWorldPos, o->Angle, Light, 0, o, 0, 0);
-                b->TransformPosition(o->BoneTransform[34], vRelativePos, vWorldPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R Clavicle")], vRelativePos, vWorldPos,
+                                     true);
                 CreateEffect(MODEL_CONDRA_ARM_R2, vWorldPos, o->Angle, Light, 0, o, 0, 0);
-                b->TransformPosition(o->BoneTransform[11], vRelativePos, vWorldPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 L Clavicle")], vRelativePos, vWorldPos,
+                                     true);
                 CreateEffect(MODEL_CONDRA_CONE_L, vWorldPos, o->Angle, Light, 0, o, 0, 0);
-                b->TransformPosition(o->BoneTransform[32], vRelativePos, vWorldPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Cylinder06")], vRelativePos, vWorldPos, true);
                 CreateEffect(MODEL_CONDRA_CONE_R, vWorldPos, o->Angle, Light, 0, o, 0, 0);
-                b->TransformPosition(o->BoneTransform[0], vRelativePos, vWorldPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01")], vRelativePos, vWorldPos, true);
                 CreateEffect(MODEL_CONDRA_PELVIS, vWorldPos, o->Angle, Light, 0, o, 0, 0);
-                b->TransformPosition(o->BoneTransform[4], vRelativePos, vWorldPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Spine1")], vRelativePos, vWorldPos,
+                                     true);
                 CreateEffect(MODEL_CONDRA_STOMACH, vWorldPos, o->Angle, Light, 0, o, 0, 0);
-                b->TransformPosition(o->BoneTransform[6], vRelativePos, vWorldPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Neck")], vRelativePos, vWorldPos, true);
                 CreateEffect(MODEL_CONDRA_NECK, vWorldPos, o->Angle, Light, 0, o, 0, 0);
-                b->TransformPosition(o->BoneTransform[5], vRelativePos, vWorldPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Spine2")], vRelativePos, vWorldPos,
+                                     true);
                 VectorCopy(vWorldPos, vRelativePos);
 
                 int i;
@@ -364,7 +377,7 @@ bool CGMKarutan1::MoveMonsterVisual(OBJECT* o, BMD* b)
                 vec3_t EndPos, EndRelative;
 
                 Vector(0.0f, 0.0f, 0.0f, EndRelative);
-                b->TransformPosition(o->BoneTransform[14], EndRelative, EndPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 L Hand")], EndRelative, EndPos, true);
                 CreateEffect(BITMAP_CRATER, EndPos, o->Angle, o->Light, 2);
                 Vector(1.f, 0.6f, 0.2f, Light);
                 CreateParticle(BITMAP_FIRE, EndPos, o->Angle, Light, 2, 2.f);
@@ -395,39 +408,47 @@ bool CGMKarutan1::MoveMonsterVisual(OBJECT* o, BMD* b)
                 Vector(1.0f, 1.0f, 1.0f, Light);
                 Vector(0.f, 0.f, 0.f, vRelativePos);
 
-                b->TransformPosition(o->BoneTransform[12], vRelativePos, vWorldPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 L Forearm")], vRelativePos, vWorldPos,
+                                     true);
                 CreateEffect(MODEL_NARCONDRA_ARM_L, vWorldPos, o->Angle, Light, 0, o, 0, 0);
-                b->TransformPosition(o->BoneTransform[12], vRelativePos, vWorldPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 L Forearm")], vRelativePos, vWorldPos,
+                                     true);
                 CreateEffect(MODEL_NARCONDRA_ARM_L2, vWorldPos, o->Angle, Light, 0, o, 0, 0);
-                b->TransformPosition(o->BoneTransform[11], vRelativePos, vWorldPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 L UpperArm")], vRelativePos, vWorldPos,
+                                     true);
                 CreateEffect(MODEL_NARCONDRA_SHOULDER_L, vWorldPos, o->Angle, Light, 0, o, 0, 0);
-                b->TransformPosition(o->BoneTransform[34], vRelativePos, vWorldPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Sphere07")], vRelativePos, vWorldPos, true);
                 CreateEffect(MODEL_NARCONDRA_SHOULDER_R, vWorldPos, o->Angle, Light, 0, o, 0, 0);
-                b->TransformPosition(o->BoneTransform[35], vRelativePos, vWorldPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R Clavicle")], vRelativePos, vWorldPos,
+                                     true);
                 CreateEffect(MODEL_NARCONDRA_ARM_R, vWorldPos, o->Angle, Light, 0, o, 0, 0);
-                b->TransformPosition(o->BoneTransform[35], vRelativePos, vWorldPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R Clavicle")], vRelativePos, vWorldPos,
+                                     true);
                 CreateEffect(MODEL_NARCONDRA_ARM_R2, vWorldPos, o->Angle, Light, 0, o, 0, 0);
-                b->TransformPosition(o->BoneTransform[36], vRelativePos, vWorldPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R UpperArm")], vRelativePos, vWorldPos,
+                                     true);
                 CreateEffect(MODEL_NARCONDRA_ARM_R3, vWorldPos, o->Angle, Light, 0, o, 0, 0);
-                b->TransformPosition(o->BoneTransform[82], vRelativePos, vWorldPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone03")], vRelativePos, vWorldPos, true);
                 CreateEffect(MODEL_NARCONDRA_CONE_1, vWorldPos, o->Angle, Light, 0, o, 0, 0);
-                b->TransformPosition(o->BoneTransform[80], vRelativePos, vWorldPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone19")], vRelativePos, vWorldPos, true);
                 CreateEffect(MODEL_NARCONDRA_CONE_2, vWorldPos, o->Angle, Light, 0, o, 0, 0);
-                b->TransformPosition(o->BoneTransform[78], vRelativePos, vWorldPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone21")], vRelativePos, vWorldPos, true);
                 CreateEffect(MODEL_NARCONDRA_CONE_3, vWorldPos, o->Angle, Light, 0, o, 0, 0);
-                b->TransformPosition(o->BoneTransform[76], vRelativePos, vWorldPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone23")], vRelativePos, vWorldPos, true);
                 CreateEffect(MODEL_NARCONDRA_CONE_4, vWorldPos, o->Angle, Light, 0, o, 0, 0);
-                b->TransformPosition(o->BoneTransform[74], vRelativePos, vWorldPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone18")], vRelativePos, vWorldPos, true);
                 CreateEffect(MODEL_NARCONDRA_CONE_5, vWorldPos, o->Angle, Light, 0, o, 0, 0);
-                b->TransformPosition(o->BoneTransform[72], vRelativePos, vWorldPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone12")], vRelativePos, vWorldPos, true);
                 CreateEffect(MODEL_NARCONDRA_CONE_6, vWorldPos, o->Angle, Light, 0, o, 0, 0);
-                b->TransformPosition(o->BoneTransform[0], vRelativePos, vWorldPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01")], vRelativePos, vWorldPos, true);
                 CreateEffect(MODEL_NARCONDRA_PELVIS, vWorldPos, o->Angle, Light, 0, o, 0, 0);
-                b->TransformPosition(o->BoneTransform[4], vRelativePos, vWorldPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Spine1")], vRelativePos, vWorldPos,
+                                     true);
                 CreateEffect(MODEL_NARCONDRA_STOMACH, vWorldPos, o->Angle, Light, 0, o, 0, 0);
-                b->TransformPosition(o->BoneTransform[6], vRelativePos, vWorldPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Neck")], vRelativePos, vWorldPos, true);
                 CreateEffect(MODEL_NARCONDRA_NECK, vWorldPos, o->Angle, Light, 0, o, 0, 0);
-                b->TransformPosition(o->BoneTransform[5], vRelativePos, vWorldPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Spine2")], vRelativePos, vWorldPos,
+                                     true);
                 VectorCopy(vWorldPos, vRelativePos);
 
                 int i;
@@ -446,19 +467,19 @@ bool CGMKarutan1::MoveMonsterVisual(OBJECT* o, BMD* b)
             MoveEye(o, b, 9, 9);
             Vector(0.f, 0.f, 0.f, p);
             Vector(Luminosity * 1.0f, Luminosity * 0.4f, Luminosity * 1.0f, Light);
-            b->TransformPosition(o->BoneTransform[9], p, Position, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Sphere03")], p, Position, true);
             CreateSprite(BITMAP_SHINY + 5, Position, 0.7f, Light, o);
-            b->TransformPosition(o->BoneTransform[33], p, Position, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Sphere06")], p, Position, true);
             CreateSprite(BITMAP_SHINY + 5, Position, 1.0f, Light, o);
-            b->TransformPosition(o->BoneTransform[34], p, Position, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Sphere07")], p, Position, true);
             CreateSprite(BITMAP_SHINY + 5, Position, 1.0f, Light, o);
-            b->TransformPosition(o->BoneTransform[58], p, Position, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Sphere09")], p, Position, true);
             CreateSprite(BITMAP_SHINY + 5, Position, 1.0f, Light, o);
-            b->TransformPosition(o->BoneTransform[59], p, Position, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Sphere08")], p, Position, true);
             CreateSprite(BITMAP_SHINY + 5, Position, 1.0f, Light, o);
-            b->TransformPosition(o->BoneTransform[88], p, Position, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Sphere05")], p, Position, true);
             CreateSprite(BITMAP_SHINY + 5, Position, 0.7f, Light, o);
-            b->TransformPosition(o->BoneTransform[89], p, Position, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Sphere04")], p, Position, true);
             CreateSprite(BITMAP_SHINY + 5, Position, 0.7f, Light, o);
         }
         return true;
@@ -498,8 +519,9 @@ void CGMKarutan1::MoveBlurEffect(CHARACTER* pCharacter, OBJECT* pObject, BMD* pM
                 Vector(0.f, 0.f, 0.f, StartRelative);
                 Vector(0.f, 0.f, 0.f, EndRelative);
 
-                pModel->TransformPosition(BoneTransform[56], StartRelative, StartPos, false);
-                pModel->TransformPosition(BoneTransform[57], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone07")], StartRelative, StartPos,
+                                          false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone08")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, Light, 0);
 
                 fAnimationFrame += fSpeedPerFrame;
@@ -535,13 +557,15 @@ void CGMKarutan1::MoveBlurEffect(CHARACTER* pCharacter, OBJECT* pObject, BMD* pM
 
                 Vector(2.f, 2.f, 2.f, pModel->BodyLight);
 
-                pModel->TransformPosition(BoneTransform[156], StartRelative, StartPos, false);
-                pModel->TransformPosition(BoneTransform[153], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone24")], StartRelative, StartPos,
+                                          false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone21")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, Light, 1, false, 0);
                 CreateBlur(pCharacter, StartPos, EndPos, Light, 1, false, 2);
 
-                pModel->TransformPosition(BoneTransform[149], StartRelative, StartPos, false);
-                pModel->TransformPosition(BoneTransform[146], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone31")], StartRelative, StartPos,
+                                          false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone28")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, Light, 1, false, 1);
                 CreateBlur(pCharacter, StartPos, EndPos, Light, 1, false, 3);
 

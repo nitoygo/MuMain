@@ -263,7 +263,7 @@ bool CNewYearsDayEvent::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
     {
         vec3_t vRelativePos, vWorldPos;
         Vector(0.f, 0.f, 0.f, vRelativePos);
-        b->TransformPosition(o->BoneTransform[81], vRelativePos, vWorldPos, true);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone52")], vRelativePos, vWorldPos, true);
 
         vec3_t vLight;
         Vector(1.f, 1.f, 1.f, vLight);

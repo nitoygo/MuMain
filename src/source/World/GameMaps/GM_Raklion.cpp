@@ -193,7 +193,7 @@ bool CGM_Raklion::MoveMonsterVisual(OBJECT* o, BMD* b)
             if (o->AnimationFrame >= 8.0f && o->AnimationFrame < (8.0f + fActionSpeed))
             {
                 Vector(0.0f, 0.0f, 0.0f, EndRelative);
-                b->TransformPosition(o->BoneTransform[28], EndRelative, EndPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R Hand")], EndRelative, EndPos, true);
                 Vector(0.7f, 0.7f, 1.f, Light);
                 CreateParticle(BITMAP_CLUD64, EndPos, o->Angle, Light, 7, 2.0f);
                 CreateParticle(BITMAP_CLUD64, EndPos, o->Angle, Light, 7, 2.0f);
@@ -632,7 +632,7 @@ bool CGM_Raklion::MoveMonsterVisual(OBJECT* o, BMD* b)
             if (o->AnimationFrame >= 8.0f && o->AnimationFrame < (8.0f + fActionSpeed))
             {
                 Vector(0.0f, 0.0f, 0.0f, EndRelative);
-                b->TransformPosition(o->BoneTransform[28], EndRelative, EndPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 L Thigh")], EndRelative, EndPos, true);
                 Vector(0.7f, 0.7f, 1.f, Light);
                 CreateParticle(BITMAP_CLUD64, EndPos, o->Angle, Light, 7, 2.0f);
                 CreateParticle(BITMAP_CLUD64, EndPos, o->Angle, Light, 7, 2.0f);
@@ -816,8 +816,8 @@ void CGM_Raklion::MoveBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                 Vector(0.f, 0.f, 0.f, StartRelative);
                 Vector(0.f, 0.f, 0.f, EndRelative);
 
-                b->TransformPosition(BoneTransform[35], StartRelative, StartPos, false);
-                b->TransformPosition(BoneTransform[36], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("zx01")], StartRelative, StartPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("zx")], EndRelative, EndPos, false);
                 CreateBlur(c, StartPos, EndPos, Light, 0);
 
                 fAnimationFrame += fSpeedPerFrame;
@@ -877,8 +877,8 @@ void CGM_Raklion::MoveBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                 Vector(0.f, 0.f, 0.f, StartRelative);
                 Vector(0.f, 0.f, 0.f, EndRelative);
 
-                b->TransformPosition(BoneTransform[35], StartRelative, StartPos, false);
-                b->TransformPosition(BoneTransform[36], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("zx01")], StartRelative, StartPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("zx")], EndRelative, EndPos, false);
                 CreateBlur(c, StartPos, EndPos, Light, 0);
 
                 fAnimationFrame += fSpeedPerFrame;
@@ -1068,10 +1068,10 @@ bool CGM_Raklion::RenderMonster(const OBJECT* o, DrawLook& look, BMD* b)
     {
     case MODEL_ICE_WALKER:
     {
-        b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV, look.hiddenMesh);
-        b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+        b->RenderMesh(b->FindMesh("icewalker_body"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
                       look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("icewalker_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
 
         return true;
     }
@@ -1086,8 +1086,8 @@ bool CGM_Raklion::RenderMonster(const OBJECT* o, DrawLook& look, BMD* b)
         // look.blendMeshU, look.blendMeshV); b->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh,
         // look.blendMeshLight, look.blendMeshU, look.blendMeshV);
 
-        b->RenderMesh(1, RENDER_CHROME6 | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, look.blendMeshV);
+        b->RenderMesh(b->FindMesh("giantmemud_R"), RENDER_CHROME6 | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV);
 
         return true;
     }
@@ -1097,22 +1097,22 @@ bool CGM_Raklion::RenderMonster(const OBJECT* o, DrawLook& look, BMD* b)
         if (o->CurrentAction != MONSTER01_DIE)
         {
             Vector(1.0f, 1.0f, 1.0f, b->BodyLight);
-            b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+            b->RenderMesh(b->FindMesh("Iceja"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
                           look.blendMeshU, look.blendMeshV);
-            b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT | RENDER_CHROME7, look.alpha, look.blendMesh,
-                          look.blendMeshLight, look.blendMeshU, look.blendMeshV);
-            b->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(3, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(3, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+            b->RenderMesh(b->FindMesh("Icejb"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
                           look.blendMeshU, look.blendMeshV);
-            b->RenderMesh(3, RENDER_TEXTURE | RENDER_BRIGHT | RENDER_CHROME, look.alpha, look.blendMesh,
+            b->RenderMesh(b->FindMesh("Icejb"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
                           look.blendMeshLight, look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("Icejb"), RENDER_TEXTURE | RENDER_BRIGHT | RENDER_CHROME7, look.alpha,
+                          look.blendMesh, look.blendMeshLight, look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("weaponA"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("weaponB"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("weaponB"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("weaponB"), RENDER_TEXTURE | RENDER_BRIGHT | RENDER_CHROME, look.alpha,
+                          look.blendMesh, look.blendMeshLight, look.blendMeshU, look.blendMeshV);
 
             return true;
         }
@@ -1120,10 +1120,10 @@ bool CGM_Raklion::RenderMonster(const OBJECT* o, DrawLook& look, BMD* b)
 
     case MODEL_COOLUTIN:
     {
-        b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV, look.hiddenMesh);
-        b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+        b->RenderMesh(b->FindMesh("coolertin_body"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
                       look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("coolertin_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
 
         return true;
     }
@@ -1132,69 +1132,70 @@ bool CGM_Raklion::RenderMonster(const OBJECT* o, DrawLook& look, BMD* b)
     case MODEL_IRON_KNIGHT:
         if (o->CurrentAction == MONSTER01_DIE)
         {
-            b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("icenight"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
         }
         else
         {
             float fLumi = (sinf(WorldTime * 0.01f) + 1.0f) * 0.4f + 0.2f;
-            b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 0, fLumi, look.blendMeshU, look.blendMeshV,
-                          BITMAP_IRONKNIGHT_BODY_BRIGHT);
-            b->RenderMesh(1, RENDER_TEXTURE, 0.4f, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 1, 0.7f, look.blendMeshU, look.blendMeshV,
-                          look.hiddenMesh);
-            b->RenderMesh(1, RENDER_CHROME | RENDER_BRIGHT, 0.5f, 1, 0.5f, look.blendMeshU, look.blendMeshV,
-                          look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("icenight"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("icenight"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, b->FindMesh("icenight"),
+                          fLumi, look.blendMeshU, look.blendMeshV, BITMAP_IRONKNIGHT_BODY_BRIGHT);
+            b->RenderMesh(b->FindMesh("icenight2"), RENDER_TEXTURE, 0.4f, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("icenight2"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                          b->FindMesh("icenight2"), 0.7f, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("icenight2"), RENDER_CHROME | RENDER_BRIGHT, 0.5f, b->FindMesh("icenight2"), 0.5f,
+                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
         }
 
         return true;
 
     case MODEL_SELUPAN:
     {
-        b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV, look.hiddenMesh);
-
-        b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV, look.hiddenMesh);
-
-        b->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV, look.hiddenMesh);
-
-        b->RenderMesh(3, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+        b->RenderMesh(b->FindMesh("serufan_arm"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
                       look.blendMeshU, look.blendMeshV, look.hiddenMesh);
 
-        b->RenderMesh(4, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("serufan_body"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
 
-        b->RenderMesh(5, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 5, look.blendMeshLight,
-                      (int)WorldTime % 10000 * 0.0002f, (int)WorldTime % 10000 * 0.0002f, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("serufan_wing"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+
+        b->RenderMesh(b->FindMesh("serufanhair_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+
+        b->RenderMesh(b->FindMesh("serufan_wand"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+
+        b->RenderMesh(b->FindMesh("blast2_r"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, b->FindMesh("blast2_r"),
+                      look.blendMeshLight, (int)WorldTime % 10000 * 0.0002f, (int)WorldTime % 10000 * 0.0002f,
+                      look.hiddenMesh);
 
         float fLumi2 = (sinf(WorldTime * 0.002f) + 1.f) * 0.5f;
 
-        b->RenderMesh(4, RENDER_TEXTURE | RENDER_CHROME4 | RENDER_BRIGHT, look.alpha, look.blendMesh,
-                      look.blendMeshLight, look.blendMeshU, look.blendMeshV);
-        b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 0, fLumi2, look.blendMeshU, look.blendMeshV,
-                      BITMAP_SERUFAN_ARM_R);
-        b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 0, fLumi2, look.blendMeshU, look.blendMeshV,
-                      BITMAP_SERUFAN_ARM_R);
-        b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 0, fLumi2, look.blendMeshU, look.blendMeshV,
-                      BITMAP_SERUFAN_ARM_R);
-        b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 0, fLumi2, look.blendMeshU, look.blendMeshV,
-                      BITMAP_SERUFAN_ARM_R);
+        b->RenderMesh(b->FindMesh("serufan_wand"), RENDER_TEXTURE | RENDER_CHROME4 | RENDER_BRIGHT, look.alpha,
+                      look.blendMesh, look.blendMeshLight, look.blendMeshU, look.blendMeshV);
+        b->RenderMesh(b->FindMesh("serufan_arm"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                      b->FindMesh("serufan_arm"), fLumi2, look.blendMeshU, look.blendMeshV, BITMAP_SERUFAN_ARM_R);
+        b->RenderMesh(b->FindMesh("serufan_arm"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                      b->FindMesh("serufan_arm"), fLumi2, look.blendMeshU, look.blendMeshV, BITMAP_SERUFAN_ARM_R);
+        b->RenderMesh(b->FindMesh("serufan_arm"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                      b->FindMesh("serufan_arm"), fLumi2, look.blendMeshU, look.blendMeshV, BITMAP_SERUFAN_ARM_R);
+        b->RenderMesh(b->FindMesh("serufan_arm"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                      b->FindMesh("serufan_arm"), fLumi2, look.blendMeshU, look.blendMeshV, BITMAP_SERUFAN_ARM_R);
 
         if (m_byDetailState >= BATTLE_OF_SELUPAN_PATTERN_2)
         {
-            b->RenderMesh(1, RENDER_TEXTURE | RENDER_CHROME6 | RENDER_BRIGHT, look.alpha, look.blendMesh,
-                          look.blendMeshLight, look.blendMeshU, look.blendMeshV, BITMAP_MAGIC_EMBLEM);
-            b->RenderMesh(1, RENDER_TEXTURE | RENDER_CHROME4 | RENDER_BRIGHT, look.alpha, look.blendMesh,
-                          look.blendMeshLight, look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("serufan_body"), RENDER_TEXTURE | RENDER_CHROME6 | RENDER_BRIGHT, look.alpha,
+                          look.blendMesh, look.blendMeshLight, look.blendMeshU, look.blendMeshV, BITMAP_MAGIC_EMBLEM);
+            b->RenderMesh(b->FindMesh("serufan_body"), RENDER_TEXTURE | RENDER_CHROME4 | RENDER_BRIGHT, look.alpha,
+                          look.blendMesh, look.blendMeshLight, look.blendMeshU, look.blendMeshV);
         }
 
-        b->RenderMesh(3, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("serufanhair_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
 
         return true;
     }
@@ -1251,8 +1252,8 @@ bool CGM_Raklion::RenderMonster(const OBJECT* o, DrawLook& look, BMD* b)
     {
         b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU, look.blendMeshV,
                       look.hiddenMesh);
-        b->RenderMesh(1, RENDER_CHROME6 | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, look.blendMeshV);
+        b->RenderMesh(b->FindMesh("ex01giantmemud_R"), RENDER_CHROME6 | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV);
 
         return true;
     }
@@ -1262,22 +1263,22 @@ bool CGM_Raklion::RenderMonster(const OBJECT* o, DrawLook& look, BMD* b)
         if (o->CurrentAction != MONSTER01_DIE)
         {
             Vector(1.0f, 1.0f, 1.0f, b->BodyLight);
-            b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+            b->RenderMesh(b->FindMesh("ex01Iceja"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
                           look.blendMeshU, look.blendMeshV);
-            b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT | RENDER_CHROME7, look.alpha, look.blendMesh,
-                          look.blendMeshLight, look.blendMeshU, look.blendMeshV);
-            b->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(3, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(3, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+            b->RenderMesh(b->FindMesh("ex01Icejb"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
                           look.blendMeshU, look.blendMeshV);
-            b->RenderMesh(3, RENDER_TEXTURE | RENDER_BRIGHT | RENDER_CHROME, look.alpha, look.blendMesh,
+            b->RenderMesh(b->FindMesh("ex01Icejb"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
                           look.blendMeshLight, look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("ex01Icejb"), RENDER_TEXTURE | RENDER_BRIGHT | RENDER_CHROME7, look.alpha,
+                          look.blendMesh, look.blendMeshLight, look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("ex01weaponA"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("ex01weaponB"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("ex01weaponB"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("ex01weaponB"), RENDER_TEXTURE | RENDER_BRIGHT | RENDER_CHROME, look.alpha,
+                          look.blendMesh, look.blendMeshLight, look.blendMeshU, look.blendMeshV);
 
             return true;
         }
@@ -1285,32 +1286,33 @@ bool CGM_Raklion::RenderMonster(const OBJECT* o, DrawLook& look, BMD* b)
     break;
     case MODEL_DARK_COOLUTIN:
     {
-        b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV, look.hiddenMesh);
-        b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("ex01coolertin_body"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("ex01coolertin_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
     }
     break;
     case MODEL_DARK_IRON_KNIGHT:
     {
         if (o->CurrentAction == MONSTER01_DIE)
         {
-            b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("ex01icenight"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
         }
         else
         {
             float fLumi = (sinf(WorldTime * 0.01f) + 1.0f) * 0.4f + 0.2f;
-            b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 0, fLumi, look.blendMeshU, look.blendMeshV,
+            b->RenderMesh(b->FindMesh("ex01icenight"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("ex01icenight"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                          b->FindMesh("ex01icenight"), fLumi, look.blendMeshU, look.blendMeshV,
                           BITMAP_IRONKNIGHT_BODY_BRIGHT);
-            b->RenderMesh(1, RENDER_TEXTURE, 0.4f, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 1, 0.7f, look.blendMeshU, look.blendMeshV,
-                          look.hiddenMesh);
-            b->RenderMesh(1, RENDER_CHROME | RENDER_BRIGHT, 0.5f, 1, 0.5f, look.blendMeshU, look.blendMeshV,
-                          look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("ex01icenight2"), RENDER_TEXTURE, 0.4f, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("ex01icenight2"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                          b->FindMesh("ex01icenight2"), 0.7f, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("ex01icenight2"), RENDER_CHROME | RENDER_BRIGHT, 0.5f,
+                          b->FindMesh("ex01icenight2"), 0.5f, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
         }
 
         return true;
@@ -1739,8 +1741,8 @@ bool CGM_Raklion::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
             Vector(0.f, 0.f, 0.f, StartRelative);
             Vector(0.f, 0.f, 0.f, EndRelative);
 
-            b->TransformPosition(BoneTransform[35], StartRelative, StartPos, false);
-            b->TransformPosition(BoneTransform[36], EndRelative, EndPos, false);
+            b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone12")], StartRelative, StartPos, false);
+            b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone11")], EndRelative, EndPos, false);
             CreateBlur(c, StartPos, EndPos, Light, 3);
 
             fAnimationFrame += fSpeedPerFrame;
@@ -1793,7 +1795,8 @@ bool CGM_Raklion::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
             if (c->AttackTime <= 8 && rand_fps_check(1))
             {
                 vec3_t Position2 = {0.0f, 0.0f, 0.0f};
-                b->TransformPosition(o->BoneTransform[26], Position2, o->m_vPosSword, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R Hand")], Position2, o->m_vPosSword,
+                                     true);
 
                 float fDistance = 300.0f;
                 o->m_vPosSword[0] += fDistance * sinf(o->Angle[2] * Q_PI / 180.0f);
@@ -1805,7 +1808,7 @@ bool CGM_Raklion::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
                 vec3_t Position;
                 vec3_t Position2 = {0.0f, 0.0f, 0.0f};
 
-                b->TransformPosition(o->BoneTransform[26], Position2, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R Hand")], Position2, Position, true);
 
                 float fDistance = 100.0f + (float)(c->AttackTime - 8) * 10.0f;
                 Position[0] += fDistance * sinf(o->Angle[2] * Q_PI / 180.0f);
@@ -1865,8 +1868,8 @@ bool CGM_Raklion::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
             Vector(0.f, 0.f, 0.f, StartRelative);
             Vector(0.f, 0.f, 0.f, EndRelative);
 
-            b->TransformPosition(BoneTransform[69], StartRelative, StartPos, false);
-            b->TransformPosition(BoneTransform[73], EndRelative, EndPos, false);
+            b->TransformPosition(BoneTransform[b->FindBoneOrRoot("zx00")], StartRelative, StartPos, false);
+            b->TransformPosition(BoneTransform[b->FindBoneOrRoot("zx04")], EndRelative, EndPos, false);
             CreateBlur(c, StartPos, EndPos, Light, 0);
 
             fAnimationFrame += fSpeedPerFrame;
@@ -1995,8 +1998,8 @@ bool CGM_Raklion::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
             Vector(0.f, 0.f, 0.f, StartRelative);
             Vector(0.f, 0.f, 0.f, EndRelative);
 
-            b->TransformPosition(BoneTransform[35], StartRelative, StartPos, false);
-            b->TransformPosition(BoneTransform[36], EndRelative, EndPos, false);
+            b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone12")], StartRelative, StartPos, false);
+            b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone11")], EndRelative, EndPos, false);
             CreateBlur(c, StartPos, EndPos, Light, 3);
 
             fAnimationFrame += fSpeedPerFrame;
@@ -2048,7 +2051,8 @@ bool CGM_Raklion::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
             if (c->AttackTime <= 8)
             {
                 vec3_t Position2 = {0.0f, 0.0f, 0.0f};
-                b->TransformPosition(o->BoneTransform[26], Position2, o->m_vPosSword, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R Hand")], Position2, o->m_vPosSword,
+                                     true);
 
                 float fDistance = 300.0f;
                 o->m_vPosSword[0] += fDistance * sinf(o->Angle[2] * Q_PI / 180.0f);
@@ -2060,7 +2064,7 @@ bool CGM_Raklion::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
                 vec3_t Position;
                 vec3_t Position2 = {0.0f, 0.0f, 0.0f};
 
-                b->TransformPosition(o->BoneTransform[26], Position2, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R Hand")], Position2, Position, true);
 
                 float fDistance = 100.0f + (float)(c->AttackTime - 8) * 10.0f;
                 Position[0] += fDistance * sinf(o->Angle[2] * Q_PI / 180.0f);

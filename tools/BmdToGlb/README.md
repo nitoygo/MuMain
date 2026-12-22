@@ -51,6 +51,43 @@ python -I tools/BmdToGlb/glb_parts.py default src/bin/Data      # default names 
 python -I tools/BmdToGlb/glb_parts.py rename <file> 1=glow       # give part 1 a role
 python -I tools/BmdToGlb/glb_parts.py check src/bin/Data        # ctest model_part_names_are_roles
 python -I tools/BmdToGlb/look_parts.py [report.json]             # the part each look's mesh numbers land on
+python -I tools/BmdToGlb/name_code.py report <file.cpp>...       # C++ bone numbers: the name each can take, or why not
+python -I tools/BmdToGlb/name_code.py write <file.cpp>...        # write those names (then check_model_index_literals.py --update)
+```
+
+C++ that reaches a bone by number names it once the code shows which monster or NPC models it runs for
+(`name_code.py`); `ctest model_index_literals_only_go_down` keeps the count of numbers left from growing.
+
+## Reviewing GLB changes
+
+GitHub shows a changed `.glb` as "binary file changed". `glb_diff.py report` says what changed inside every GLB between
+two revisions: renamed or added parts, nodes and clips by name, other JSON by path, the binary chunk (geometry,
+skeleton, keys) as a whole. Each change is listed once, with how many files have it. Paste it into the pull request.
+
+```
+python -I tools/BmdToGlb/glb_diff.py report origin/main HEAD       # HEAD omitted: the working tree
+git config diff.glb.textconv "python -I tools/BmdToGlb/glb_diff.py textconv"   # git diff shows a GLB's JSON
+```
+
+## Attachment points
+
+`attach_points.py` writes `attach.<role>` nodes (`weapon.right`, `weapon.left`, `head`) into the files whose
+`Models.json` entry names those bones, and drops the keys there; the player gets its head and weapon roles. It refuses
+a missing or doubly named bone, a shared file and a role already on another bone, before changing anything.
+
+```
+python -I tools/BmdToGlb/attach_points.py [--dry-run]
+```
+
+## Adding actions from another BMD
+
+`append_clips.py` appends picked actions of another BMD (a newer client's, read straight from its zip) as new
+`actionNN` clips after the GLB's last, joints matched by bone name. A bone the GLB lacks, or holds under another
+parent, stops the run; the GLB's own content stays identical, checked with `compare_glb.py`. `action_map.json` beside
+the output maps each source action to its new clip.
+
+```
+python -I tools/BmdToGlb/append_clips.py player.glb newer.zip:Data/Player/player.bmd 0x26-0x2e,0x156 out/player.glb
 ```
 
 ## Limits

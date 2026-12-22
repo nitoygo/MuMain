@@ -1,0 +1,53 @@
+# check_model_index_literals.py: file<TAB>kind<TAB>how many numbers it may still have. Lower it, never raise it.
+src/source/Data/DataHandler/MonsterData/MonsterModelLoader.cpp	bone	1
+src/source/Engine/AI/GOBoid.h	link bone	2
+src/source/Engine/Object/ZzzCharacter.cpp	bone	32
+src/source/Engine/Object/ZzzCharacter.cpp	link bone	4
+src/source/Engine/Object/ZzzObject.cpp	bone	16
+src/source/Engine/Object/ZzzObject.cpp	mesh	104
+src/source/Engine/Object/ZzzOpenData.cpp	mesh	1
+src/source/Engine/Object/w_CharacterInfo.h	link bone	1
+src/source/Engine/Object/w_ObjectInfo.cpp	link bone	1
+src/source/GameLogic/Events/Event.cpp	bone	1
+src/source/GameLogic/Events/w_CursedTemple.cpp	bone	1
+src/source/GameLogic/Events/w_CursedTemple.cpp	mesh	4
+src/source/GameLogic/Pets/CSPetSystem.cpp	bone	3
+src/source/GameLogic/Pets/CSPetSystem.cpp	link bone	2
+src/source/GameLogic/Pets/w_PetActionCollecter.cpp	bone	1
+src/source/GameLogic/Pets/w_PetActionCollecter_Add.cpp	bone	9
+src/source/GameLogic/Pets/w_PetActionStand.cpp	bone	2
+src/source/GameLogic/Pets/w_PetActionUnicorn.cpp	bone	3
+src/source/GameLogic/Pets/w_PetProcess.h	link bone	1
+src/source/GameLogic/Quests/GM3rdChangeUp.cpp	mesh	4
+src/source/GameLogic/Skills/SummonSystem.cpp	bone	1
+src/source/Render/Effects/Behaviors/EffectBehaviors.cpp	bone	1
+src/source/Render/Effects/Behaviors/MoveHandlers.cpp	bone	21
+src/source/Render/Effects/ZzzEffect.cpp	bone	4
+src/source/Render/Effects/ZzzEffect.cpp	mesh	5
+src/source/Render/Effects/ZzzEffectJoint.cpp	bone	8
+src/source/Render/Effects/ZzzEffectParticle.cpp	bone	3
+src/source/Render/Items/ItemRenderStyles.cpp	bone	1
+src/source/Render/Items/ItemRenderStyles.cpp	mesh	3
+src/source/Render/Models/SMD2BMD.cpp	bone	1
+src/source/UI/Events/CursedTempleSystem.cpp	bone	3
+src/source/World/GameMaps/GMAida.cpp	mesh	4
+src/source/World/GameMaps/GMCrywolf1st.cpp	mesh	1
+src/source/World/GameMaps/GMDoppelGanger2.cpp	mesh	9
+src/source/World/GameMaps/GMDoppelGanger4.cpp	mesh	8
+src/source/World/GameMaps/GMEmpireGuardian1.cpp	mesh	30
+src/source/World/GameMaps/GMEmpireGuardian2.cpp	mesh	2
+src/source/World/GameMaps/GMEmpireGuardian3.cpp	mesh	3
+src/source/World/GameMaps/GMEmpireGuardian4.cpp	bone	9
+src/source/World/GameMaps/GMEmpireGuardian4.cpp	mesh	3
+src/source/World/GameMaps/GMHellas.cpp	bone	1
+src/source/World/GameMaps/GMHuntingGround.cpp	mesh	3
+src/source/World/GameMaps/GMKarutan1.cpp	mesh	4
+src/source/World/GameMaps/GMNewTown.cpp	mesh	5
+src/source/World/GameMaps/GMSwampOfQuiet.cpp	bone	7
+src/source/World/GameMaps/GM_Kanturu_1st.cpp	mesh	8
+src/source/World/GameMaps/GM_Kanturu_2nd.cpp	mesh	7
+src/source/World/GameMaps/GM_Kanturu_3rd.cpp	bone	4
+src/source/World/GameMaps/GM_Kanturu_3rd.cpp	mesh	13
+src/source/World/GameMaps/GM_Raklion.cpp	bone	1
+src/source/World/GameMaps/GM_Raklion.cpp	mesh	10
+src/source/World/MapInfra/MapManager.cpp	mesh	6

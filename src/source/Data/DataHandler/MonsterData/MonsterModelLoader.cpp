@@ -184,6 +184,10 @@ void SetMeshValues(BMD& target, const MonsterModelDefinition& model)
         target.BoneHead =
             model.headBone->IsName() ? target.FindBoneOrRoot(model.headBone->name) : model.headBone->number;
     }
+    else if (const int head = target.FindAttachment("head"); head >= 0)
+    {
+        target.BoneHead = head;
+    }
     if (model.streamMesh)
     {
         target.StreamMesh = static_cast<char>(std::min(target.MeshOf(*model.streamMesh), 127));

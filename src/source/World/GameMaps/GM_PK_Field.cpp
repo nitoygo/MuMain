@@ -145,16 +145,16 @@ void CGM_PK_Field::MoveBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                 case MODEL_SLAUGHTERER:
                 {
                     Vector(0.3f, 0.3f, 0.3f, Light);
-                    b->TransformPosition(BoneTransform[33], StartRelative, StartPos, false);
-                    b->TransformPosition(BoneTransform[34], EndRelative, EndPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone07")], StartRelative, StartPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone08")], EndRelative, EndPos, false);
                     CreateBlur(c, StartPos, EndPos, Light, 0);
                 }
                 break;
                 case MODEL_GLADIATOR:
                 {
                     Vector(0.0f, 0.3f, 0.2f, Light);
-                    b->TransformPosition(BoneTransform[39], StartRelative, StartPos, false);
-                    b->TransformPosition(BoneTransform[40], EndRelative, EndPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone01")], StartRelative, StartPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone02")], EndRelative, EndPos, false);
                     CreateBlur(c, StartPos, EndPos, Light, 0);
                 }
                 break;
@@ -169,19 +169,23 @@ void CGM_PK_Field::MoveBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                     {
                         Vector(0.2f, 0.9f, 0.1f, Light);
                     }
-                    b->TransformPosition(BoneTransform[40], StartRelative, StartPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 R Hand")], StartRelative, StartPos,
+                                         false);
 
-                    b->TransformByBoneMatrix(EndPos, BoneTransform[40]);
+                    b->TransformByBoneMatrix(EndPos, BoneTransform[b->FindBoneOrRoot("Bip01 R Hand")]);
                     CreateBlur(c, StartPos, EndPos, Light, 5, false, 0);
 
-                    b->TransformPosition(BoneTransform[40], EndRelative, EndPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 R Hand")], EndRelative, EndPos, false);
                     CreateBlur(c, StartPos, EndPos, Light, 5, false, 1);
-                    b->TransformPosition(BoneTransform[53], EndRelative, EndPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 R Finger22")], EndRelative, EndPos,
+                                         false);
                     CreateBlur(c, StartPos, EndPos, Light, 5, false, 2);
-                    b->TransformPosition(BoneTransform[14], StartRelative, StartPos, false);
-                    b->TransformPosition(BoneTransform[14], EndRelative, EndPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 L Hand")], StartRelative, StartPos,
+                                         false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 L Hand")], EndRelative, EndPos, false);
                     CreateBlur(c, StartPos, EndPos, Light, 5, false, 3);
-                    b->TransformPosition(BoneTransform[27], EndRelative, EndPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 L Finger22")], EndRelative, EndPos,
+                                         false);
                     CreateBlur(c, StartPos, EndPos, Light, 5, false, 4);
                 }
                 break;
@@ -429,7 +433,7 @@ bool CGM_PK_Field::RenderObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
 
     if (o->Type == 15)
     {
-        b->StreamMesh = 0;
+        b->StreamMesh = static_cast<char>(b->FindMesh("song_lava1"));
         b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                       -(int)WorldTime % 10000 * 0.0001f);
         b->StreamMesh = -1;
@@ -438,32 +442,34 @@ bool CGM_PK_Field::RenderObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
     }
     else if (o->Type == 67)
     {
-        b->StreamMesh = 1;
+        b->StreamMesh = static_cast<char>(b->FindMesh("MagmaFish02"));
         b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                       (int)WorldTime % 10000 * 0.0001f);
         b->StreamMesh = -1;
         vec3_t light;
         Vector(1.0f, 0.0f, 0.0f, light);
-        b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV);
+        b->RenderMesh(b->FindMesh("MagmaFish01"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                      look.blendMeshU, look.blendMeshV);
         VectorCopy(light, b->BodyLight);
-        b->RenderMesh(0, RENDER_BRIGHT | RENDER_CHROME, 0.2f, 0, 0.2f, look.blendMeshU, look.blendMeshV);
+        b->RenderMesh(b->FindMesh("MagmaFish01"), RENDER_BRIGHT | RENDER_CHROME, 0.2f, b->FindMesh("MagmaFish01"), 0.2f,
+                      look.blendMeshU, look.blendMeshV);
 
         return true;
     }
     else if (o->Type == 68)
     {
-        b->StreamMesh = 1;
+        b->StreamMesh = static_cast<char>(b->FindMesh("MagmaFish02"));
         b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                       (int)WorldTime % 10000 * 0.0001f);
         b->StreamMesh = -1;
 
         vec3_t light;
         Vector(1.0f, 0.0f, 0.0f, light);
-        b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV);
+        b->RenderMesh(b->FindMesh("MagmaFish01"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                      look.blendMeshU, look.blendMeshV);
         VectorCopy(light, b->BodyLight);
-        b->RenderMesh(0, RENDER_BRIGHT | RENDER_CHROME, 0.2f, 0, 0.2f, look.blendMeshU, look.blendMeshV);
+        b->RenderMesh(b->FindMesh("MagmaFish01"), RENDER_BRIGHT | RENDER_CHROME, 0.2f, b->FindMesh("MagmaFish01"), 0.2f,
+                      look.blendMeshU, look.blendMeshV);
 
         return true;
     }
@@ -608,7 +614,7 @@ bool CGM_PK_Field::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
         if (rand_fps_check(4))
         {
             Vector(0.0f, 50.0f, 0.0f, p);
-            b->TransformPosition(o->BoneTransform[6], p, Position, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Neck")], p, Position, true);
 
             Vector(1.0f, 1.0f, 1.0f, o->Light);
             CreateParticleFpsChecked(BITMAP_SMOKE, Position, o->Angle, o->Light, 61);
@@ -685,7 +691,8 @@ bool CGM_PK_Field::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
 
                 Vector(0.f, 0.f, 0.f, vRelativePos);
 
-                b->TransformPosition(o->BoneTransform[5], vRelativePos, vWorldPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Spine2")], vRelativePos, vWorldPos,
+                                     true);
                 switch (o->Type)
                 {
                 case MODEL_BLOOD_ASSASSIN:
@@ -737,14 +744,14 @@ bool CGM_PK_Field::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
             if (o->AnimationFrame >= 2.0f && o->AnimationFrame <= 2.4f && rand_fps_check(1))
             {
                 Vector(0.0f, 0.0f, 0.0f, vPos);
-                b->TransformPosition(o->BoneTransform[36], vPos, vRelative, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 L Calf")], vPos, vRelative, true);
                 CreateEffect(iModel, vRelative, o->Angle, vLight, 0, o, -1, 0, 0, 0, 1.3f);
                 CreateParticle(BITMAP_SMOKE, vRelative, o->Angle, vLight, 62, 1.0f);
             }
             else if (o->AnimationFrame >= 7.0f && o->AnimationFrame <= 7.4f && rand_fps_check(1))
             {
                 Vector(0.0f, 0.0f, 0.0f, vPos);
-                b->TransformPosition(o->BoneTransform[42], vPos, vRelative, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R Calf")], vPos, vRelative, true);
                 CreateEffect(iModel, vRelative, o->Angle, vLight, 0, o, -1, 0, 0, 0, 1.3f);
                 CreateParticle(BITMAP_SMOKE, vRelative, o->Angle, vLight, 62, 1.0f);
             }
@@ -754,7 +761,7 @@ bool CGM_PK_Field::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
             if (o->AnimationFrame >= 6.0f && o->AnimationFrame <= 6.4f && rand_fps_check(1))
             {
                 Vector(0.0f, 0.0f, 0.0f, vPos);
-                b->TransformPosition(o->BoneTransform[42], vPos, vRelative, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R Calf")], vPos, vRelative, true);
                 CreateEffect(iModel, vRelative, o->Angle, vLight, 0, o, -1, 0, 0, 0, 1.6f);
                 CreateParticle(BITMAP_SMOKE, vRelative, o->Angle, vLight, 62, 4.0f);
             }
@@ -764,7 +771,7 @@ bool CGM_PK_Field::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
         if (rand_fps_check(4))
         {
             Vector(0.0f, 50.0f, 0.0f, p);
-            b->TransformPosition(o->BoneTransform[7], p, Position, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Head")], p, Position, true);
             switch (o->Type)
             {
             case MODEL_LAVA_GIANT:

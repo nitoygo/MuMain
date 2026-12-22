@@ -315,11 +315,17 @@ std::uint64_t CMonkSystem::DarksideStateHash() const
     return hash.Value();
 }
 
+int PhoenixGloveBone(const BMD& model, int hand)
+{
+    return hand ? model.AttachmentOr("hand.left", 37) : model.AttachmentOr("hand.right", 28);
+}
+
 void CMonkSystem::RenderPhoenixGloves(const CHARACTER* _pCha, BYTE _Hand)
 {
     const PART_t* w = &_pCha->Weapon[_Hand];
     const LinkOffset at = PhoenixGloveOffset(_Hand);
-    RenderLinkObject(at.x, at.y, at.z, _pCha, w, MODEL_SWORD_35_WING, 0, 0, true, true, 0, 1, PhoenixGloveBone(_Hand));
+    RenderLinkObject(at.x, at.y, at.z, _pCha, w, MODEL_SWORD_35_WING, 0, 0, true, true, 0, 1,
+                     PhoenixGloveBone(Models[_pCha->Object.Type], _Hand));
 }
 
 void CMonkSystem::RenderSwordformGloves(const CHARACTER* _pCha, int _ModelType, int _Hand, float _Alpha,

@@ -208,8 +208,8 @@ void CGMDoppelGanger2::MoveBlurEffect(CHARACTER* pCharacter, OBJECT* pObject, BM
 
             Vector(0.f, 0.f, 0.f, StartRelative);
             Vector(0.f, 0.f, 0.f, EndRelative);
-            pModel->TransformPosition(BoneTransform[33], StartRelative, StartPos, false);
-            pModel->TransformPosition(BoneTransform[34], EndRelative, EndPos, false);
+            pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone07")], StartRelative, StartPos, false);
+            pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone08")], EndRelative, EndPos, false);
             CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 0);
 
             fAnimationFrame += fSpeedPerFrame;
@@ -598,9 +598,9 @@ void CGMDoppelGanger2::RenderAfterObjectMesh(const OBJECT* o, DrawLook& look, BM
                       look.hiddenMesh);
         break;
     case 33:
-        b->StreamMesh = 0;
-        b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, (int)WorldTime % 10000 * 0.0001f);
+        b->StreamMesh = static_cast<char>(b->FindMesh("Lightbim_R"));
+        b->RenderMesh(b->FindMesh("Lightbim_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, (int)WorldTime % 10000 * 0.0001f);
         b->StreamMesh = -1;
         break;
     default:

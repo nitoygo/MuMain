@@ -245,6 +245,13 @@ public:
     // the data; 0 without names. What data keeps for a model's names (a look's mesh numbers) is found by it.
     std::uint32_t NamesId = 0;
     void SetPartNames(std::vector<std::string> names);
+    // The roles the model's file names (a glTF node "attach.<role>" below a joint) and the bone each hangs from, set
+    // when the model loads; none for a BMD. Data and code ask for a role, e.g. "weapon.right" or "head".
+    std::vector<std::pair<std::string, short>> Attachments;
+    // The bone of the role `role`, -1 when the model's file names none.
+    int FindAttachment(std::string_view role) const;
+    // The bone of the role `role`, else `fallback` (the bone the role had before files named it).
+    int AttachmentOr(std::string_view role, int fallback) const;
 
     int           BoneFoot[4];
     float         BodyScale;
@@ -369,6 +376,9 @@ public:
     // The meshes of the part named `name` (exactly a PartNames entry), in mesh order; none when the model has no such
     // part. Data resolves its part names with it once per model, not per draw.
     std::vector<int> MeshesOfPart(std::string_view name) const;
+    // The first mesh of the part named `name`, -1 when the model has no such part (a mesh that draws nothing). It
+    // allocates nothing, for code that names the mesh it draws.
+    int FindMesh(std::string_view name) const;
     // The mesh data names: its number, or the first mesh of the part it names (Data::NoSuchMesh when the model has
     // no such part). For values read once, when the model loads or the value is first used.
     int MeshOf(const Data::MeshRef& mesh) const;

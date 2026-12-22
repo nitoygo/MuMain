@@ -195,7 +195,7 @@ bool GMEmpireGuardian1::MoveMonsterVisual(OBJECT* o, BMD* b)
                 o->LifeTime = 90;
 
                 Vector(0, 0, 200.0f, vRelativePos);
-                b->TransformPosition(o->BoneTransform[0], vRelativePos, vPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Object01z")], vRelativePos, vPos, true);
                 CreateEffect(MODEL_DOOR_CRUSH_EFFECT, vPos, o->Angle, o->Light, 0, o, 0, 0);
             }
         }
@@ -210,7 +210,7 @@ bool GMEmpireGuardian1::MoveMonsterVisual(OBJECT* o, BMD* b)
                 o->LifeTime = 90;
 
                 Vector(0, 0, 0.0f, vRelativePos);
-                b->TransformPosition(o->BoneTransform[1], vRelativePos, vPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone02")], vRelativePos, vPos, true);
                 CreateEffect(MODEL_STATUE_CRUSH_EFFECT, vPos, o->Angle, o->Light, 0, o, 0, 0);
 
                 CreateEffect(MODEL_STATUE_CRUSH_EFFECT_PIECE04, o->Position, o->Angle, o->Light, 0);
@@ -553,7 +553,7 @@ bool GMEmpireGuardian1::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
             if (o->AnimationFrame >= 2.5f && o->AnimationFrame < (2.5f + _fActSpdTemp))
             {
                 Vector(0.0f, 0.0f, 100.0f, EndRelative);
-                b->TransformPosition(o->BoneTransform[31], EndRelative, EndPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone19")], EndRelative, EndPos, true);
                 CreateEffect(MODEL_SKILL_FURY_STRIKE, EndPos, o->Angle, Light, 1, o, -1, 0, 0, 0);
             }
         }
@@ -614,8 +614,8 @@ bool GMEmpireGuardian1::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
                     Vector(0.0f, 0.0f, 0.0f, StartRelative);
                     Vector(0.0f, 0.0f, 0.0f, EndRelative);
 
-                    b->TransformPosition(BoneTransform[39], StartRelative, StartPos, false);
-                    b->TransformPosition(BoneTransform[40], EndRelative, EndPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone21")], StartRelative, StartPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone22")], EndRelative, EndPos, false);
                     CreateBlur(c, StartPos, EndPos, Light, 0);
 
                     fAnimationFrame += fSpeedPerFrame;
@@ -684,8 +684,8 @@ bool GMEmpireGuardian1::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
                     Vector(0.0f, 0.0f, 0.0f, StartRelative);
                     Vector(0.0f, 0.0f, 0.0f, EndRelative);
 
-                    b->TransformPosition(BoneTransform[39], StartRelative, StartPos, false);
-                    b->TransformPosition(BoneTransform[40], EndRelative, EndPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone21")], StartRelative, StartPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone22")], EndRelative, EndPos, false);
                     CreateBlur(c, StartPos, EndPos, Light, 0);
 
                     fAnimationFrame += fSpeedPerFrame;
@@ -720,8 +720,8 @@ bool GMEmpireGuardian1::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
                     Vector(0.0f, 0.0f, 0.0f, StartRelative);
                     Vector(0.0f, 0.0f, 0.0f, EndRelative);
 
-                    b->TransformPosition(BoneTransform[39], StartRelative, StartPos, false);
-                    b->TransformPosition(BoneTransform[40], EndRelative, EndPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone21")], StartRelative, StartPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone22")], EndRelative, EndPos, false);
                     CreateBlur(c, StartPos, EndPos, Light, 0);
 
                     fAnimationFrame += fSpeedPerFrame;
@@ -781,7 +781,8 @@ bool GMEmpireGuardian1::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
                            o->Angle[2] + AngleRelative[2], Angle);
 
                     Vector(0.0f, 0.0f, 0.0f, v3RelativePos);
-                    b->TransformPosition(o->BoneTransform[20], v3RelativePos, v3StartPos, true);
+                    b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 L Finger0")], v3RelativePos,
+                                         v3StartPos, true);
                     CreateEffectFpsChecked(MODEL_DEASULER, v3StartPos, Angle, v3PosTo, 0, o, -1, 0, 0, 0, 1.8f);
                 }
             }
@@ -810,7 +811,7 @@ bool GMEmpireGuardian1::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
                 CreateParticleFpsChecked(BITMAP_LIGHT, Position, o->Angle, Light, 5,
                                          0.5f + (Random::Rand() % 100) / 50.f);
 
-                b->TransformPosition(o->BoneTransform[50], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("node_hand01")], p, Position, true);
                 CreateParticleFpsChecked(BITMAP_LIGHT, Position, o->Angle, Light, 5,
                                          0.5f + (Random::Rand() % 100) / 50.f);
             }
@@ -823,7 +824,7 @@ bool GMEmpireGuardian1::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
                 vec3_t EndPos, EndRelative;
 
                 Vector(0.0f, 0.0f, 0.0f, EndRelative);
-                b->TransformPosition(o->BoneTransform[11], EndRelative, EndPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone03")], EndRelative, EndPos, true);
                 CreateEffectFpsChecked(MODEL_SKILL_FURY_STRIKE, EndPos, o->Angle, Light, 1, o, -1, 0, 0);
             }
         }
@@ -940,7 +941,7 @@ bool GMEmpireGuardian1::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
                 vec3_t EndPos, EndRelative;
 
                 Vector(0.0f, 0.0f, 100.0f, EndRelative);
-                b->TransformPosition(o->BoneTransform[11], EndRelative, EndPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 HeadNub")], EndRelative, EndPos, true);
                 CreateEffectFpsChecked(MODEL_SKILL_FURY_STRIKE, EndPos, o->Angle, Light, 1, o, -1, 0, 0);
             }
         }
@@ -1063,7 +1064,7 @@ bool GMEmpireGuardian1::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
         case MONSTER01_WALK:
         {
             Vector(10.0f, 0.0f, 0.0f, vRelative);
-            b->TransformPosition(o->BoneTransform[55], vRelative, vPos, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone01")], vRelative, vPos, true);
             float fLumi = (sinf(WorldTime * 0.001f) + 1.0f) * 0.3f + 0.4f;
             Vector(fLumi * 0.5f, fLumi * 0.5f, fLumi * 0.5f, vLight);
             CreateSprite(BITMAP_FLARE_BLUE, vPos, 1.5f, vLight, o);
@@ -1077,7 +1078,7 @@ bool GMEmpireGuardian1::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
         case MONSTER01_ATTACK1:
         {
             Vector(10.0f, 0.0f, 0.0f, vRelative);
-            b->TransformPosition(o->BoneTransform[55], vRelative, vPos, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone01")], vRelative, vPos, true);
             float fLumi = (sinf(WorldTime * 0.001f) + 1.0f) * 0.3f + 0.4f;
             float fScale = (sinf(WorldTime * 0.001f) + 1.0f) * 0.5f + 1.0f;
             Vector(fLumi * 0.5f, fLumi * 0.5f, fLumi * 0.5f, vLight);
@@ -1093,7 +1094,7 @@ bool GMEmpireGuardian1::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
                 vec3_t p, Angle;
                 Vector(0.0f, 0.0f, 0.0f, p);
                 Vector(0.88f, 0.12f, 0.08f, vLight);
-                b->TransformPosition(o->BoneTransform[55], p, vPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone01")], p, vPos, true);
                 Vector(-60.0f, 0.0f, o->Angle[2], Angle);
                 Vector(-60.0f, 0.0f, o->Angle[2], Angle);
                 if (to)
@@ -1110,7 +1111,7 @@ bool GMEmpireGuardian1::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
         case MONSTER01_ATTACK2:
         {
             Vector(10.0f, 0.0f, 0.0f, vRelative);
-            b->TransformPosition(o->BoneTransform[55], vRelative, vPos, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone01")], vRelative, vPos, true);
             float fLumi = (sinf(WorldTime * 0.001f) + 1.0f) * 0.3f + 0.4f;
             float fScale = (sinf(WorldTime * 0.001f) + 1.0f) * 0.5f + 1.0f;
             Vector(fLumi * 0.5f, fLumi * 0.5f, fLumi * 0.5f, vLight);
@@ -1201,8 +1202,8 @@ void GMEmpireGuardian1::MoveBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                 Vector(0.f, 0.f, 0.f, EndRelative);
 
                 Vector(0.9f, 0.2f, 0.1f, Light);
-                b->TransformPosition(BoneTransform[32], StartRelative, StartPos, false);
-                b->TransformPosition(BoneTransform[33], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone20")], StartRelative, StartPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone15")], EndRelative, EndPos, false);
                 CreateBlur(c, StartPos, EndPos, Light, 0);
 
                 fAnimationFrame += fSpeedPerFrame;
@@ -1227,8 +1228,10 @@ void GMEmpireGuardian1::MoveBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                     b->Animation(BoneTransform, fAnimationFrame, o->PriorAnimationFrame, o->PriorAction, o->Angle,
                                  o->HeadAngle);
 
-                    b->TransformPosition(BoneTransform[69], StartRelative, StartPos, false);
-                    b->TransformPosition(BoneTransform[49], EndRelative, EndPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("node_sword23w")], StartRelative, StartPos,
+                                         false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("node_sword23w01")], EndRelative, EndPos,
+                                         false);
                     CreateBlur(c, StartPos, EndPos, Light, 7);
 
                     fAnimationFrame += fSpeedPerFrame;
@@ -1249,8 +1252,10 @@ void GMEmpireGuardian1::MoveBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                     b->Animation(BoneTransform, fAnimationFrame, o->PriorAnimationFrame, o->PriorAction, o->Angle,
                                  o->HeadAngle);
 
-                    b->TransformPosition(BoneTransform[69], StartRelative, StartPos, false);
-                    b->TransformPosition(BoneTransform[49], EndRelative, EndPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("node_sword23w")], StartRelative, StartPos,
+                                         false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("node_sword23w01")], EndRelative, EndPos,
+                                         false);
                     CreateBlur(c, StartPos, EndPos, Light, 2);
 
                     fAnimationFrame += fSpeedPerFrame;
@@ -1271,8 +1276,10 @@ void GMEmpireGuardian1::MoveBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                     b->Animation(BoneTransform, fAnimationFrame, o->PriorAnimationFrame, o->PriorAction, o->Angle,
                                  o->HeadAngle);
 
-                    b->TransformPosition(BoneTransform[69], StartRelative, StartPos, false);
-                    b->TransformPosition(BoneTransform[49], EndRelative, EndPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("node_sword23w")], StartRelative, StartPos,
+                                         false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("node_sword23w01")], EndRelative, EndPos,
+                                         false);
                     CreateBlur(c, StartPos, EndPos, Light, 8);
 
                     fAnimationFrame += fSpeedPerFrame;
@@ -1304,8 +1311,8 @@ void GMEmpireGuardian1::MoveBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
 
                 Vector(0.f, 0.f, 0.f, StartRelative);
                 Vector(0.f, 0.f, 0.f, EndRelative);
-                b->TransformPosition(BoneTransform[33], StartRelative, StartPos, false);
-                b->TransformPosition(BoneTransform[34], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone10")], StartRelative, StartPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone11")], EndRelative, EndPos, false);
                 CreateBlur(c, StartPos, EndPos, vLight, 0, false, 0);
 
                 fAnimationFrame += fSpeedPerFrame;
@@ -1331,8 +1338,8 @@ void GMEmpireGuardian1::MoveBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                     b->Animation(BoneTransform, fAnimationFrame, o->PriorAnimationFrame, o->PriorAction, o->Angle,
                                  o->HeadAngle);
 
-                    b->TransformPosition(BoneTransform[36], StartRelative, StartPos, false);
-                    b->TransformPosition(BoneTransform[37], EndRelative, EndPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone16")], StartRelative, StartPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone17")], EndRelative, EndPos, false);
                     CreateBlur(c, StartPos, EndPos, Light, 7);
 
                     fAnimationFrame += fSpeedPerFrame;
@@ -1353,8 +1360,8 @@ void GMEmpireGuardian1::MoveBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                     b->Animation(BoneTransform, fAnimationFrame, o->PriorAnimationFrame, o->PriorAction, o->Angle,
                                  o->HeadAngle);
 
-                    b->TransformPosition(BoneTransform[36], StartRelative, StartPos, false);
-                    b->TransformPosition(BoneTransform[37], EndRelative, EndPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone16")], StartRelative, StartPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone17")], EndRelative, EndPos, false);
                     CreateBlur(c, StartPos, EndPos, Light, 1);
 
                     fAnimationFrame += fSpeedPerFrame;
@@ -1375,8 +1382,8 @@ void GMEmpireGuardian1::MoveBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                     b->Animation(BoneTransform, fAnimationFrame, o->PriorAnimationFrame, o->PriorAction, o->Angle,
                                  o->HeadAngle);
 
-                    b->TransformPosition(BoneTransform[36], StartRelative, StartPos, false);
-                    b->TransformPosition(BoneTransform[37], EndRelative, EndPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone16")], StartRelative, StartPos, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone17")], EndRelative, EndPos, false);
                     CreateBlur(c, StartPos, EndPos, Light, 7);
 
                     fAnimationFrame += fSpeedPerFrame;
@@ -1407,8 +1414,8 @@ void GMEmpireGuardian1::MoveBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
 
                 Vector(0.f, 0.f, 0.f, StartRelative);
                 Vector(0.f, 0.f, 0.f, EndRelative);
-                b->TransformPosition(BoneTransform[28], StartRelative, StartPos, false);
-                b->TransformPosition(BoneTransform[29], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone11")], StartRelative, StartPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone18")], EndRelative, EndPos, false);
                 CreateBlur(c, StartPos, EndPos, vLight, 0, false, 0);
 
                 fAnimationFrame += fSpeedPerFrame;
@@ -1442,8 +1449,8 @@ void GMEmpireGuardian1::MoveBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                 Vector(0.f, 0.f, 0.f, StartRelative);
                 Vector(0.f, 0.f, 0.f, EndRelative);
 
-                b->TransformPosition(BoneTransform[37], StartRelative, StartPos, false);
-                b->TransformPosition(BoneTransform[38], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone15")], StartRelative, StartPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone16")], EndRelative, EndPos, false);
                 CreateBlur(c, StartPos, EndPos, Light, 0);
 
                 fAnimationFrame += fSpeedPerFrame;
@@ -1522,12 +1529,12 @@ bool GMEmpireGuardian1::RenderObjectMesh(const OBJECT* o, DrawLook& look, BMD* b
 
     case 49:
     {
-        b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV);
-        b->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV);
-        b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+        b->RenderMesh(b->FindMesh("gatewall041"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
                       look.blendMeshU, look.blendMeshV);
+        b->RenderMesh(b->FindMesh("gatewall02"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                      look.blendMeshU, look.blendMeshV);
+        b->RenderMesh(b->FindMesh("gatelight01_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV);
     }
         return true;
 
@@ -1540,17 +1547,17 @@ bool GMEmpireGuardian1::RenderObjectMesh(const OBJECT* o, DrawLook& look, BMD* b
 
     case 64:
     {
-        b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV);
-        b->RenderMesh(3, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV);
-        b->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV);
+        b->RenderMesh(b->FindMesh("statueDSW052"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                      look.blendMeshU, look.blendMeshV);
+        b->RenderMesh(b->FindMesh("statueDup72"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                      look.blendMeshU, look.blendMeshV);
+        b->RenderMesh(b->FindMesh("statueDDown82"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                      look.blendMeshU, look.blendMeshV);
         Vector(1.0f, 0.0f, 0.0f, b->BodyLight);
-        b->RenderMesh(1, RENDER_BRIGHT | RENDER_CHROME, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, look.blendMeshV);
-        b->RenderMesh(1, RENDER_BRIGHT | RENDER_CHROME, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, look.blendMeshV);
+        b->RenderMesh(b->FindMesh("statueDeye_R"), RENDER_BRIGHT | RENDER_CHROME, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV);
+        b->RenderMesh(b->FindMesh("statueDeye_R"), RENDER_BRIGHT | RENDER_CHROME, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV);
     }
         return true;
 
@@ -2092,7 +2099,7 @@ bool GMEmpireGuardian1::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
         {
             vec3_t vRelative;
             Vector(10.0f, 0.0f, 0.0f, vRelative);
-            b->TransformPosition(o->BoneTransform[55], vRelative, vPos, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone01")], vRelative, vPos, true);
             float fLumi = (sinf(WorldTime * 0.001f) + 1.0f) * 0.3f + 0.4f;
             Vector(fLumi * 0.5f, fLumi * 0.5f, fLumi * 0.5f, vLight);
             CreateSprite(BITMAP_FLARE_BLUE, vPos, 1.5f, vLight, o);
@@ -2125,7 +2132,8 @@ void GMEmpireGuardian1::RenderAfterObjectMesh(const OBJECT* o, DrawLook& look, B
                       look.blendMeshV);
         b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                       look.blendMeshV);
-        b->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 2, fLumi, look.blendMeshU, look.blendMeshV);
+        b->RenderMesh(b->FindMesh("chocolumn04_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                      b->FindMesh("chocolumn04_R"), fLumi, look.blendMeshU, look.blendMeshV);
     }
     break;
 

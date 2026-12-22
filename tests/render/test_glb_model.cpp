@@ -32,6 +32,7 @@
 
 #include <spdlog/sinks/ringbuffer_sink.h>
 #include <SDL3/SDL_surface.h>
+#include <turbojpeg.h>
 
 #include <algorithm>
 #include <atomic>
@@ -459,6 +460,9 @@ TEST_CASE("glb_model: a model names its parts: a BMD by its textures, a glTF fil
     REQUIRE(Render::Models::Gltf::LoadGlbAsModel(*model, file.Path(), reason));
     CHECK(model->PartNames == std::vector<std::string>{"body"});
     CHECK(model->MeshesOfPart("body") == std::vector<int>{0});
+    // Code naming the mesh it draws: a part the model lacks is no mesh, which draws nothing.
+    CHECK(model->FindMesh("body") == 0);
+    CHECK(model->FindMesh("wing") == -1);
     // Data's mesh references: a number as it is, a part as its meshes; a part the model lacks is none.
     CHECK(model->MeshOf(Data::MeshRef("body")) == 0);
     CHECK(model->MeshOf(Data::MeshRef(3)) == 3);
@@ -477,6 +481,50 @@ TEST_CASE("glb_model: a model names its parts: a BMD by its textures, a glTF fil
     BMD shared;
     shared.ShareFrom(*model);
     CHECK(shared.PartNames == model->PartNames);
+}
+
+TEST_CASE("glb_model: an attach.<role> node below a joint names the bone the role hangs from")
+{
+    Glb glb = Glb::Read(YetiGlb);
+    auto& nodes = glb.json["nodes"];
+    auto nodeNamed = [&](std::string_view name)
+    {
+        for (size_t i = 0; i < nodes.size(); ++i)
+        {
+            if (nodes[i].value("name", "") == name)
+            {
+                return static_cast<int>(i);
+            }
+        }
+        return -1;
+    };
+    auto attach = [&](int parent, nlohmann::json node)
+    {
+        nodes.push_back(std::move(node));
+        nodes[parent]["children"].push_back(static_cast<int>(nodes.size()) - 1);
+    };
+    const int head = nodeNamed("Bip01 Head");
+    REQUIRE(head >= 0);
+    attach(head, {{"name", "attach.head"}});
+    // An offset isn't read yet: that node is left out rather than placed wrong.
+    attach(nodeNamed("Box03"), {{"name", "attach.breath"}, {"translation", {0.0, 5.0, 0.0}}});
+    // Not below a joint: no bone to hang from.
+    attach(0, {{"name", "attach.loose"}});
+    TemporaryFile file;
+    glb.Write(file.Path());
+    auto model = std::make_unique<BMD>();
+    std::string reason;
+    REQUIRE(Render::Models::Gltf::LoadGlbAsModel(*model, file.Path(), reason));
+    CHECK(model->FindAttachment("head") == model->FindBone("Bip01 Head"));
+    CHECK(model->FindAttachment("breath") == -1);
+    CHECK(model->FindAttachment("loose") == -1);
+    CHECK(model->FindAttachment("weapon.right") == -1);
+
+    // A slot sharing the model's data shares its roles; a BMD has none.
+    BMD shared;
+    shared.ShareFrom(*model);
+    CHECK(shared.FindAttachment("head") == model->FindAttachment("head"));
+    CHECK(OpenYetiBmd()->FindAttachment("head") == -1);
 }
 
 TEST_CASE("glb_model: a file with more than MAX_BONES joints is refused")
@@ -726,6 +774,72 @@ TEST_CASE("glb_model: the exported Elite Yeti's bone matrices equal the BMD's at
         }
         // A held pose (prior key = current key).
         CheckPose(*bmd, *glb, {action, 1.5f, action, 1.2f}, turned, largest);
+    }
+    MESSAGE("largest difference: rotation " << largest.rotation << ", translation " << largest.translation);
+}
+
+TEST_CASE("glb_model: a clip made elsewhere is timed by its length, whatever rate it was sampled at")
+{
+    using Render::Models::Gltf::ClipKeysOfLength;
+    // One key per 0.04 s; a locked or held clip has one more, as MU wraps or stops it a key early.
+    CHECK(ClipKeysOfLength(0.8f, false, false) == 20);
+    CHECK(ClipKeysOfLength(0.8f, false, true) == 21);
+    CHECK(ClipKeysOfLength(0.24f, true, false) == 7);
+    CHECK(ClipKeysOfLength(0.f, false, false) == 1);
+    // Sampled at 30 fps or 60 fps, a one-second clip is 25 keys long.
+    CHECK(ClipKeysOfLength(30.f / 30.f, false, false) == 25);
+    CHECK(ClipKeysOfLength(60.f / 60.f, false, false) == 25);
+}
+
+TEST_CASE("glb_model: the Elite Yeti without its MU keys plays the BMD's poses at the BMD's times")
+{
+    // The exported clips with bmd_keys and source_keys removed are clips made elsewhere: timed by their length, each
+    // action keeps the BMD's key count and every pose of ordinary playback is the BMD's. The locked action gets its
+    // root offsets, as the shipped files carry them (this older test file lacks them).
+    auto bmd = OpenYetiBmd();
+    Glb glb = Glb::Read(YetiGlb);
+    for (auto& animation : glb.json["animations"])
+    {
+        auto& extras = animation["extras"];
+        const Action_t& action = bmd->Actions[extras["bmd_action"].get<int>()];
+        if (action.LockPositions)
+        {
+            extras["bmd_positions"] = nlohmann::json::array();
+            for (int key = 0; key < action.NumAnimationKeys; ++key)
+                extras["bmd_positions"].push_back(
+                    {action.Positions[key][0], action.Positions[key][1], action.Positions[key][2]});
+        }
+        extras.erase("bmd_keys");
+        extras.erase("source_keys");
+    }
+    TemporaryFile file;
+    glb.Write(file.Path());
+    auto timed = std::make_unique<BMD>();
+    std::string reason;
+    REQUIRE(Render::Models::Gltf::LoadGlbAsModel(*timed, file.Path(), reason));
+    REQUIRE(timed->NumActions == bmd->NumActions);
+    for (int action = 0; action < YetiActions; ++action)
+    {
+        CAPTURE(action);
+        CHECK(timed->Actions[action].NumAnimationKeys == bmd->Actions[action].NumAnimationKeys);
+        CHECK(timed->Actions[action].LockPositions == bmd->Actions[action].LockPositions);
+    }
+    PrepareLikeTheGame(*bmd);
+    PrepareLikeTheGame(*timed);
+    const vec3_t still = {0.f, 0.f, 0.f};
+    Difference largest;
+    for (unsigned short action = 0; action < YetiActions; ++action)
+    {
+        const Action_t& timeline = bmd->Actions[action];
+        const float period =
+            static_cast<float>(timeline.LockPositions ? timeline.NumAnimationKeys - 1 : timeline.NumAnimationKeys);
+        for (float frame = 0.f; frame < FrameLimit(timeline); frame += 0.13f)
+        {
+            float prior = frame - timeline.PlaySpeed;
+            if (prior < 0.f)
+                prior = timeline.Loop ? 0.f : prior + period;
+            CheckPose(*bmd, *timed, {action, frame, action, prior}, still, largest);
+        }
     }
     MESSAGE("largest difference: rotation " << largest.rotation << ", translation " << largest.translation);
 }
@@ -1387,10 +1501,34 @@ TEST_CASE("glb_model: the image a model file carries is the mesh's texture and d
     CHECK_FALSE(decoded.hasAlpha);
     CHECK(decoded.rgba.size() == 4u * 4u * 4u);
 
-    Render::Models::Gltf::EmbeddedImage jpeg = skinned->images[0];
+    // A JPEG, as a viewer or Blender writes one, decodes as an OZJ texture does: opaque RGBA.
+    tjhandle compressor = tjInitCompress();
+    REQUIRE(compressor != nullptr);
+    const std::vector<unsigned char> rgb(6u * 2u * 3u, 200);
+    unsigned char* compressed = nullptr;
+    unsigned long length = 0;
+    REQUIRE(tjCompress2(compressor, rgb.data(), 6, 0, 2, TJPF_RGB, &compressed, &length, TJSAMP_444, 95, 0) == 0);
+    Render::Models::Gltf::EmbeddedImage jpeg;
     jpeg.mimeType = "image/jpeg";
+    jpeg.bytes.assign(compressed, compressed + length);
+    tjFree(compressed);
+    tjDestroy(compressor);
+    const bool jpegOk = Render::Models::Gltf::DecodeEmbeddedImage(jpeg, decoded, reason);
+    INFO(reason);
+    REQUIRE(jpegOk);
+    CHECK(decoded.width == 6);
+    CHECK(decoded.height == 2);
+    CHECK_FALSE(decoded.hasAlpha);
+    CHECK(decoded.rgba.size() == 6u * 2u * 4u);
+    CHECK(decoded.rgba[3] == 255);
+    CHECK(std::abs(static_cast<int>(decoded.rgba[0]) - 200) <= 2);
+    jpeg.bytes.resize(8);
     CHECK_FALSE(Render::Models::Gltf::DecodeEmbeddedImage(jpeg, decoded, reason));
-    CHECK(reason.find("image/jpeg") != std::string::npos);
+    CHECK(reason.find("JPEG") != std::string::npos);
+    Render::Models::Gltf::EmbeddedImage webp = skinned->images[0];
+    webp.mimeType = "image/webp";
+    CHECK_FALSE(Render::Models::Gltf::DecodeEmbeddedImage(webp, decoded, reason));
+    CHECK(reason.find("image/webp") != std::string::npos);
 
     Render::Models::Gltf::EmbeddedImage garbage = skinned->images[0];
     garbage.bytes.resize(8);

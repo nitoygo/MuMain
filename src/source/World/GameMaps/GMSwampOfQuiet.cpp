@@ -218,15 +218,18 @@ bool GMSwampOfQuiet::RenderObject(const OBJECT* pObject, DrawLook& look, BMD* pM
             {
             case MODEL_SHADOW_PAWN:
                 Vector(1.0f, 0.2f, 0.2f, pModel->BodyLight);
-                pModel->RenderMesh(3, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 3, fLumi);
+                pModel->RenderMesh(pModel->FindMesh("shadowmontype"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                                   pModel->FindMesh("shadowmontype"), fLumi);
                 break;
             case MODEL_SHADOW_KNIGHT:
                 Vector(0.5f, 0.8f, 1.0f, pModel->BodyLight);
-                pModel->RenderMesh(3, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 3, fLumi);
+                pModel->RenderMesh(pModel->FindMesh("shadowmontype"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                                   pModel->FindMesh("shadowmontype"), fLumi);
                 break;
             case MODEL_SHADOW_LOOK:
                 Vector(0.5f, 1.0f, 0.5f, pModel->BodyLight);
-                pModel->RenderMesh(4, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 4, fLumi);
+                pModel->RenderMesh(pModel->FindMesh("shadowmontype"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                                   pModel->FindMesh("shadowmontype"), fLumi);
                 break;
             }
         }
@@ -236,37 +239,52 @@ bool GMSwampOfQuiet::RenderObject(const OBJECT* pObject, DrawLook& look, BMD* pM
             switch (pObject->Type)
             {
             case MODEL_SHADOW_PAWN:
-                pModel->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-                pModel->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-                pModel->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-                pModel->RenderMesh(4, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-                pModel->RenderMesh(3, RENDER_TEXTURE, 0.7f, look.blendMesh, look.blendMeshLight);
-                pModel->RenderMesh(4, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 4, fLumi, 0, 0,
-                                   BITMAP_SHADOW_PAWN_RED);
-                pModel->RenderMesh(4, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 4, fLumi, 0, 0,
-                                   BITMAP_SHADOW_PAWN_RED);
+                pModel->RenderMesh(pModel->FindMesh("red_shadowmontype"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                                   look.blendMeshLight);
+                pModel->RenderMesh(pModel->FindMesh("red_shadowschma"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                                   look.blendMeshLight);
+                pModel->RenderMesh(pModel->FindMesh("shadow_weapons"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                                   look.blendMeshLight);
+                pModel->RenderMesh(pModel->FindMesh("nomal_shadows"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                                   look.blendMeshLight);
+                pModel->RenderMesh(pModel->FindMesh("shadowmontype"), RENDER_TEXTURE, 0.7f, look.blendMesh,
+                                   look.blendMeshLight);
+                pModel->RenderMesh(pModel->FindMesh("nomal_shadows"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                                   pModel->FindMesh("nomal_shadows"), fLumi, 0, 0, BITMAP_SHADOW_PAWN_RED);
+                pModel->RenderMesh(pModel->FindMesh("nomal_shadows"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                                   pModel->FindMesh("nomal_shadows"), fLumi, 0, 0, BITMAP_SHADOW_PAWN_RED);
                 break;
             case MODEL_SHADOW_KNIGHT:
-                pModel->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-                pModel->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-                pModel->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-                pModel->RenderMesh(4, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-                pModel->RenderMesh(3, RENDER_TEXTURE, 0.7f, look.blendMesh, look.blendMeshLight);
-                pModel->RenderMesh(4, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 4, fLumi, 0, 0,
-                                   BITMAP_SHADOW_KINGHT_BLUE);
-                pModel->RenderMesh(4, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 4, fLumi, 0, 0,
-                                   BITMAP_SHADOW_KINGHT_BLUE);
+                pModel->RenderMesh(pModel->FindMesh("shadow_weapons"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                                   look.blendMeshLight);
+                pModel->RenderMesh(pModel->FindMesh("blue_shadowmontype"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                                   look.blendMeshLight);
+                pModel->RenderMesh(pModel->FindMesh("blue_shadowschma"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                                   look.blendMeshLight);
+                pModel->RenderMesh(pModel->FindMesh("nomal_shadows"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                                   look.blendMeshLight);
+                pModel->RenderMesh(pModel->FindMesh("shadowmontype"), RENDER_TEXTURE, 0.7f, look.blendMesh,
+                                   look.blendMeshLight);
+                pModel->RenderMesh(pModel->FindMesh("nomal_shadows"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                                   pModel->FindMesh("nomal_shadows"), fLumi, 0, 0, BITMAP_SHADOW_KINGHT_BLUE);
+                pModel->RenderMesh(pModel->FindMesh("nomal_shadows"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                                   pModel->FindMesh("nomal_shadows"), fLumi, 0, 0, BITMAP_SHADOW_KINGHT_BLUE);
                 break;
             case MODEL_SHADOW_LOOK:
-                pModel->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-                pModel->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-                pModel->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-                pModel->RenderMesh(3, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-                pModel->RenderMesh(4, RENDER_TEXTURE, 0.7f, look.blendMesh, look.blendMeshLight);
-                pModel->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 0, fLumi, 0, 0,
-                                   BITMAP_SHADOW_ROOK_GREEN);
-                pModel->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 0, fLumi, 0, 0,
-                                   BITMAP_SHADOW_ROOK_GREEN);
+                pModel->RenderMesh(pModel->FindMesh("nomal_shadows"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                                   look.blendMeshLight);
+                pModel->RenderMesh(pModel->FindMesh("green_shadowmontype"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                                   look.blendMeshLight);
+                pModel->RenderMesh(pModel->FindMesh("shadow_weapons"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                                   look.blendMeshLight);
+                pModel->RenderMesh(pModel->FindMesh("green_shadowschma"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                                   look.blendMeshLight);
+                pModel->RenderMesh(pModel->FindMesh("shadowmontype"), RENDER_TEXTURE, 0.7f, look.blendMesh,
+                                   look.blendMeshLight);
+                pModel->RenderMesh(pModel->FindMesh("nomal_shadows"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                                   pModel->FindMesh("nomal_shadows"), fLumi, 0, 0, BITMAP_SHADOW_ROOK_GREEN);
+                pModel->RenderMesh(pModel->FindMesh("nomal_shadows"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                                   pModel->FindMesh("nomal_shadows"), fLumi, 0, 0, BITMAP_SHADOW_ROOK_GREEN);
                 break;
             }
         }
@@ -515,17 +533,18 @@ void GMSwampOfQuiet::MoveBlurEffect(CHARACTER* pCharacter, OBJECT* pObject, BMD*
 
                 Vector(0.f, 0.f, 0.f, StartRelative);
                 Vector(0.f, 0.f, 0.f, EndRelative);
-                pModel->TransformPosition(BoneTransform[42], StartRelative, StartPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone119")], StartRelative, StartPos,
+                                          false);
 
-                pModel->TransformPosition(BoneTransform[34], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone111")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 0);
-                pModel->TransformPosition(BoneTransform[35], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone112")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 1);
-                pModel->TransformPosition(BoneTransform[38], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone115")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 2);
-                pModel->TransformPosition(BoneTransform[39], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone116")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 3);
-                pModel->TransformPosition(BoneTransform[43], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone120")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 4);
 
                 fAnimationFrame += fSpeedPerFrame;
@@ -555,17 +574,18 @@ void GMSwampOfQuiet::MoveBlurEffect(CHARACTER* pCharacter, OBJECT* pObject, BMD*
 
                 Vector(0.f, 0.f, 0.f, StartRelative);
                 Vector(0.f, 0.f, 0.f, EndRelative);
-                pModel->TransformPosition(BoneTransform[42], StartRelative, StartPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone119")], StartRelative, StartPos,
+                                          false);
 
-                pModel->TransformPosition(BoneTransform[34], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone111")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 0);
-                pModel->TransformPosition(BoneTransform[35], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone112")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 1);
-                pModel->TransformPosition(BoneTransform[38], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone115")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 2);
-                pModel->TransformPosition(BoneTransform[39], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone116")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 3);
-                pModel->TransformPosition(BoneTransform[43], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone120")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 4);
 
                 fAnimationFrame += fSpeedPerFrame;
@@ -596,31 +616,33 @@ void GMSwampOfQuiet::MoveBlurEffect(CHARACTER* pCharacter, OBJECT* pObject, BMD*
                 Vector(0.f, 0.f, 0.f, EndRelative);
 
                 // 왼손
-                pModel->TransformPosition(BoneTransform[42], StartRelative, StartPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone119")], StartRelative, StartPos,
+                                          false);
 
-                pModel->TransformByBoneMatrix(EndPos, BoneTransform[34]);
+                pModel->TransformByBoneMatrix(EndPos, BoneTransform[pModel->FindBoneOrRoot("Bone111")]);
                 //					pModel->TransformPosition(BoneTransform[34], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 0);
-                pModel->TransformPosition(BoneTransform[35], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone112")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 1);
-                pModel->TransformPosition(BoneTransform[38], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone115")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 2);
-                pModel->TransformPosition(BoneTransform[39], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone116")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 3);
-                pModel->TransformPosition(BoneTransform[43], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone120")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 4);
 
-                pModel->TransformPosition(BoneTransform[75], StartRelative, StartPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone96")], StartRelative, StartPos,
+                                          false);
 
-                pModel->TransformPosition(BoneTransform[76], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone97")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 5);
-                pModel->TransformPosition(BoneTransform[79], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone100")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 6);
-                pModel->TransformPosition(BoneTransform[80], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone101")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 7);
-                pModel->TransformPosition(BoneTransform[83], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone104")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 8);
-                pModel->TransformPosition(BoneTransform[84], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone105")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 9);
 
                 fAnimationFrame += fSpeedPerFrame;
@@ -687,7 +709,7 @@ bool GMSwampOfQuiet::UpdateMonsterEffects(CHARACTER* pCharacter, OBJECT* pObject
     {
         Vector(1.0f, 0.6f, 0.1f, vLight);
         Vector(0.0f, 0.0f, 0.0f, vRelative);
-        pModel->TransformPosition(pObject->BoneTransform[15], vRelative, vPos, true);
+        pModel->TransformPosition(pObject->BoneTransform[pModel->FindBoneOrRoot("Bone11")], vRelative, vPos, true);
 
         CreateSprite(BITMAP_LIGHT, vPos, 2.0f, vLight, pObject);
         CreateSprite(BITMAP_LIGHT, vPos, 2.0f, vLight, pObject);
@@ -697,7 +719,7 @@ bool GMSwampOfQuiet::UpdateMonsterEffects(CHARACTER* pCharacter, OBJECT* pObject
     {
         Vector(1.0f, 0.0f, 0.0f, vLight);
         Vector(0.0f, 0.0f, 0.0f, vRelative);
-        pModel->TransformPosition(pObject->BoneTransform[15], vRelative, vPos, true);
+        pModel->TransformPosition(pObject->BoneTransform[pModel->FindBoneOrRoot("Bone11")], vRelative, vPos, true);
 
         CreateSprite(BITMAP_LIGHT, vPos, 2.0f, vLight, pObject);
         CreateSprite(BITMAP_LIGHT, vPos, 2.0f, vLight, pObject);
@@ -707,7 +729,7 @@ bool GMSwampOfQuiet::UpdateMonsterEffects(CHARACTER* pCharacter, OBJECT* pObject
     {
         Vector(0.2f, 0.7f, 1.0f, vLight);
         Vector(0.0f, 0.0f, 0.0f, vRelative);
-        pModel->TransformPosition(pObject->BoneTransform[15], vRelative, vPos, true);
+        pModel->TransformPosition(pObject->BoneTransform[pModel->FindBoneOrRoot("Bone11")], vRelative, vPos, true);
 
         CreateSprite(BITMAP_LIGHT, vPos, 2.0f, vLight, pObject);
         CreateSprite(BITMAP_LIGHT, vPos, 2.0f, vLight, pObject);

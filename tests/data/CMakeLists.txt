@@ -469,6 +469,10 @@ add_test(NAME model_part_names_are_roles
 add_test(NAME data_names_meshes_and_bones_by_name
     COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_SOURCE_DIR}/tools/BmdToGlb/name_data.py" check)
 
+# The GLB change report reads renames, added nodes and binary changes as such (tools/BmdToGlb/README.md).
+add_test(NAME glb_diff_reads_changes
+    COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_SOURCE_DIR}/tools/BmdToGlb/glb_diff.py" self-check)
+
 # The camera zoom file (Data/Camera/PlayerZoom.json).
 mu_add_test(
     NAME player_zoom_data_tests

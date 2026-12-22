@@ -197,7 +197,7 @@ bool GMEmpireGuardian4::MoveMonsterVisual(OBJECT* o, BMD* b)
 
                 vec3_t vPos, vRelativePos;
                 Vector(200.0f, 0.0f, 0.0f, vRelativePos);
-                b->TransformPosition(o->BoneTransform[0], vRelativePos, vPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone01")], vRelativePos, vPos, true);
                 CreateEffect(MODEL_DOOR_CRUSH_EFFECT, vPos, o->Angle, o->Light, 1, o, 0, 0);
             }
         }
@@ -246,11 +246,13 @@ bool GMEmpireGuardian4::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
 
                     Vector(0.f, 0.f, 0.f, v3RelativePos);
 
-                    b->TransformPosition(o->BoneTransform[2], v3RelativePos, v3StartPos, true);
+                    b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("center_left_02")], v3RelativePos,
+                                         v3StartPos, true);
                     CreateEffect(MODEL_SWORDLEFT02_EMPIREGUARDIAN_BOSS_GAION_, v3StartPos, Angle, v3PosTo, 1, o, -1, 0,
                                  0, 0, o->Scale);
 
-                    b->TransformPosition(o->BoneTransform[10], v3RelativePos, v3StartPos, true);
+                    b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("center_left_04")], v3RelativePos,
+                                         v3StartPos, true);
                     CreateEffect(MODEL_SWORDRIGHT02_EMPIREGUARDIAN_BOSS_GAION_, v3StartPos, Angle, v3PosTo, 1, o, -1, 0,
                                  0, 0, o->Scale);
                 }
@@ -278,11 +280,13 @@ bool GMEmpireGuardian4::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
                            o->Angle[2] + AngleRelative[2], Angle);
                     Vector(0.f, 0.f, 0.f, v3RelativePos);
 
-                    b->TransformPosition(o->BoneTransform[4], v3RelativePos, v3StartPos, true);
+                    b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("center_left_01")], v3RelativePos,
+                                         v3StartPos, true);
                     CreateEffect(MODEL_SWORDLEFT01_EMPIREGUARDIAN_BOSS_GAION_, v3StartPos, Angle, v3PosTo, 1, o, -1, 0,
                                  0, 0, o->Scale);
 
-                    b->TransformPosition(o->BoneTransform[8], v3RelativePos, v3StartPos, true);
+                    b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("center_left_03")], v3RelativePos,
+                                         v3StartPos, true);
                     CreateEffect(MODEL_SWORDRIGHT01_EMPIREGUARDIAN_BOSS_GAION_, v3StartPos, Angle, v3PosTo, 1, o, -1, 0,
                                  0, 0, o->Scale);
                 }
@@ -304,23 +308,28 @@ bool GMEmpireGuardian4::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
 
                     Vector(0.f, 0.f, 0.f, v3RelativePos);
 
-                    b->TransformPosition(o->BoneTransform[4], v3RelativePos, v3StartPos, true);
+                    b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("center_left_01")], v3RelativePos,
+                                         v3StartPos, true);
                     CreateEffect(MODEL_SWORDLEFT01_EMPIREGUARDIAN_BOSS_GAION_, v3StartPos, Angle, v3PosTo, 3, o, -1, 0,
                                  0, 0, o->Scale);
 
-                    b->TransformPosition(o->BoneTransform[8], v3RelativePos, v3StartPos, true);
+                    b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("center_left_03")], v3RelativePos,
+                                         v3StartPos, true);
                     CreateEffect(MODEL_SWORDRIGHT01_EMPIREGUARDIAN_BOSS_GAION_, v3StartPos, Angle, v3PosTo, 3, o, -1, 0,
                                  0, 0, o->Scale);
 
-                    b->TransformPosition(o->BoneTransform[2], v3RelativePos, v3StartPos, true);
+                    b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("center_left_02")], v3RelativePos,
+                                         v3StartPos, true);
                     CreateEffect(MODEL_SWORDLEFT02_EMPIREGUARDIAN_BOSS_GAION_, v3StartPos, Angle, v3PosTo, 3, o, -1, 0,
                                  0, 0, o->Scale);
 
-                    b->TransformPosition(o->BoneTransform[10], v3RelativePos, v3StartPos, true);
+                    b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("center_left_04")], v3RelativePos,
+                                         v3StartPos, true);
                     CreateEffect(MODEL_SWORDRIGHT02_EMPIREGUARDIAN_BOSS_GAION_, v3StartPos, Angle, v3PosTo, 3, o, -1, 0,
                                  0, 0, o->Scale);
 
-                    b->TransformPosition(o->BoneTransform[6], v3RelativePos, v3StartPos, true);
+                    b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("center_sword")], v3RelativePos, v3StartPos,
+                                         true);
                     CreateEffect(MODEL_SWORDMAIN01_EMPIREGUARDIAN_BOSS_GAION_, v3StartPos, Angle, v3PosTo, 3, o, -1, 0,
                                  0, 0, o->Scale);
                 }
@@ -351,7 +360,8 @@ bool GMEmpireGuardian4::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
 
                     Vector(0.f, 0.f, 0.f, v3RelativePos);
 
-                    b->TransformPosition(o->BoneTransform[6], v3RelativePos, v3StartPos, true);
+                    b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("center_sword")], v3RelativePos, v3StartPos,
+                                         true);
                     CreateEffect(MODEL_SWORDMAIN01_EMPIREGUARDIAN_BOSS_GAION_, v3StartPos, Angle, v3PosTo, 1, o, -1, 0,
                                  0, 0, o->Scale);
                 }

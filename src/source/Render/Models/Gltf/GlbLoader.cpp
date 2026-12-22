@@ -1013,6 +1013,34 @@ private:
         finishPart();
     }
 
+    // The file's attachment points: a node "attach.<role>" whose parent is a joint names the bone the role hangs
+    // from. An offset on the node isn't read yet, so such a node is left out rather than placed wrong.
+    std::vector<std::pair<std::string, short>> AttachmentsOf() const
+    {
+        constexpr std::string_view prefix = "attach.";
+        std::vector<std::pair<std::string, short>> roles;
+        for (cgltf_size n = 0; n < data_->nodes_count; ++n)
+        {
+            const cgltf_node& node = data_->nodes[n];
+            const std::string name = NodeName(&node);
+            if (!name.starts_with(prefix) || name.size() == prefix.size() || jointOfNode_.contains(&node))
+            {
+                continue;
+            }
+            const auto joint = jointOfNode_.find(node.parent);
+            if (joint == jointOfNode_.end() || node.has_translation || node.has_rotation || node.has_scale ||
+                node.has_matrix || node.mesh)
+            {
+                MU_LOG_WARN(mu::log::Get("render"),
+                            "Model file {}: \"{}\" is left out; an attachment point is a plain node below a joint.",
+                            file_.generic_string(), name);
+                continue;
+            }
+            roles.emplace_back(name.substr(prefix.size()), static_cast<short>(joint->second));
+        }
+        return roles;
+    }
+
     // The primitives of the mesh nodes of LOD `lod`; false when a node breaks the conventions.
     bool LodPrimitives(int lod, std::vector<const cgltf_primitive*>& primitives, std::string& reason) const
     {
@@ -1442,6 +1470,7 @@ private:
         model_.IndexTexture = textureIndices;
         model_.NumMeshs = static_cast<short>(meshCount);
         model_.SetPartNames(PartNamesOf(parts_));
+        model_.Attachments = AttachmentsOf();
         model_.CreateBoundingBox();
         ApplyCoarserLods(imageIndices);
         skinned_->ComputeRestBounds();
@@ -1480,11 +1509,21 @@ bool LoadGlbIntoBmd(BMD& model, const std::filesystem::path& file,
 {
     return LoadIntoBmd(model, file, actions, reason, lod, false);
 }
+int ClipKeysOfLength(float seconds, bool lockPositions, bool held)
+{
+    // One MU key per 25 fps reference frame, as the converter spaces them; the inverse of
+    // SkinnedModel::ClipKeyIntervals: a repeating clip spans all its keys, a locked or held one one key fewer.
+    constexpr float MuKeySeconds = 0.04f;
+    const int intervals = static_cast<int>(std::lround(seconds / MuKeySeconds));
+    return std::max(1, intervals + (lockPositions || held ? 1 : 0));
+}
+
 bool LoadGlbAsModel(BMD& model, const std::filesystem::path& file, std::string& reason)
 {
     reason.clear();
     // The clips say what the BMD's actions said: one clip "actionNN" per action, its key count and locked root
-    // in the clip's extras (bmd_keys, lock_positions, bmd_positions), else its own key count.
+    // in the clip's extras (bmd_keys, lock_positions, bmd_positions). A clip made elsewhere is timed by its length
+    // (ClipKeysOfLength), whatever rate it was sampled at.
     const std::string bytes = Content::ReadFile(file).value_or(std::string());
     cgltf_options options{};
     cgltf_data* parsed = nullptr;
@@ -1509,12 +1548,20 @@ bool LoadGlbAsModel(BMD& model, const std::filesystem::path& file, std::string& 
         if (!animation.name || std::sscanf(animation.name, "action%d", &action) != 1 || action < 0 || action >= 1000)
             continue;
         ClipFacts facts;
-        if (animation.samplers_count > 0 && animation.samplers[0].input)
-            facts.keys = static_cast<int>(animation.samplers[0].input->count);
-        if (const auto extras = Extras(data.get(), animation.extras))
+        // The clip's length: glTF gives every sampler's input its largest time (the buffers aren't read yet).
+        float length = 0.f;
+        for (cgltf_size s = 0; s < animation.samplers_count; ++s)
+        {
+            const cgltf_accessor* input = animation.samplers[s].input;
+            if (input && input->has_max)
+                length = std::max(length, input->max[0]);
+        }
+        const auto extras = Extras(data.get(), animation.extras);
+        facts.locked = extras && extras->value("lock_positions", false);
+        facts.keys = ClipKeysOfLength(length, facts.locked, extras && !extras->value("loops", true));
+        if (extras)
         {
             facts.keys = extras->value("bmd_keys", facts.keys);
-            facts.locked = extras->value("lock_positions", false);
             if (const auto positions = extras->find("bmd_positions");
                 positions != extras->end() && positions->is_array())
                 for (const auto& p : *positions)

@@ -419,7 +419,8 @@ bool M38Kanturu2nd::Render_Kanturu2nd_ObjectMesh(const OBJECT* o, DrawLook& look
             look.hiddenMesh = 1;
             b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                           look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(1, RENDER_TEXTURE, look.alpha, 1, fLumi, look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("cho_scarp_01_r"), RENDER_TEXTURE, look.alpha, b->FindMesh("cho_scarp_01_r"),
+                          fLumi, look.blendMeshU, look.blendMeshV);
 
             return true;
         }
@@ -430,7 +431,8 @@ bool M38Kanturu2nd::Render_Kanturu2nd_ObjectMesh(const OBJECT* o, DrawLook& look
             look.hiddenMesh = 1;
             b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                           look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(1, RENDER_TEXTURE, look.alpha, 1, fLumi, look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("cho_scarp_01_r"), RENDER_TEXTURE, look.alpha, b->FindMesh("cho_scarp_01_r"),
+                          fLumi, look.blendMeshU, look.blendMeshV);
 
             return true;
         }
@@ -438,21 +440,21 @@ bool M38Kanturu2nd::Render_Kanturu2nd_ObjectMesh(const OBJECT* o, DrawLook& look
         case 12:
         {
             look.hiddenMesh = 0;
-            b->StreamMesh = 1;
+            b->StreamMesh = static_cast<char>(b->FindMesh("song_k21magma03"));
             b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                           -(int)WorldTime % 2000 * 0.0005f, look.hiddenMesh);
             b->StreamMesh = -1;
-            b->RenderMesh(0, RENDER_TEXTURE, look.alpha, 0, look.blendMeshLight, (int)WorldTime % 2000 * 0.0005f,
-                          (int)WorldTime % 2000 * 0.0005f);
-            b->RenderMesh(0, RENDER_CHROME | RENDER_DARK, look.alpha, look.blendMesh, look.blendMeshLight,
-                          look.blendMeshU, look.blendMeshV, BITMAP_CHROME);
+            b->RenderMesh(b->FindMesh("song_k21magma02"), RENDER_TEXTURE, look.alpha, b->FindMesh("song_k21magma02"),
+                          look.blendMeshLight, (int)WorldTime % 2000 * 0.0005f, (int)WorldTime % 2000 * 0.0005f);
+            b->RenderMesh(b->FindMesh("song_k21magma02"), RENDER_CHROME | RENDER_DARK, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV, BITMAP_CHROME);
 
             return true;
         }
         break;
         case 13:
         {
-            b->StreamMesh = 1;
+            b->StreamMesh = static_cast<char>(b->FindMesh("song_k21magma03"));
             b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                           -(int)WorldTime % 2000 * 0.0005f, look.hiddenMesh);
             b->StreamMesh = -1;
@@ -462,7 +464,7 @@ bool M38Kanturu2nd::Render_Kanturu2nd_ObjectMesh(const OBJECT* o, DrawLook& look
         break;
         case 14:
         {
-            b->StreamMesh = 1;
+            b->StreamMesh = static_cast<char>(b->FindMesh("song_k21magma03"));
             b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                           -(int)WorldTime % 2000 * 0.0005f, look.hiddenMesh);
             b->StreamMesh = -1;
@@ -473,7 +475,7 @@ bool M38Kanturu2nd::Render_Kanturu2nd_ObjectMesh(const OBJECT* o, DrawLook& look
         case 15:
         case 16:
         {
-            b->StreamMesh = 3;
+            b->StreamMesh = static_cast<char>(b->FindMesh("song_k21magma03"));
             b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                           -(int)WorldTime % 2000 * 0.0005f, look.hiddenMesh);
             b->StreamMesh = -1;
@@ -484,12 +486,12 @@ bool M38Kanturu2nd::Render_Kanturu2nd_ObjectMesh(const OBJECT* o, DrawLook& look
         case 27:
         {
             look.hiddenMesh = 2;
-            b->StreamMesh = 4;
+            b->StreamMesh = static_cast<char>(b->FindMesh("song_k21magma02"));
             b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                           -(int)WorldTime % 2000 * 0.0005f, look.hiddenMesh);
             b->StreamMesh = -1;
-            b->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("handd2_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV);
 
             return true;
         }
@@ -1036,8 +1038,8 @@ void M38Kanturu2nd::Move_Kanturu2nd_BlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                 Vector(-150.f, 50.f, 0.f, StartRelative);
                 Vector(150.f, -200.f, 0.f, EndRelative);
 
-                b->TransformPosition(BoneTransform[58], StartRelative, StartPos, false);
-                b->TransformPosition(BoneTransform[59], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone02")], StartRelative, StartPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone43")], EndRelative, EndPos, false);
                 CreateBlur(c, StartPos, EndPos, Light, 1);
 
                 fAnimationFrame += fSpeedPerFrame;
@@ -1103,8 +1105,8 @@ void M38Kanturu2nd::Move_Kanturu2nd_BlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                 Vector(0.f, 0.f, 0.f, StartRelative);
                 Vector(100.f, 120.f, 0.f, EndRelative);
 
-                b->TransformPosition(BoneTransform[33], StartRelative, StartPos, false);
-                b->TransformPosition(BoneTransform[33], EndRelative, EndPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Line02")], StartRelative, StartPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Line02")], EndRelative, EndPos, false);
                 CreateBlur(c, StartPos, EndPos, Light, 4);
 
                 fAnimationFrame += fSpeedPerFrame;

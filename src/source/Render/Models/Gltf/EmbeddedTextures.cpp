@@ -11,6 +11,7 @@
 
 #include <SDL3/SDL_iostream.h>
 #include <SDL3/SDL_surface.h>
+#include <turbojpeg.h>
 
 #include <cstring>
 #include <memory>
@@ -20,6 +21,7 @@ namespace Render::Models::Gltf
 namespace
 {
 constexpr const char* PngMimeType = "image/png";
+constexpr const char* JpegMimeType = "image/jpeg";
 
 struct SurfaceDeleter
 {
@@ -29,13 +31,58 @@ struct SurfaceDeleter
     }
 };
 using SurfacePointer = std::unique_ptr<SDL_Surface, SurfaceDeleter>;
+
+bool FitsModelTexture(int width, int height, std::string& reason)
+{
+    if (width <= Render::Sprites::kModelTextureMaximumWidth && height <= Render::Sprites::kModelTextureMaximumHeight)
+    {
+        return true;
+    }
+    reason = "it is " + std::to_string(width) + "x" + std::to_string(height) + ", above the " +
+             std::to_string(Render::Sprites::kModelTextureMaximumWidth) + "x" +
+             std::to_string(Render::Sprites::kModelTextureMaximumHeight) + " texture limit";
+    return false;
+}
+
+// A JPEG decoded as the OZJ textures are (TurboJPEG), opaque.
+bool DecodeJpeg(const EmbeddedImage& image, DecodedImage& decoded, std::string& reason)
+{
+    const std::unique_ptr<void, int (*)(tjhandle)> handle{tjInitDecompress(), tjDestroy};
+    const auto* bytes = reinterpret_cast<const unsigned char*>(image.bytes.data());
+    const auto size = static_cast<unsigned long>(image.bytes.size());
+    int width = 0, height = 0, subsampling = 0, colorspace = 0;
+    if (!handle || tjDecompressHeader3(handle.get(), bytes, size, &width, &height, &subsampling, &colorspace) != 0 ||
+        width <= 0 || height <= 0)
+    {
+        reason = std::string("it is no readable JPEG: ") + tjGetErrorStr2(handle.get());
+        return false;
+    }
+    if (!FitsModelTexture(width, height, reason))
+    {
+        return false;
+    }
+    decoded.rgba.resize(static_cast<std::size_t>(width) * static_cast<std::size_t>(height) * 4u);
+    if (tjDecompress2(handle.get(), bytes, size, decoded.rgba.data(), width, 0, height, TJPF_RGBA, TJFLAG_FASTDCT) != 0)
+    {
+        reason = std::string("it is no readable JPEG: ") + tjGetErrorStr2(handle.get());
+        return false;
+    }
+    decoded.width = width;
+    decoded.height = height;
+    decoded.hasAlpha = false;
+    return true;
+}
 } // namespace
 
 bool DecodeEmbeddedImage(const EmbeddedImage& image, DecodedImage& decoded, std::string& reason)
 {
+    if (image.mimeType == JpegMimeType)
+    {
+        return DecodeJpeg(image, decoded, reason);
+    }
     if (image.mimeType != PngMimeType)
     {
-        reason = "its type \"" + image.mimeType + "\" is not " + PngMimeType;
+        reason = "its type \"" + image.mimeType + "\" is neither " + PngMimeType + " nor " + JpegMimeType;
         return false;
     }
     SDL_IOStream* stream = SDL_IOFromConstMem(image.bytes.data(), image.bytes.size());
@@ -45,12 +92,8 @@ bool DecodeEmbeddedImage(const EmbeddedImage& image, DecodedImage& decoded, std:
         reason = std::string("it is no readable PNG: ") + SDL_GetError();
         return false;
     }
-    if (loaded->w > Render::Sprites::kModelTextureMaximumWidth ||
-        loaded->h > Render::Sprites::kModelTextureMaximumHeight)
+    if (!FitsModelTexture(loaded->w, loaded->h, reason))
     {
-        reason = "it is " + std::to_string(loaded->w) + "x" + std::to_string(loaded->h) + ", above the " +
-                 std::to_string(Render::Sprites::kModelTextureMaximumWidth) + "x" +
-                 std::to_string(Render::Sprites::kModelTextureMaximumHeight) + " texture limit";
         return false;
     }
     const SurfacePointer rgba{SDL_ConvertSurface(loaded.get(), SDL_PIXELFORMAT_RGBA32)};

@@ -239,15 +239,19 @@ void M31HuntingGround::MoveHuntingGroundBlurEffect(CHARACTER* pCharacter, OBJECT
 
                 Vector(0.f, -10.f, -80.f, StartRelative);
                 Vector(30.f, -30.f, -230.f, EndRelative);
-                pModel->TransformPosition(BoneTransform[23], StartRelative, StartPos, false);
-                pModel->TransformPosition(BoneTransform[23], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bip01 L Hand")], StartRelative,
+                                          StartPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bip01 L Hand")], EndRelative, EndPos,
+                                          false);
 
                 CreateBlur(pCharacter, StartPos, EndPos, Light, 3, true, 23);
 
                 Vector(30.f, 10.f, 80.f, StartRelative);
                 Vector(30.f, -65.f, 230, EndRelative);
-                pModel->TransformPosition(BoneTransform[34], StartRelative, StartPos, false);
-                pModel->TransformPosition(BoneTransform[34], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bip01 R Hand")], StartRelative,
+                                          StartPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bip01 R Hand")], EndRelative, EndPos,
+                                          false);
 
                 CreateBlur(pCharacter, StartPos, EndPos, Light, 3, true, 34);
 
