@@ -7,6 +7,7 @@
 
 #include "Core/Globals/_enum.h"
 #include "Core/Utilities/Random.h"
+#include "Data/GameData/Common/ShapeClock.h"
 #include "Data/GameData/EffectData/EffectTypeCatalogue.h"
 #include "Data/GameData/EffectData/GlowColorList.h"
 #include "Data/GameData/ItemData/ItemModelDatabase.h"
@@ -397,16 +398,16 @@ TEST_CASE("A zigzag folds back at its To, a falling one the same way downwards, 
     const Shape up{.kind = ShapeKind::Zigzag, .from = 0.0, .to = 1.0, .seconds = 2.0};
     const Shape down{.kind = ShapeKind::Zigzag, .from = 0.0, .to = -1.0, .seconds = 2.0};
     const Shape flat{.kind = ShapeKind::Zigzag, .from = 0.5, .to = 0.5, .seconds = 2.0};
-    CHECK(Render::Items::Looks::ShapeAtClock(up, 500.0) == doctest::Approx(0.25));
-    CHECK(Render::Items::Looks::ShapeAtClock(up, 2500.0) == doctest::Approx(0.75));
+    CHECK(Data::ShapeAtClock(up, 500.0) == doctest::Approx(0.25));
+    CHECK(Data::ShapeAtClock(up, 2500.0) == doctest::Approx(0.75));
     for (const double time : {0.0, 500.0, 1500.0, 2500.0, 3999.0, TestTime})
     {
         CAPTURE(time);
-        const float rising = Render::Items::Looks::ShapeAtClock(up, time);
+        const float rising = Data::ShapeAtClock(up, time);
         CHECK(rising >= 0.f);
         CHECK(rising <= 1.f);
-        CHECK(Render::Items::Looks::ShapeAtClock(down, time) == -rising);
-        CHECK(Render::Items::Looks::ShapeAtClock(flat, time) == 0.5f);
+        CHECK(Data::ShapeAtClock(down, time) == -rising);
+        CHECK(Data::ShapeAtClock(flat, time) == 0.5f);
     }
 }
 
