@@ -10,6 +10,7 @@ namespace CfgSections
     inline constexpr wchar_t CfgSectionConnectionSettings[] = L"CONNECTION SETTINGS";
     inline constexpr wchar_t CfgSectionCamera[] = L"Camera";
     inline constexpr wchar_t CfgSectionRender[] = L"Render";
+    inline constexpr wchar_t CfgSectionContent[] = L"Content";
 }
 
 namespace CfgKeys
@@ -119,6 +120,10 @@ namespace CfgKeys
     // at startup -- see Render::Textures::TexturePack.
     inline constexpr wchar_t CfgKeyTexturePack[] = L"TexturePack";
     inline constexpr wchar_t CfgKeyUseS6PlayerModels[] = L"UseS6PlayerModels";
+    // The content folders read before the game's own files, the first one first: "folder" for the whole content,
+    // "folder@at" for one folder of it (Content::MountsFromText). Read once at startup and never written back, so a
+    // client's default reaches every player; the texture pack is mounted above them.
+    inline constexpr wchar_t CfgKeyContentMounts[] = L"Mounts";
 }
 
 namespace CfgDefaults
@@ -218,6 +223,7 @@ namespace CfgDefaults
     inline constexpr int CfgDefaultFpsCap = -1;  // Uncapped
     inline constexpr wchar_t CfgDefaultTexturePack[] = L""; // The original textures
     inline constexpr bool CfgDefaultUseS6PlayerModels = true;
+    inline constexpr wchar_t CfgDefaultContentMounts[] = L"Override";
 
     // "default" = the target's pick (its GPU device adapter: Vulkan on Windows to avoid
     // D3D12's vsync-cap bug; SDL's own auto-pick elsewhere). Other accepted values:

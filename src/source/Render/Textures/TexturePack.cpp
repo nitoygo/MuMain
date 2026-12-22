@@ -43,6 +43,33 @@ std::wstring PackFolder(std::wstring_view pack)
     return folder;
 }
 
+std::optional<Content::Mount> MountOf(std::wstring_view pack, std::string* problem)
+{
+    if (pack.empty())
+    {
+        return std::nullopt;
+    }
+    if (!IsValidName(pack))
+    {
+        if (problem != nullptr)
+        {
+            *problem = "the name is not a plain folder name";
+        }
+        return std::nullopt;
+    }
+    // A valid name is ASCII.
+    const std::string folder = "Data/TexturePacks/" + std::string(pack.begin(), pack.end());
+    if (Content::Probe(std::filesystem::path(folder)) != Content::Found::Folder)
+    {
+        if (problem != nullptr)
+        {
+            *problem = folder + " is not there";
+        }
+        return std::nullopt;
+    }
+    return Content::Mount{folder, "Data"};
+}
+
 std::vector<std::wstring> ListPacks(const std::filesystem::path& folder)
 {
     std::vector<std::wstring> packs;

@@ -285,41 +285,98 @@ TEST_CASE("a folder storage names each file the game read, by its stored name [c
 
 namespace
 {
-SDL_Storage* Memory(ContentMemoryStorage::Files files)
+// Content over `files` with `mounts`; the default mounts and no content again at its end.
+class MountedContent
 {
-    return ContentMemoryStorage::Open(std::make_shared<ContentMemoryStorage::Files>(std::move(files)));
-}
+public:
+    MountedContent(ContentMemoryStorage::Files files, std::vector<Content::Mount> mounts)
+    {
+        Content::Open(ContentMemoryStorage::Open(std::make_shared<ContentMemoryStorage::Files>(std::move(files))));
+        Content::SetMounts(std::move(mounts));
+    }
+    ~MountedContent()
+    {
+        Content::SetMounts(Content::DefaultMounts());
+        Content::Close();
+    }
+};
 } // namespace
 
-TEST_CASE("an override's file replaces the base's, in any case on either side [content]")
+TEST_CASE("content starts with the Override folder mounted over the whole content [content]")
 {
-    Content::Open(Memory({{"Data/Player/player.glb", "base"}, {"Data/Sound/Hit.wav", "hit"}}),
-                  {Memory({{"data/PLAYER/Player.GLB", "override"}})});
+    CHECK(Content::Mounts() == Content::DefaultMounts());
+    REQUIRE(Content::DefaultMounts().size() == 1);
+    CHECK(Content::DefaultMounts()[0] == Content::Mount{"Override", ""});
+}
+
+TEST_CASE("a mount's file replaces the content's own, in any case on either side [content]")
+{
+    MountedContent content({{"Data/Player/player.glb", "base"},
+                            {"Data/Sound/Hit.wav", "hit"},
+                            {"override/data/PLAYER/Player.GLB", "override"}},
+                           Content::DefaultMounts());
 
     CHECK(Content::ReadAll(P("Data/Player/player.glb")) == "override");
     CHECK(Content::ReadAll(P("data/player/PLAYER.glb")) == "override");
     CHECK(Content::OpenIO("Data/Player/player.glb") != nullptr);
-    // A file the override lacks comes from the base.
+    // A file the mount lacks is the content's own.
     CHECK(Content::ReadAll(P("data/sound/hit.wav")) == "hit");
     CHECK(Content::Probe("Data/Sound/Hit.wav") == Content::Found::File);
     CHECK_FALSE(Content::Exists(P("Data/Sound/Missing.wav")));
-    Content::Close();
+    // The mount's own files stay content too.
+    CHECK(Content::ReadAll(P("Override/Data/Player/player.glb")) == "override");
 }
 
-TEST_CASE("overrides are read in order, the first one first, and may add files [content]")
+TEST_CASE("a mount at a folder serves only paths below it [content]")
 {
-    Content::Open(Memory({{"Data/a.txt", "base"}}),
-                  {Memory({{"Data/a.txt", "first"}}), Memory({{"Data/a.txt", "second"}, {"Data/New.txt", "new"}})});
+    MountedContent content({{"Data/World1/Tile.OZJ", "base"},
+                            {"Data/TexturePacks/hd/World1/Tile.OZJ", "hd"},
+                            {"Data/TexturePacks/hd/Readme.txt", "pack readme"},
+                            {"Readme.txt", "readme"}},
+                           {{"Data/TexturePacks/hd", "Data"}});
+
+    CHECK(Content::ReadAll(P("data/world1/tile.ozj")) == "hd");
+    CHECK(Content::ReadAll(P("Readme.txt")) == "readme");
+    CHECK(Content::ReadAll(P("Data/Readme.txt")) == "pack readme");
+    CHECK(Content::ReadAll(P("Database/World1/Tile.OZJ")) == std::nullopt);
+}
+
+TEST_CASE("mounts are read in order, the first one first, and may add files [content]")
+{
+    MountedContent content({{"Data/a.txt", "base"},
+                            {"First/Data/a.txt", "first"},
+                            {"Second/Data/a.txt", "second"},
+                            {"Second/Data/New.txt", "new"}},
+                           {{"First", ""}, {"Second", ""}});
 
     CHECK(Content::ReadAll(P("Data/a.txt")) == "first");
     CHECK(Content::ReadAll(P("data/new.txt")) == "new");
-    Content::Close();
 }
 
-TEST_CASE("a folder lists the files of every layer once, an override's spelling first [content]")
+TEST_CASE("the stack names each copy of a file, the one read first first, and each reads as stored [content]")
 {
-    Content::Open(Memory({{"Data/Items/Items.json", "{}"}, {"Data/Items/Models/Group00.json", "{}"}}),
-                  {Memory({{"data/items/ITEMS.json", "{}"}, {"data/items/Extra.json", "{}"}})});
+    MountedContent content({{"Data/a.txt", "base"}, {"Pack/a.txt", "pack"}, {"Override/Data/A.TXT", "override"}},
+                           {{"Pack", "Data"}, {"Override", ""}});
+
+    const std::vector<Content::Path> stack = Content::Stack(P("data/a.txt"));
+    REQUIRE(stack.size() == 3);
+    CHECK(stack[0].str() == "Pack/a.txt");
+    CHECK(stack[1].str() == "Override/Data/A.TXT");
+    CHECK(stack[2].str() == "Data/a.txt");
+    CHECK(Content::ReadStored(stack[2]) == "base");
+    CHECK(Content::ReadStored(stack[1]) == "override");
+    // Read as a content path, the content's own copy is still the first mount's.
+    CHECK(Content::ReadAll(stack[2]) == "pack");
+    CHECK(Content::Stack(P("Data/missing.txt")).empty());
+}
+
+TEST_CASE("a folder lists the files of every mount once, the first one's spelling winning [content]")
+{
+    MountedContent content({{"Data/Items/Items.json", "{}"},
+                            {"Data/Items/Models/Group00.json", "{}"},
+                            {"Override/data/items/ITEMS.json", "{}"},
+                            {"Override/data/items/Extra.json", "{}"}},
+                           Content::DefaultMounts());
 
     const std::vector<Content::Entry> items = Content::List("Data/Items");
     REQUIRE(items.size() == 3);
@@ -327,30 +384,45 @@ TEST_CASE("a folder lists the files of every layer once, an override's spelling 
     CHECK(items[1].name == "ITEMS.json");
     CHECK(items[2].name == "Models");
     CHECK(items[2].folder);
-    // "data" and "Data" are one folder: the override's spelling is listed.
-    const std::vector<Content::Entry> root = Content::List("");
-    REQUIRE(root.size() == 1);
-    CHECK(root[0].name == "data");
     CHECK(Content::List("Data/Missing").empty());
-    Content::Close();
 }
 
-TEST_CASE("an empty override list, or a missing override, reads the base alone [content]")
+TEST_CASE("no mounts read the content alone [content]")
 {
-    Content::Open(Memory({{"Data/a.txt", "base"}}), {nullptr});
+    MountedContent content({{"Data/a.txt", "base"}, {"Override/Data/a.txt", "override"}}, {});
     CHECK(Content::ReadAll(P("Data/a.txt")) == "base");
-    CHECK(Content::List("Data").size() == 1);
-    Content::Close();
+    REQUIRE(Content::Stack(P("Data/a.txt")).size() == 1);
 }
 
-TEST_CASE("after a refresh, a file added to an override replaces the base's [content]")
+TEST_CASE("a mount that is not a content folder is left out [content]")
 {
-    auto overrideFiles = std::make_shared<ContentMemoryStorage::Files>(ContentMemoryStorage::Files{{"Data/x", "x"}});
-    Content::Open(Memory({{"Data/Monster/Monster14.glb", "base"}}), {ContentMemoryStorage::Open(overrideFiles)});
+    MountedContent content({{"Data/a.txt", "base"}}, {{"../Outside", ""}, {"Override", "C:/Data"}, {"Override", ""}});
+    REQUIRE(Content::Mounts().size() == 1);
+    CHECK(Content::Mounts()[0] == Content::Mount{"Override", ""});
+}
+
+TEST_CASE("after a refresh, a file added to a mount replaces the content's own [content]")
+{
+    auto files = std::make_shared<ContentMemoryStorage::Files>(
+        ContentMemoryStorage::Files{{"Data/Monster/Monster14.glb", "base"}, {"Override/x", "x"}});
+    Content::Open(ContentMemoryStorage::Open(files));
 
     CHECK(Content::ReadAll(P("data/monster/monster14.glb")) == "base");
-    (*overrideFiles)["Data/Monster/Monster14.glb"] = "override";
+    (*files)["Override/Data/Monster/Monster14.glb"] = "override";
     Content::Refresh();
     CHECK(Content::ReadAll(P("data/monster/monster14.glb")) == "override");
     Content::Close();
+}
+
+TEST_CASE("mounts are read from text: folders, each over the whole content or @ a folder [content]")
+{
+    std::vector<std::string> rejected;
+    const std::vector<Content::Mount> mounts =
+        Content::MountsFromText(" Override , Mods/hd @ Data,, Extra\\Pack@Data\\World1 ,../up, x@ ,@Data", &rejected);
+    REQUIRE(mounts.size() == 3);
+    CHECK(mounts[0] == Content::Mount{"Override", ""});
+    CHECK(mounts[1] == Content::Mount{"Mods/hd", "Data"});
+    CHECK(mounts[2] == Content::Mount{"Extra/Pack", "Data/World1"});
+    CHECK(rejected == std::vector<std::string>{"../up", "x@", "@Data"});
+    CHECK(Content::MountsFromText("").empty());
 }

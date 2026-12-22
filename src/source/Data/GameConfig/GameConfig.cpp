@@ -141,6 +141,7 @@ void GameConfig::Load()
 
     m_zoom = ReadInt(CfgSectionCamera, CfgKeyZoom, CfgDefaultZoom);
     LoadRenderSettings();
+    m_contentMounts = ReadString(CfgSectionContent, CfgKeyContentMounts, CfgDefaultContentMounts);
 
     // Strip keys/sections we used to write but no longer use, so user config
     // files don't accumulate orphans. Append one line per retired key — no

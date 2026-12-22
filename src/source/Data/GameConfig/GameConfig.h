@@ -263,6 +263,12 @@ public:
     }
     void SetTexturePack(const std::wstring& pack);
 
+    // The content folders read before the game's own files (CfgKeyContentMounts), as written. Read only.
+    std::wstring GetContentMounts() const
+    {
+        return m_contentMounts;
+    }
+
     // Checked means original S6 bodies; unchecked means updated bodies. Read at startup.
     bool GetUseS6PlayerModels() const
     {
@@ -355,6 +361,7 @@ private:
     bool m_disableBodyShadows;
     int m_fpsCap;
     std::wstring m_texturePack;
+    std::wstring m_contentMounts;
     bool m_useS6PlayerModels;
 
     // Every write to config.ini: one entry (a null value removes the key, a null key the section).

@@ -10,7 +10,9 @@
 #include "Engine/Object/PlayerBodyModels.h"
 #include "Data/DataHandler/LoadData.h"
 #include "Render/Sprites/GlobalBitmap.h"
+#include "Render/Textures/TexturePack.h"
 #include "Render/Textures/ZzzTexture.h"
+#include "Core/Content/ContentStore.h"
 #include <cstring>
 #include <filesystem>
 #include <fstream>
@@ -305,14 +307,19 @@ TEST_CASE("Improved bodies use textures supplied only by the active pack [player
     ClientFolderScope folder(client.path);
     PlayerTextureScope textures;
     TestModelSlots slots;
-    Bitmaps.SetTexturePack(L"body-test");
+    std::vector<Content::Mount> mounts{*Render::Textures::TexturePack::MountOf(L"body-test")};
+    for (const Content::Mount& mount : Content::DefaultMounts())
+    {
+        mounts.push_back(mount);
+    }
+    Content::SetMounts(mounts);
     Engine::Object::OpenPlayerBodyParts(0, CLASS_KNIGHT, false);
     Engine::Object::OpenPlayerBodyTextures(0, CLASS_KNIGHT);
     const int slot = BodySlot(PlayerBodyParts[0], 0, CLASS_KNIGHT);
     CHECK(OpenedFile(slot) == "Data\\Player\\Updated\\" + helm);
     const BITMAP_t* skin = Bitmaps.FindTexture(Models[slot].IndexTexture[0]);
     REQUIRE(skin != nullptr);
-    CHECK(skin->fromTexturePack);
+    CHECK(skin->sourceFile.find(L"TexturePacks") != std::wstring::npos);
     CHECK(skin->IsSkin);
 }
 

@@ -204,7 +204,6 @@ mu_add_test(
     SOURCES
         test_texture_pack.cpp
         ${CMAKE_SOURCE_DIR}/src/source/Render/Textures/TexturePack.cpp
-        ${CMAKE_SOURCE_DIR}/src/source/Render/Textures/TexturePackFiles.cpp
     LINK_LIBS
         mu_test_asset_path
         mu_test_content
