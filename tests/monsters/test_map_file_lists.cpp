@@ -158,6 +158,57 @@ std::optional<std::string> StoredName(const std::wstring& gameName)
     return found == StoredNames().end() ? std::nullopt : std::optional<std::string>(found->second);
 }
 
+// A shipped-whole folder's files as the game reads them: each file once, from the first mount that has it
+// (docs/content-access.md, "Mounts"), so an override ships in place of the file it replaces.
+Files WholeFolderFiles(std::string_view folder)
+{
+    const std::string prefix = Lower(std::string(folder) + "/");
+    // The stored path a mount would hold a logical path at, in lower case; nullopt when the mount is not over it.
+    const auto inMount = [](const Content::Mount& mount, const std::string& logical) -> std::optional<std::string>
+    {
+        const std::string at = Lower(mount.at);
+        if (at.empty())
+            return Lower(mount.folder) + "/" + logical;
+        if (logical.starts_with(at + "/"))
+            return Lower(mount.folder) + logical.substr(at.size());
+        return std::nullopt;
+    };
+    // The logical paths under the folder: the client's own files and those the mounts add.
+    std::set<std::string> logical;
+    for (const auto& [lower, stored] : StoredNames())
+    {
+        if (lower.starts_with(prefix))
+            logical.insert(lower);
+        for (const Content::Mount& mount : Content::Mounts())
+        {
+            const std::string root = Lower(mount.folder) + "/";
+            const std::string at = Lower(mount.at);
+            if (lower.starts_with(root))
+            {
+                const std::string name = at.empty() ? lower.substr(root.size()) : at + "/" + lower.substr(root.size());
+                if (name.starts_with(prefix))
+                    logical.insert(name);
+            }
+        }
+    }
+    Files files;
+    for (const std::string& name : logical)
+    {
+        std::optional<std::string> chosen;
+        for (const Content::Mount& mount : Content::Mounts())
+        {
+            const std::optional<std::string> stored = inMount(mount, name);
+            if (!chosen && stored && StoredNames().contains(*stored))
+                chosen = StoredNames().at(*stored);
+        }
+        if (!chosen && StoredNames().contains(name))
+            chosen = StoredNames().at(name);
+        if (chosen)
+            files.insert(*chosen);
+    }
+    return files;
+}
+
 // The images the interface documents and style sheets name outside their own folder (the login logos, the siege map),
 // as the game stores them: a .jpg as .OZJ, a .tga as .OZT.
 Files InterfaceReferences()
@@ -437,12 +488,7 @@ Lists RecordLists()
     recorder.KeepAsShared();
     for (const std::string_view folder : WholeFolders)
     {
-        const std::string prefix = Lower(std::string(folder) + "/");
-        for (const auto& [lower, stored] : StoredNames())
-        {
-            if (lower.starts_with(prefix))
-                lists.shared.insert(stored);
-        }
+        lists.shared.merge(WholeFolderFiles(folder));
     }
     lists.shared.merge(InterfaceReferences());
 
