@@ -1,7 +1,7 @@
 # check_model_index_literals.py: file<TAB>kind<TAB>how many numbers it may still have. Lower it, never raise it.
 src/source/Data/DataHandler/MonsterData/MonsterModelLoader.cpp	bone	1
 src/source/Engine/AI/GOBoid.h	link bone	2
-src/source/Engine/Object/ZzzCharacter.cpp	bone	40
+src/source/Engine/Object/ZzzCharacter.cpp	bone	32
 src/source/Engine/Object/ZzzCharacter.cpp	link bone	4
 src/source/Engine/Object/ZzzObject.cpp	bone	16
 src/source/Engine/Object/ZzzObject.cpp	mesh	104
