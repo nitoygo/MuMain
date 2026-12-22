@@ -265,10 +265,9 @@ const cgltf_image* UsableImage(const cgltf_texture* texture)
     return texture && texture->image && (texture->image->buffer_view || texture->image->uri) ? texture->image : nullptr;
 }
 
-// The image of a primitive's base colour texture, nullptr without one.
-const cgltf_image* BaseColorImageOf(const cgltf_primitive& primitive)
+// The image of a material's base colour texture, nullptr without one (or without a material).
+const cgltf_image* BaseColorImageOf(const cgltf_material* material)
 {
-    const cgltf_material* material = primitive.material;
     if (!material || !material->has_pbr_metallic_roughness)
     {
         return nullptr;
@@ -306,7 +305,7 @@ std::string TextureNameOf(const cgltf_data* data, const cgltf_primitive& primiti
             }
         }
     }
-    const cgltf_image* image = BaseColorImageOf(primitive);
+    const cgltf_image* image = BaseColorImageOf(primitive.material);
     if (!image || image->buffer_view || !image->uri)
     {
         return {};
@@ -325,9 +324,8 @@ struct NormalMapImage
     float scale = 1.f;
 };
 
-NormalMapImage NormalMapImageOf(const cgltf_primitive& primitive)
+NormalMapImage NormalMapImageOf(const cgltf_material* material)
 {
-    const cgltf_material* material = primitive.material;
     if (!material)
     {
         return {};
@@ -928,7 +926,13 @@ private:
             reason = "a mesh has a negative weight";
             return false;
         }
-        if (NormalMapImageOf(primitive).image && !ReadTangents(primitive, vertexCount, out, reason))
+        // A normal map, of the default material or of a variant's, needs the tangents.
+        bool normalMapped = NormalMapImageOf(primitive.material).image != nullptr;
+        for (cgltf_size m = 0; m < primitive.mappings_count; ++m)
+        {
+            normalMapped = normalMapped || NormalMapImageOf(primitive.mappings[m].material).image != nullptr;
+        }
+        if (normalMapped && !ReadTangents(primitive, vertexCount, out, reason))
         {
             return false;
         }
@@ -1286,11 +1290,26 @@ private:
         return index;
     }
 
-    // A primitive's normal map, its image copied into SkinnedModel::images on first use.
-    NormalMap NormalMapOf(const cgltf_primitive& primitive, std::unordered_map<const cgltf_image*, int>& indices) const
+    // A material's images, copied into SkinnedModel::images on first use.
+    MeshMaterial MaterialOf(const cgltf_material* material, std::unordered_map<const cgltf_image*, int>& indices) const
     {
-        const NormalMapImage map = NormalMapImageOf(primitive);
-        return {ImageIndex(map.image, indices), map.scale};
+        const NormalMapImage normal = NormalMapImageOf(material);
+        return {ImageIndex(BaseColorImageOf(material), indices), {ImageIndex(normal.image, indices), normal.scale}};
+    }
+
+    // Records the materials the file's variants give mesh `mesh` of LOD `lod` (MaterialVariant), from its
+    // primitive's KHR_materials_variants mappings.
+    void AddVariantMaterials(const cgltf_primitive& primitive, int lod, int mesh,
+                             std::unordered_map<const cgltf_image*, int>& indices) const
+    {
+        for (cgltf_size m = 0; m < primitive.mappings_count; ++m)
+        {
+            const cgltf_material_mapping& mapping = primitive.mappings[m];
+            if (mapping.variant < skinned_->variants.size())
+            {
+                skinned_->variants[mapping.variant].meshes[{lod, mesh}] = MaterialOf(mapping.material, indices);
+            }
+        }
     }
 
     // The coarser LODs' meshes into SkinnedModel::lods.
@@ -1320,8 +1339,10 @@ private:
                 }
                 mesh.triangles = part.triangles;
                 mesh.texture = part.texture;
-                mesh.image = ImageIndex(BaseColorImageOf(*part.primitive), imageIndices);
-                mesh.normalMap = NormalMapOf(*part.primitive, imageIndices);
+                const MeshMaterial material = MaterialOf(part.primitive->material, imageIndices);
+                mesh.image = material.image;
+                mesh.normalMap = material.normalMap;
+                AddVariantMaterials(*part.primitive, static_cast<int>(lod) + 1, static_cast<int>(i), imageIndices);
             }
         }
     }
@@ -1421,6 +1442,13 @@ private:
         skinned_->meshNormalMaps.assign(meshCount, NormalMap{});
         skinned_->meshNormalTextures.assign(meshCount, BITMAP_UNKNOWN);
         std::unordered_map<const cgltf_image*, int> imageIndices;
+        // KHR_materials_variants: the variants by name (an unnamed one "variant<index>"); the meshes fill them.
+        skinned_->variants.resize(data_->variants_count);
+        for (cgltf_size v = 0; v < data_->variants_count; ++v)
+        {
+            skinned_->variants[v].name =
+                data_->variants[v].name ? data_->variants[v].name : "variant" + std::to_string(v);
+        }
         for (int i = 0; i < meshCount; ++i)
         {
             const MeshPart& part = parts_[i];
@@ -1473,8 +1501,10 @@ private:
             }
 
             std::snprintf(textures[i].FileName, sizeof(textures[i].FileName), "%s", part.texture.c_str());
-            skinned_->meshImages[i] = ImageIndex(BaseColorImageOf(*part.primitive), imageIndices);
-            skinned_->meshNormalMaps[i] = NormalMapOf(*part.primitive, imageIndices);
+            const MeshMaterial material = MaterialOf(part.primitive->material, imageIndices);
+            skinned_->meshImages[i] = material.image;
+            skinned_->meshNormalMaps[i] = material.normalMap;
+            AddVariantMaterials(*part.primitive, 0, static_cast<int>(i), imageIndices);
             TextureScriptParsing script;
             mesh.m_csTScript = nullptr;
             if (script.parsingTScriptA(textures[i].FileName))

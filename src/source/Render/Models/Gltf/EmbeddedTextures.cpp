@@ -227,7 +227,7 @@ int OpenEmbeddedTextures(BMD& model, const std::wstring& modelFile, int wrap, in
     int textured = 0;
     for (int mesh = 0; mesh < model.NumMeshs && mesh < static_cast<int>(skinned->meshImages.size()); ++mesh)
     {
-        const GLuint texture = loader.Texture(skinned->meshImages[mesh]);
+        const GLuint texture = loader.Texture(skinned->MaterialOf(0, mesh).image);
         if (texture != BITMAP_UNKNOWN)
         {
             model.IndexTexture[mesh] = texture;
@@ -237,7 +237,8 @@ int OpenEmbeddedTextures(BMD& model, const std::wstring& modelFile, int wrap, in
     skinned->meshNormalTextures.assign(skinned->meshNormalMaps.size(), BITMAP_UNKNOWN);
     for (size_t mesh = 0; mesh < skinned->meshNormalMaps.size(); ++mesh)
     {
-        skinned->meshNormalTextures[mesh] = loader.Texture(skinned->meshNormalMaps[mesh].image);
+        skinned->meshNormalTextures[mesh] =
+            loader.Texture(skinned->MaterialOf(0, static_cast<int>(mesh)).normalMap.image);
     }
     skinned->lodTextures.resize(skinned->lods.size());
     skinned->lodNormalTextures.resize(skinned->lods.size());
@@ -250,10 +251,11 @@ int OpenEmbeddedTextures(BMD& model, const std::wstring& modelFile, int wrap, in
         normalTextures.resize(meshes.size());
         for (size_t mesh = 0; mesh < meshes.size(); ++mesh)
         {
-            const GLuint texture = loader.Texture(meshes[mesh].image);
+            const MeshMaterial material = skinned->MaterialOf(static_cast<int>(lod) + 1, static_cast<int>(mesh));
+            const GLuint texture = loader.Texture(material.image);
             textures[mesh] =
                 texture != BITMAP_UNKNOWN ? texture : LodFallbackTexture(model, meshes[mesh], static_cast<int>(mesh));
-            normalTextures[mesh] = loader.Texture(meshes[mesh].normalMap.image);
+            normalTextures[mesh] = loader.Texture(material.normalMap.image);
         }
     }
     return textured;

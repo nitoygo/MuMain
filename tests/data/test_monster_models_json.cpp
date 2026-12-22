@@ -75,6 +75,7 @@ MonsterModelDefinition FullModel()
     model.load.speeds = {{MONSTER01_STOP2, 0.2f * 1.2f}, {MONSTER01_WALK, 0.7f}, {12, 0.5f}};
     model.load.holdLastFrame = std::vector<int>{MONSTER01_STOP2, MONSTER01_DIE};
     model.mapTextureFolders = {{{{18}, {53}}, {"NPC"}}};
+    model.mapVariants = {{{{18}, {53}}, "chaosCastle"}};
     model.textureNames = {{0, "xmassanta1.jpg"}};
     model.headBone = 16;
     model.streamMesh = 1;
@@ -230,6 +231,12 @@ TEST_CASE("Monster models: wrong values are errors that name the model and the f
         {Model("MONSTER_MODEL_HOUND", R"("boundingBox": {"min": [0, 0]})"), "model MONSTER_MODEL_HOUND boundingBox.min",
          "three numbers"},
         {Model("MONSTER_MODEL_HOUND", R"("headBone": 1.5)"), "model MONSTER_MODEL_HOUND headBone", "whole number"},
+        {Model("MONSTER_MODEL_HOUND", R"("mapVariants": [{"maps": [18]}])"), "model MONSTER_MODEL_HOUND mapVariants[0]",
+         "variant name"},
+        {Model("MONSTER_MODEL_HOUND", R"("mapVariants": [{"maps": [18], "variant": ""}])"),
+         "model MONSTER_MODEL_HOUND mapVariants[0]", "variant name"},
+        {Model("MONSTER_MODEL_HOUND", R"("mapVariants": {"maps": [18]})"), "model MONSTER_MODEL_HOUND mapVariants",
+         "list"},
         {Model("MONSTER_MODEL_HOUND", R"("cues": {"step 1": [1, 2]})"), "model MONSTER_MODEL_HOUND cues",
          "list of cues"},
         // The model timers (Q-MN91).

@@ -5,8 +5,11 @@
 
 #include <array>
 #include <cstdint>
+#include <map>
 #include <optional>
 #include <string>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 class BMD;
@@ -139,6 +142,24 @@ struct NormalMapTexture
     float scale = 0.f;
 };
 
+// The images of a mesh's material: base colour (index into
+// SkinnedModel::images, -1: none) and normal map.
+struct MeshMaterial
+{
+    int image = -1;
+    NormalMap normalMap;
+};
+
+// A material variant of the file (glTF KHR_materials_variants): its name, and
+// the material it gives each mesh it changes, by LOD (0: the BMD meshes, k: a
+// mesh of lods[k - 1]) and mesh index. Its materials' images load as the
+// default materials' do; the meshes keep their texture names.
+struct MaterialVariant
+{
+    std::string name;
+    std::map<std::pair<int, int>, MeshMaterial> meshes;
+};
+
 // A mesh of a coarser LOD (extras.lod 1 or 2), on the
 // same skin as the BMD's meshes (LOD 0): drawn in place of the BMD mesh of the
 // same index in a draw at that LOD (MeshDraw::lod).
@@ -196,6 +217,12 @@ public:
     // with the other textures (OpenEmbeddedTextures).
     mutable std::vector<unsigned int> meshNormalTextures;
     mutable std::vector<std::vector<unsigned int>> lodNormalTextures;
+    // The file's material variants, in its order.
+    std::vector<MaterialVariant> variants;
+    // Index into `variants` of the one whose materials the meshes have
+    // (SelectMaterialVariant), -1 for the file's default materials; chosen
+    // before the textures are opened, like them it is drawing state.
+    mutable int selectedVariant = -1;
     // The coarser LODs: lods[k] holds LOD k + 1, each with at most as many
     // meshes as the BMD has (LOD 0).
     std::vector<std::vector<LodMesh>> lods;
@@ -231,6 +258,17 @@ public:
     // that stands in for it, see LodMeshFor) and its scale; scale 0 when the
     // mesh has no usable map.
     [[nodiscard]] NormalMapTexture NormalMapTextureFor(int lod, int mesh) const;
+
+    // The material of mesh `mesh` of LOD `lod` (0: the BMD meshes, k: the
+    // meshes of lods[k - 1]): the selected variant's when it changes that mesh,
+    // else the file's default; an empty one for a mesh the model has not.
+    [[nodiscard]] MeshMaterial MaterialOf(int lod, int mesh) const;
+
+    // Selects the variant named `name` (case matters) for the textures opened
+    // next (OpenEmbeddedTextures) and the draws after; an empty name selects
+    // the default materials. False, with the defaults selected, for a name the
+    // file has no variant of.
+    bool SelectMaterialVariant(std::string_view name) const;
 
     // The box around LOD 0 in rest pose, in MU model space (unscaled): the
     // bounds whose screen height picks the LOD. Set by ComputeRestBounds.

@@ -76,6 +76,17 @@ struct MonsterModelMapFolders
     bool operator==(const MonsterModelMapFolders&) const = default;
 };
 
+// The material variant of the model's file (glTF KHR_materials_variants) that
+// the model uses on some maps (server map numbers) instead of its default
+// materials.
+struct MonsterModelMapVariant
+{
+    std::vector<Data::Maps::MapRef> maps;
+    std::string variant;
+
+    bool operator==(const MonsterModelMapVariant&) const = default;
+};
+
 // A bitmap the model loads into a fixed bitmap slot, which its drawing code
 // uses (Tantallos' skins, Crust's robe).
 struct MonsterModelBitmap
@@ -152,6 +163,7 @@ struct MonsterModelDefinition
     // share one file and have one texture each).
     std::vector<std::pair<int, std::string>> textureNames;
     std::vector<MonsterModelMapFolders> mapTextureFolders;
+    std::vector<MonsterModelMapVariant> mapVariants;
     // nullopt: as the file has it. A number or the bone's name in the model.
     std::optional<Data::BoneRef> headBone;
     // A number or a part name, as the meshes below.

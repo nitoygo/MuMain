@@ -38,6 +38,8 @@ constexpr const char* TextureFolders = "textureFolders";
 constexpr const char* MapTextureFolders = "mapTextureFolders";
 constexpr const char* Maps = "maps";
 constexpr const char* Folders = "folders";
+constexpr const char* MapVariants = "mapVariants";
+constexpr const char* Variant = "variant";
 constexpr const char* TextureNames = "textureNames";
 constexpr const char* Animations = "animations";
 constexpr const char* HoldLastFrame = "holdLastFrame";
@@ -84,6 +86,7 @@ const KeySet ModelKeys{Keys::Slot,
                        Keys::File,
                        Keys::TextureFolders,
                        Keys::MapTextureFolders,
+                       Keys::MapVariants,
                        Keys::TextureNames,
                        Keys::Animations,
                        Keys::HoldLastFrame,
@@ -109,6 +112,7 @@ const KeySet PartKeys{Keys::Slot,       Keys::Effect,        Keys::File, Keys::T
                       Keys::Animations, Keys::HoldLastFrame, Keys::Maps, Keys::OldWorlds};
 const KeySet BitmapKeys{Keys::File, Keys::Slot, Keys::Filter, Keys::Wrap};
 const KeySet MapFolderKeys{Keys::Maps, Keys::Folders};
+const KeySet MapVariantKeys{Keys::Maps, Keys::Variant};
 const KeySet BoxKeys{Keys::Min, Keys::Max};
 const KeySet CueKeys{Keys::Name, Keys::Animation, Keys::Frames};
 const KeySet TimerKeys{Keys::Name, Keys::Animation, Keys::EveryMs};
@@ -271,6 +275,37 @@ void ReadMapFolders(const OrderedJson& json, std::vector<MonsterModelMapFolders>
                                           [&](const std::string& unknown, const std::string& message)
                                           { issues.Warning(unknown, message); });
         mapFolders.push_back(std::move(folders));
+    }
+}
+
+void ReadMapVariants(const OrderedJson& json, std::vector<MonsterModelMapVariant>& mapVariants, ModelIssues& issues)
+{
+    if (!json.is_array())
+    {
+        issues.Fatal(Keys::MapVariants, "must be a list");
+        return;
+    }
+    for (size_t i = 0; i < json.size(); ++i)
+    {
+        const std::string key = std::string(Keys::MapVariants) + "[" + std::to_string(i) + "]";
+        const OrderedJson& entry = json[i];
+        const auto variant = entry.is_object() ? entry.find(Keys::Variant) : entry.end();
+        if (!entry.is_object() || !entry.contains(Keys::Maps) || variant == entry.end() || !variant->is_string() ||
+            variant->get<std::string>().empty())
+        {
+            issues.Fatal(key, "must be an object with maps and a variant name");
+            return;
+        }
+        MonsterModelMapVariant mapVariant;
+        mapVariant.variant = variant->get<std::string>();
+        if (!ReadMaps(entry[Keys::Maps], key + "." + Keys::Maps, mapVariant.maps, issues))
+        {
+            return;
+        }
+        Items::Json::WarnAboutUnknownKeys(entry, MapVariantKeys, key + ".",
+                                          [&](const std::string& unknown, const std::string& message)
+                                          { issues.Warning(unknown, message); });
+        mapVariants.push_back(std::move(mapVariant));
     }
 }
 
@@ -661,6 +696,10 @@ void ReadModelFields(const OrderedJson& json, MonsterModelDefinition& model, Mod
     {
         ReadMapFolders(*folders, model.mapTextureFolders, issues);
     }
+    if (const auto variants = json.find(Keys::MapVariants); variants != json.end())
+    {
+        ReadMapVariants(*variants, model.mapVariants, issues);
+    }
     if (const auto names = json.find(Keys::TextureNames); names != json.end())
     {
         ReadTextureNames(*names, model.textureNames, issues);
@@ -915,6 +954,18 @@ OrderedJson WriteModel(const MonsterModelDefinition& model)
             folders.push_back(std::move(folder));
         }
         json[Keys::MapTextureFolders] = std::move(folders);
+    }
+    if (!model.mapVariants.empty())
+    {
+        OrderedJson variants = OrderedJson::array();
+        for (const MonsterModelMapVariant& entry : model.mapVariants)
+        {
+            OrderedJson variant = OrderedJson::object();
+            variant[Keys::Maps] = Data::Maps::WriteMapRefs(entry.maps);
+            variant[Keys::Variant] = entry.variant;
+            variants.push_back(std::move(variant));
+        }
+        json[Keys::MapVariants] = std::move(variants);
     }
     if (!model.textureNames.empty())
     {
