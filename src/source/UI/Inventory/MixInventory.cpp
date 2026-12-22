@@ -19,6 +19,7 @@
 #include "Engine/Object/ZzzInfomation.h"
 #include "Engine/Object/ZzzCharacter.h"
 #include "I18N/All.h"
+#include "Core/Text/TextLineWrap.h"
 #include "Core/Text/WideFormat.h"
 
 #include "Audio/DSPlaySound.h"
@@ -34,6 +35,7 @@
 #include <RmlUi/Core/ComputedValues.h>
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include "UI/RmlBridge/RmlSyncField.h"
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/ElementUtilities.h>
@@ -43,6 +45,12 @@ using namespace mu::ui::window;
 
 namespace
 {
+float TextWidth(Rml::Element* probe, const std::wstring& text, float probeUnitsPerLayoutUnit)
+{
+    return static_cast<float>(Rml::ElementUtilities::GetStringWidth(probe, StringUtils::WideToNarrow(text.c_str()))) /
+           probeUnitsPerLayoutUnit;
+}
+
 // Native RenderText(x, y, text, boxWidth, ...) scales a line down to fit boxWidth
 // (UI::Scaling::FontScaleForBounds). The factor for a line measured in `probe`'s font (a bold
 // 1em element of this window); 1 = fits or no probe. `probeUnitsPerLayoutUnit` converts the
@@ -55,11 +63,21 @@ float TextFitScale(Rml::Element* probe, const wchar_t* text, float boxWidth, flo
 {
     if (probe == nullptr || text == nullptr || text[0] == L'\0' || probeUnitsPerLayoutUnit <= 0.f)
         return 1.f;
-    const float width =
-        static_cast<float>(Rml::ElementUtilities::GetStringWidth(probe, StringUtils::WideToNarrow(text))) /
-        probeUnitsPerLayoutUnit;
+    const float width = TextWidth(probe, text, probeUnitsPerLayoutUnit);
     return width <= boxWidth ? 1.f : std::max(boxWidth / width, minimumFit);
 }
+
+// One text of the recipe description at the native row it stands in.
+struct DescriptionText
+{
+    std::wstring text;
+    Rml::String kind;
+    int row;
+    bool alignLeft;
+};
+
+// The last row the description's block has (mix_inventory.rcss .row-8).
+constexpr int kLastDescriptionRow = 8;
 
 // The castle senior mix's description, in row order.
 const wchar_t* const* const kCastleSeniorDescription[] = {
@@ -804,7 +822,7 @@ void CMixInventory::SyncMixContentModel()
 
     // Former RenderMixDescriptions() -- static per-mix-type instructional text, with the native
     // position of every line (a theme may place them there or simply flow them).
-    std::vector<MixLine> descriptionLines;
+    std::vector<DescriptionText> descriptionTexts;
     bool showSocketPrompt = false;
     wchar_t socketPromptText[128] = {};
     const Rml::String white = "normal";
@@ -819,9 +837,7 @@ void CMixInventory::SyncMixContentModel()
     auto describeAt = [&](bool lowered, const wchar_t* text, const Rml::String& kind, int row, bool alignLeft)
     {
         descriptionsLowered = lowered;
-        const float fit = TextFitScale(fitProbe, text, alignLeft ? kLeftDescriptionWidth : kCentredDescriptionWidth,
-                                       probeUnitsPerLayoutUnit, minimumFit);
-        descriptionLines.push_back({StringUtils::WideToNarrow(text), kind, row, alignLeft, fit});
+        descriptionTexts.push_back({text, kind, row, alignLeft});
     };
     auto describe = [&](const wchar_t* text, const Rml::String& kind, int row, bool alignLeft = false)
     { describeAt(false, text, kind, row, alignLeft); };
@@ -874,6 +890,40 @@ void CMixInventory::SyncMixContentModel()
         break;
     default:
         break;
+    }
+    // Where the theme places the description by its rows (.mix-descriptions), a text too long for its box even at the
+    // minimum size takes a second row, and the rows under it move down, while the block has rows left. A theme that
+    // flows the lines wraps them itself.
+    const bool placedByRow =
+        !descriptionTexts.empty() && m_RmlView.Document()->QuerySelector(".mix-descriptions") != nullptr;
+    int addedRows = 0;
+    int spareRows = kLastDescriptionRow;
+    for (const DescriptionText& entry : descriptionTexts)
+        spareRows = std::min(spareRows, kLastDescriptionRow - entry.row);
+    std::vector<MixLine> descriptionLines;
+    for (const DescriptionText& entry : descriptionTexts)
+    {
+        const float boxWidth = entry.alignLeft ? kLeftDescriptionWidth : kCentredDescriptionWidth;
+        const auto fitOf = [&](const std::wstring& line)
+        { return TextFitScale(fitProbe, line.c_str(), boxWidth, probeUnitsPerLayoutUnit, minimumFit); };
+        std::vector<std::wstring> rows{entry.text};
+        if (placedByRow && fitProbe != nullptr && probeUnitsPerLayoutUnit > 0.f &&
+            TextWidth(fitProbe, entry.text, probeUnitsPerLayoutUnit) * minimumFit > boxWidth)
+        {
+            rows = WrapTextToWidth(entry.text, static_cast<int>(boxWidth),
+                                   [&](const wchar_t* line, size_t length)
+                                   {
+                                       return static_cast<int>(std::ceil(
+                                           TextWidth(fitProbe, std::wstring(line, length), probeUnitsPerLayoutUnit)));
+                                   });
+        }
+        const int extraRows = static_cast<int>(rows.size()) - 1;
+        if (addedRows + extraRows > spareRows)
+            rows.assign(1, entry.text);
+        for (size_t i = 0; i < rows.size(); ++i)
+            descriptionLines.push_back({StringUtils::WideToNarrow(rows[i].c_str()), entry.kind,
+                                        entry.row + addedRows + static_cast<int>(i), entry.alignLeft, fitOf(rows[i])});
+        addedRows += static_cast<int>(rows.size()) - 1;
     }
     syncLines(&MixInventoryRmlModel::descriptionLines, "description_lines", descriptionLines);
     syncBool(&MixInventoryRmlModel::descriptionsLowered, "descriptions_lowered", descriptionsLowered);

@@ -109,8 +109,8 @@
 			</div>
 		</div>
 		<!-- UI Scale -- this row's label can't say what the percentage multiplies, so the row carries
-		     a hint. -->
-		<div class="option-row option-select-row option-row-tipped option-opens-up" data-attr-data-hint="ui_scale_tooltip">
+		     a hint; not while its list is open, which the hint would cover. -->
+		<div class="option-row option-select-row option-row-tipped option-opens-up" data-attr-data-hint="open_dropdown == 5 ? '' : ui_scale_tooltip">
 			<span class="option-row-label">{{ui_scale_row_label}}</span>
 			<div class="option-dropdown">
 				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(5)">{{ui_scale_value_label}}</div>
@@ -122,7 +122,7 @@
 			</div>
 		</div>
 		<!-- Text Size -- like UI Scale, the hint says what the percentage changes. -->
-		<div class="option-row option-select-row option-row-tipped option-opens-up" data-attr-data-hint="text_scale_tooltip">
+		<div class="option-row option-select-row option-row-tipped option-opens-up" data-attr-data-hint="open_dropdown == 17 ? '' : text_scale_tooltip">
 			<span class="option-row-label">{{text_scale_row_label}}</span>
 			<div class="option-dropdown">
 				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(17)">{{text_scale_value_label}}</div>

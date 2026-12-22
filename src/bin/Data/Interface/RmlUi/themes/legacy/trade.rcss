@@ -162,6 +162,8 @@
 .notice-line {
 	color: token(text-hint);
 }
+/* RmlUi drops the white space between two elements, so the gap between the lines of one flow is theirs. */
+.warning-label, .notice-line { margin-right: 0.3em; }
 
 /* Former RenderWarningArrow()'s "Warning" text badge -- left/top/width come live from C++ per
    entry (item_warning_badges), since they track a live, variable-length set of flagged item grid
@@ -215,7 +217,6 @@
 .bg-bottom { left: 0;    top: 384px; width: 190px; height: 45px; decorator: image(trade-bg-bottom); }
 
 /* Lengths inside counter-scaled layers: reference px times the panel's --root-scale. */
-#title { margin-left: calc(50% - 50% * var(--root-scale)); }
 #your_gold_text { width: calc(159px * var(--root-scale)); }
 #my_gold_text { width: calc(159px * var(--root-scale)); }
 /* A badge is counter-scaled: its item's width in reference px at the panel's scale. */
