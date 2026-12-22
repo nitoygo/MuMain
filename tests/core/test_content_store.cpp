@@ -282,3 +282,75 @@ TEST_CASE("a folder storage names each file the game read, by its stored name [c
     Content::Close();
     std::filesystem::remove_all(folder);
 }
+
+namespace
+{
+SDL_Storage* Memory(ContentMemoryStorage::Files files)
+{
+    return ContentMemoryStorage::Open(std::make_shared<ContentMemoryStorage::Files>(std::move(files)));
+}
+} // namespace
+
+TEST_CASE("an override's file replaces the base's, in any case on either side [content]")
+{
+    Content::Open(Memory({{"Data/Player/player.glb", "base"}, {"Data/Sound/Hit.wav", "hit"}}),
+                  {Memory({{"data/PLAYER/Player.GLB", "override"}})});
+
+    CHECK(Content::ReadAll(P("Data/Player/player.glb")) == "override");
+    CHECK(Content::ReadAll(P("data/player/PLAYER.glb")) == "override");
+    CHECK(Content::OpenIO("Data/Player/player.glb") != nullptr);
+    // A file the override lacks comes from the base.
+    CHECK(Content::ReadAll(P("data/sound/hit.wav")) == "hit");
+    CHECK(Content::Probe("Data/Sound/Hit.wav") == Content::Found::File);
+    CHECK_FALSE(Content::Exists(P("Data/Sound/Missing.wav")));
+    Content::Close();
+}
+
+TEST_CASE("overrides are read in order, the first one first, and may add files [content]")
+{
+    Content::Open(Memory({{"Data/a.txt", "base"}}),
+                  {Memory({{"Data/a.txt", "first"}}), Memory({{"Data/a.txt", "second"}, {"Data/New.txt", "new"}})});
+
+    CHECK(Content::ReadAll(P("Data/a.txt")) == "first");
+    CHECK(Content::ReadAll(P("data/new.txt")) == "new");
+    Content::Close();
+}
+
+TEST_CASE("a folder lists the files of every layer once, an override's spelling first [content]")
+{
+    Content::Open(Memory({{"Data/Items/Items.json", "{}"}, {"Data/Items/Models/Group00.json", "{}"}}),
+                  {Memory({{"data/items/ITEMS.json", "{}"}, {"data/items/Extra.json", "{}"}})});
+
+    const std::vector<Content::Entry> items = Content::List("Data/Items");
+    REQUIRE(items.size() == 3);
+    CHECK(items[0].name == "Extra.json");
+    CHECK(items[1].name == "ITEMS.json");
+    CHECK(items[2].name == "Models");
+    CHECK(items[2].folder);
+    // "data" and "Data" are one folder: the override's spelling is listed.
+    const std::vector<Content::Entry> root = Content::List("");
+    REQUIRE(root.size() == 1);
+    CHECK(root[0].name == "data");
+    CHECK(Content::List("Data/Missing").empty());
+    Content::Close();
+}
+
+TEST_CASE("an empty override list, or a missing override, reads the base alone [content]")
+{
+    Content::Open(Memory({{"Data/a.txt", "base"}}), {nullptr});
+    CHECK(Content::ReadAll(P("Data/a.txt")) == "base");
+    CHECK(Content::List("Data").size() == 1);
+    Content::Close();
+}
+
+TEST_CASE("after a refresh, a file added to an override replaces the base's [content]")
+{
+    auto overrideFiles = std::make_shared<ContentMemoryStorage::Files>(ContentMemoryStorage::Files{{"Data/x", "x"}});
+    Content::Open(Memory({{"Data/Monster/Monster14.glb", "base"}}), {ContentMemoryStorage::Open(overrideFiles)});
+
+    CHECK(Content::ReadAll(P("data/monster/monster14.glb")) == "base");
+    (*overrideFiles)["Data/Monster/Monster14.glb"] = "override";
+    Content::Refresh();
+    CHECK(Content::ReadAll(P("data/monster/monster14.glb")) == "override");
+    Content::Close();
+}

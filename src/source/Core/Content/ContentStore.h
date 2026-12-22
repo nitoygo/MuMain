@@ -20,7 +20,10 @@ namespace Content
 {
 // Takes over `storage` (SDL_OpenTitleStorage, or SDL_OpenStorage with an interface of one's own) and closes the
 // previous one. Without one, content is read relative to the working directory.
-void Open(SDL_Storage* storage);
+// Each of `overrides` (taken over too) is read before `storage`, the first one first: a file an override has replaces
+// the one of that path below it, any case on either side, and a folder lists the files of every layer. An override
+// adds and replaces files, it can't take one away.
+void Open(SDL_Storage* storage, std::vector<SDL_Storage*> overrides = {});
 void Close();
 
 // The file's bytes; nullopt when it is missing, a folder, or can't be read, with "<path>: <reason>" in `error`.
