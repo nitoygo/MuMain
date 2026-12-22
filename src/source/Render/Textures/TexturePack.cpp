@@ -57,8 +57,11 @@ std::optional<Content::Mount> MountOf(std::wstring_view pack, std::string* probl
         }
         return std::nullopt;
     }
-    // A valid name is ASCII.
-    const std::string folder = "Data/TexturePacks/" + std::string(pack.begin(), pack.end());
+    std::string folder = "Data/TexturePacks/";
+    for (const wchar_t c : pack)
+    {
+        folder += static_cast<char>(c); // A valid name is ASCII.
+    }
     if (Content::Probe(std::filesystem::path(folder)) != Content::Found::Folder)
     {
         if (problem != nullptr)
