@@ -16,6 +16,7 @@ target_compile_definitions(mu_test_effect_data PRIVATE MU_TEST_DATA_DIR="${CMAKE
 mu_add_test(
     NAME test_effect_creation
     SOURCES
+        DrawRecorder.cpp
         EffectRecorder.cpp
         PinnedWorld.cpp
         test_effect_creation.cpp
@@ -34,6 +35,7 @@ target_compile_definitions(test_effect_creation PRIVATE
 mu_add_test(
     NAME test_particle_lifetime
     SOURCES
+        DrawRecorder.cpp
         EffectRecorder.cpp
         PinnedWorld.cpp
         LifetimeBaseline.cpp
@@ -45,6 +47,7 @@ mu_add_test(
 )
 target_compile_definitions(test_particle_lifetime PRIVATE
     MU_PARTICLE_LIFETIME_BASELINE="${CMAKE_CURRENT_SOURCE_DIR}/baseline/ParticleLifetime.txt"
+    MU_PARTICLE_DRAWS_BASELINE="${CMAKE_CURRENT_SOURCE_DIR}/baseline/ParticleDraws.txt"
 )
 
 # Phoenix Shot's move handlers (Render/Effects/Behaviors/PhoenixShotMoves.cpp) played over a cast: the blades let
@@ -76,6 +79,7 @@ mu_add_test(
 mu_add_test(
     NAME test_effect_lifetime
     SOURCES
+        DrawRecorder.cpp
         EffectRecorder.cpp
         PinnedWorld.cpp
         LifetimeBaseline.cpp
@@ -87,4 +91,5 @@ mu_add_test(
 )
 target_compile_definitions(test_effect_lifetime PRIVATE
     MU_EFFECT_LIFETIME_BASELINE="${CMAKE_CURRENT_SOURCE_DIR}/baseline/EffectLifetime.txt"
+    MU_EFFECT_DRAWS_BASELINE="${CMAKE_CURRENT_SOURCE_DIR}/baseline/EffectDraws.txt"
 )

@@ -342,8 +342,6 @@ void RenderInputText(int x, int y, int Index, int Gold)
     }
 }
 
-extern int  AlphaBlendType;
-
 void RenderTipText(int sx, int sy, const wchar_t* Text)
 {
     g_pRenderText->SetFont(g_hFont);

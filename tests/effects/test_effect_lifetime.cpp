@@ -14,6 +14,7 @@
 #include <cstdlib>
 #include <functional>
 #include <map>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -33,6 +34,14 @@ constexpr const char* LifetimeBaselineHeader =
     "# Moving an effect's creation or move into data leaves its lines as they are; a\n"
     "# deliberate change rewrites them (MU_EFFECT_RECORDER_WRITE=1).\n";
 const LifetimeBaseline::File Baseline{MU_EFFECT_LIFETIME_BASELINE, LifetimeBaselineHeader};
+
+// The effect draws baseline: the same lines, each with the digest of what the call's frames drew.
+constexpr const char* DrawsBaselineHeader =
+    "# What the effect passes draw in each frame of every effect type's recorded lifetime:\n"
+    "# one line per recorded call, then a digest of its draws (DrawRecorder::DrawFrame).\n"
+    "# Moving an effect into an effect system leaves its lines as they are; a deliberate\n"
+    "# change rewrites them (MU_EFFECT_RECORDER_WRITE=1).\n";
+const LifetimeBaseline::File DrawsBaseline{MU_EFFECT_DRAWS_BASELINE, DrawsBaselineHeader};
 
 // The SubTypes other than 0 that a type's creation data or its code in CreateEffect, MoveEffect or its move handler
 // tells apart.
@@ -336,11 +345,44 @@ TEST_CASE("An effect lifetime gives the same record when it is repeated [effects
 {
     EffectTestData::BuildShippedRegistry();
     const Conditions conditions{0.5f, SlotPattern::B};
-    const Record first = RecordEffectLifetime(CallOf(MODEL_AIR_FORCE, 1), conditions);
+    Record firstDraws;
+    const Record first = RecordEffectLifetime(CallOf(MODEL_AIR_FORCE, 1), conditions, &firstDraws);
     RecordEffectLifetime(CallOf(MODEL_STORM), conditions);
-    const Record second = RecordEffectLifetime(CallOf(MODEL_AIR_FORCE, 1), conditions);
+    Record secondDraws;
+    const Record second = RecordEffectLifetime(CallOf(MODEL_AIR_FORCE, 1), conditions, &secondDraws);
     INFO(ToText(Compare(first, second)));
     CHECK(first == second);
+    INFO(ToText(Compare(firstDraws, secondDraws)));
+    CHECK(firstDraws == secondDraws);
+}
+
+TEST_CASE("Each frame of an effect lifetime records what the effect passes drew [effects][lifetime]")
+{
+    EffectTestData::BuildShippedRegistry();
+    Record draws;
+    const Record record = RecordEffectLifetime(CallOf(MODEL_AIR_FORCE), {1.f, SlotPattern::A}, &draws);
+    INFO(ToText(draws));
+    std::string position;
+    for (int axis = 0; axis < 3; ++axis)
+    {
+        const std::string path = "create: Effects[0].Position[" + std::to_string(axis) + "]";
+        position += (axis == 0 ? "" : ",") + Find(record, path).value_or("?");
+    }
+    // The state its draw sets, then its model through the model drawer, where it is.
+    CHECK(Find(draws, "frame 1: draw.0").value_or("").starts_with("state blend=glow "));
+    const std::string mesh = Find(draws, "frame 1: draw.1").value_or("");
+    CHECK(mesh.starts_with("mesh model=" + std::to_string(MODEL_AIR_FORCE) + " "));
+    CHECK(mesh.find(" origin=" + position + " ") != std::string::npos);
+    // Once it died, the passes only set their state: nothing is drawn.
+    for (const RecordedValue& draw : draws)
+    {
+        if (draw.path.starts_with("frame 17: "))
+        {
+            CHECK_MESSAGE((draw.value.starts_with("state ") || draw.value.starts_with("renderer.blend ") ||
+                           draw.value.starts_with("renderer.depthTest ") || draw.value == "renderer.disableBlend"),
+                          draw.value);
+        }
+    }
 }
 
 TEST_CASE("Every SubType that is not recorded is one the table lists [effects][lifetime]")
@@ -363,24 +405,35 @@ TEST_CASE("The effect lifetime baseline has one line per recorded call [effects]
     {
         EffectTestData::BuildShippedRegistry();
         std::vector<std::pair<std::string, std::string>> lines;
+        std::vector<std::pair<std::string, std::string>> drawLines;
         ForEachCall(
-            0, 1, [&lines](const std::string& description, const EffectCall& call, const Conditions& conditions)
-            { lines.emplace_back(description, LifetimeBaseline::ValueOf(RecordEffectLifetime(call, conditions))); });
+            0, 1,
+            [&lines, &drawLines](const std::string& description, const EffectCall& call, const Conditions& conditions)
+            {
+                Record draws;
+                lines.emplace_back(description,
+                                   LifetimeBaseline::ValueOf(RecordEffectLifetime(call, conditions, &draws)));
+                drawLines.emplace_back(description, LifetimeBaseline::ValueOf(draws));
+            });
         Baseline.Write(lines);
+        DrawsBaseline.Write(drawLines);
         return;
     }
     std::vector<std::string> calls;
     ForEachCall(0, 1, [&calls](const std::string& description, const EffectCall&, const Conditions&)
                 { calls.push_back(description); });
-    const LifetimeBaseline::Lines expected = Baseline.ReadBaseline();
-    REQUIRE(expected.size() == calls.size());
-    for (const auto& [description, digest] : Baseline.ReadPlatformLines())
+    for (const LifetimeBaseline::File* file : {&Baseline, &DrawsBaseline})
     {
-        CHECK_MESSAGE(expected.contains(description), description);
-    }
-    for (const std::string& call : calls)
-    {
-        CHECK_MESSAGE(expected.contains(call), call);
+        const LifetimeBaseline::Lines expected = file->ReadBaseline();
+        REQUIRE(expected.size() == calls.size());
+        for (const auto& [description, digest] : file->ReadPlatformLines())
+        {
+            CHECK_MESSAGE(expected.contains(description), description);
+        }
+        for (const std::string& call : calls)
+        {
+            CHECK_MESSAGE(expected.contains(call), call);
+        }
     }
 }
 
@@ -396,16 +449,20 @@ void CheckLifetimes(int part)
     }
     EffectTestData::BuildShippedRegistry();
     LifetimeBaseline::Checker checker(Baseline);
-    ForEachCall(part, LifetimeParts,
-                [&checker](const std::string& description, const EffectCall& call, const Conditions& conditions)
-                {
-                    const Record record = RecordEffectLifetime(call, conditions);
-                    checker.Check(description, record);
-                    if (Truncated(record))
-                    {
-                        CHECK_MESSAGE(Persistent(description), description << " outlives the frame limit");
-                    }
-                });
+    LifetimeBaseline::Checker drawsChecker(DrawsBaseline);
+    ForEachCall(
+        part, LifetimeParts,
+        [&checker, &drawsChecker](const std::string& description, const EffectCall& call, const Conditions& conditions)
+        {
+            Record draws;
+            const Record record = RecordEffectLifetime(call, conditions, &draws);
+            checker.Check(description, record);
+            drawsChecker.Check(description, draws);
+            if (Truncated(record))
+            {
+                CHECK_MESSAGE(Persistent(description), description << " outlives the frame limit");
+            }
+        });
 }
 } // namespace
 

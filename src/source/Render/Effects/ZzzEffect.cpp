@@ -7832,6 +7832,11 @@ void RenderSkillSpear(const OBJECT* o)
 
 static unsigned int s_effectCullFrame = 0;
 
+unsigned int EffectCullFrame()
+{
+    return s_effectCullFrame;
+}
+
 void CullEffects()
 {
     ++s_effectCullFrame;

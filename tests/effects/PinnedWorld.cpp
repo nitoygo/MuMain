@@ -142,7 +142,7 @@ void World::ResetModels()
 PinnedGlobals::PinnedGlobals(float frameFactor, mu::IPlatformAudio* audio)
     : m_frameFactor(FPS_ANIMATION_FACTOR), m_worldTime(WorldTime), m_scene(SceneFlag), m_world(gMapManager.WorldActive),
       m_hero(Hero), m_characters(CharactersClient), m_audio(g_platformAudio), m_models(Models),
-      m_machine(CharacterMachine), m_attribute(CharacterAttribute)
+      m_machine(CharacterMachine), m_attribute(CharacterAttribute), m_mapProcess(g_MapProcess)
 {
     World& world = GetWorld();
     g_platformAudio = audio;
@@ -158,6 +158,7 @@ PinnedGlobals::PinnedGlobals(float frameFactor, mu::IPlatformAudio* audio)
     std::memset(static_cast<void*>(world.machine.get()), 0, sizeof(CHARACTER_MACHINE));
     CharacterMachine = world.machine.get();
     CharacterAttribute = &CharacterMachine->Character;
+    g_MapProcess = world.mapProcess;
 }
 
 PinnedGlobals::~PinnedGlobals()
@@ -173,5 +174,6 @@ PinnedGlobals::~PinnedGlobals()
     Models = m_models;
     CharacterMachine = m_machine;
     CharacterAttribute = m_attribute;
+    g_MapProcess = m_mapProcess;
 }
 } // namespace PinnedWorld

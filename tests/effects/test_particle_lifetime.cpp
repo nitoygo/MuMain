@@ -34,6 +34,14 @@ constexpr const char* LifetimeBaselineHeader =
     "# deliberate change rewrites them (MU_EFFECT_RECORDER_WRITE=1).\n";
 const LifetimeBaseline::File Baseline{MU_PARTICLE_LIFETIME_BASELINE, LifetimeBaselineHeader};
 
+// The particle draws baseline: the same lines, each with the digest of what the particle's frames drew.
+constexpr const char* DrawsBaselineHeader =
+    "# What the effect passes draw in each frame of every particle's recorded lifetime:\n"
+    "# one line per recorded call, then a digest of its draws (DrawRecorder::DrawFrame).\n"
+    "# Moving a particle into an effect system leaves its lines as they are; a deliberate\n"
+    "# change rewrites them (MU_EFFECT_RECORDER_WRITE=1).\n";
+const LifetimeBaseline::File DrawsBaseline{MU_PARTICLE_DRAWS_BASELINE, DrawsBaselineHeader};
+
 // The SubTypes other than 0 that a type's creation or move code tells apart.
 const std::map<std::string, std::vector<int>, std::less<>> MoreSubTypes = {
     {"advSmoke", {2, 3}},
@@ -115,6 +123,7 @@ struct Recorded
 {
     std::string description;
     Record record;
+    Record draws;
 };
 
 bool Persistent(std::string_view description)
@@ -159,8 +168,10 @@ std::vector<Recorded> RecordLifetimes(int part, int parts, bool record = true)
                 {
                     continue;
                 }
-                records.push_back({std::string(name) + " " + DescribeArguments(call, conditions),
-                                   record ? RecordParticleLifetime(call, conditions) : Record{}});
+                Recorded& recorded = records.emplace_back();
+                recorded.description = std::string(name) + " " + DescribeArguments(call, conditions);
+                if (record)
+                    recorded.record = RecordParticleLifetime(call, conditions, &recorded.draws);
             }
         }
     }
@@ -170,9 +181,14 @@ std::vector<Recorded> RecordLifetimes(int part, int parts, bool record = true)
 void WriteBaseline(const std::vector<Recorded>& records)
 {
     std::vector<std::pair<std::string, std::string>> lines;
+    std::vector<std::pair<std::string, std::string>> draws;
     for (const Recorded& recorded : records)
+    {
         lines.emplace_back(recorded.description, LifetimeBaseline::ValueOf(recorded.record));
+        draws.emplace_back(recorded.description, LifetimeBaseline::ValueOf(recorded.draws));
+    }
     Baseline.Write(lines);
+    DrawsBaseline.Write(draws);
 }
 
 ParticleCall CallOf(int type, int subType = 0)
@@ -257,15 +273,18 @@ TEST_CASE("The particle lifetime baseline has one line per recorded call [effect
         return;
     }
     const std::vector<Recorded> calls = RecordLifetimes(0, 1, false);
-    const LifetimeBaseline::Lines expected = Baseline.ReadBaseline();
-    REQUIRE(expected.size() == calls.size());
-    for (const auto& [description, digest] : Baseline.ReadPlatformLines())
+    for (const LifetimeBaseline::File* file : {&Baseline, &DrawsBaseline})
     {
-        CHECK_MESSAGE(expected.contains(description), description);
-    }
-    for (const Recorded& call : calls)
-    {
-        CHECK_MESSAGE(expected.contains(call.description), call.description);
+        const LifetimeBaseline::Lines expected = file->ReadBaseline();
+        REQUIRE(expected.size() == calls.size());
+        for (const auto& [description, digest] : file->ReadPlatformLines())
+        {
+            CHECK_MESSAGE(expected.contains(description), description);
+        }
+        for (const Recorded& call : calls)
+        {
+            CHECK_MESSAGE(expected.contains(call.description), call.description);
+        }
     }
 }
 
@@ -281,9 +300,11 @@ void CheckLifetimes(int part)
     }
     EffectTestData::BuildShippedRegistry();
     LifetimeBaseline::Checker checker(Baseline);
+    LifetimeBaseline::Checker drawsChecker(DrawsBaseline);
     for (const Recorded& recorded : RecordLifetimes(part, LifetimeParts))
     {
         checker.Check(recorded.description, recorded.record);
+        drawsChecker.Check(recorded.description, recorded.draws);
         if (Truncated(recorded.record))
         {
             CHECK_MESSAGE(Persistent(recorded.description), recorded.description << " outlives the frame limit");

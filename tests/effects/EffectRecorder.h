@@ -126,8 +126,9 @@ Record RecordCall(const EffectCall& call, const Conditions& conditions);
 // Creates the particle once, then runs MoveParticles frame by frame in the same pinned world until the particle
 // dies and FramesAfterDeath more, at most LifetimeFrameLimit frames ("frames"; "truncated" when the limit cut it). Each
 // frame (and the creation) records the draws so far, everything that differs from before the call, the terrain light
-// and the sounds of that frame, its paths starting with "create: " or "frame <n>: ".
-Record RecordParticleLifetime(const ParticleCall& call, const Conditions& conditions);
+// and the sounds of that frame, its paths starting with "create: " or "frame <n>: ". Each frame draws after it moves,
+// as in the game (DrawRecorder::DrawFrame); `draws` (when not null) gets what it drew.
+Record RecordParticleLifetime(const ParticleCall& call, const Conditions& conditions, Record* draws = nullptr);
 
 // The reference frames (at frame factor 1) after which an effect lifetime recording's owner leaves (its Live false),
 // as a character the game removes: the effects that live as long as their owner end then.
@@ -135,11 +136,12 @@ constexpr int OwnerLeavesAfter = 100;
 
 // Creates the effect once, then runs MoveEffects frame by frame the same way until every effect slot the call made
 // live (in the effect and the skill effect pool) has died, and FramesAfterDeath more, at most LifetimeFrameLimit
-// reference frames (twice as many frames at frame factor 0.5); the owner leaves after OwnerLeavesAfter reference frames. Each frame starts without the sprites of the last,
-// as in the game. The particles and joints the effects make show in the frame they appear and are then freed: the
-// particle lifetimes record what the particles do afterwards. The creation also records what CreateEffect wrote into
-// the caller's position, angle and light.
-Record RecordEffectLifetime(const EffectCall& call, const Conditions& conditions);
+// reference frames (twice as many frames at frame factor 0.5); the owner leaves after OwnerLeavesAfter reference
+// frames. Each frame starts without the sprites of the last, as in the game. The particles and joints the effects make
+// show in the frame they appear and are then freed: the particle lifetimes record what the particles do afterwards. The
+// creation also records what CreateEffect wrote into the caller's position, angle and light. Each frame draws after it
+// moves, as in the game (DrawRecorder::DrawFrame); `draws` (when not null) gets what it drew.
+Record RecordEffectLifetime(const EffectCall& call, const Conditions& conditions, Record* draws = nullptr);
 
 std::vector<Difference> Compare(const Record& expected, const Record& actual);
 std::optional<std::string> Find(const Record& record, std::string_view path);

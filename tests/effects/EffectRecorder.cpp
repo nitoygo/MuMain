@@ -1,6 +1,7 @@
 #include "stdafx.h"
 
 #include "EffectRecorder.h"
+#include "DrawRecorder.h"
 #include "PinnedWorld.h"
 #include "RecorderFields.h"
 
@@ -357,6 +358,9 @@ std::uint64_t Hash(const JointTails& tails)
     return hash;
 }
 
+// EffectCullFrame when the recording started.
+unsigned int CullFrameAtStart = 0;
+
 struct Comparer
 {
     Record& record;
@@ -404,6 +408,17 @@ struct Comparer
     template <typename T> void operator()(const char* name, T& after, const T& before)
     {
         if (!AllSame(after, before))
+            AddChanged(Path(name), after, before);
+    }
+
+    // The cull frame that marked the slot, counted from the recording's first: the count goes on across recordings.
+    void operator()(const char* name, unsigned int& after, const unsigned int& before)
+    {
+        if (after == before)
+            return;
+        if (std::string_view(name) == "DrawnFrame" && after > CullFrameAtStart)
+            record.push_back({Path(name), "cull " + std::to_string(after - CullFrameAtStart)});
+        else
             AddChanged(Path(name), after, before);
     }
 
@@ -949,6 +964,11 @@ private:
 };
 
 // What differs from before the creation, after one frame; the light and the sounds are the frame's own.
+std::string FramePrefix(int frame)
+{
+    return "frame " + std::to_string(frame) + ": ";
+}
+
 void RecordFrame(Record& record, const std::string& frame, const PoolImage& image, const BlurImage& blurImage)
 {
     World& world = GetWorld();
@@ -969,8 +989,9 @@ void RecordFrame(Record& record, const std::string& frame, const PoolImage& imag
 }
 } // namespace
 
-Record RecordParticleLifetime(const ParticleCall& call, const Conditions& conditions)
+Record RecordParticleLifetime(const ParticleCall& call, const Conditions& conditions, Record* draws)
 {
+    CullFrameAtStart = EffectCullFrame();
     GetAudio().events.clear();
     PinnedWorld::PinnedGlobals pinned(conditions.frameFactor, &GetAudio());
     StillWind wind;
@@ -1003,7 +1024,8 @@ Record RecordParticleLifetime(const ParticleCall& call, const Conditions& condit
     {
         MoveParticles();
         ++frame;
-        RecordFrame(record, "frame " + std::to_string(frame) + ": ", image, blurImage);
+        DrawRecorder::DrawFrame(draws, FramePrefix(frame));
+        RecordFrame(record, FramePrefix(frame), image, blurImage);
         if (afterDeath >= 0)
             ++afterDeath;
         else if (!Particles[0].Live)
@@ -1043,8 +1065,9 @@ std::vector<OBJECT*> LiveEffects()
 }
 } // namespace
 
-Record RecordEffectLifetime(const EffectCall& call, const Conditions& conditions)
+Record RecordEffectLifetime(const EffectCall& call, const Conditions& conditions, Record* draws)
 {
+    CullFrameAtStart = EffectCullFrame();
     GetAudio().events.clear();
     PinnedWorld::PinnedGlobals pinned(conditions.frameFactor, &GetAudio());
     StillWind wind;
@@ -1103,7 +1126,8 @@ Record RecordEffectLifetime(const EffectCall& call, const Conditions& conditions
         ClearSprites();
         MoveEffects();
         ++frame;
-        RecordFrame(record, "frame " + std::to_string(frame) + ": ", image, blurImage);
+        DrawRecorder::DrawFrame(draws, FramePrefix(frame));
+        RecordFrame(record, FramePrefix(frame), image, blurImage);
         FreeSpawned(image);
         if (afterDeath >= 0)
             ++afterDeath;

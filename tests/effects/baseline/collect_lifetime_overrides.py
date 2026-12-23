@@ -1,8 +1,8 @@
 """Puts the lifetime lines a platform's test run printed into that platform's file of a lifetime baseline.
 
 test_particle_lifetime and test_effect_lifetime print "<baseline> baseline line: <description>\t<digest>" for each
-recording whose digest differs from what they expected (LifetimeBaseline.h), <baseline> being ParticleLifetime or
-EffectLifetime. Run on the log of such a run (a CI log as `gh run view <run> --job <job> --log-failed` saves it, or the
+recording whose digest differs from what they expected (LifetimeBaseline.h), <baseline> being ParticleLifetime,
+EffectLifetime, or the draws baselines ParticleDraws and EffectDraws. Run on the log of such a run (a CI log as `gh run view <run> --job <job> --log-failed` saves it, or the
 test's own output):
 
     python tests/effects/baseline/collect_lifetime_overrides.py <log> ParticleLifetime linux
@@ -15,7 +15,7 @@ keeping the others.
 import pathlib
 import sys
 
-BASELINES = ("ParticleLifetime", "EffectLifetime")
+BASELINES = ("ParticleLifetime", "EffectLifetime", "ParticleDraws", "EffectDraws")
 PLATFORMS = ("linux", "macos")
 
 
@@ -39,7 +39,7 @@ def read_lines(path):
 
 def main():
     if len(sys.argv) != 4 or sys.argv[2] not in BASELINES or sys.argv[3] not in PLATFORMS:
-        sys.exit("usage: collect_lifetime_overrides.py <log> ParticleLifetime|EffectLifetime linux|macos")
+        sys.exit("usage: collect_lifetime_overrides.py <log> " + "|".join(BASELINES) + " linux|macos")
     log, name, platform = pathlib.Path(sys.argv[1]), sys.argv[2], sys.argv[3]
     prefix = f"{name} baseline line: "
     target = pathlib.Path(__file__).with_name(f"{name}.{platform}.txt")

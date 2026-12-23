@@ -5,6 +5,7 @@
 #include "Engine/Object/ZzzObject.h"
 #include "Render/Models/ZzzBMD.h"
 #include "Scenes/SceneCore.h"
+#include "World/MapInfra/w_MapProcess.h"
 
 #include <cstdint>
 #include <memory>
@@ -52,6 +53,8 @@ struct World
     std::unique_ptr<Bone_t[]> bones{new Bone_t[MAX_BONES]{}};
     // The hero's stats and equipment, all zero, for code that reads CharacterMachine or CharacterAttribute.
     std::unique_ptr<CHARACTER_MACHINE> machine{new CHARACTER_MACHINE};
+    // The game's map process, with no map of its own registered: a map's draw and move hooks have nothing to add.
+    MapProcessPtr mapProcess = MapProcess::Make();
 
     CHARACTER* Hero()
     {
@@ -78,7 +81,7 @@ struct World
 World& GetWorld();
 
 // Pins the globals the effect code reads (the frame factor, the clock, the scene, the map, the hero, the characters,
-// the audio backend, the model slots, the hero's stats) and restores them afterwards.
+// the audio backend, the model slots, the hero's stats, the map process) and restores them afterwards.
 class PinnedGlobals
 {
 public:
@@ -98,5 +101,6 @@ private:
     BMD* m_models;
     CHARACTER_MACHINE* m_machine;
     CHARACTER_ATTRIBUTE* m_attribute;
+    MapProcessPtr m_mapProcess;
 };
 } // namespace PinnedWorld

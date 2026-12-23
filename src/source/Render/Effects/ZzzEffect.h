@@ -86,6 +86,8 @@ void CheckClientArrow(OBJECT* o);
 
 // Marks the effects the frame's view holds, for the draw and the next update; the last step of the update.
 void CullEffects();
+// The number of the last frame CullEffects marked: an effect it found in view has it as its DrawnFrame.
+[[nodiscard]] unsigned int EffectCullFrame();
 void RenderEffects(bool bRenderBlendMesh = false);
 // Spawns the effects of the effect models the last cull marked; call once per update, after the effects moved.
 void UpdateEffectModelEffects();
