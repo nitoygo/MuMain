@@ -442,6 +442,13 @@ def target_errors(rows: list[tuple[tuple, int, str]]) -> list[str]:
     return errors
 
 
+def missing_catalogues(rows: list[tuple[tuple, int, str]]) -> list[str]:
+    """The catalogues the ledger lists rows of that are not there: without them every such row would read as gone."""
+    listed = {key[1] for key, _, _ in rows}
+    return [f"Data/{rel}: the ledger lists its rows, and src/bin/Data/{rel} is not there (is the effect data checked out?)"
+            for rel in CATALOGUES.values() if "Data/" + rel in listed and not (DATA / rel).exists()]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=["update", "check", "summary"])
@@ -450,6 +457,11 @@ def main() -> int:
     set_root(arguments.root.resolve())
 
     current = read_ledger()
+    missing = missing_catalogues(current)
+    if missing:
+        for error in missing:
+            print(error)
+        return 1
     native, fixed = scan({key for key, _, _ in current})
     rows = build(current, native, fixed)
 
