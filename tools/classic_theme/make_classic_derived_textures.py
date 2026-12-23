@@ -3,60 +3,43 @@
 Where 0.97 tiles or stretches a texture over a box of known size, the
 theme ships the result instead, drawn unscaled:
 
-  Nis_vframe_tall.ozj   nis_vframe (5x40) stacked 12 times: the chat window's sides.
-  Message_box2_268.ozj  Message_box2 (213x5) stretched to 268: the chat window's top edge.
-  Message_box1_60x5.ozj Message_box1 (213x40) stretched to 60 and stacked 5 times: the Season 2
+  Nis_vframe_tall.jpg   nis_vframe (5x40) stacked 12 times: the chat window's sides.
+  Message_box2_268.jpg  Message_box2 (213x5) stretched to 268: the chat window's top edge.
+  Message_box1_60x5.jpg Message_box1 (213x40) stretched to 60 and stacked 5 times: the Season 2
                         Chaos Goblin menu's stone (213x300).
-  Message_box1_40x7.ozj Message_box1 (213x40) stacked 7 times, unscaled: the Season 2 trainer's
+  Message_box1_40x7.jpg Message_box1 (213x40) stacked 7 times, unscaled: the Season 2 trainer's
                         and Lahap's stones (213x200, 213x240 and 213x280, cut from it).
-  Message_box1_440x300.ozj  Message_box1 widened to 440 for the settings window: its 5-texel sides
+  Message_box1_440x300.jpg  Message_box1 widened to 440 for the settings window: its 5-texel sides
                         kept at their width, the stone between them stretched in proportion, in
                         rows down to 300.
-  Message_box2_440.ozj  Message_box2 widened to 440 the same way: the settings window's edges.
-  s1/DuelWindow_add.ozt Season 1's duel crest (a JPEG on black), which Season 1 drew additively:
-                        as a TGA whose alpha is each texel's brightest channel and colour that
+  Message_box2_440.jpg  Message_box2 widened to 440 the same way: the settings window's edges.
+  s1/DuelWindow_add.png Season 1's duel crest (a JPEG on black), which Season 1 drew additively:
+                        as a PNG whose alpha is each texel's brightest channel and colour that
                         channel scaled back up, so plain alpha blending lands close to the
                         additive draw and the black square disappears.
-  Progress_add.ozt      0.97's progress fill (an orange line on black), which Season 1's message
+  Progress_add.png      0.97's progress fill (an orange line on black), which Season 1's message
                         box drew additively over Progress_back: the same treatment.
 
 Usage: python tools/classic_theme/make_classic_derived_textures.py
 """
-import io
 import pathlib
 
 from PIL import Image
 
 TEXTURES = pathlib.Path(__file__).resolve().parents[2] / "src/bin/Data/Interface/Classic"
-# An OZJ is a 24-byte prefix followed by the JPEG.
-OZJ_PREFIX = 24
 
 
-def read_ozj(name):
-    raw = (TEXTURES / name).read_bytes()
-    return raw[:OZJ_PREFIX], Image.open(io.BytesIO(raw[OZJ_PREFIX:])).convert("RGB")
+def read_jpg(name):
+    return Image.open(TEXTURES / name).convert("RGB")
 
 
-def write_ozj(name, prefix, image):
-    out = io.BytesIO()
-    image.save(out, "JPEG", quality=95, subsampling=0)
-    (TEXTURES / name).write_bytes(prefix + out.getvalue())
+def write_jpg(name, image):
+    image.save(TEXTURES / name, "JPEG", quality=95, subsampling=0)
     print(f"{name}: {image.width}x{image.height}")
 
 
-# An OZT is a 4-byte prefix followed by an uncompressed TGA.
-OZT_PREFIX = bytes([0, 0, 2, 0])
-
-
-def write_ozt_rgba(name, image):
-    header = (bytes([0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0]) + image.width.to_bytes(2, "little")
-              + image.height.to_bytes(2, "little") + bytes([32, 8]))
-    pixels = bytearray()
-    for y in range(image.height - 1, -1, -1):  # bottom-up, as the originals
-        for x in range(image.width):
-            r, g, b, a = image.getpixel((x, y))
-            pixels += bytes([b, g, r, a])
-    (TEXTURES / name).write_bytes(OZT_PREFIX + header + bytes(pixels))
+def write_png(name, image):
+    image.save(TEXTURES / name, "PNG")
     print(f"{name}: {image.width}x{image.height}")
 
 
@@ -94,36 +77,36 @@ def widen_box_part(part, width, height):
 
 
 def main():
-    prefix, side = read_ozj("Nis_vframe.ozj")
+    side = read_jpg("Nis_vframe.jpg")
     tall = Image.new("RGB", (side.width, side.height * 12))
     for i in range(12):
         tall.paste(side, (0, i * side.height))
-    write_ozj("Nis_vframe_tall.ozj", prefix, tall)
+    write_jpg("Nis_vframe_tall.jpg", tall)
 
-    prefix, top = read_ozj("Message_box2.ozj")
-    write_ozj("Message_box2_268.ozj", prefix, top.resize((268, top.height), Image.BILINEAR))
+    top = read_jpg("Message_box2.jpg")
+    write_jpg("Message_box2_268.jpg", top.resize((268, top.height), Image.BILINEAR))
 
-    prefix, stone = read_ozj("Message_box1.ozj")
+    stone = read_jpg("Message_box1.jpg")
     strip = stone.resize((stone.width, 60), Image.BILINEAR)
     stack = Image.new("RGB", (strip.width, strip.height * 5))
     for i in range(5):
         stack.paste(strip, (0, i * strip.height))
-    write_ozj("Message_box1_60x5.ozj", prefix, stack)
+    write_jpg("Message_box1_60x5.jpg", stack)
 
     rows = Image.new("RGB", (stone.width, stone.height * 7))
     for i in range(7):
         rows.paste(stone, (0, i * stone.height))
-    write_ozj("Message_box1_40x7.ozj", prefix, rows)
+    write_jpg("Message_box1_40x7.jpg", rows)
 
-    write_ozj("Message_box1_440x300.ozj", prefix, widen_box_part(stone, 440, 300))
-    prefix, edge = read_ozj("Message_box2.ozj")
-    write_ozj("Message_box2_440.ozj", prefix, widen_box_part(edge, 440, edge.height))
+    write_jpg("Message_box1_440x300.jpg", widen_box_part(stone, 440, 300))
+    edge = read_jpg("Message_box2.jpg")
+    write_jpg("Message_box2_440.jpg", widen_box_part(edge, 440, edge.height))
 
-    _, crest = read_ozj("s1/DuelWindow.OZJ")
-    write_ozt_rgba("s1/DuelWindow_add.ozt", additive_to_alpha(crest))
+    crest = read_jpg("s1/DuelWindow.jpg")
+    write_png("s1/DuelWindow_add.png", additive_to_alpha(crest))
 
-    _, fill = read_ozj("Progress.ozj")
-    write_ozt_rgba("Progress_add.ozt", additive_to_alpha(fill))
+    fill = read_jpg("Progress.jpg")
+    write_png("Progress_add.png", additive_to_alpha(fill))
 
 
 if __name__ == "__main__":

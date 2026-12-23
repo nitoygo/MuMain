@@ -1,4 +1,4 @@
-"""Read MU .ozt images (4 junk bytes + 32-bit TGA) and write simple PNG sheets."""
+"""Read the client's images (PNG, or MU's .ozt: 4 junk bytes + 32-bit TGA), write RGBA PNGs and simple PNG sheets."""
 import struct
 import zlib
 from pathlib import Path
@@ -23,14 +23,69 @@ def read_ozt(path):
     return rgba
 
 
-def write_ozt(path, rgba):
-    """Write RGBA uint8 (top row first) as the client's .ozt files are: 4 junk bytes, an
-    uncompressed 32-bit TGA stored bottom row first, and the TGA 2.0 footer."""
+def read_png(path):
+    """RGBA uint8 array, top row first, of an 8-bit RGB or RGBA PNG (any filter, no interlace)."""
+    data = Path(path).read_bytes()
+    width, height, depth, colour, _, _, interlace = struct.unpack_from(">IIBBBBB", data, 16)
+    if depth != 8 or colour not in (2, 6) or interlace:
+        raise ValueError(f"{path}: PNG depth {depth}, colour type {colour}, interlace {interlace} not handled")
+    idat, at = b"", 8
+    while at < len(data):
+        length, tag = struct.unpack_from(">I4s", data, at)
+        if tag == b"IDAT":
+            idat += data[at + 8:at + 8 + length]
+        at += 12 + length
+    step = 4 if colour == 6 else 3
+    stride = width * step
+    raw = zlib.decompress(idat)
+    rows = np.zeros((height, stride), np.int32)
+    previous = np.zeros(stride, np.int32)
+    for y in range(height):
+        kind = raw[y * (stride + 1)]
+        line = np.frombuffer(raw, np.uint8, stride, y * (stride + 1) + 1).astype(np.int32)
+        if kind == 2:
+            line = (line + previous) & 0xFF
+        elif kind in (1, 3, 4):
+            out = line.copy()
+            for x in range(stride):
+                left = out[x - step] if x >= step else 0
+                up = previous[x]
+                if kind == 1:
+                    guess = left
+                elif kind == 3:
+                    guess = (left + up) // 2
+                else:
+                    corner = previous[x - step] if x >= step else 0
+                    p = left + up - corner
+                    pa, pb, pc = abs(p - left), abs(p - up), abs(p - corner)
+                    guess = left if pa <= pb and pa <= pc else up if pb <= pc else corner
+                out[x] = (out[x] + guess) & 0xFF
+            line = out
+        rows[y] = previous = line
+    pixels = rows.astype(np.uint8).reshape(height, width, step)
+    if step == 4:
+        return pixels
+    rgba = np.empty((height, width, 4), np.uint8)
+    rgba[..., :3] = pixels
+    rgba[..., 3] = 255
+    return rgba
+
+
+def read_image(path):
+    """RGBA uint8 array, top row first, of a .png or .ozt image."""
+    return read_png(path) if Path(path).suffix.lower() == ".png" else read_ozt(path)
+
+
+def write_png_rgba(path, rgba):
+    """Write RGBA uint8 (top row first) as an 8-bit RGBA PNG."""
+    rgba = np.ascontiguousarray(rgba, np.uint8)
     height, width = rgba.shape[:2]
-    header = struct.pack("<BBBHHBHHHHBB", 0, 0, 2, 0, 0, 0, 0, 0, width, height, 32, 8)
-    bgra = np.ascontiguousarray(rgba[::-1][..., [2, 1, 0, 3]], np.uint8)
-    footer = struct.pack("<II", 0, 0) + b"TRUEVISION-XFILE.\x00"
-    Path(path).write_bytes(b"\x00\x00\x02\x00" + header + bgra.tobytes() + footer)
+    raw = b"".join(b"\x00" + rgba[y].tobytes() for y in range(height))
+    png = b"\x89PNG\r\n\x1a\n"
+    for tag, body in ((b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)),
+                      (b"IDAT", zlib.compress(raw, 9)), (b"IEND", b"")):
+        png += struct.pack(">I", len(body)) + tag + body + struct.pack(">I", zlib.crc32(tag + body) & 0xFFFFFFFF)
+    Path(path).write_bytes(png)
 
 
 def write_png(path, rgb):

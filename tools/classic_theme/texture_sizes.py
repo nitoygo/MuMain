@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""List the real pixel size of MU's .OZJ/.OZT textures.
+"""List the real pixel size of the game's textures (.jpg, .png, .OZJ, .OZT).
 
 RmlUi loads a texture at its original size, but the files don't say it anywhere a theme author
 can read: this prints the real size of every texture in a folder, to write the theme's
@@ -7,7 +7,7 @@ can read: this prints the real size of every texture in a folder, to write the t
 
 .OZJ is a JPEG behind a 24-byte header; .OZT is a TGA behind a 4-byte header.
 
-Usage: oz_texture_sizes.py <folder> [--recursive]
+Usage: texture_sizes.py <folder> [--recursive]
 Output: tab-separated  path  format  width  height  power_of_two
 """
 import argparse
@@ -37,6 +37,13 @@ def jpeg_size(data: bytes):
 def texture_size(path: pathlib.Path):
     data = path.read_bytes()
     suffix = path.suffix.lower()
+    if suffix in (".jpg", ".jpeg"):
+        return "jpg", jpeg_size(data)
+    if suffix == ".png":
+        if data[:8] != b"\x89PNG\r\n\x1a\n" or len(data) < 24:
+            return "png", None
+        width, height = struct.unpack(">II", data[16:24])
+        return "png", (width, height)
     if suffix == ".ozj":
         start = data.find(b"\xff\xd8", 24)
         return ("ozj", jpeg_size(data[start:])) if start >= 0 else ("ozj", None)

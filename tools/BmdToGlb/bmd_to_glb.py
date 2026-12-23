@@ -13,7 +13,10 @@ included, through its texture packs; viewers open the standard files. --embed-te
 the file, OZT as PNG and OZJ as the JPEG it holds. --variant NAME=DIR[,DIR...] (with --link-textures) adds a material
 variant (KHR_materials_variants) linking the textures from those folders instead.
 """
-import argparse, json, math, os, struct, sys, urllib.parse, zlib
+import argparse, json, math, os, struct, sys, urllib.parse
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'Textures'))
+import texture_forms  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bmd
 from bmd import part_names
@@ -76,42 +79,11 @@ def apply(m, v, w=1.0):
 
 # ---- textures -------------------------------------------------------------------------------------------------
 
-def png(width, height, rgba):
-    rows = b''.join(b'\0' + rgba[y * width * 4:(y + 1) * width * 4] for y in range(height))
-    chunk = lambda tag, data: struct.pack('>I', len(data)) + tag + data + struct.pack('>I', zlib.crc32(tag + data))
-    return (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, 6, 0, 0, 0))
-            + chunk(b'IDAT', zlib.compress(rows, 9)) + chunk(b'IEND', b''))
-
-
-def tga_to_png(data):
-    idlen, cmtype, kind = data[0], data[1], data[2]
-    width, height, bpp, desc = struct.unpack_from('<HHBB', data, 12)
-    if cmtype or kind not in (2, 10) or bpp not in (24, 32):
-        raise ValueError(f'TGA type {kind}/{bpp} bpp is not handled')
-    n, p, px = bpp // 8, 18 + idlen, bytearray()
-    while len(px) < width * height * n:
-        if kind == 2:
-            px += data[p:p + width * height * n]; break
-        head = data[p]; p += 1
-        count = (head & 0x7f) + 1
-        if head & 0x80:
-            px += data[p:p + n] * count; p += n
-        else:
-            px += data[p:p + n * count]; p += n * count
-    rgba = bytearray(width * height * 4)
-    for i in range(width * height):
-        b, g, r = px[i * n:i * n + 3]
-        rgba[i * 4:i * 4 + 4] = bytes((r, g, b, px[i * n + 3] if n == 4 else 255))
-    if not desc & 0x20:  # bottom-up rows
-        stride = width * 4
-        rgba = b''.join(rgba[y * stride:(y + 1) * stride] for y in reversed(range(height)))
-    return png(width, height, bytes(rgba))
-
-
 def find_texture(folder, name):
-    """The image a BMD texture name stands for: (mime, bytes) or None. OZJ = 24-byte header + JPEG, OZT = 4 + TGA."""
+    """The image a BMD texture name stands for: (mime, bytes) or None, from the file the game reads first."""
     stem, ext = os.path.splitext(name)
-    wanted = {'.jpg': ('.ozj', '.jpg'), '.tga': ('.ozt', '.tga'), '.png': ('.ozp', '.png')}.get(ext.lower(), (ext,))
+    wanted = {'.jpg': ('.jpg', '.ozj'), '.tga': ('.png', '.ozt', '.tga'),
+              '.png': ('.ozp', '.png')}.get(ext.lower(), (ext,))
     files = {f.lower(): f for f in os.listdir(folder)}
     for e in wanted:
         real = files.get((stem + e).lower())
@@ -119,10 +91,9 @@ def find_texture(folder, name):
             continue
         data = open(os.path.join(folder, real), 'rb').read()
         if e in ('.ozj', '.jpg'):
-            jpeg = data[24:] if e == '.ozj' else data
-            return 'image/jpeg', jpeg
+            return 'image/jpeg', data[texture_forms.OZJ_HEADER_SIZE:] if e == '.ozj' else data
         if e in ('.ozt', '.tga'):
-            return 'image/png', tga_to_png(data[4:] if e == '.ozt' else data)
+            return 'image/png', texture_forms.tga_to_png(data[texture_forms.OZT_HEADER_SIZE:] if e == '.ozt' else data)
         return 'image/png', data[4:] if e == '.ozp' else data
     return None
 
