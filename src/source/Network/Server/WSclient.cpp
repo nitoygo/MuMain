@@ -151,6 +151,7 @@ using namespace mu::ui::window;
 #include "Data/GameData/ItemData/ItemModelSlots.h"
 #include "GameLogic/Skills/SkillHotkeyConfiguration.h"
 #include "Network/RoundTripMeter.h"
+#include "Render/Effects/Systems/GameSystems.h"
 
 #define MAX_DEBUG_MAX 10
 
@@ -4442,6 +4443,7 @@ BOOL ReceiveMagic(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
 
         sc->SkillSuccess = (Success != 0);
         sc->Skill = MagicNumber;
+        Render::Effects::Systems::PlaySkillCue(MagicNumber, Data::Effects::Cues::CuePhase::Cast, so, to);
     }
     switch (MagicNumber)
     {
@@ -5455,6 +5457,7 @@ BOOL ReceiveMagicContinue(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
         sc->m_iFenrirSkillTarget = FindCharacterIndex(Key);
 
     so->Angle[2] = (Data->Angle / 255.f) * 360.f;
+    Render::Effects::Systems::PlaySkillCue(MagicNumber, Data::Effects::Cues::CuePhase::Cast, so, nullptr);
 
     if (so->Type == MODEL_PLAYER)
     {

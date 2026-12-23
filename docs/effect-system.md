@@ -154,7 +154,8 @@ web, and tests that don't need a pinned world.
 
 ## Cues: when a system plays
 
-`src/bin/Data/Effects/Cues.json` binds game events to systems (not built yet):
+`src/bin/Data/Effects/Cues.json` binds game events to systems (`Data/GameData/EffectData/Cues/CueJson.h` reads it;
+`Render/Effects/Systems/CuePlayer.h` plays it):
 
 ```json
 {
@@ -164,27 +165,38 @@ web, and tests that don't need a pinned world.
       "id": "skill.deathStab",
       "trigger": {"skill": 43},
       "phases": {
-        "cast": [{"system": "skill.deathStab.cast", "parameters": {"caster": "caster"}}],
-        "hit": [{"system": "common.hit.spark", "parameters": {"at": "target"}}]
+        "cast": [
+          {"system": "skill.deathStab.cast", "at": "caster", "parameters": {"victim": "target"}},
+          {"hook": "markDeathStabHurt", "at": "target"}
+        ],
+        "hit": [{"system": "common.hit.spark", "at": "target"}]
       }
     },
     {
       "id": "monster.queenRainier.attack",
       "trigger": {"monster": 70, "action": "attack1"},
-      "phases": {"hit": [{"system": "monsters.queenRainier.blizzard", "parameters": {"at": "target"}}]}
+      "phases": {"hit": [{"system": "monsters.queenRainier.blizzard", "at": "target"}]}
     }
   ]
 }
 ```
 
-- **Triggers** are what the server sends: a skill number (as in `Data/Skills/Skills.json`), a monster number and
-  action (as in `Data/Monsters`), an item, a map event. The cue's `id` is its readable name; the check confirms the
-  number exists.
-- **Phases:** `cast` (the caster's animation starts), `travel` (a projectile flies), `hit` (the server reports the
-  hit), `loop` (while a state lasts, e.g. a buff), `end`.
+- **Triggers** are what the server sends: a skill number (as in `Data/Skills/Skills.json`), or a monster number (as
+  in `Data/Monsters`) with one of its animations (`attack1`, as `MonsterAnimations.h` names them). The cue's `id` is
+  its readable name. Two cues can't share an id or a trigger.
+- **Phases:** `cast` (the caster's animation starts), `travel` (a projectile flies), `hit` (the hit lands), `loop`
+  (while a state lasts, e.g. a buff), `end`. Each is a list of steps.
+- **Steps** start a system or call a hook, `at` a role: `caster` (default) or `target`. A system starts at the role's
+  position, facing and object. `parameters` gives the system's object parameters the objects of roles; the load check
+  confirms the system exists and declares each one as an object. A step whose role has no one (a skill aimed at a
+  place has no target) plays nothing.
 - **Game state stays code.** Some of today's skill code changes the game while it spawns (a target's hurt time, a
-  stored sword position). Those parts become hooks the cue names: `{"hook": "markDeathStabHurt"}`. Data never
-  changes game state on its own.
+  stored sword position). Those parts become hooks the cue names (`AddHook` in `GameSystems.h`). Data never changes
+  game state on its own.
+- **Where the game plays them:** `cast` when the server reports a skill (`ReceiveMagic`, `ReceiveMagicContinue`).
+  `PlayMonsterCue` and the other phases are there for the moves that need them; each wires its own place as it moves
+  (`HasSkillCue` tells the code a skill's looks are data).
+- The file is optional: without it there are no cues. A file of the same path in Override replaces it.
 
 The skill and monster data stay about rules (damage, mana, range); how a skill looks is the cue's. A server that
 sends its own skill data doesn't change how skills look.

@@ -3,6 +3,8 @@
 #include "Data/GameData/EffectData/Systems/SystemJson.h"
 #include "Data/GameData/ItemData/ItemDataIssue.h"
 
+#include <optional>
+#include <string>
 #include <string_view>
 #include <vector>
 
@@ -17,4 +19,10 @@ constexpr std::string_view EffectSystemsFolder = "Data/Effects/Systems";
 // is a fatal issue.
 std::vector<Systems::SystemSource> ReadEffectSystemFiles(std::string_view folder,
                                                          std::vector<Items::ItemDataIssue>& issues);
+
+// Data/Effects/Cues.json, as a content path: which systems play when a skill or a monster action reaches a phase.
+constexpr std::string_view EffectCuesFile = "Data/Effects/Cues.json";
+
+// The text of the cue file; nullopt when there is none (no cues), or when it can't be read (a fatal issue).
+std::optional<std::string> ReadEffectCueFile(std::string_view file, std::vector<Items::ItemDataIssue>& issues);
 } // namespace Data::Effects

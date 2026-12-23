@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Data/GameData/EffectData/Cues/CueJson.h"
 #include "Render/Effects/Systems/SystemWorld.h"
 
 #include <functional>
@@ -17,7 +18,8 @@ using HookFunction = std::function<void(const OBJECT* owner, const Vec3& at)>;
 // Adds a hook, or replaces the one of the same name.
 void AddHook(std::string name, HookFunction hook);
 
-// Reads the system files and makes them playable; false with the problems in `errorMessage` when a file is wrong.
+// Reads the system files and the cue file (Data/Effects/Cues.json) and makes them playable; false with the problems in
+// `errorMessage` when a file is wrong.
 bool LoadGameSystems(std::string& errorMessage);
 
 // The playing systems of the game.
@@ -46,6 +48,18 @@ struct EffectCall
 
 // Starts the system in the place of the effect the call would have created.
 bool PlayForEffectCall(std::string_view system, const EffectCall& call);
+
+// Whether the skill has a cue: its looks are data, and the code that drew them is gone.
+bool HasSkillCue(int skill);
+
+// Plays the phase of the skill's cue for the caster and its target (null for a skill aimed at a place); false when the
+// skill has no cue.
+bool PlaySkillCue(int skill, Data::Effects::Cues::CuePhase phase, const OBJECT* caster, const OBJECT* target);
+
+// Plays the phase of the cue of a monster's animation (MONSTER01_*) for the monster and its target; false when it has
+// none.
+bool PlayMonsterCue(int monster, int animation, Data::Effects::Cues::CuePhase phase, const OBJECT* monsterObject,
+                    const OBJECT* target);
 
 // Moves every playing system one frame; MoveEffects calls it.
 void UpdateGameSystems();

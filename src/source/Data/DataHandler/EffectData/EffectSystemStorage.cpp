@@ -48,4 +48,19 @@ std::vector<Systems::SystemSource> ReadEffectSystemFiles(std::string_view folder
     ReadFolder(std::string(folder), sources, issues);
     return sources;
 }
+
+std::optional<std::string> ReadEffectCueFile(std::string_view file, std::vector<Items::ItemDataIssue>& issues)
+{
+    const std::optional<Content::Path> content = Content::Path::From(std::string(file));
+    if (!content || !Content::Exists(*content))
+        return std::nullopt;
+    std::string error;
+    std::optional<std::string> text = Content::ReadAll(*content, &error);
+    if (!text)
+    {
+        issues.push_back({Items::ItemDataIssueSeverity::Fatal, std::string(file), Items::ItemDataIssue::NoItem,
+                          Items::ItemDataIssue::NoItem, "", "could not be read: " + error});
+    }
+    return text;
+}
 } // namespace Data::Effects

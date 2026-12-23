@@ -14,6 +14,7 @@
 #include "Engine/Object/ZzzObject.h"
 #include "Engine/Object/w_ObjectInfo.h"
 #include "Render/Effects/EffectDraw.h"
+#include "Render/Effects/Systems/CuePlayer.h"
 #include "Render/Models/ZzzBMD.h"
 #include "Render/Sprites/GlobalBitmap.h"
 #include "Render/Terrain/ZzzLodTerrain.h"
@@ -22,6 +23,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cwctype>
+#include <optional>
 #include <unordered_map>
 #include <unordered_set>
 
@@ -240,6 +242,7 @@ struct GameSystems
     GameModels models;
     GameRandomStream random;
     SystemWorld world{modules, assets};
+    Data::Effects::Cues::CueLibrary cues;
 
     GameSystems()
     {
@@ -277,6 +280,13 @@ bool LoadGameSystems(std::string& errorMessage)
                               "is the system of an effect type, and no system file has that name"});
         }
     }
+    Data::Effects::Cues::CueLibrary cues;
+    if (std::optional<std::string> text = Data::Effects::ReadEffectCueFile(Data::Effects::EffectCuesFile, issues))
+    {
+        cues = Data::Effects::Cues::ReadCues(*text, std::string(Data::Effects::EffectCuesFile));
+        issues.insert(issues.end(), cues.issues.begin(), cues.issues.end());
+        Data::Effects::Cues::CheckCueSystems(cues, library, std::string(Data::Effects::EffectCuesFile), issues);
+    }
     Data::LogDataIssues(SystemDataLabel, issues);
     if (Data::Items::HasFatal(issues))
     {
@@ -286,9 +296,10 @@ bool LoadGameSystems(std::string& errorMessage)
     }
     const size_t count = library.systems.size();
     Game().world.Load(std::move(library));
+    Game().cues = std::move(cues);
     const std::chrono::duration<double, std::milli> elapsed = std::chrono::steady_clock::now() - loadStart;
-    MU_LOG_INFO(mu::log::Get("data"), "Loaded {} effect systems from {} in {:.1f} ms", count,
-                Data::Effects::EffectSystemsFolder, elapsed.count());
+    MU_LOG_INFO(mu::log::Get("data"), "Loaded {} effect systems from {} and {} cues in {:.1f} ms", count,
+                Data::Effects::EffectSystemsFolder, Game().cues.cues.size(), elapsed.count());
     return true;
 }
 
@@ -328,6 +339,44 @@ bool PlayForEffectCall(std::string_view system, const EffectCall& call)
 void UpdateGameSystems()
 {
     Game().world.Update(GameFrame());
+}
+
+namespace
+{
+CueActor ActorOf(const OBJECT* object)
+{
+    if (object == nullptr)
+        return {};
+    return {object, {object->Position[0], object->Position[1], object->Position[2]}, object->Angle[2]};
+}
+
+bool PlayCue(const Data::Effects::Cues::CueTrigger& trigger, Data::Effects::Cues::CuePhase phase, const OBJECT* caster,
+             const OBJECT* target)
+{
+    GameSystems& game = Game();
+    const Data::Effects::Cues::Cue* cue = game.cues.Find(trigger);
+    if (cue == nullptr)
+        return false;
+    PlayCuePhase(*cue, phase, {ActorOf(caster), ActorOf(target)}, game.world, GameFrame());
+    return true;
+}
+} // namespace
+
+bool HasSkillCue(int skill)
+{
+    return Game().cues.Find({.kind = Data::Effects::Cues::CueTrigger::Kind::Skill, .number = skill}) != nullptr;
+}
+
+bool PlaySkillCue(int skill, Data::Effects::Cues::CuePhase phase, const OBJECT* caster, const OBJECT* target)
+{
+    return PlayCue({.kind = Data::Effects::Cues::CueTrigger::Kind::Skill, .number = skill}, phase, caster, target);
+}
+
+bool PlayMonsterCue(int monster, int animation, Data::Effects::Cues::CuePhase phase, const OBJECT* monsterObject,
+                    const OBJECT* target)
+{
+    return PlayCue({.kind = Data::Effects::Cues::CueTrigger::Kind::Monster, .number = monster, .animation = animation},
+                   phase, monsterObject, target);
 }
 
 void DrawGameSystems()
