@@ -11,7 +11,6 @@ bool OpenJpegBuffer(wchar_t* filename, float* BufferFloat);
 // (raw glReadPixels/legacy buffers are bottom-up); pass false for a buffer that's
 // already top-down, such as SDL GPU frame readback.
 bool WriteJpeg(wchar_t* filename, int Width, int Height, unsigned char* Buffer, int quality, bool bottomUp = true);
-void SaveImage(int HeaderSize, wchar_t* Ext, wchar_t* filename, BYTE* PakBuffer, int Size);
 
 #ifdef KJH_ADD_INGAMESHOP_UI_SYSTEM
 bool LoadBitmap(const wchar_t* szFileName, GLuint uiTextureIndex, GLuint uiFilter = GL_NEAREST, GLuint uiWrapMode = GL_CLAMP_TO_EDGE, bool bCheck = true, bool bFullPath = false);

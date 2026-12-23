@@ -242,7 +242,7 @@ preload or download one map's data on its own:
 - `Map<n>.json`, by the map number the server sends: what entering the map reads beyond the shared
   files, in each of its event states (castle siege, Crywolf, Kanturu, Raklion), with the monsters
   and NPCs the server spawns there. Lists may overlap; a file read from another map's folder at
-  start-up (`Object31/flag.OZT`) is only in the shared list.
+  start-up (`Object31/flag.png`) is only in the shared list.
 - `Monsters.json`, by monster number: what one monster or NPC reads beyond the shared files. A
   server can spawn any monster on any map (invasions, events, summons, transformation rings, GM
   commands), so a port fetches the monster's files when the spawn arrives if the map did not bring

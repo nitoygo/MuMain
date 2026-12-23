@@ -34,6 +34,5 @@ src/source/GameShop/ShopListManager/ShopList.cpp	stream open	6	shop download cac
 src/source/GameShop/ShopListManager/interface/PathMethod/Path.cpp	fstream	1	shop download cache, per-user: waits for a cache location
 src/source/GameShop/ShopListManager/interface/PathMethod/Path.cpp	ifstream	1	shop download cache, per-user: waits for a cache location
 src/source/Render/Models/ZzzBMD.cpp	fopen	1	writes content (editor: model saver)
-src/source/Render/Sprites/GlobalBitmap.cpp	ifstream	1	shop download cache, per-user: waits for a cache location
 src/source/Render/Terrain/ZzzLodTerrain.cpp	fopen	6	writes content (editor: terrain savers)
-src/source/Render/Textures/ZzzTexture.cpp	fopen	3	writes content (texture converter)
+src/source/Render/Textures/ZzzTexture.cpp	fopen	1	writes JPEGs (screenshots; editor: terrain light map)

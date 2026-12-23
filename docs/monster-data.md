@@ -344,7 +344,7 @@ defaults):
 |---|---|
 | `model`, `scale` | Its body, as a monster's `model` names one, and its size. A model the list lacks is an Error, and the Ghost stays |
 | `glow` | The colour of its pulsing glow, and of its marks |
-| `marks` | X marks rising from it (`Data/Effect/UnknownMonsterMark.OZT`, a white X the glow's colour tints) |
+| `marks` | X marks rising from it (`Data/Effect/UnknownMonsterMark.png`, a white X the glow's colour tints) |
 | `messageSeconds` | It says "I am a bug: {number}" in a chat bubble when it first is on screen and again every so many seconds; 0: only the first time |
 | `for` | Who gets it: `noEntry` a number the list has no entry for (its name is "Unknown monster {number}"), `noModel` an entry that names no model (76, 252, 296, 585), `missingFile` a model whose file is missing (Molt 68). One left out keeps the Bull Fighter's body, and one with a missing file no body |
 

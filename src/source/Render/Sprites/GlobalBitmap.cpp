@@ -1,16 +1,12 @@
 
 #include "stdafx.h"
 #include "Render/Sprites/GlobalBitmap.h"
-#include "GlobalBitmapPath.h"
 #include "Render/Sprites/TextureDecode.h"
-#include "Core/Content/ContentStore.h"
 
 #include <algorithm>
 #include <cstdint>
 #include <cstring>
 #include <cwctype>
-#include <fstream>
-#include <iterator>
 #include <memory>
 #include <string>
 #include <unordered_map>
@@ -462,74 +458,4 @@ void CGlobalBitmap::SplitFileName(IN const std::wstring& filepath, OUT std::wstr
     filename = __fname;
     if (bIncludeExt)
         filename += __ext;
-}
-bool CGlobalBitmap::Convert_Format(const std::wstring& filename)
-{
-    wchar_t drive[_MAX_DRIVE];
-    wchar_t dir[_MAX_DIR];
-    wchar_t fname[_MAX_FNAME];
-    wchar_t ext[_MAX_EXT];
-
-    ::_wsplitpath(filename.c_str(), drive, dir, fname, ext);
-
-    std::wstring strPath = drive;
-    strPath += dir;
-    std::wstring strName = fname;
-
-    if (_wcsicmp(ext, L".jpg") == 0)
-    {
-        auto strSaveName = strPath + strName + L".OZJ";
-        return Save_Image(filename, strSaveName.c_str(), 24);
-    }
-    else if (_wcsicmp(ext, L".tga") == 0)
-    {
-        auto strSaveName = strPath + strName + L".OZT";
-        return Save_Image(filename, strSaveName.c_str(), 4);
-    }
-    else if (_wcsicmp(ext, L".bmp") == 0)
-    {
-        auto strSaveName = strPath + strName + L".OZB";
-        return Save_Image(filename, strSaveName.c_str(), 4);
-    }
-    else
-    {
-    }
-
-    return false;
-}
-
-bool CGlobalBitmap::Save_Image(const std::wstring& src, const std::wstring& dest, int cDumpHeader)
-{
-    const Content::RefreshAfterWrite refreshAfterWrite;
-    const auto srcPath = Render::Sprites::NarrowBitmapPath(src);
-    const auto destPath = Render::Sprites::NarrowBitmapPath(dest);
-
-    std::ifstream input(srcPath, std::ios::binary);
-    if (!input)
-    {
-        return false;
-    }
-
-    std::vector<char> buffer((std::istreambuf_iterator<char>(input)), std::istreambuf_iterator<char>());
-    input.close();
-
-    if (buffer.empty())
-    {
-        return false;
-    }
-
-    const auto headerBytes = static_cast<std::size_t>(std::max<int>(0, cDumpHeader));
-    const auto headerCount = std::min<std::size_t>(headerBytes, buffer.size());
-
-    std::ofstream output(destPath, std::ios::binary);
-    if (!output)
-    {
-        return false;
-    }
-
-    output.write(buffer.data(), static_cast<std::streamsize>(headerCount));
-    output.write(buffer.data(), static_cast<std::streamsize>(buffer.size()));
-    output.flush();
-
-    return output.good();
 }

@@ -105,15 +105,15 @@ class CBitmapCache
     };
     using type_cache_map = std::map<GLuint, BITMAP_t*>;
 
-    type_cache_map		m_mapCacheMain;
-    type_cache_map		m_mapCachePlayer;
-    type_cache_map		m_mapCacheInterface;
-    type_cache_map		m_mapCacheEffect;
+    type_cache_map m_mapCacheMain;
+    type_cache_map m_mapCachePlayer;
+    type_cache_map m_mapCacheInterface;
+    type_cache_map m_mapCacheEffect;
 
-    QUICK_CACHE			m_QuickCache[NUMBER_OF_QUICK_CACHE];
+    QUICK_CACHE m_QuickCache[NUMBER_OF_QUICK_CACHE];
     BITMAP_t* m_pNullBitmap = nullptr;
 
-    CTimer2				m_ManageTimer;
+    CTimer2 m_ManageTimer;
 
 public:
     CBitmapCache();
@@ -139,7 +139,7 @@ class CGlobalBitmap
     using type_bitmap_map = std::map<GLuint, BitmapPtr>;
     using type_index_list = std::list<GLuint>;
 
-    type_bitmap_map	m_mapBitmap;
+    type_bitmap_map m_mapBitmap;
 #ifdef _EDITOR
     std::map<GLuint, int> m_loadWorlds;
 #endif
@@ -148,7 +148,7 @@ class CGlobalBitmap
     GLuint m_uiAlternate, m_uiTextureIndexStream;
     std::uint32_t m_dwUsedTextureMemory;
 
-    CBitmapCache	m_BitmapCache;
+    CBitmapCache m_BitmapCache;
 
     // Enhanced texture filtering. The requested
     // state is applied between frames by UpdateTextureFiltering.
@@ -169,7 +169,7 @@ class CGlobalBitmap
     std::unique_ptr<Render::Sprites::PendingTextureLoads> m_pending;
     int m_batchDepth = 0;
 #ifdef DEBUG_BITMAP_CACHE
-    CTimer2				m_DebugOutputTimer;
+    CTimer2 m_DebugOutputTimer;
 #endif // DEBUG_BITMAP_CACHE
 
     void Init();
@@ -206,7 +206,9 @@ public:
     // RmlUi uses unpadded images; native callers retain power-of-two padding by default.
     // RmlUi also blends premultiplied: premultiplyAlpha scales the colours of an image with
     // alpha (TGA/OZT) before the upload.
-    GLuint LoadImageExclusive(const std::wstring& filename, GLuint uiFilter = GL_NEAREST, GLuint uiWrapMode = GL_CLAMP_TO_EDGE, bool padToPowerOfTwo = true, bool premultiplyAlpha = false);
+    GLuint LoadImageExclusive(const std::wstring& filename, GLuint uiFilter = GL_NEAREST,
+                              GLuint uiWrapMode = GL_CLAMP_TO_EDGE, bool padToPowerOfTwo = true,
+                              bool premultiplyAlpha = false);
     // Loads RGBA8 pixels (rows top first) as the texture `name`, a path like a
     // file's ("Data\Monster\Monster14.glb#skin": an image a model file carries),
     // or takes the one already loaded under that name; BITMAP_UNKNOWN when the
@@ -237,8 +239,6 @@ public:
     std::uint32_t GetUsedTextureMemory() const;
     size_t GetNumberOfTexture() const;
 
-    bool Convert_Format(const std::wstring& filename);
-
     void Manage();
 
     // Enhanced texture filtering: mip chains and anisotropic sampling for world
@@ -265,14 +265,20 @@ public:
     // chain) and screen-space, their GPU size, and the time spent loading, by stage.
     void LogTextureFilteringSummary(const char* context) const;
 
-    inline BITMAP_t& operator [] (GLuint uiBitmapIndex) { return *GetTexture(uiBitmapIndex); }
+    inline BITMAP_t& operator[](GLuint uiBitmapIndex)
+    {
+        return *GetTexture(uiBitmapIndex);
+    }
 
     // Drops the quick-cache entry for this index (including a cached "empty" one)
     // so the next lookup re-resolves from the live bitmap map. Needed when a slot
     // that was polled while empty (and cached as empty) is later filled via
     // LoadImage at runtime - e.g. the in-editor texture import. Does not free the
     // bitmap itself.
-    inline void RefreshCacheEntry(GLuint uiBitmapIndex) { m_BitmapCache.Remove(uiBitmapIndex); }
+    inline void RefreshCacheEntry(GLuint uiBitmapIndex)
+    {
+        m_BitmapCache.Remove(uiBitmapIndex);
+    }
 
 protected:
     GLuint GenerateTextureIndex();
@@ -303,8 +309,6 @@ protected:
     void SplitFileName(IN const std::wstring& filepath, OUT std::wstring& filename, bool bIncludeExt);
     void SplitExt(IN const std::wstring& filepath, OUT std::wstring& ext, bool bIncludeDot);
     void ExchangeExt(IN const std::wstring& in_filepath, IN const std::wstring& ext, OUT std::wstring& out_filepath);
-
-    bool Save_Image(const std::wstring& src, const std::wstring& dest, int cDumpHeader);
 };
 
 extern CGlobalBitmap Bitmaps;

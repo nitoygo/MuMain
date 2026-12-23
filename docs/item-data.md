@@ -1762,7 +1762,7 @@ parts; **Quit** closes the game; **Copy text** copies the message, e.g.
 for a bug report. Each line says what to fix:
 
 ```
-Storm Hard Glove (0,33): texture Item762_Armor.jpg (Item762_Armor.OZJ) of mesh 1 of
+Storm Hard Glove (0,33): texture Item762_Armor.jpg (Item762_Armor.jpg or Item762_Armor.OZJ) of mesh 1 of
 Data/Item/Sword34.bmd not found or not readable in Data/Item/ (Data/Items/Models/Group00_Sword.json)
 ```
 
@@ -1784,8 +1784,8 @@ A model file can be in the formats of the Season 6 client (BMD versions
 14); files of other versions cannot be opened. The version is the fourth
 byte of the file, after `BMD`.
 
-The model names textures as `.jpg`/`.tga`; the game reads the encrypted
-copies with the same name, `.OZJ`/`.OZT`. Meshes whose texture name starts
+The model names textures as `.jpg`/`.tga`; the game reads them from a `.jpg`
+or `.png` of the same name, or from MU's `.OZJ`/`.OZT` wrapper of one. Meshes whose texture name starts
 with `hid` are not drawn, so their texture is not loaded.
 
 On Linux the game itself hands out the copied text, so it may only be
@@ -1827,7 +1827,7 @@ drawing hands the look.
 | `where` | Where a reflection goes: `over` the texture (left out), or `underHoles`: on a mesh whose texture has holes, drawn before the texture, solid and on both faces, so it fills the holes (the Magic Gladiator sets); over a texture without holes, a glowing mesh and a see-through item it goes over with its blend. A look with such a layer draws mesh by mesh, every layer of a mesh before the next mesh, and the layer leaves the light as it found it |
 | `blend` | `normal` (left out), `glow` (added to what is below), `darken` (darkens what is below, the Pumpkin of Luck's reflection), `asDrawing` (the drawing's own: a doppelganger draws see-through) |
 | `meshes` | Left out: every mesh, with the model's texture scripts, without the item's hidden mesh; `"allEvenHidden"`: every mesh, the hidden one too; `[0, 2]`: those meshes; `{"allBut": [2]}`: every mesh but those; `"none"`: no mesh, a layer that draws nothing, the default of a layer the values of some items turn on |
-| `texture` | A texture file under `Data` (`Effect/Chrome01.jpg`) instead of the mesh's own: a `.jpg` or a `.tga`, which the game reads from its `.OZJ` or `.OZT` file |
+| `texture` | A texture file under `Data` (`Effect/Chrome01.jpg`) instead of the mesh's own: a `.jpg` or a `.tga`, which the game reads from its `.jpg` or `.png` file (or an `.OZJ`/`.OZT`) |
 | `light` | The light the layer is drawn in: `[red, green, blue]`, or `{"tint": [red, green, blue]}`, the item's light times those; each a number or a shape. `{"brightness": 0.8}` is the item's light scaled so its brightest channel is 0.8 (a grey for a black light). `{"timesOpacity": [red, green, blue]}` is the color times the drawing's opacity, as the monsters' glow passes dim as they fade. `{"fromRed": [red, green, blue]}` is the color times the red of the item's light, as Raymond's sword and the Blood Assassins were lit from the red channel alone. It stays for the layers after it, and `{"tint": [1, 1, 1]}` is the item's light again. Left out: the light the layer before left |
 | `lightMap` | `true`: a reflection that lights the mesh as a light map, as the Drakan's second chrome. Left out: false |
 | `onTop` | `true`: the layer is drawn without the depth test, over the model's other meshes and over walls, as the PK Field's Zombie Fighter and Gladiator glows. Left out: false |
@@ -2244,7 +2244,7 @@ To keep your changes, copy the changed files from
 `<build folder>/Data/Effects/GlowColors.json` to `src/bin/Data/Effects`) and
 commit them. A new
 `.bmd` file or texture has to be copied to `src/bin/Data` too (textures as
-`.OZJ` or `.OZT`).
+`.jpg` or `.png`).
 
 ### Item Model
 

@@ -38,14 +38,14 @@ Each selected family contains `HelmClass`, `ArmorClass`, `PantClass`, `GloveClas
 | Dark Lord | Dark Lord `05`, Lord Emperor `305` |
 
 Textures are `skin_hq_class01`–`05`, `skin_hq_class201`–`203`,
-`body_hq_class301`–`305` and shared `hairhq_R`, all with `.OZJ` extensions.
+`body_hq_class301`–`305` and shared `hairhq_R`, all `.jpg` files.
 The `hq` names are internal compatibility aliases, not a promise of HD texture resolution.
 As for every model texture, the part of a name after its first `_` carries drawing flags:
 `hairhq_R` keeps the `R` (glowing) flag of the original `hair_R`, so the Dark Lord's hair glows
 in both sets.
 
-When updating a texture pack that overrides the previous `Player/hair_hq_player.OZJ`, rename
-or copy that override to `Player/hairhq_R.OZJ` inside the pack. The updated Dark Lord and Lord
+When updating a texture pack that overrides the previous `Player/hair_hq_player` texture, rename
+or copy that override to `Player/hairhq_R` (keeping its `.jpg` or `.OZJ` extension) inside the pack. The updated Dark Lord and Lord
 Emperor heads no longer request the old name. Update the two improved head BMDs and the base
 hair texture together; an incremental install may retain the old base alias, but the updated
 heads do not use it.
