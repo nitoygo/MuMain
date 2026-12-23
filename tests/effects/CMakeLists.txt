@@ -88,6 +88,7 @@ mu_add_test(
     SOURCES
         DrawRecorder.cpp
         EffectRecorder.cpp
+        FrameRateComparison.cpp
         PinnedWorld.cpp
         LifetimeBaseline.cpp
         test_effect_lifetime.cpp
@@ -99,6 +100,7 @@ mu_add_test(
 target_compile_definitions(test_effect_lifetime PRIVATE
     MU_EFFECT_LIFETIME_BASELINE="${CMAKE_CURRENT_SOURCE_DIR}/baseline/EffectLifetime.txt"
     MU_EFFECT_DRAWS_BASELINE="${CMAKE_CURRENT_SOURCE_DIR}/baseline/EffectDraws.txt"
+    MU_EFFECT_FRAME_RATE_LIST="${CMAKE_CURRENT_SOURCE_DIR}/baseline/EffectFrameRate.txt"
 )
 
 # Effect systems (docs/effect-system.md): reading their files (units, values, parameters, extends, overrides) and

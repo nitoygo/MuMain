@@ -2,6 +2,7 @@
 
 #include "Data/GameData/EffectData/EffectCreateParams.h"
 #include "Core/Utilities/Random.h"
+#include "PinnedWorld.h"
 
 #include <array>
 #include <cstdint>
@@ -69,6 +70,9 @@ struct Conditions
 {
     float frameFactor = 1.f;
     SlotPattern pattern = SlotPattern::A;
+    // The seed of both random sequences. The baselines record with PinnedWorld::RecordSeed; another seed shows which
+    // values a recording draws at random.
+    unsigned seed = PinnedWorld::RecordSeed;
 };
 
 // The frame factors 1.0 and 0.5, each with pattern A and B.
