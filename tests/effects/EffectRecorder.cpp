@@ -7,6 +7,7 @@
 
 #include "Core/Platform/IPlatformAudio.h"
 #include "Core/Utilities/Random.h"
+#include "Engine/AI/ZzzAI.h"
 #include "Engine/Object/ZzzCharacter.h"
 #include "Engine/Object/ZzzObject.h"
 #include "GameLogic/Skills/SkillEffectMgr.h"
@@ -38,6 +39,30 @@ namespace EffectRecorder
 {
 namespace
 {
+// Whole reference frames pass as CalcFPS takes them (TakeReferenceFrameSteps), so code that steps once a reference
+// frame (REFERENCE_FRAME_STEP) runs at the recording's frame factor as it does in the game. The step the recording
+// found is restored when it ends.
+class ReferenceFrameClock
+{
+public:
+    ReferenceFrameClock() : m_previousStep(REFERENCE_FRAME_STEP) {}
+    ~ReferenceFrameClock()
+    {
+        REFERENCE_FRAME_STEP = m_previousStep;
+    }
+    ReferenceFrameClock(const ReferenceFrameClock&) = delete;
+    ReferenceFrameClock& operator=(const ReferenceFrameClock&) = delete;
+
+    void Step()
+    {
+        REFERENCE_FRAME_STEP = TakeReferenceFrameSteps(m_referenceFrames, FPS_ANIMATION_FACTOR);
+    }
+
+private:
+    int m_previousStep;
+    float m_referenceFrames = 0.f;
+};
+
 // The second set of call arguments: uneven values that no case or default uses.
 constexpr float UnevenScale = 1.75f;
 constexpr short UnevenPkKey = 37;
@@ -1056,8 +1081,10 @@ Record RecordParticleLifetime(const ParticleCall& call, const Conditions& condit
     CompareArray(record, "create: call.Light", light, call.light);
     int frame = 0;
     int afterDeath = Particles[0].Live ? -1 : 0;
+    ReferenceFrameClock clock;
     while (afterDeath < FramesAfterDeath && frame < LifetimeFrameLimit)
     {
+        clock.Step();
         MoveParticles();
         ++frame;
         DrawRecorder::DrawFrame(draws, FramePrefix(frame));
@@ -1152,8 +1179,10 @@ Record RecordEffectLifetime(const EffectCall& call, const Conditions& conditions
     const int ownerLeaves = static_cast<int>(std::ceil(OwnerLeavesAfter / conditions.frameFactor));
     // The limit is game time: as many reference frames at either frame factor.
     const int frameLimit = static_cast<int>(std::ceil(LifetimeFrameLimit / conditions.frameFactor));
+    ReferenceFrameClock clock;
     while (afterDeath < FramesAfterDeath && frame < frameLimit)
     {
+        clock.Step();
         if (frame == ownerLeaves)
             OwnerLeaves(call.owner);
         // The game drops the sprites of the last frame before it moves the next.
