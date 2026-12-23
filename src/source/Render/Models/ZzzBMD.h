@@ -253,23 +253,26 @@ public:
     // The bone of the role `role`, else `fallback` (the bone the role had before files named it).
     int AttachmentOr(std::string_view role, int fallback) const;
 
-    int           BoneFoot[4];
-    float         BodyScale;
-    vec3_t        BodyOrigin;
-    vec3_t        BodyAngle;
-    float         BodyHeight;
-    char          StreamMesh;
-    char          Skin;
+    // The state a draw sets on the model before it uses it starts at 0, as in the models the game zeroes after
+    // constructing them (OpenPlayers): a model constructed anywhere else (a tool, a test) reads no stale memory, e.g.
+    // Animation adding BodyHeight to a root that locks its position.
+    int BoneFoot[4]{};
+    float BodyScale = 0.f;
+    vec3_t BodyOrigin{};
+    vec3_t BodyAngle{};
+    float BodyHeight = 0.f;
+    char StreamMesh = 0;
+    char Skin = 0;
     bool          HideSkin;
-    float         Velocity;
-    unsigned short CurrentAction;
-    unsigned short PriorAction;
-    float         CurrentAnimation;
-    short         CurrentAnimationFrame;
-    int           renderCount;
-    float		  fTransformedSize;
+    float Velocity = 0.f;
+    unsigned short CurrentAction = 0;
+    unsigned short PriorAction = 0;
+    float CurrentAnimation = 0.f;
+    short CurrentAnimationFrame = 0;
+    int renderCount = 0;
+    float fTransformedSize = 0.f;
 
-    unsigned int		m_iBMDSeqID;
+    unsigned int m_iBMDSeqID = 0;
     bool				bLightMap;
     bool				bOffLight;
     char				iBillType;

@@ -17,6 +17,7 @@
 #include <cstddef>
 #include <cstring>
 #include <memory>
+#include <new>
 #include <random>
 #include <vector>
 
@@ -321,6 +322,33 @@ TEST_CASE("a locked root keeps the current action's key 0 in x and y [render][an
     CHECK(skipped->bones[0][0][3] == doctest::Approx(key0[0]));
     CHECK(skipped->bones[0][1][3] == doctest::Approx(key0[1]));
     CHECK(skipped->bones[0][2][3] == doctest::Approx(key3[2] * 0.5f + key4[2] * 0.5f + s.model.BodyHeight));
+}
+
+TEST_CASE("a model constructed over stale memory starts from the state the game's zeroed models have "
+          "[render][animation_playback_rule]")
+{
+    // The game zeroes its models after constructing them; a model constructed anywhere else must not read what the
+    // memory held before, e.g. the body height a locked root adds (a Debug heap fills new memory with 0xCD).
+    alignas(BMD) unsigned char storage[sizeof(BMD)];
+    std::memset(storage, 0xCD, sizeof(storage));
+    BMD* model = new (storage) BMD();
+    CHECK(model->BodyHeight == 0.f);
+    CHECK(model->BodyScale == 0.f);
+    for (int i = 0; i < 3; ++i)
+    {
+        CHECK(model->BodyOrigin[i] == 0.f);
+        CHECK(model->BodyAngle[i] == 0.f);
+    }
+    for (const int foot : model->BoneFoot)
+    {
+        CHECK(foot == 0);
+    }
+    CHECK(model->Velocity == 0.f);
+    CHECK(model->CurrentAction == 0);
+    CHECK(model->PriorAction == 0);
+    CHECK(model->CurrentAnimation == 0.f);
+    CHECK(model->CurrentAnimationFrame == 0);
+    model->~BMD();
 }
 
 TEST_CASE("the head angle turns every sampled key [render][animation_playback_rule]")
