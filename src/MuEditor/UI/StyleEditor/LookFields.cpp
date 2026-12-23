@@ -8,6 +8,7 @@
 #include "../MuEditor/UI/ItemTools/ItemTextInput.h"
 #include "Data/GameData/MonsterData/MonsterAnimations.h"
 #include "Data/GameData/Common/MeshLimits.h"
+#include "Data/GameData/Common/ShapeClock.h"
 #include "Data/GameData/EffectData/EffectTypeCatalogue.h"
 #include "Data/GameData/LookData/BoneThingTypes.h"
 #include "Data/GameData/LookData/LookJson.h"
@@ -1183,7 +1184,7 @@ double ShapeValueAt(const Shape& shape, double seconds)
         break;
     }
     // The game's own shape math, so the curve shows what the game draws.
-    return Render::Items::Looks::ShapeAtClock(shape, seconds * 1000.0);
+    return Data::ShapeAtClock(shape, seconds * 1000.0);
 }
 
 namespace

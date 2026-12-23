@@ -3,6 +3,7 @@
 
 #include "stdafx.h"
 #include "Core/Utilities/Random.h"
+#include "Render/Effects/Systems/GameSystems.h"
 #include "Render/Effects/EffectDraw.h"
 #include "Core/Utilities/DrawSpawnCheck.h"
 #include "Render/Textures/ZzzOpenglUtil.h"
@@ -16,6 +17,7 @@
 #include "ZzzEffect.h"
 #include "Render/Effects/EffectRegistry.h"
 #include "Render/Effects/Behaviors/MoveHandlers.h"
+#include "Data/GameData/EffectData/EffectTypeCatalogue.h"
 #include "Data/GameData/ItemData/ItemModelSlots.h"
 #include "Audio/DSPlaySound.h"
 #include "Audio/SoundPlaces.h"
@@ -393,6 +395,22 @@ void CreateEffectFpsChecked(int Type, vec3_t Position, vec3_t Angle, vec3_t Ligh
 void CreateEffect(int Type, vec3_t Position, vec3_t Angle, vec3_t Light, int SubType, OBJECT* Owner, short PKKey, WORD SkillIndex, WORD Skill, WORD SkillSerialNum, float Scale, short int sTargetIndex)
 {
     Diagnostics::DrawSpawnCheck::Note("effect");
+    // A type moved to data plays its effect system instead (EffectTypes.json "system").
+    if (const std::string_view system = g_EffectTypeCatalogue.SystemOf(Type, SubType); !system.empty())
+    {
+        Render::Effects::Systems::EffectCall call;
+        call.position = {Position[0], Position[1], Position[2]};
+        call.angle = {Angle[0], Angle[1], Angle[2]};
+        if (Light != nullptr)
+        {
+            call.light = {Light[0], Light[1], Light[2]};
+        }
+        call.subType = SubType;
+        call.owner = Owner;
+        call.scale = Scale;
+        Render::Effects::Systems::PlayForEffectCall(system, call);
+        return;
+    }
     for (int icntEffect = 0; icntEffect < MAX_EFFECTS; icntEffect++)
     {
         OBJECT* o = &Effects[icntEffect];
@@ -7757,6 +7775,7 @@ void MoveEffects()
         }
     }
     g_SkillEffects.MoveEffects();
+    Render::Effects::Systems::UpdateGameSystems();
 }
 
 // An effect drawn as its owner's weapon draws a copy that takes the weapon item's attributes.
@@ -8543,6 +8562,10 @@ void RenderEffects(bool bRenderBlendMesh)
                 }
             }
         }
+    }
+    if (!bRenderBlendMesh)
+    {
+        Render::Effects::Systems::DrawGameSystems();
     }
 }
 

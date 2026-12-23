@@ -18,14 +18,30 @@
 //
 // `code` is the type as the code writes it (EffectTypeSymbols.h). Names have
 // letters and digits, start with a letter and are unique in their kind.
-// Entries of effects can have creation values ("create", EffectCreateParams.h).
+// Entries of effects can have creation values ("create", EffectCreateParams.h), or name the effect system that plays
+// in the code's place (docs/effect-system.md, "Moving the C++ over"):
+//
+//   { "name": "gate", "code": "MODEL_GATE", "system": "map.gate.debris",
+//     "systemVariants": [ { "subTypes": [2], "system": "map.gate.debris.small" } ] }
 namespace Data::Effects
 {
+// The system a type's SubTypes play instead of the type's own.
+struct EffectSystemVariant
+{
+    std::vector<int> subTypes;
+    std::string system;
+
+    bool operator==(const EffectSystemVariant&) const = default;
+};
+
 struct EffectTypeEntry
 {
     std::string name;
     std::string code;
     std::optional<EffectCreateParams> create;
+    // The effect system CreateEffect plays instead of the code; empty for none.
+    std::string system;
+    std::vector<EffectSystemVariant> systemVariants;
 
     bool operator==(const EffectTypeEntry&) const = default;
 };

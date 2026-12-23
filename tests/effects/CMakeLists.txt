@@ -93,3 +93,16 @@ target_compile_definitions(test_effect_lifetime PRIVATE
     MU_EFFECT_LIFETIME_BASELINE="${CMAKE_CURRENT_SOURCE_DIR}/baseline/EffectLifetime.txt"
     MU_EFFECT_DRAWS_BASELINE="${CMAKE_CURRENT_SOURCE_DIR}/baseline/EffectDraws.txt"
 )
+
+# Effect systems (docs/effect-system.md): reading their files (units, values, parameters, extends, overrides) and
+# playing them (spawning, lifetimes, curves, facing, owners, events, renderers), and the cues that start them.
+mu_add_test(
+    NAME test_effect_systems
+    SOURCES
+        systems/test_system_json.cpp
+        systems/test_system_world.cpp
+        systems/test_cues.cpp
+    LINK_LIBS
+        MuClient
+)
+target_compile_definitions(test_effect_systems PRIVATE MU_TEST_DATA_DIR="${CMAKE_SOURCE_DIR}/src/bin/Data")

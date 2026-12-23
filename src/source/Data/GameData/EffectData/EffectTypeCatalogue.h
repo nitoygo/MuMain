@@ -40,7 +40,19 @@ public:
     // The effect types with creation values, sorted by number.
     std::span<const EffectTypeCreateParams> GetCreateParams() const;
 
+    // The effect system an effect of the type and SubType plays instead of the code; empty for none.
+    std::string_view SystemOf(int type, int subType) const;
+    // Every effect system the effect types name, each once.
+    std::vector<std::string_view> SystemNames() const;
+
 private:
+    struct TypeSystems
+    {
+        int type = 0;
+        std::string system;
+        std::vector<EffectSystemVariant> variants;
+    };
+
     struct NamedType
     {
         std::string name;
@@ -50,6 +62,8 @@ private:
     std::array<std::vector<NamedType>, EffectKindCount> m_byName;
     std::array<std::vector<NamedType>, EffectKindCount> m_byType;
     std::vector<EffectTypeCreateParams> m_createParams;
+    // Sorted by type.
+    std::vector<TypeSystems> m_systems;
 };
 } // namespace Data::Effects
 
