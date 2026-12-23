@@ -280,8 +280,9 @@ bool Persistent(std::string_view description)
     return false;
 }
 
-// The baseline is checked in this many parts, each a test case of its own, so each stays within the test timeout.
-constexpr int LifetimeParts = 16;
+// The baseline is checked in this many parts, each a test case of its own, so each stays within the test timeout
+// (MU_TEST_CASE_TIMEOUT_SECONDS) on the slowest runner: at 16 the heaviest part took 120 s on macOS.
+constexpr int LifetimeParts = 32;
 
 // The hero's effect, with the hero's key as the caster's: the move code of many effects reads its owner, and some
 // the caster's character (CharactersClient[PKKey]), as the game's callers pass them together.
@@ -421,7 +422,7 @@ void CheckLifetimes(int part)
 
 // One test case per part, so each stays well inside the time a test case may take.
 #define MU_EFFECT_LIFETIME_PART(part)                                                                                  \
-    TEST_CASE("Effect types of part " #part " of 16 live as their recorded lifetimes [effects][lifetime]")             \
+    TEST_CASE("Effect types of part " #part " of 32 live as their recorded lifetimes [effects][lifetime]")             \
     {                                                                                                                  \
         CheckLifetimes(part - 1);                                                                                      \
     }
@@ -442,3 +443,19 @@ MU_EFFECT_LIFETIME_PART(13)
 MU_EFFECT_LIFETIME_PART(14)
 MU_EFFECT_LIFETIME_PART(15)
 MU_EFFECT_LIFETIME_PART(16)
+MU_EFFECT_LIFETIME_PART(17)
+MU_EFFECT_LIFETIME_PART(18)
+MU_EFFECT_LIFETIME_PART(19)
+MU_EFFECT_LIFETIME_PART(20)
+MU_EFFECT_LIFETIME_PART(21)
+MU_EFFECT_LIFETIME_PART(22)
+MU_EFFECT_LIFETIME_PART(23)
+MU_EFFECT_LIFETIME_PART(24)
+MU_EFFECT_LIFETIME_PART(25)
+MU_EFFECT_LIFETIME_PART(26)
+MU_EFFECT_LIFETIME_PART(27)
+MU_EFFECT_LIFETIME_PART(28)
+MU_EFFECT_LIFETIME_PART(29)
+MU_EFFECT_LIFETIME_PART(30)
+MU_EFFECT_LIFETIME_PART(31)
+MU_EFFECT_LIFETIME_PART(32)
