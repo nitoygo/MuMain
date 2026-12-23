@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "name": "map.gate.piece2.fast",
+  "extends": "map.gate.piece2",
+  "emitters": [
+    {
+      "name": "piece",
+      "update": [
+        {"module": "drag", "value": 0.01, "axes": "horizontal"},
+        {"module": "gravity", "value": 4},
+        {"module": "groundCollision", "bounce": 0.5, "lifeLoss": {"frames": 5}},
+        {"module": "spin", "value": [-16, 0, 0], "byScale": true, "grounded": [-128, 0, 0]},
+        {"module": "spawnType", "type": "particle.smoke2", "rate": {"perFrame": 0.1}}
+      ]
+    }
+  ]
+}

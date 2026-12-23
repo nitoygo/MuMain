@@ -1,0 +1,11 @@
+{
+  "formatVersion": 1,
+  "name": "map.gate.piece1.small",
+  "extends": "map.gate.piece2.small",
+  "emitters": [
+    {
+      "name": "piece",
+      "renderers": [{"renderer": "mesh", "model": "Object12/Gate01", "light": {"parameter": "light"}}]
+    }
+  ]
+}

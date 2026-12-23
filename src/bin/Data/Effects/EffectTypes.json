@@ -1163,11 +1163,33 @@
     },
     {
       "name": "gate",
-      "code": "MODEL_GATE"
+      "code": "MODEL_GATE",
+      "system": "map.gate.piece1",
+      "systemVariants": [
+        {
+          "subTypes": [1],
+          "system": "map.gate.piece1.fast"
+        },
+        {
+          "subTypes": [2],
+          "system": "map.gate.piece1.small"
+        }
+      ]
     },
     {
       "name": "gate2",
-      "code": "MODEL_GATE+1"
+      "code": "MODEL_GATE+1",
+      "system": "map.gate.piece2",
+      "systemVariants": [
+        {
+          "subTypes": [1],
+          "system": "map.gate.piece2.fast"
+        },
+        {
+          "subTypes": [2],
+          "system": "map.gate.piece2.small"
+        }
+      ]
     },
     {
       "name": "gatePart1",

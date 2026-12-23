@@ -2568,31 +2568,6 @@ void CreateEffect(int Type, vec3_t Position, vec3_t Angle, vec3_t Light, int Sub
                 }
             }
             break;
-            case MODEL_GATE:
-            case MODEL_GATE + 1:
-                Vector(0.f, (float)(Random::Rand() % 128 + 64) * 0.1f, 0.f, p1);
-                o->Position[2] += 50.f;
-                o->LifeTime = Random::Rand() % 16 + 32;
-                o->Scale = (float)(Random::Rand() % 4 + 8) * 0.1f;
-                o->Angle[2] = (float)(Random::Rand() % 360);
-                AngleMatrix(o->Angle, Matrix);
-                VectorRotate(p1, Matrix, o->Direction);
-                o->Gravity = (float)(Random::Rand() % 5 + 2);
-                if (o->Type == MODEL_GATE && o->SubType == 0)
-                {
-                    o->SubType = 1;
-                    o->Gravity += (float)(Random::Rand() % 5);
-                }
-                else if (o->SubType == 2)
-                {
-                    o->Scale *= 0.6f;
-                }
-
-                o->Angle[0] = (float)(Random::Rand() % 360);
-                o->Angle[1] = (float)(Random::Rand() % 360);
-                o->Angle[2] = (float)(Random::Rand() % 360);
-                break;
-
             case MODEL_STONE_COFFIN:
             case MODEL_STONE_COFFIN + 1:
                 Vector(0.f, (float)(Random::Rand() % 128 + 32) * 0.1f, 0.f, p1);
@@ -7168,35 +7143,6 @@ void MoveEffect(OBJECT* o, int iIndex)
         break;
 
 
-    case MODEL_GATE:
-    case MODEL_GATE + 1:
-        VectorAddScaled(o->Position, o->Direction, o->Position, FPS_ANIMATION_FACTOR);
-        VectorScale(o->Direction, powf(0.9f, FPS_ANIMATION_FACTOR), o->Direction);
-        o->Position[2] += (o->Gravity) * FPS_ANIMATION_FACTOR;
-
-        if (o->SubType == 1)
-        {
-            VectorScale(o->Direction, powf(1.1f, FPS_ANIMATION_FACTOR), o->Direction);
-        }
-
-        o->Gravity -= (4.f) * FPS_ANIMATION_FACTOR;
-        Height = RequestTerrainHeight(o->Position[0], o->Position[1]);
-        if (o->Position[2] < Height)
-        {
-            o->Position[2] = Height;
-            o->Gravity = -o->Gravity * 0.5f;
-            o->LifeTime -= (5) * FPS_ANIMATION_FACTOR;
-            o->Angle[0] -= (o->Scale * 128.f) * FPS_ANIMATION_FACTOR;
-        }
-        else
-            o->Angle[0] -= (o->Scale * 16.f) * FPS_ANIMATION_FACTOR;
-
-        if (rand_fps_check(10))
-        {
-            CreateParticle(BITMAP_SMOKE + 1, o->Position, o->Angle, Light);
-        }
-        break;
-
     case MODEL_STONE_COFFIN:
     case MODEL_STONE_COFFIN + 1:
         VectorAddScaled(o->Position, o->Direction, o->Position, FPS_ANIMATION_FACTOR);
@@ -8137,8 +8083,6 @@ void RenderEffects(bool bRenderBlendMesh)
                 }
                 break;
 
-                case MODEL_GATE:
-                case MODEL_GATE + 1:
                 case MODEL_STONE_COFFIN:
                 case MODEL_STONE_COFFIN + 1:
                 case MODEL_STAFF_OF_DESTRUCTION:

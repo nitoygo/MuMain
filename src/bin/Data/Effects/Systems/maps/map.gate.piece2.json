@@ -1,0 +1,28 @@
+{
+  "formatVersion": 1,
+  "name": "map.gate.piece2",
+  "parameters": {"light": {"type": "color", "default": [1.0, 1.0, 1.0]}},
+  "emitters": [
+    {
+      "name": "piece",
+      "capacity": 1,
+      "spawn": [{"module": "burst", "count": 1}],
+      "initialize": [
+        {"module": "offset", "value": [0, 0, 50], "frame": "world"},
+        {"module": "radialVelocity", "speed": {"range": [6.4, 19.1]}},
+        {"module": "velocity", "value": {"range": [[0, 0, 2], [0, 0, 6]]}, "frame": "world"},
+        {"module": "lifetime", "value": {"frames": 32}, "randomExtra": {"frames": 15}},
+        {"module": "scale", "value": {"range": [0.8, 1.1]}},
+        {"module": "rotation", "value": {"range": [[0, 0, 0], [360, 360, 360]]}}
+      ],
+      "update": [
+        {"module": "drag", "value": 0.1, "axes": "horizontal"},
+        {"module": "gravity", "value": 4},
+        {"module": "groundCollision", "bounce": 0.5, "lifeLoss": {"frames": 5}},
+        {"module": "spin", "value": [-16, 0, 0], "byScale": true, "grounded": [-128, 0, 0]},
+        {"module": "spawnType", "type": "particle.smoke2", "rate": {"perFrame": 0.1}}
+      ],
+      "renderers": [{"renderer": "mesh", "model": "Object12/Gate02", "light": {"parameter": "light"}}]
+    }
+  ]
+}

@@ -21,8 +21,8 @@
 // Entries of effects can have creation values ("create", EffectCreateParams.h), or name the effect system that plays
 // in the code's place (docs/effect-system.md, "Moving the C++ over"):
 //
-//   { "name": "gate", "code": "MODEL_GATE", "system": "map.gate.debris",
-//     "systemVariants": [ { "subTypes": [2], "system": "map.gate.debris.small" } ] }
+//   { "name": "gate", "code": "MODEL_GATE", "system": "map.gate.piece1",
+//     "systemVariants": [ { "subTypes": [2], "system": "map.gate.piece1.small" } ] }
 namespace Data::Effects
 {
 // The system a type's SubTypes play instead of the type's own.
