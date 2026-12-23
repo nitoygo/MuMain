@@ -35,6 +35,9 @@ enum class Owner
     None,
     Hero,
     Monster,
+    // A joint, passed as an object the way a joint that creates an effect passes itself: some effects' creation reads
+    // their owner as the joint that made them.
+    Joint,
 };
 
 enum class SlotPattern

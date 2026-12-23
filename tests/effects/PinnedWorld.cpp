@@ -70,6 +70,8 @@ World& GetWorld()
 void World::ResetCharacters()
 {
     std::copy_n(charactersBefore.get(), MAX_CHARACTERS_CLIENT + 1, characters.get());
+    ownerJoint = JOINT{};
+    ownerJoint.Live = true;
 }
 
 World::~World()
