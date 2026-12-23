@@ -126,6 +126,19 @@ class EffectLedgerTests(unittest.TestCase):
         self.run_tool("update")
         self.assertIn("PlayBuffer(SOUND_SKILL_SWORD2)\t1\thook:PlayDeathStabSound", self.ledger())
 
+    def test_a_catalogue_the_ledger_lists_must_be_there(self):
+        catalogue = self.root / "src" / "bin" / "Data" / "Effects" / "EffectTypes.json"
+        catalogue.parent.mkdir(parents=True)
+        catalogue.write_text(json.dumps({"formatVersion": 1, "kind": "effect", "types": [
+            {"name": "spear", "code": "MODEL_SPEAR", "create": {}},
+        ]}), encoding="utf-8")
+        self.run_tool("update")
+        self.assertEqual(self.run_tool("check").returncode, 0)
+        catalogue.unlink()
+        result = self.run_tool("check")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Data/Effects/EffectTypes.json: the ledger lists its rows", result.stdout)
+
     def test_a_type_whose_catalogue_entry_names_a_system_accounts_for_its_cases(self):
         self.run_tool("update")
         catalogue = self.root / "src" / "bin" / "Data" / "Effects" / "EffectTypes.json"
