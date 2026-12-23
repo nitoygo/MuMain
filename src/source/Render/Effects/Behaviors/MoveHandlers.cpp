@@ -17,9 +17,11 @@
 #include "GameLogic/Skills/SkillEffectMgr.h"
 #include "GameLogic/Skills/SkillManager.h"
 #include "Character/CharacterManager.h"
+#include "Camera/CameraState.h"
 #include "UI/Core/WindowSystem.h"
 #include "Engine/Object/ZzzInterface.h"
 #include "MoveHandlers.h"
+#include "Render/Effects/EffectClock.h"
 #include "PhoenixShotMoves.h"
 
 namespace Render::Effects::Behaviors
@@ -1737,7 +1739,8 @@ namespace Render::Effects::Behaviors
             BMD* pTargetModel = &Models[o->Owner->Type];
             int iNumBones = pTargetModel->NumBones;
             float fRandom;
-            vec3_t vLight, vRelativePos, vPos, vAngle;
+            vec3_t vLight, vRelativePos, vPos;
+            vec3_t vAngle{}; // the light particles ignore it; set so no stack garbage is read
             Vector(0.0f, 0.0f, 0.0f, vRelativePos);
             for (int i = 0; i < iNumBones; ++i)
             {
@@ -2534,7 +2537,8 @@ namespace Render::Effects::Behaviors
                 BMD* pTargetModel = &Models[o->Owner->Type];
                 int iNumBones = pTargetModel->NumBones;
                 float fRandom;
-                vec3_t vLight, vRelativePos, vPos, vAngle;
+                vec3_t vLight, vRelativePos, vPos;
+                vec3_t vAngle{}; // the light particles ignore it; set so no stack garbage is read
                 Vector(0.0f, 0.0f, 0.0f, vRelativePos);
                 for (int i = 0; i < iNumBones; i++)
                 {
@@ -5453,7 +5457,9 @@ namespace Render::Effects::Behaviors
     bool Move_MODEL_DEASULER(OBJECT* o, int index, float Luminosity)
     {
     {
-        vec3_t	v3RotateAngleRelative;
+        // Where no interpolation covers the rate, the angle stays as it is.
+        vec3_t v3RotateAngleRelative = {o->Angle[0] - o->HeadAngle[0], o->Angle[1] - o->HeadAngle[1],
+                                        o->Angle[2] - o->HeadAngle[2]};
         o->Visible = true;
 
         float	fCurrentRate = 1.0f - ((float)o->LifeTime / (float)o->ExtState);
@@ -5517,7 +5523,10 @@ namespace Render::Effects::Behaviors
                         vec3_t* arrEachBonePos;
                         arrEachBonePos = new vec3_t[b->NumBones];
 
-                        vec3_t v3CurBlurAngle, v3CurBlurPos;
+                        // From the current pose: a rate no interpolation covers leaves the sample as it was.
+                        vec3_t v3CurBlurAngle = {o->Angle[0] - o->HeadAngle[0], o->Angle[1] - o->HeadAngle[1],
+                                                 o->Angle[2] - o->HeadAngle[2]};
+                        vec3_t v3CurBlurPos = {o->Position[0], o->Position[1], o->Position[2]};
                         int	iAccess = 20;
                         int iBone01, iBone02;
                         int iBlurIdentity, iTypeBlur;
@@ -5591,7 +5600,7 @@ namespace Render::Effects::Behaviors
     // MODEL_DEATH_SPI_SKILL
     bool Move_MODEL_DEATH_SPI_SKILL(OBJECT* o, int index, float Luminosity)
     {
-        vec3_t Position;
+        vec3_t Position{}; // the first pass creates the magic sprite before Position is computed
         float Matrix[3][4];
         vec3_t p;
     {
@@ -5959,7 +5968,6 @@ namespace Render::Effects::Behaviors
     {
         vec3_t Light;
         Vector(1.f, 1.f, 1.f, Light);
-        vec3_t Angle;
         vec3_t Position;
         if (o->SubType == 1)
         {
@@ -5987,7 +5995,7 @@ namespace Render::Effects::Behaviors
                     if (rand_fps_check(2) && o->LifeTime > 5 && o->LifeTime < 15)
                     {
                         Vector(o->Position[0] - 200.f, o->Position[1], o->Position[2] + 700.f, Position);
-                        CreateJoint(BITMAP_JOINT_THUNDER, Position, o->Position, Angle, 0, o, 20.f);
+                        CreateJoint(BITMAP_JOINT_THUNDER, Position, o->Position, o->Angle, 0, o, 20.f);
                     }
                 }
         return true;
@@ -6303,7 +6311,7 @@ namespace Render::Effects::Behaviors
                     {
                         o->Position[2] = 800.f;
                     }
-                    g_pCatapultWindow->SetCameraPos(o->Position[0], o->Position[1], o->Position[2]);
+                    g_Camera.SetFocusOverride(o->Position);
                 }
             }
 
@@ -6311,7 +6319,7 @@ namespace Render::Effects::Behaviors
             {
                 if (o->SubType == 99 && o->Owner == (&Hero->Object))
                 {
-                    g_pCatapultWindow->SetCameraPos(o->Position[0], o->Position[1], o->Position[2]);
+                    g_Camera.SetFocusOverride(o->Position);
                 }
 
                 if (o->LifeTime > o->DamageTime)
@@ -6466,7 +6474,7 @@ namespace Render::Effects::Behaviors
                 {
                     o->Position[2] = 800.f;
                 }
-                g_pCatapultWindow->SetCameraPos(o->Position[0], o->Position[1], o->Position[2]);
+                g_Camera.SetFocusOverride(o->Position);
             }
         }
 
@@ -6475,7 +6483,7 @@ namespace Render::Effects::Behaviors
         {
             if (o->SubType == 99 && o->Owner == (&Hero->Object))
             {
-                g_pCatapultWindow->SetCameraPos(o->Position[0], o->Position[1], o->Position[2]);
+                g_Camera.SetFocusOverride(o->Position);
             }
 
             if (o->LifeTime > o->DamageTime)
@@ -6641,7 +6649,6 @@ namespace Render::Effects::Behaviors
     {
         vec3_t Light;
         Vector(1.f, 1.f, 1.f, Light);
-        vec3_t Position;
         float Height;
         VectorAddScaled(o->Position, o->Direction, o->Position, FPS_ANIMATION_FACTOR);
         VectorScale(o->Direction, powf(0.9f, FPS_ANIMATION_FACTOR), o->Direction);
@@ -6666,7 +6673,7 @@ namespace Render::Effects::Behaviors
 
         if (rand_fps_check(10))
         {
-            CreateParticle(BITMAP_SMOKE + 1, Position, o->Angle, Light);
+            CreateParticle(BITMAP_SMOKE + 1, o->Position, o->Angle, Light);
         }
         return true;
     }
@@ -6861,12 +6868,12 @@ namespace Render::Effects::Behaviors
             if (o->Alpha <= 0.0f)
                 o->Live = false;
 
-            if (timeGetTime() - o->m_dwTime > 200)
+            if (Render::Effects::Clock::Now() - o->m_dwTime > 200)
             {
                 o->m_iAnimation++;
                 if (o->m_iAnimation > 4)
                     o->Live = false;
-                o->m_dwTime = timeGetTime();
+                o->m_dwTime = Render::Effects::Clock::Now();
             }
         }
         return true;
@@ -6888,7 +6895,7 @@ namespace Render::Effects::Behaviors
             o->Light[1] *= pow(1.0f / (1.02f), FPS_ANIMATION_FACTOR);
             o->Light[2] *= pow(1.0f / (1.02f), FPS_ANIMATION_FACTOR);
 
-            if (timeGetTime() - o->m_dwTime > 1000)
+            if (Render::Effects::Clock::Now() - o->m_dwTime > 1000)
             {
                 if (o->m_iAnimation == 0)
                 {
@@ -6899,7 +6906,7 @@ namespace Render::Effects::Behaviors
                     o->m_iAnimation = 0;
                 }
 
-                o->m_dwTime = timeGetTime();
+                o->m_dwTime = Render::Effects::Clock::Now();
             }
 
             if (o->m_iAnimation == 0)
@@ -8141,6 +8148,13 @@ namespace Render::Effects::Behaviors
         return true;
     }
 
+    // The sword bone table below covers the five Gaion swords; the frame strike shares the handler but has no bone.
+    bool IsGaionSword(int type)
+    {
+        return type >= MODEL_SWORDLEFT01_EMPIREGUARDIAN_BOSS_GAION_ &&
+               type <= MODEL_SWORDMAIN01_EMPIREGUARDIAN_BOSS_GAION_;
+    }
+
     // MODEL_SWORDLEFT01_EMPIREGUARDIAN_BOSS_GAION_, MODEL_SWORDRIGHT01_EMPIREGUARDIAN_BOSS_GAION_, MODEL_SWORDLEFT02_EMPIREGUARDIAN_BOSS_GAION_, MODEL_SWORDRIGHT02_EMPIREGUARDIAN_BOSS_GAION_, MODEL_SWORDMAIN01_EMPIREGUARDIAN_BOSS_GAION_, MODEL_EMPIREGUARDIANBOSS_FRAMESTRIKE
     bool Move_MODEL_SWORDLEFT01_EMPIREGUARDIAN_BOSS_GAION_(OBJECT* o, int index, float Luminosity)
     {
@@ -8155,7 +8169,9 @@ namespace Render::Effects::Behaviors
         {
             float	fEPSILON = 0.000001f;
             float	fRateAlpha_EraseOver = 0.7f;
-            vec3_t	v3RotateAngleRelative;
+            // Where no interpolation covers the rate, the angle stays as it is.
+            vec3_t v3RotateAngleRelative = {o->Angle[0] - o->HeadAngle[0], o->Angle[1] - o->HeadAngle[1],
+                                            o->Angle[2] - o->HeadAngle[2]};
             o->Visible = true;
 
             float	fCurrentRate = 1.0f - ((float)o->LifeTime / (float)o->ExtState);
@@ -8285,7 +8301,10 @@ namespace Render::Effects::Behaviors
                         vec3_t* arrEachBonePos;
                         arrEachBonePos = new vec3_t[b->NumBones];
 
-                        vec3_t v3CurBlurAngle, v3CurBlurPos;
+                        // From the current pose: a rate no interpolation covers leaves the sample as it was.
+                        vec3_t v3CurBlurAngle = {o->Angle[0] - o->HeadAngle[0], o->Angle[1] - o->HeadAngle[1],
+                                                 o->Angle[2] - o->HeadAngle[2]};
+                        vec3_t v3CurBlurPos = {o->Position[0], o->Position[1], o->Position[2]};
                         int	iAccess = 10;
                         int iBone01, iBone02;
                         int iBlurIdentity, iTypeBlur;
@@ -8700,7 +8719,9 @@ namespace Render::Effects::Behaviors
         else if (o->SubType == 3)
         {
             o->Visible = true;		// MoveEffect
-            vec3_t	v3RotateAngleRelative;
+            // Where no interpolation covers the rate, the angle stays as it is.
+            vec3_t v3RotateAngleRelative = {o->Angle[0] - o->HeadAngle[0], o->Angle[1] - o->HeadAngle[1],
+                                            o->Angle[2] - o->HeadAngle[2]};
 
             // 2. RATE %
             float	fCurrentRate = 1.0f - ((float)o->LifeTime / (float)o->ExtState);
@@ -8872,7 +8893,7 @@ namespace Render::Effects::Behaviors
             }
 
             // 13. APPEAR EFFECT들
-            if (fCurrentRate >= 0.0f && fCurrentRate <= 0.5f)
+            if (fCurrentRate >= 0.0f && fCurrentRate <= 0.5f && IsGaionSword(o->Type))
             {
                 o->Visible = true;		// MoveEffect CreateEffect
                 BMD* b = &Models[o->Type];
@@ -8976,7 +8997,7 @@ namespace Render::Effects::Behaviors
             }
 
             // 3. APPEAR EFFECT들
-            if (fCurrentRate >= 0.0f && fCurrentRate <= 0.6f)
+            if (fCurrentRate >= 0.0f && fCurrentRate <= 0.6f && IsGaionSword(o->Type))
             {
                 o->Visible = true;		// MoveEffect CreateEffect
                 BMD* b = &Models[o->Type];
@@ -9033,7 +9054,8 @@ namespace Render::Effects::Behaviors
             o->Visible = true;		// MoveEffect CreateEffect Move
             //float	fRateStatic = 0.6f;
             float	fCurrentRate = (float)(o->LifeTime) / (float)(o->ExtState);
-            vec3_t	v3RotateAngleRelative;
+            // Where no interpolation covers the rate, the angle stays as it is.
+            vec3_t v3RotateAngleRelative = {o->Angle[0], o->Angle[1], o->Angle[2]};
 
             if (o->m_Interpolates.m_vecInterpolatesAngle.size() > 0)
             {

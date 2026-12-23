@@ -1,6 +1,7 @@
 #include "stdafx.h"
 
 #include "EffectRecorder.h"
+#include "DrawRecorder.h"
 #include "PinnedWorld.h"
 #include "RecorderFields.h"
 
@@ -357,6 +358,9 @@ std::uint64_t Hash(const JointTails& tails)
     return hash;
 }
 
+// EffectCullFrame when the recording started.
+unsigned int CullFrameAtStart = 0;
+
 struct Comparer
 {
     Record& record;
@@ -407,6 +411,17 @@ struct Comparer
             AddChanged(Path(name), after, before);
     }
 
+    // The cull frame that marked the slot, counted from the recording's first: the count goes on across recordings.
+    void operator()(const char* name, unsigned int& after, const unsigned int& before)
+    {
+        if (after == before)
+            return;
+        if (std::string_view(name) == "DrawnFrame" && after > CullFrameAtStart)
+            record.push_back({Path(name), "cull " + std::to_string(after - CullFrameAtStart)});
+        else
+            AddChanged(Path(name), after, before);
+    }
+
     void operator()(const char* name, JointTails& after, const JointTails& before)
     {
         if (std::memcmp(after, before, sizeof(JointTails)) != 0)
@@ -417,6 +432,9 @@ struct Comparer
 template <typename Element>
 void CompareSlot(Record& record, const char* slotName, int slotIndex, Element& after, const Element& before)
 {
+    // Equal bytes are equal fields (a pointer field compares by address), and most slots are untouched.
+    if (std::memcmp(static_cast<const void*>(&after), static_cast<const void*>(&before), sizeof(Element)) == 0)
+        return;
     Comparer comparer{record, slotName, slotIndex};
     VisitFields(after, before, comparer);
 }
@@ -726,10 +744,21 @@ OBJECT* OwnerObject(Owner owner)
         return &GetWorld().Hero()->Object;
     case Owner::Monster:
         return &GetWorld().Monster()->Object;
+    case Owner::Joint:
+        return reinterpret_cast<OBJECT*>(&GetWorld().ownerJoint);
     case Owner::None:
         break;
     }
     return nullptr;
+}
+
+// The owner dies, as when it leaves the scene.
+void OwnerLeaves(Owner owner)
+{
+    if (owner == Owner::Joint)
+        GetWorld().ownerJoint.Live = false;
+    else if (OBJECT* object = OwnerObject(owner))
+        object->Live = false;
 }
 
 const char* OwnerName(Owner owner)
@@ -740,6 +769,8 @@ const char* OwnerName(Owner owner)
         return "hero";
     case Owner::Monster:
         return "monster";
+    case Owner::Joint:
+        return "joint";
     case Owner::None:
         break;
     }
@@ -864,7 +895,7 @@ Record RecordCall(const EffectCall& call, const Conditions& conditions)
     RestorePools(image);
     RestoreBlurs(blurImage);
     ClearTerrainLight();
-    world.ResetOwners();
+    world.ResetCharacters();
     world.ResetModels();
 
     vec3_t position{call.position[0], call.position[1], call.position[2]};
@@ -946,6 +977,11 @@ private:
 };
 
 // What differs from before the creation, after one frame; the light and the sounds are the frame's own.
+std::string FramePrefix(int frame)
+{
+    return "frame " + std::to_string(frame) + ": ";
+}
+
 void RecordFrame(Record& record, const std::string& frame, const PoolImage& image, const BlurImage& blurImage)
 {
     World& world = GetWorld();
@@ -966,8 +1002,9 @@ void RecordFrame(Record& record, const std::string& frame, const PoolImage& imag
 }
 } // namespace
 
-Record RecordParticleLifetime(const ParticleCall& call, const Conditions& conditions)
+Record RecordParticleLifetime(const ParticleCall& call, const Conditions& conditions, Record* draws)
 {
+    CullFrameAtStart = EffectCullFrame();
     GetAudio().events.clear();
     PinnedWorld::PinnedGlobals pinned(conditions.frameFactor, &GetAudio());
     StillWind wind;
@@ -977,7 +1014,7 @@ Record RecordParticleLifetime(const ParticleCall& call, const Conditions& condit
     RestorePools(image);
     RestoreBlurs(blurImage);
     ClearTerrainLight();
-    world.ResetOwners();
+    world.ResetCharacters();
     world.ResetModels();
 
     vec3_t position{call.position[0], call.position[1], call.position[2]};
@@ -1000,10 +1037,113 @@ Record RecordParticleLifetime(const ParticleCall& call, const Conditions& condit
     {
         MoveParticles();
         ++frame;
-        RecordFrame(record, "frame " + std::to_string(frame) + ": ", image, blurImage);
+        DrawRecorder::DrawFrame(draws, FramePrefix(frame));
+        RecordFrame(record, FramePrefix(frame), image, blurImage);
         if (afterDeath >= 0)
             ++afterDeath;
         else if (!Particles[0].Live)
+            afterDeath = 0;
+    }
+    record.push_back({"frames", std::to_string(frame)});
+    if (afterDeath < 0)
+        record.push_back({"truncated", "true"});
+    return record;
+}
+
+namespace
+{
+// The particles and joints back as before the call, once a frame recorded what the effects spawned: what they do
+// afterwards is theirs, not the effect's (the particle lifetimes record the particles').
+void FreeSpawned(const PoolImage& image)
+{
+    std::memcpy(Particles, image.particles.data(), sizeof(PARTICLE) * MAX_PARTICLES);
+    std::memcpy(Joints, image.joints.data(), sizeof(JOINT) * MAX_JOINTS);
+}
+
+// The effect and skill effect slots that are live, effects first.
+std::vector<OBJECT*> LiveEffects()
+{
+    std::vector<OBJECT*> live;
+    for (int i = 0; i < MAX_EFFECTS; ++i)
+    {
+        if (Effects[i].Live)
+            live.push_back(&Effects[i]);
+    }
+    for (int i = 0; i < MAX_SKILL_EFFECTS; ++i)
+    {
+        if (g_SkillEffects.GetEffect(i)->Live)
+            live.push_back(g_SkillEffects.GetEffect(i));
+    }
+    return live;
+}
+} // namespace
+
+Record RecordEffectLifetime(const EffectCall& call, const Conditions& conditions, Record* draws)
+{
+    CullFrameAtStart = EffectCullFrame();
+    GetAudio().events.clear();
+    PinnedWorld::PinnedGlobals pinned(conditions.frameFactor, &GetAudio());
+    StillWind wind;
+    World& world = GetWorld();
+    const PoolImage& image = GetImage(conditions.pattern);
+    const BlurImage& blurImage = GetBlurImage(conditions.pattern);
+    RestorePools(image);
+    RestoreBlurs(blurImage);
+    ClearTerrainLight();
+    world.ResetCharacters();
+    world.ResetModels();
+
+    vec3_t position{call.position[0], call.position[1], call.position[2]};
+    vec3_t angle{call.angle[0], call.angle[1], call.angle[2]};
+    vec3_t light{call.light[0], call.light[1], call.light[2]};
+    Random::SeedRand(RecordSeed);
+    Random::Seed(RecordSeed);
+    CreateEffect(call.type, position, angle, light, call.subType, OwnerObject(call.owner), call.pkKey, call.skillIndex,
+                 call.skill, call.skillSerialNum, call.scale, call.targetIndex);
+
+    // Every slot is free before the call, so the live ones are what the call created. A slot that died is dropped, so
+    // an effect a move makes in it later does not count; one that dies and is made again in the same frame shows by its
+    // type or SubType.
+    struct Created
+    {
+        OBJECT* slot;
+        int type;
+        int subType;
+    };
+    std::vector<Created> created;
+    for (OBJECT* slot : LiveEffects())
+        created.push_back({slot, slot->Type, slot->SubType});
+    const auto anyAlive = [&created]
+    {
+        std::erase_if(created, [](const Created& c)
+                      { return !c.slot->Live || c.slot->Type != c.type || c.slot->SubType != c.subType; });
+        return !created.empty();
+    };
+    Record record;
+    RecordFrame(record, "create: ", image, blurImage);
+    CompareArray(record, "create: call.Position", position, call.position);
+    CompareArray(record, "create: call.Angle", angle, call.angle);
+    CompareArray(record, "create: call.Light", light, call.light);
+    FreeSpawned(image);
+    int frame = 0;
+    int afterDeath = anyAlive() ? -1 : 0;
+    const int ownerLeaves = static_cast<int>(std::ceil(OwnerLeavesAfter / conditions.frameFactor));
+    // The limit is game time: as many reference frames at either frame factor.
+    const int frameLimit = static_cast<int>(std::ceil(LifetimeFrameLimit / conditions.frameFactor));
+    while (afterDeath < FramesAfterDeath && frame < frameLimit)
+    {
+        if (frame == ownerLeaves)
+            OwnerLeaves(call.owner);
+        // The game drops the sprites of the last frame before it moves the next.
+        ClearSprites();
+        MoveEffects();
+        ++frame;
+        DrawRecorder::DrawFrame(draws, FramePrefix(frame));
+        RecordFrame(record, FramePrefix(frame), image, blurImage);
+        FreeSpawned(image);
+        if (afterDeath >= 0)
+            ++afterDeath;
+        else if (!anyAlive())
             afterDeath = 0;
     }
     record.push_back({"frames", std::to_string(frame)});

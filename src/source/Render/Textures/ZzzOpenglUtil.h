@@ -20,6 +20,9 @@ extern bool   TextureEnable;
 extern bool   DepthTestEnable;
 extern bool   CullFaceEnable;
 extern bool   DepthMaskEnable;
+extern bool AlphaTestEnable;
+// The blend the legacy Enable* wrappers last set (0: off), so they skip setting it again.
+extern int AlphaBlendType;
 extern vec3_t       MousePosition;
 extern vec3_t       MouseTarget;
 extern int          MouseX;

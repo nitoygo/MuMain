@@ -3,8 +3,10 @@
 #include "Core/Utilities/SpinLock.h"
 #include "Engine/Object/Movement/CharacterMotion.h"
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
+#include <iterator>
 
 typedef struct _PATH_t
 {
@@ -40,6 +42,38 @@ typedef struct _PATH_t
         Direction = 0;
         Run = 0;
         Count = 0;
+    }
+
+    // A copy gets its own lock, unlocked: the lock guards one path while a thread fills it, not the data.
+    _PATH_t(const _PATH_t& other)
+    {
+        CopyPath(other);
+    }
+
+    _PATH_t& operator=(const _PATH_t& other)
+    {
+        if (this != &other)
+        {
+            CopyPath(other);
+        }
+        return *this;
+    }
+
+private:
+    void CopyPath(const _PATH_t& other)
+    {
+        CurrentPath = other.CurrentPath;
+        CurrentPathFloat = other.CurrentPathFloat;
+        PathNum = other.PathNum;
+        std::copy(std::begin(other.PathX), std::end(other.PathX), std::begin(PathX));
+        std::copy(std::begin(other.PathY), std::end(other.PathY), std::begin(PathY));
+        Success = other.Success;
+        Error = other.Error;
+        x = other.x;
+        y = other.y;
+        Direction = other.Direction;
+        Run = other.Run;
+        Count = other.Count;
     }
 } PATH_t;
 

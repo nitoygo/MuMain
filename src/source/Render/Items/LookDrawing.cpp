@@ -9,6 +9,7 @@
 #include "Core/Utilities/_GlobalFunctions.h"
 #include "Engine/Object/w_ObjectInfo.h"
 #include "Data/GameData/Common/MeshLimits.h"
+#include "Data/GameData/Common/ShapeClock.h"
 #include "Data/GameData/LookData/BoneThingTypes.h"
 #include "Data/GameData/LookData/LookNames.h"
 #include "Data/GameData/LookData/LookStore.h"
@@ -34,8 +35,6 @@ namespace Render::Items::Looks
 namespace
 {
 using namespace Data::Looks;
-
-constexpr double Pi = 3.14159265358979323846;
 
 static_assert(Data::MaxModelMeshes == MAX_MESH, "the data names the meshes a model can have");
 static_assert(Data::MaxModelBones == MAX_BONES, "the data names the bones a pose buffer holds");
@@ -103,20 +102,6 @@ struct Moment
     float alpha = 1.f;
 };
 
-// The angle at the clock `time` (milliseconds) of a sine that turns `radiansPerCycle` in `seconds`, as the looks in
-// code wrote it: the clock times a float constant.
-float Angle(double radiansPerCycle, double seconds, double time)
-{
-    const auto rate = static_cast<float>(radiansPerCycle / (seconds * 1000.0));
-    return static_cast<float>(time * static_cast<double>(rate));
-}
-
-// Milliseconds, rounded to the microsecond, so 0.08 seconds count 80 milliseconds.
-double Milliseconds(double seconds)
-{
-    return std::round(seconds * 1.0e6) / 1.0e3;
-}
-
 float RawValueAt(const Shape& shape, Moment& moment)
 {
     const double from = shape.from;
@@ -129,7 +114,7 @@ float RawValueAt(const Shape& shape, Moment& moment)
     case ShapeKind::Ramp:
     case ShapeKind::Zigzag:
     case ShapeKind::Frames:
-        return ShapeAtClock(shape, WorldTime);
+        return Data::ShapeAtClock(shape, WorldTime);
     case ShapeKind::Turn:
     {
         // As the code wrote it: the angle in whole degrees, a sine over its first half turn.
@@ -158,69 +143,6 @@ float ValueAt(const Shape& shape, Moment& moment)
     return shape.atMost ? std::min(value, static_cast<float>(*shape.atMost)) : value;
 }
 
-float UncappedAtClock(const Shape& shape, double time);
-} // namespace
-
-float ShapeAtClock(const Shape& shape, double time)
-{
-    const float value = UncappedAtClock(shape, time);
-    return shape.atMost ? std::min(value, static_cast<float>(*shape.atMost)) : value;
-}
-
-namespace
-{
-float UncappedAtClock(const Shape& shape, double time)
-{
-    const double from = shape.from;
-    const double to = shape.to;
-    switch (shape.kind)
-    {
-    case ShapeKind::Wave:
-    {
-        const auto amplitude = static_cast<float>((to - from) / 2.0);
-        const auto middle = static_cast<float>((to + from) / 2.0);
-        return sinf(Angle(2.0 * Pi, shape.seconds, time)) * amplitude + middle;
-    }
-    case ShapeKind::Bounce:
-        return static_cast<float>(from) + fabsf(sinf(Angle(Pi, shape.seconds, time))) * static_cast<float>(to - from);
-    case ShapeKind::Scroll:
-    {
-        const auto rate = static_cast<float>(shape.perSecond / 1000.0);
-        return static_cast<float>(time * static_cast<double>(rate));
-    }
-    case ShapeKind::Ramp:
-    {
-        const int period = std::max(1, static_cast<int>(Milliseconds(shape.seconds)));
-        const auto rate = static_cast<float>((to - from) / period);
-        return static_cast<float>(from) + static_cast<float>(static_cast<long long>(time) % period) * rate;
-    }
-    case ShapeKind::Zigzag:
-    {
-        // As the code wrote it: the clock in steps of the rise, folded back at the top. A falling zigzag folds the
-        // same way downwards, and one that neither rises nor falls stays at `from`.
-        const double rise = std::fabs(to - from);
-        if (rise == 0.0)
-        {
-            return static_cast<float>(from);
-        }
-        const double rate = rise / std::max(1.0, Milliseconds(shape.seconds));
-        const auto at = static_cast<float>(std::fmod(time * rate, 2.0 * rise));
-        const auto up = static_cast<float>(rise);
-        const float folded = at < up ? at : static_cast<float>(2.0 * rise) - at;
-        return static_cast<float>(from) + (to < from ? -folded : folded);
-    }
-    case ShapeKind::Frames:
-    {
-        const double each = std::max(1.0, Milliseconds(shape.seconds));
-        const int frame = static_cast<int>(std::floor(time / each)) % std::max(1, shape.count);
-        return static_cast<float>(frame) * static_cast<float>(shape.step);
-    }
-    case ShapeKind::Random:
-    case ShapeKind::Turn:
-        break;
-    }
-    return static_cast<float>(from);
-}
 
 float NumberAt(const Number& number, Moment& moment)
 {
@@ -480,7 +402,8 @@ bool Holds(const OnlyWhen& when, const BMD* b, const OBJECT* o, const DrawLook& 
     {
         return false;
     }
-    if (when.cycleHalf && (sinf(Angle(2.0 * Pi, when.cycleHalf->seconds, WorldTime)) >= 0.f) != when.cycleHalf->first)
+    if (when.cycleHalf && (sinf(Data::ClockAngle(2.0 * Data::ShapeClockPi, when.cycleHalf->seconds, WorldTime)) >=
+                           0.f) != when.cycleHalf->first)
     {
         return false;
     }

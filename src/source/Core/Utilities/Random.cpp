@@ -33,6 +33,7 @@ std::mt19937& GetThreadEngine()
 }
 
 std::uint64_t s_drawFrame = 0;
+DrawIdentity s_drawIdentity = nullptr;
 
 thread_local std::uint32_t s_randState = 1;
 
@@ -175,8 +176,16 @@ const void* DrawKey(const void* key)
 
 std::int32_t DrawRand(const void* key, std::uint32_t salt)
 {
-    const auto at = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(DrawKey(key)));
+    const void* drawn = DrawKey(key);
+    const std::uint64_t at = s_drawIdentity != nullptr
+                                 ? s_drawIdentity(drawn)
+                                 : static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(drawn));
     return static_cast<std::int32_t>(Mix(Mix(s_drawFrame ^ (static_cast<std::uint64_t>(salt) << 32)) ^ at) & 0x7fff);
+}
+
+DrawIdentity SetDrawIdentity(DrawIdentity identity)
+{
+    return std::exchange(s_drawIdentity, identity);
 }
 
 bool DrawFpsCheck(std::int32_t referenceFrames, double animationFactor, const void* key, std::uint32_t salt)

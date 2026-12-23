@@ -4,6 +4,8 @@
 
 #include "EffectRecorder.h"
 #include "EffectTestData.h"
+#include "LifetimeBaseline.h"
+#include "PinnedWorld.h"
 
 #include "Core/Globals/_TextureIndex.h"
 #include "Data/GameData/EffectData/EffectKind.h"
@@ -20,49 +22,26 @@
 
 using namespace EffectRecorder;
 using Data::Effects::EffectKind;
+using LifetimeBaseline::Truncated;
 
 namespace
 {
-// The particle lifetime baseline: one line per recorded call, the name of the type and the call, then the digest of
-// its whole lifetime record. It is written with MSVC on x64.
-const std::filesystem::path LifetimeBaseline = MU_PARTICLE_LIFETIME_BASELINE;
-
-// The last bits of floats differ between platforms (their sinf, cosf and powf, and fused multiply-adds), so another
-// platform has a file of its own with the lines whose digest differs there, read over the baseline. Every other line
-// still has to match the baseline, and a line that differs and is not in the file fails.
-#if defined(_MSC_VER) && defined(_M_X64)
-constexpr const char* PlatformName = nullptr;
-#elif defined(__APPLE__)
-constexpr const char* PlatformName = "macos";
-#elif defined(__linux__)
-constexpr const char* PlatformName = "linux";
-#else
-constexpr const char* PlatformName = nullptr;
-#endif
-
-std::filesystem::path PlatformBaseline()
-{
-    std::filesystem::path file = LifetimeBaseline;
-    return file.replace_extension(std::string(".") + PlatformName + ".txt");
-}
-
-// What a mismatch prints for each recording, ahead of the line of this platform's file; the first record of each
-// part that differs is printed too (its first lines), to compare with the baseline platform's record.
-// tests/effects/baseline/collect_lifetime_overrides.py takes these lines out of a CI log.
-constexpr const char* BaselineLinePrefix = "lifetime baseline line: ";
-// As tests/effects/baseline/collect_lifetime_overrides.py writes it.
-constexpr const char* PlatformBaselineHeader =
-    "# The particle lifetime lines whose digest differs on this platform from\n"
-    "# ParticleLifetime.txt (written with MSVC on x64): the last bits of floats differ\n"
-    "# between platforms. Filled by collect_lifetime_overrides.py from a test log.\n";
-constexpr size_t PrintedRecordLines = 400;
-
+// The particle lifetime baseline (LifetimeBaseline.h).
 constexpr const char* LifetimeBaselineHeader =
     "# What CreateParticle and the MoveParticles frames after it do for every particle\n"
     "# type: one line per recorded call, the name of the type and the call, then a\n"
     "# digest of its whole lifetime record (EffectRecorder::RecordParticleLifetime).\n"
     "# Moving a particle's creation or move into data leaves its lines as they are; a\n"
     "# deliberate change rewrites them (MU_EFFECT_RECORDER_WRITE=1).\n";
+const LifetimeBaseline::File Baseline{MU_PARTICLE_LIFETIME_BASELINE, LifetimeBaselineHeader};
+
+// The particle draws baseline: the same lines, each with the digest of what the particle's frames drew.
+constexpr const char* DrawsBaselineHeader =
+    "# What the effect passes draw in each frame of every particle's recorded lifetime:\n"
+    "# one line per recorded call, then a digest of its draws (DrawRecorder::DrawFrame).\n"
+    "# Moving a particle into an effect system leaves its lines as they are; a deliberate\n"
+    "# change rewrites them (MU_EFFECT_RECORDER_WRITE=1).\n";
+const LifetimeBaseline::File DrawsBaseline{MU_PARTICLE_DRAWS_BASELINE, DrawsBaselineHeader};
 
 // The SubTypes other than 0 that a type's creation or move code tells apart.
 const std::map<std::string, std::vector<int>, std::less<>> MoreSubTypes = {
@@ -145,12 +124,8 @@ struct Recorded
 {
     std::string description;
     Record record;
+    Record draws;
 };
-
-bool Truncated(const Record& record)
-{
-    return Find(record, "truncated").has_value();
-}
 
 bool Persistent(std::string_view description)
 {
@@ -162,14 +137,9 @@ bool Persistent(std::string_view description)
     return false;
 }
 
-// A baseline line's value: the record's digest, marked when the frame limit cut the recording off.
-std::string BaselineValue(const Record& record)
-{
-    return std::to_string(Digest(record)) + (Truncated(record) ? " truncated" : "");
-}
-
-// The baseline is checked in this many parts, each a test case of its own, so each stays within the test timeout.
-constexpr int LifetimeParts = 4;
+// The baseline is checked in this many parts, each a test case of its own, so each stays within the test timeout
+// (MU_TEST_CASE_TIMEOUT_SECONDS) on the slowest runner: at 4 the heaviest part took 120 s on macOS.
+constexpr int LifetimeParts = 8;
 
 // The lifetimes of the calls whose place in the list of every call (types in name order, then SubTypes, then
 // conditions) is `part` modulo `parts`; without recording, only their descriptions. Splitting calls rather than
@@ -200,52 +170,27 @@ std::vector<Recorded> RecordLifetimes(int part, int parts, bool record = true)
                 {
                     continue;
                 }
-                records.push_back({std::string(name) + " " + DescribeArguments(call, conditions),
-                                   record ? RecordParticleLifetime(call, conditions) : Record{}});
+                Recorded& recorded = records.emplace_back();
+                recorded.description = std::string(name) + " " + DescribeArguments(call, conditions);
+                if (record)
+                    recorded.record = RecordParticleLifetime(call, conditions, &recorded.draws);
             }
         }
     }
     return records;
 }
 
-std::map<std::string, std::string> ReadDigests(const std::filesystem::path& file)
-{
-    std::map<std::string, std::string> digests;
-    std::ifstream in(file);
-    std::string line;
-    while (std::getline(in, line))
-    {
-        const size_t tab = line.rfind('\t');
-        if (line.empty() || line[0] == '#' || tab == std::string::npos)
-        {
-            continue;
-        }
-        digests[line.substr(0, tab)] = line.substr(tab + 1);
-    }
-    return digests;
-}
-
-// On the baseline's platform the baseline; on another, the file of that platform, with the lines that differ from
-// the baseline there.
 void WriteBaseline(const std::vector<Recorded>& records)
 {
-    std::filesystem::create_directories(LifetimeBaseline.parent_path());
-    std::map<std::string, std::string> baseline;
-    std::filesystem::path file = LifetimeBaseline;
-    if constexpr (PlatformName != nullptr)
-    {
-        baseline = ReadDigests(LifetimeBaseline);
-        file = PlatformBaseline();
-    }
-    std::ofstream out(file, std::ios::binary);
-    out << (PlatformName == nullptr ? LifetimeBaselineHeader : PlatformBaselineHeader);
+    std::vector<std::pair<std::string, std::string>> lines;
+    std::vector<std::pair<std::string, std::string>> draws;
     for (const Recorded& recorded : records)
     {
-        const std::string value = BaselineValue(recorded.record);
-        if (PlatformName == nullptr || baseline[recorded.description] != value)
-            out << recorded.description << '\t' << value << '\n';
+        lines.emplace_back(recorded.description, LifetimeBaseline::ValueOf(recorded.record));
+        draws.emplace_back(recorded.description, LifetimeBaseline::ValueOf(recorded.draws));
     }
-    MESSAGE("wrote " << file.string());
+    Baseline.Write(lines);
+    DrawsBaseline.Write(draws);
 }
 
 ParticleCall CallOf(int type, int subType = 0)
@@ -330,18 +275,18 @@ TEST_CASE("The particle lifetime baseline has one line per recorded call [effect
         return;
     }
     const std::vector<Recorded> calls = RecordLifetimes(0, 1, false);
-    const std::map<std::string, std::string> expected = ReadDigests(LifetimeBaseline);
-    REQUIRE(expected.size() == calls.size());
-    if constexpr (PlatformName != nullptr)
+    for (const LifetimeBaseline::File* file : {&Baseline, &DrawsBaseline})
     {
-        for (const auto& [description, digest] : ReadDigests(PlatformBaseline()))
+        const LifetimeBaseline::Lines expected = file->ReadBaseline();
+        REQUIRE(expected.size() == calls.size());
+        for (const auto& [description, digest] : file->ReadPlatformLines())
         {
             CHECK_MESSAGE(expected.contains(description), description);
         }
-    }
-    for (const Recorded& call : calls)
-    {
-        CHECK_MESSAGE(expected.contains(call.description), call.description);
+        for (const Recorded& call : calls)
+        {
+            CHECK_MESSAGE(expected.contains(call.description), call.description);
+        }
     }
 }
 
@@ -356,65 +301,36 @@ void CheckLifetimes(int part)
         return;
     }
     EffectTestData::BuildShippedRegistry();
-    std::map<std::string, std::string> expected = ReadDigests(LifetimeBaseline);
-    if constexpr (PlatformName != nullptr)
+    LifetimeBaseline::Checker checker(Baseline);
+    LifetimeBaseline::Checker drawsChecker(DrawsBaseline);
+    const std::uint64_t unnamed = PinnedWorld::UnnamedDrawKeys();
+    const std::vector<Recorded> records = RecordLifetimes(part, LifetimeParts);
+    CHECK_MESSAGE(PinnedWorld::UnnamedDrawKeys() == unnamed,
+                  "a particle drew random values keyed by an object the recording cannot name");
+    for (const Recorded& recorded : records)
     {
-        for (auto& [description, digest] : ReadDigests(PlatformBaseline()))
-            expected[description] = digest;
-    }
-    bool printedRecord = false;
-    for (const Recorded& recorded : RecordLifetimes(part, LifetimeParts))
-    {
-        INFO(recorded.description);
-        const auto digest = expected.find(recorded.description);
-        REQUIRE(digest != expected.end());
-        const std::string value = BaselineValue(recorded.record);
-        CHECK(digest->second == value);
-        if (digest->second != value)
-        {
-            const std::string line = BaselineLinePrefix + recorded.description + "\t" + value;
-            MESSAGE(line);
-            if (!printedRecord)
-            {
-                printedRecord = true;
-                std::string lines;
-                size_t count = 0;
-                const std::string text = ToText(recorded.record);
-                for (size_t start = 0; start < text.size() && count < PrintedRecordLines; ++count)
-                {
-                    const size_t end = text.find('\n', start);
-                    lines += "record: " + text.substr(start, end - start + 1);
-                    if (end == std::string::npos)
-                        break;
-                    start = end + 1;
-                }
-                MESSAGE("the first " << count << " lines of the record of " << recorded.description << ":\n" << lines);
-            }
-        }
+        checker.Check(recorded.description, recorded.record);
+        drawsChecker.Check(recorded.description, recorded.draws);
         if (Truncated(recorded.record))
         {
-            CHECK_MESSAGE(Persistent(recorded.description), "the particle outlives the frame limit");
+            CHECK_MESSAGE(Persistent(recorded.description), recorded.description << " outlives the frame limit");
         }
     }
 }
 } // namespace
 
-TEST_CASE("Particle lifetimes, part 1 of 4, live as recorded [effects][lifetime]")
-{
-    CheckLifetimes(0);
-}
+// One test case per part, so each stays well inside the time a test case may take.
+#define MU_PARTICLE_LIFETIME_PART(part)                                                                                \
+    TEST_CASE("Particle lifetimes, part " #part " of 8, live as recorded [effects][lifetime]")                         \
+    {                                                                                                                  \
+        CheckLifetimes(part - 1);                                                                                      \
+    }
 
-TEST_CASE("Particle lifetimes, part 2 of 4, live as recorded [effects][lifetime]")
-{
-    CheckLifetimes(1);
-}
-
-TEST_CASE("Particle lifetimes, part 3 of 4, live as recorded [effects][lifetime]")
-{
-    CheckLifetimes(2);
-}
-
-TEST_CASE("Particle lifetimes, part 4 of 4, live as recorded [effects][lifetime]")
-{
-    CheckLifetimes(3);
-}
+MU_PARTICLE_LIFETIME_PART(1)
+MU_PARTICLE_LIFETIME_PART(2)
+MU_PARTICLE_LIFETIME_PART(3)
+MU_PARTICLE_LIFETIME_PART(4)
+MU_PARTICLE_LIFETIME_PART(5)
+MU_PARTICLE_LIFETIME_PART(6)
+MU_PARTICLE_LIFETIME_PART(7)
+MU_PARTICLE_LIFETIME_PART(8)

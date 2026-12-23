@@ -580,7 +580,7 @@ void DefaultCamera::CalculateCameraPosition()
 
     if (SceneFlag == MAIN_SCENE)
     {
-        g_pCatapultWindow->GetCameraPos(Position);
+        m_State.GetFocus(Hero->Object.Position, Position);
     }
 
     if (g_Direction.IsDirection() && !g_Direction.m_bDownHero)

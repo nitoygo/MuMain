@@ -802,6 +802,60 @@ TEST_CASE("The effect type catalogue keeps the creation values of effects, sorte
     CHECK(catalogue.GetCreateParams().size() == withCreateParams);
 }
 
+TEST_CASE("Effect entries name the system they play, and their SubTypes' own [data][effects]")
+{
+    const std::string text = R"({"formatVersion": 1, "kind": "effect", "types": [
+        {"name": "gate", "code": "MODEL_GATE", "system": "map.gate.debris",
+         "systemVariants": [{"subTypes": [2, 3], "system": "map.gate.debris.small"}]},
+        {"name": "gate2", "code": "MODEL_GATE+1", "systemVariants": [{"subTypes": [0], "system": "map.gate.debris"}]},
+        {"name": "dragon", "code": "MODEL_DRAGON"}]})";
+    const ReadResult result = Read(text, EffectKind::Effect);
+    CHECK(result.issues.empty());
+    REQUIRE(result.types.size() == 3);
+    CHECK(result.types[0].system == "map.gate.debris");
+    REQUIRE(result.types[0].systemVariants.size() == 1);
+    CHECK(result.types[0].systemVariants[0].subTypes == std::vector<int>{2, 3});
+
+    EffectTypeCatalogue catalogue;
+    catalogue.Build(EffectKind::Effect, result.types);
+    CHECK(catalogue.SystemOf(MODEL_GATE, 0) == "map.gate.debris");
+    CHECK(catalogue.SystemOf(MODEL_GATE, 3) == "map.gate.debris.small");
+    // A type whose variants name the system of some SubTypes only plays its code for the others.
+    CHECK(catalogue.SystemOf(MODEL_GATE + 1, 0) == "map.gate.debris");
+    CHECK(catalogue.SystemOf(MODEL_GATE + 1, 1).empty());
+    CHECK(catalogue.SystemOf(MODEL_DRAGON, 0).empty());
+    CHECK(catalogue.SystemNames() == std::vector<std::string_view>{"map.gate.debris", "map.gate.debris.small"});
+
+    // Written back as read, sorted by name.
+    const ReadResult again = Read(WriteEffectTypesJson(EffectKind::Effect, result.types), EffectKind::Effect);
+    CHECK(again.issues.empty());
+    std::vector<EffectTypeEntry> sorted = result.types;
+    std::ranges::sort(sorted, {}, &EffectTypeEntry::name);
+    CHECK(again.types == sorted);
+}
+
+TEST_CASE("Wrong effect systems of entries are errors [data][effects]")
+{
+    const auto read = [](const std::string& entry)
+    { return Read(R"({"formatVersion": 1, "kind": "effect", "types": [)" + entry + "]}", EffectKind::Effect); };
+    CHECK(HasFatalIssue(read(R"({"name": "gate", "code": "MODEL_GATE", "system": 3})").issues, "types[0].system"));
+    CHECK(HasFatalIssue(
+        read(R"({"name": "gate", "code": "MODEL_GATE", "systemVariants": [{"subTypes": [], "system": "a.b"}]})").issues,
+        "types[0].systemVariants[0]"));
+    CHECK(HasFatalIssue(read(R"({"name": "gate", "code": "MODEL_GATE", "systemVariants": [
+                                 {"subTypes": [1], "system": "a.b"}, {"subTypes": [1], "system": "a.c"}]})")
+                            .issues,
+                        "types[0].systemVariants[1].subTypes"));
+    // A type plays its system or its creation values, not both.
+    CHECK(HasFatalIssue(
+        read(R"({"name": "gate", "code": "MODEL_GATE", "system": "a.b", "create": {"lifeTime": 2}})").issues,
+        "types[0]"));
+    // Particles have no systems of their own here.
+    const ReadResult particle = Read(R"({"formatVersion": 1, "kind": "particle", "types": [
+        {"name": "smoke", "code": "BITMAP_SMOKE", "system": "a.b"}]})");
+    CHECK(HasIssue(particle.issues, ItemDataIssueSeverity::Warning, "types[0].system"));
+}
+
 TEST_CASE("The effect registry takes creation values from the catalogue, handlers from the code [data][effects]")
 {
     BuildShippedRegistry();

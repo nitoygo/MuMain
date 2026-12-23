@@ -629,3 +629,32 @@ TEST_CASE("The hero falls after the Maya battle at the same speed at any frame r
     // The drop sums the speed frame by frame, so finer steps fall a little less; within a tenth.
     CHECK(fast.height == doctest::Approx(reference.height).epsilon(0.1));
 }
+
+TEST_CASE("A copied path has the same steps and a lock of its own [gamelogic][path]")
+{
+    PATH_t path;
+    path.PathNum = 3;
+    path.CurrentPath = 1;
+    path.PathX[2] = 17;
+    path.PathY[2] = 23;
+    path.Success = true;
+    path.Count = 5;
+    path.Lock.lock();
+
+    PATH_t copy(path);
+    PATH_t assigned;
+    assigned = path;
+    for (PATH_t* other : {&copy, &assigned})
+    {
+        CHECK(other->PathNum == 3);
+        CHECK(other->CurrentPath == 1);
+        CHECK(other->PathX[2] == 17);
+        CHECK(other->PathY[2] == 23);
+        CHECK(other->Success);
+        CHECK(other->Count == 5);
+        // The original's lock is held: the copy's must be free to take and give back.
+        other->Lock.lock();
+        other->Lock.unlock();
+    }
+    path.Lock.unlock();
+}
