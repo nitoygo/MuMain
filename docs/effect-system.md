@@ -253,8 +253,9 @@ A type moves by naming its system in the effect catalogue, the one file where th
 (`Data/Effects/EffectTypes.json`). `CreateEffect` then starts the system instead of filling a pool slot:
 
 ```json
-{"name": "gate", "code": "MODEL_GATE", "system": "map.gate.debris",
- "systemVariants": [{"subTypes": [2], "system": "map.gate.debris.small"}]}
+{"name": "gate", "code": "MODEL_GATE", "system": "map.gate.piece1",
+ "systemVariants": [{"subTypes": [1], "system": "map.gate.piece1.fast"},
+                    {"subTypes": [2], "system": "map.gate.piece1.small"}]}
 ```
 
 A SubType a variant lists plays the variant's system; the others play `system`, or the C++ when the entry has none.

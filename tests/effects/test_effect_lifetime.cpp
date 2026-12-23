@@ -446,6 +446,34 @@ TEST_CASE("Each frame of an effect lifetime records what the effect passes drew 
     }
 }
 
+TEST_CASE("A type that plays a system is recorded through the system's draws while it plays [effects][lifetime]")
+{
+    EffectTestData::BuildShippedRegistry();
+    // The castle gate's debris piece plays map.gate.piece2 (EffectTypes.json): its model falls, lands and goes.
+    Record draws;
+    const Record record = RecordEffectLifetime(CallOf(MODEL_GATE + 1), {1.f, SlotPattern::A}, &draws);
+    INFO(ToText(draws));
+    CHECK_FALSE(Find(record, "create: Effects[0].Live").value_or("false") == "true");
+    int framesWithPiece = 0;
+    int lastFrameWithPiece = 0;
+    for (const RecordedValue& draw : draws)
+    {
+        if (draw.value.starts_with("mesh model=" + std::to_string(MODEL_GATE + 1) + " "))
+        {
+            const int frame = std::stoi(draw.path.substr(std::string("frame ").size()));
+            if (frame != lastFrameWithPiece)
+                ++framesWithPiece;
+            lastFrameWithPiece = frame;
+        }
+    }
+    // Drawn from the first frame until it dies: more than the frames recorded after the death.
+    CHECK(framesWithPiece > 2);
+    CHECK(lastFrameWithPiece == framesWithPiece);
+    // The recording goes on after the system ended, as it does after an effect's death.
+    CHECK(std::stoi(Find(record, "frames").value_or("0")) > lastFrameWithPiece);
+    CHECK_FALSE(Truncated(record));
+}
+
 namespace
 {
 // A record of the subject Effects[0] living `frames` frames, its Position[2] `step` higher each frame, and `spawns`
