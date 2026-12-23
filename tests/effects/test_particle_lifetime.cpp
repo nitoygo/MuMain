@@ -5,6 +5,7 @@
 #include "EffectRecorder.h"
 #include "EffectTestData.h"
 #include "LifetimeBaseline.h"
+#include "PinnedWorld.h"
 
 #include "Core/Globals/_TextureIndex.h"
 #include "Data/GameData/EffectData/EffectKind.h"
@@ -301,7 +302,11 @@ void CheckLifetimes(int part)
     EffectTestData::BuildShippedRegistry();
     LifetimeBaseline::Checker checker(Baseline);
     LifetimeBaseline::Checker drawsChecker(DrawsBaseline);
-    for (const Recorded& recorded : RecordLifetimes(part, LifetimeParts))
+    const std::uint64_t unnamed = PinnedWorld::UnnamedDrawKeys();
+    const std::vector<Recorded> records = RecordLifetimes(part, LifetimeParts);
+    CHECK_MESSAGE(PinnedWorld::UnnamedDrawKeys() == unnamed,
+                  "a particle drew random values keyed by an object the recording cannot name");
+    for (const Recorded& recorded : records)
     {
         checker.Check(recorded.description, recorded.record);
         drawsChecker.Check(recorded.description, recorded.draws);

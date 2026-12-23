@@ -5,6 +5,7 @@
 #include "EffectRecorder.h"
 #include "EffectTestData.h"
 #include "LifetimeBaseline.h"
+#include "PinnedWorld.h"
 
 #include "Core/Globals/_enum.h"
 #include "Data/GameData/EffectData/EffectKind.h"
@@ -249,6 +250,13 @@ const std::map<std::string, std::string, std::less<>> NotRecorded = {
     {"skillInferno subType 3", "no caller creates it, and its move reads its owner's owner, which no caller sets"},
 };
 
+// The type and SubType of each SubType above that is created with another owner than the hero, the owner its callers
+// pass, with why.
+const std::map<std::string, std::pair<Owner, std::string>, std::less<>> OtherOwners = {
+    {"summonerSummonLagul subType 1",
+     {Owner::Joint, "the summoning joint creates it, and its creation sets that joint's target"}},
+};
+
 // The type and SubType ("warp subType 0") of each effect that outlives LifetimeFrameLimit frames by design, with why.
 // They do not die with their owner: the game ends them from outside (a map change clears every effect, a buff's end
 // deletes its effect), which the recording does not play. A recording of any other effect that the limit cuts off
@@ -320,7 +328,10 @@ void ForEachCall(int part, int parts,
         {
             if (NotRecorded.contains(std::string(name) + " subType " + std::to_string(subType)))
                 continue;
-            const EffectCall call = CallOf(*catalogue.FindType(EffectKind::Effect, name), subType);
+            EffectCall call = CallOf(*catalogue.FindType(EffectKind::Effect, name), subType);
+            if (const auto other = OtherOwners.find(std::string(name) + " subType " + std::to_string(subType));
+                other != OtherOwners.end())
+                call.owner = other->second.first;
             for (const Conditions& conditions : AllConditions())
             {
                 if (conditions.pattern == SlotPattern::A)
@@ -455,9 +466,12 @@ void CheckLifetimes(int part)
         [&checker, &drawsChecker](const std::string& description, const EffectCall& call, const Conditions& conditions)
         {
             Record draws;
+            const std::uint64_t unnamed = PinnedWorld::UnnamedDrawKeys();
             const Record record = RecordEffectLifetime(call, conditions, &draws);
             checker.Check(description, record);
             drawsChecker.Check(description, draws);
+            CHECK_MESSAGE(PinnedWorld::UnnamedDrawKeys() == unnamed,
+                          description << " drew random values keyed by an object the recording cannot name");
             if (Truncated(record))
             {
                 CHECK_MESSAGE(Persistent(description), description << " outlives the frame limit");

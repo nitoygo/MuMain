@@ -5,10 +5,13 @@
 #include "EffectTestData.h"
 
 #include "Core/Platform/IPlatformAudio.h"
+#include "GameLogic/Skills/SkillEffectMgr.h"
 #include "Render/Effects/EffectClock.h"
+#include "Render/Effects/ZzzEffect.h"
 #include "World/MapInfra/MapManager.h"
 
 #include <algorithm>
+#include <array>
 #include <cstring>
 #include <memory>
 
@@ -16,6 +19,43 @@ namespace PinnedWorld
 {
 namespace
 {
+std::uint64_t s_unnamedDrawKeys = 0;
+
+struct KeyPlace
+{
+    const void* begin;
+    std::size_t bytes;
+};
+
+// A draw's key as the place it is in and its byte there, the same in every process.
+std::uint64_t DrawKeyPlace(const void* key)
+{
+    World& world = GetWorld();
+    const std::array<KeyPlace, 12> places{{
+        {Effects, sizeof(OBJECT) * MAX_EFFECTS},
+        {g_SkillEffects.GetEffect(0), sizeof(OBJECT) * MAX_SKILL_EFFECTS},
+        {Sprites, sizeof(OBJECT) * MAX_SPRITES},
+        {Joints, sizeof(JOINT) * MAX_JOINTS},
+        {Particles, sizeof(PARTICLE) * MAX_PARTICLES},
+        {Leaves, sizeof(PARTICLE) * MAX_LEAVES},
+        {Points, sizeof(PARTICLE) * MAX_POINTS},
+        {Boids, sizeof(OBJECT) * MAX_BOIDS},
+        {Fishs, sizeof(OBJECT) * MAX_FISHS},
+        {world.characters.get(), sizeof(CHARACTER) * (MAX_CHARACTERS_CLIENT + 1)},
+        {&world.patternObject, sizeof(OBJECT)},
+        {&world.ownerJoint, sizeof(JOINT)},
+    }};
+    const auto at = reinterpret_cast<std::uintptr_t>(key);
+    for (std::size_t place = 0; place < places.size(); ++place)
+    {
+        const auto begin = reinterpret_cast<std::uintptr_t>(places[place].begin);
+        if (at >= begin && at - begin < places[place].bytes)
+            return (static_cast<std::uint64_t>(place + 1) << 32) | (at - begin);
+    }
+    ++s_unnamedDrawKeys;
+    return at;
+}
+
 void FillBones(Bones& bones, float base)
 {
     float value = base;
@@ -70,6 +110,8 @@ World& GetWorld()
 void World::ResetCharacters()
 {
     std::copy_n(charactersBefore.get(), MAX_CHARACTERS_CLIENT + 1, characters.get());
+    ownerJoint = JOINT{};
+    ownerJoint.Live = true;
 }
 
 World::~World()
@@ -139,10 +181,16 @@ void World::ResetModels()
     }
 }
 
+std::uint64_t UnnamedDrawKeys()
+{
+    return s_unnamedDrawKeys;
+}
+
 PinnedGlobals::PinnedGlobals(float frameFactor, mu::IPlatformAudio* audio)
     : m_frameFactor(FPS_ANIMATION_FACTOR), m_worldTime(WorldTime), m_scene(SceneFlag), m_world(gMapManager.WorldActive),
       m_hero(Hero), m_characters(CharactersClient), m_audio(g_platformAudio), m_models(Models),
-      m_machine(CharacterMachine), m_attribute(CharacterAttribute), m_mapProcess(g_MapProcess)
+      m_machine(CharacterMachine), m_attribute(CharacterAttribute), m_mapProcess(g_MapProcess),
+      m_drawIdentity(Random::SetDrawIdentity(&DrawKeyPlace))
 {
     World& world = GetWorld();
     g_platformAudio = audio;
@@ -175,5 +223,6 @@ PinnedGlobals::~PinnedGlobals()
     CharacterMachine = m_machine;
     CharacterAttribute = m_attribute;
     g_MapProcess = m_mapProcess;
+    Random::SetDrawIdentity(m_drawIdentity);
 }
 } // namespace PinnedWorld
