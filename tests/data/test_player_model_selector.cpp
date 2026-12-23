@@ -151,13 +151,13 @@ void RenameTexture(const std::filesystem::path& file, const std::string& from, c
     REQUIRE(renamed > 0);
     std::string text = json.dump();
     text.append((4 - text.size() % 4) % 4, ' ');
-    std::vector<char> rest(jsonStart + jsonLength, bytes.end());
-    std::vector<char> out(bytes.begin(), bytes.begin() + HeaderSize);
-    const auto length = static_cast<std::uint32_t>(text.size());
-    out.insert(out.end(), reinterpret_cast<const char*>(&length), reinterpret_cast<const char*>(&length) + 4);
-    out.insert(out.end(), bytes.begin() + HeaderSize + 4, bytes.begin() + HeaderSize + ChunkHeaderSize);
+    // The file header and the JSON chunk's header are kept; the chunk's length and the file's total length are then
+    // written over them.
+    std::vector<char> out(bytes.begin(), jsonStart);
     out.insert(out.end(), text.begin(), text.end());
-    out.insert(out.end(), rest.begin(), rest.end());
+    out.insert(out.end(), jsonStart + jsonLength, bytes.end());
+    const auto length = static_cast<std::uint32_t>(text.size());
+    std::memcpy(out.data() + HeaderSize, &length, sizeof(length));
     const auto total = static_cast<std::uint32_t>(out.size());
     std::memcpy(out.data() + 8, &total, sizeof(total));
     std::ofstream(file, std::ios::binary | std::ios::trunc).write(out.data(), static_cast<std::streamsize>(out.size()));
