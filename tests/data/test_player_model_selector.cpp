@@ -13,12 +13,16 @@
 #include "Render/Textures/TexturePack.h"
 #include "Render/Textures/ZzzTexture.h"
 #include "Core/Content/ContentStore.h"
+#include "Data/GameData/Common/DataJson.h"
+#include <cstdint>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <random>
 #include <string>
 #include <system_error>
+#include <vector>
 
 namespace
 {
@@ -91,6 +95,74 @@ struct BodyClientFolder
 
     std::filesystem::path path;
 };
+// How a rewritten material names its texture: without an image (a release from before the texture links, or a name
+// the links can't stand for), or linked to the file of that name next to the original bodies, as the links are written.
+enum class TextureLink
+{
+    None,
+    Player,
+};
+
+// Rewrites a copied improved body (Data/Player/Updated) so that its material named `from` names `to`, linked as `link`.
+void RenameTexture(const std::filesystem::path& file, const std::string& from, const std::string& to, TextureLink link)
+{
+    const Content::RefreshAfterWrite refreshAfterWrite;
+    std::ifstream in(file, std::ios::binary);
+    std::vector<char> bytes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    in.close();
+    constexpr std::size_t HeaderSize = 12;
+    constexpr std::size_t ChunkHeaderSize = 8;
+    REQUIRE(bytes.size() > HeaderSize + ChunkHeaderSize);
+    std::uint32_t jsonLength = 0;
+    std::memcpy(&jsonLength, bytes.data() + HeaderSize, sizeof(jsonLength));
+    const auto jsonStart = bytes.begin() + HeaderSize + ChunkHeaderSize;
+    nlohmann::json json = nlohmann::json::parse(jsonStart, jsonStart + jsonLength);
+    int renamed = 0;
+    for (nlohmann::json& material : json["materials"])
+    {
+        if (material.contains("extras") && material["extras"].value("texture", "") == from)
+        {
+            material["extras"]["texture"] = to;
+            nlohmann::json& colour = material["pbrMetallicRoughness"];
+            if (link == TextureLink::None)
+            {
+                colour.erase("baseColorTexture");
+            }
+            else
+            {
+                const int texture = colour.at("baseColorTexture").at("index").get<int>();
+                const int image = json["textures"].at(texture).at("source").get<int>();
+                json["images"].at(image) = {{"name", to}, {"uri", "../" + to}};
+            }
+            ++renamed;
+        }
+    }
+    // A primitive names its texture too (extras.texture, read before its material's).
+    for (nlohmann::json& mesh : json["meshes"])
+    {
+        for (nlohmann::json& primitive : mesh["primitives"])
+        {
+            if (primitive.contains("extras") && primitive["extras"].value("texture", "") == from)
+            {
+                primitive["extras"]["texture"] = to;
+            }
+        }
+    }
+    REQUIRE(renamed > 0);
+    std::string text = json.dump();
+    text.append((4 - text.size() % 4) % 4, ' ');
+    std::vector<char> rest(jsonStart + jsonLength, bytes.end());
+    std::vector<char> out(bytes.begin(), bytes.begin() + HeaderSize);
+    const auto length = static_cast<std::uint32_t>(text.size());
+    out.insert(out.end(), reinterpret_cast<const char*>(&length), reinterpret_cast<const char*>(&length) + 4);
+    out.insert(out.end(), bytes.begin() + HeaderSize + 4, bytes.begin() + HeaderSize + ChunkHeaderSize);
+    out.insert(out.end(), text.begin(), text.end());
+    out.insert(out.end(), rest.begin(), rest.end());
+    const auto total = static_cast<std::uint32_t>(out.size());
+    std::memcpy(out.data() + 8, &total, sizeof(total));
+    std::ofstream(file, std::ios::binary | std::ios::trunc).write(out.data(), static_cast<std::streamsize>(out.size()));
+}
+
 } // namespace
 
 TEST_CASE("S6 selector defaults and explicit choices survive save and restart [player-selector]")
@@ -197,6 +269,9 @@ TEST_CASE("Mixed hair asset generations fall back to original Dark Lord heads [p
             // its old hair name is absent. The mesh data is otherwise identical across those releases.
             if (!oldImprovedName)
                 std::filesystem::remove(client.path / "Data" / "Player" / "hairhq_R.jpg");
+            else
+                RenameTexture(client.path / "Data" / "Player" / "Updated" / helm, "hairhq_R.jpg", "hair_hq_player.jpg",
+                              TextureLink::None);
             ClientFolderScope folder(client.path);
             PlayerTextureScope textures;
             TestModelSlots slots;
@@ -204,8 +279,6 @@ TEST_CASE("Mixed hair asset generations fall back to original Dark Lord heads [p
             Engine::Object::OpenPlayerBodyParts(stage, CLASS_DARK_LORD, false);
             const int slot = BodySlot(PlayerBodyParts[0], stage, CLASS_DARK_LORD);
             REQUIRE(OpenedFile(slot) == "Data\\Player\\Updated\\" + helm);
-            if (oldImprovedName)
-                std::strcpy(Models[slot].Textures[1].FileName, "hair_hq_player.jpg");
             Engine::Object::OpenPlayerBodyTextures(stage, CLASS_DARK_LORD);
             CHECK(OpenedFile(slot) == "Data\\Player\\" + helm);
             REQUIRE(Models[slot].NumMeshs == 2);
@@ -279,17 +352,20 @@ TEST_CASE("Improved bodies keep legitimate cached texture fallback [player-selec
 TEST_CASE(
     "Hidden improved textures stay hidden and unsupported entries own no bitmap [player-selector][texture-fallback]")
 {
-    const BodyClientFolder client;
     const std::string helm = BodyFile(PlayerBodyParts[0], 0, CLASS_KNIGHT);
-    client.AddImproved(helm);
-    ClientFolderScope folder(client.path);
-    PlayerTextureScope textures;
     for (const char* name : {"hide_mesh.jpg", "unused.dds"})
     {
+        INFO(name);
+        // Neither name is a stored texture, so neither is linked.
+        const BodyClientFolder client;
+        client.AddImproved(helm);
+        RenameTexture(client.path / "Data" / "Player" / "Updated" / helm, "skin_hq_class02.jpg", name,
+                      TextureLink::None);
+        ClientFolderScope folder(client.path);
+        PlayerTextureScope textures;
         TestModelSlots slots;
         Engine::Object::OpenPlayerBodyParts(0, CLASS_KNIGHT, false);
         const int slot = BodySlot(PlayerBodyParts[0], 0, CLASS_KNIGHT);
-        std::strcpy(Models[slot].Textures[0].FileName, name);
         Engine::Object::OpenPlayerBodyTextures(0, CLASS_KNIGHT);
         CHECK(OpenedFile(slot) == "Data\\Player\\Updated\\" + helm);
         // Unsupported entries own no bitmap; hidden entries retain the native hidden sentinel.
@@ -385,6 +461,10 @@ TEST_CASE("Rejected bodies distinguish acquired bitmap zero from unsupported tex
         const BodyClientFolder client(CLASS_DARK_LORD);
         const std::string helm = BodyFile(PlayerBodyParts[0], 0, CLASS_DARK_LORD);
         client.AddImproved(helm);
+        // The head names another stored texture (linked to it, as the links are written) or an unsupported one.
+        RenameTexture(client.path / "Data" / "Player" / "Updated" / helm, "skin_hq_class05.jpg",
+                      supported ? "skin_hq_class02.jpg" : "unsupported.bmp",
+                      supported ? TextureLink::Player : TextureLink::None);
         std::filesystem::remove(client.path / "Data" / "Player" / "hairhq_R.jpg");
         ClientFolderScope folder(client.path);
         PlayerTextureScope textures;
@@ -398,7 +478,6 @@ TEST_CASE("Rejected bodies distinguish acquired bitmap zero from unsupported tex
         BMD& head = Models[slot];
         REQUIRE(head.NumMeshs == 2);
         REQUIRE(head.IndexTexture[0] == 0);
-        std::strcpy(head.Textures[0].FileName, supported ? "skin_hq_class02.jpg" : "unsupported.bmp");
         // The other texture is missing, so either an acquired zero ID or an untouched zero is rejected.
         Engine::Object::OpenPlayerBodyTextures(0, CLASS_DARK_LORD);
         CHECK(OpenedFile(slot) == "Data\\Player\\" + helm);
@@ -421,6 +500,10 @@ TEST_CASE("Accepted improved bodies release only acquired textures through norma
         const BodyClientFolder client(CLASS_DARK_LORD);
         const std::string helm = BodyFile(PlayerBodyParts[0], 0, CLASS_DARK_LORD);
         client.AddImproved(helm);
+        // The head names another stored texture (linked to it, as the links are written) or an unsupported one.
+        RenameTexture(client.path / "Data" / "Player" / "Updated" / helm, "skin_hq_class05.jpg",
+                      supported ? "skin_hq_class02.jpg" : "unsupported.bmp",
+                      supported ? TextureLink::Player : TextureLink::None);
         ClientFolderScope folder(client.path);
         PlayerTextureScope textures;
         TestModelSlots slots;
@@ -431,7 +514,6 @@ TEST_CASE("Accepted improved bodies release only acquired textures through norma
         REQUIRE(head.NumMeshs == 2);
         REQUIRE(head.Meshs[0].Texture == 0);
         REQUIRE(head.Meshs[1].Texture == 1);
-        std::strcpy(head.Textures[0].FileName, supported ? "skin_hq_class02.jpg" : "unsupported.bmp");
         // Hair remains loadable: this part is accepted, so later cleanup is ordinary BMD::Release.
         Engine::Object::OpenPlayerBodyTextures(0, CLASS_DARK_LORD);
         CHECK(OpenedFile(slot) == "Data\\Player\\Updated\\" + helm);
