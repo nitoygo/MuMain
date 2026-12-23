@@ -137,8 +137,9 @@ bool Persistent(std::string_view description)
     return false;
 }
 
-// The baseline is checked in this many parts, each a test case of its own, so each stays within the test timeout.
-constexpr int LifetimeParts = 4;
+// The baseline is checked in this many parts, each a test case of its own, so each stays within the test timeout
+// (MU_TEST_CASE_TIMEOUT_SECONDS) on the slowest runner: at 4 the heaviest part took 120 s on macOS.
+constexpr int LifetimeParts = 8;
 
 // The lifetimes of the calls whose place in the list of every call (types in name order, then SubTypes, then
 // conditions) is `part` modulo `parts`; without recording, only their descriptions. Splitting calls rather than
@@ -318,22 +319,18 @@ void CheckLifetimes(int part)
 }
 } // namespace
 
-TEST_CASE("Particle lifetimes, part 1 of 4, live as recorded [effects][lifetime]")
-{
-    CheckLifetimes(0);
-}
+// One test case per part, so each stays well inside the time a test case may take.
+#define MU_PARTICLE_LIFETIME_PART(part)                                                                                \
+    TEST_CASE("Particle lifetimes, part " #part " of 8, live as recorded [effects][lifetime]")                         \
+    {                                                                                                                  \
+        CheckLifetimes(part - 1);                                                                                      \
+    }
 
-TEST_CASE("Particle lifetimes, part 2 of 4, live as recorded [effects][lifetime]")
-{
-    CheckLifetimes(1);
-}
-
-TEST_CASE("Particle lifetimes, part 3 of 4, live as recorded [effects][lifetime]")
-{
-    CheckLifetimes(2);
-}
-
-TEST_CASE("Particle lifetimes, part 4 of 4, live as recorded [effects][lifetime]")
-{
-    CheckLifetimes(3);
-}
+MU_PARTICLE_LIFETIME_PART(1)
+MU_PARTICLE_LIFETIME_PART(2)
+MU_PARTICLE_LIFETIME_PART(3)
+MU_PARTICLE_LIFETIME_PART(4)
+MU_PARTICLE_LIFETIME_PART(5)
+MU_PARTICLE_LIFETIME_PART(6)
+MU_PARTICLE_LIFETIME_PART(7)
+MU_PARTICLE_LIFETIME_PART(8)
