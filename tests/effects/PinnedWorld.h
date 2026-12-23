@@ -40,6 +40,7 @@ struct World
     // Empty model slots, for code that looks up an owner's model.
     std::unique_ptr<BMD[]> models{new BMD[MAX_MODELS]};
     OBJECT patternObject; // what a slot's Owner/Target points at in pattern B
+    JOINT ownerJoint{};   // what an effect's Owner points at when a joint creates it
     Bones patternBones{new vec34_t[MAX_BONES]{}};
     Bones heroBones{new vec34_t[MAX_BONES]{}};
     Bones monsterBones{new vec34_t[MAX_BONES]{}};
@@ -64,8 +65,8 @@ struct World
     {
         return &characters[1];
     }
-    // Every character as it was set up: what a recording changes in one (the hero's skill, target, weapon state) does
-    // not reach the next.
+    // Every character as it was set up, and the owner joint live and otherwise empty: what a recording changes in one
+    // (the hero's skill, target, weapon state, the joint's target) does not reach the next.
     void ResetCharacters();
     // Every model slot empty again, the owners' with their bone counts: code that transforms by a model keeps
     // its origin and scale in it.

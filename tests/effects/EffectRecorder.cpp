@@ -744,10 +744,21 @@ OBJECT* OwnerObject(Owner owner)
         return &GetWorld().Hero()->Object;
     case Owner::Monster:
         return &GetWorld().Monster()->Object;
+    case Owner::Joint:
+        return reinterpret_cast<OBJECT*>(&GetWorld().ownerJoint);
     case Owner::None:
         break;
     }
     return nullptr;
+}
+
+// The owner dies, as when it leaves the scene.
+void OwnerLeaves(Owner owner)
+{
+    if (owner == Owner::Joint)
+        GetWorld().ownerJoint.Live = false;
+    else if (OBJECT* object = OwnerObject(owner))
+        object->Live = false;
 }
 
 const char* OwnerName(Owner owner)
@@ -758,6 +769,8 @@ const char* OwnerName(Owner owner)
         return "hero";
     case Owner::Monster:
         return "monster";
+    case Owner::Joint:
+        return "joint";
     case Owner::None:
         break;
     }
@@ -1114,14 +1127,13 @@ Record RecordEffectLifetime(const EffectCall& call, const Conditions& conditions
     FreeSpawned(image);
     int frame = 0;
     int afterDeath = anyAlive() ? -1 : 0;
-    OBJECT* owner = OwnerObject(call.owner);
     const int ownerLeaves = static_cast<int>(std::ceil(OwnerLeavesAfter / conditions.frameFactor));
     // The limit is game time: as many reference frames at either frame factor.
     const int frameLimit = static_cast<int>(std::ceil(LifetimeFrameLimit / conditions.frameFactor));
     while (afterDeath < FramesAfterDeath && frame < frameLimit)
     {
-        if (owner != nullptr && frame == ownerLeaves)
-            owner->Live = false;
+        if (frame == ownerLeaves)
+            OwnerLeaves(call.owner);
         // The game drops the sprites of the last frame before it moves the next.
         ClearSprites();
         MoveEffects();

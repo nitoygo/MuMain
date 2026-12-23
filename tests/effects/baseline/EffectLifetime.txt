@@ -1795,8 +1795,8 @@ summonerEquipHeadSahamutt subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 targe
 summonerEquipHeadSahamutt subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 frameFactor 0.5 pattern A	9779399768402483636
 summonerSummonLagul subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 frameFactor 1 pattern A	16881477230386543025
 summonerSummonLagul subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 frameFactor 0.5 pattern A	4555056051703264932
-summonerSummonLagul subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 frameFactor 1 pattern A	14595095359518523067
-summonerSummonLagul subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 frameFactor 0.5 pattern A	3117618652297928888
+summonerSummonLagul subType 1 owner joint scale 0 pkKey 0 skill 0/0/0 target -1 frameFactor 1 pattern A	5331864358109867692
+summonerSummonLagul subType 1 owner joint scale 0 pkKey 0 skill 0/0/0 target -1 frameFactor 0.5 pattern A	543574758165243224
 summonerSummonNeil subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 frameFactor 1 pattern A	9314781454072609468
 summonerSummonNeil subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 frameFactor 0.5 pattern A	13243590029718706518
 summonerSummonNeil subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 frameFactor 1 pattern A	3871167815015932109
