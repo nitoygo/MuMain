@@ -6,6 +6,7 @@
 #include "Render/Effects/Systems/SystemWorld.h"
 
 #include <map>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -67,6 +68,12 @@ public:
     {
         return id == "SOUND_SKILL_SWORD2" ? 113 : -1;
     }
+    EffectTypeRef EffectType(std::string_view kindAndName) override
+    {
+        if (kindAndName == "particle.smoke2")
+            return {Data::Effects::EffectKind::Particle, 33};
+        return {};
+    }
 };
 
 class Sink final : public EventSink
@@ -78,9 +85,19 @@ public:
     {
         log.push_back("sound " + std::to_string(sound) + " at z " + std::to_string(static_cast<int>(at[2])));
     }
+    // What a hook does besides being logged.
+    std::function<void()> onHook;
+
     void CallHook(std::string_view hook, const OBJECT*, const Vec3&) override
     {
         log.push_back("hook " + std::string(hook));
+        if (onHook)
+            onHook();
+    }
+    void CreateType(const EffectTypeRef& type, const Vec3& at, const Vec3&, const Vec3&) override
+    {
+        log.push_back("type " + std::string(Data::Effects::GetEffectKindName(type.kind)) + " " +
+                      std::to_string(type.type) + " at z " + std::to_string(static_cast<int>(at[2])));
     }
 };
 

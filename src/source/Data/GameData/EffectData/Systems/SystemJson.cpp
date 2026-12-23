@@ -1,5 +1,7 @@
 #include "Data/GameData/EffectData/Systems/SystemJson.h"
 
+#include "Data/GameData/EffectData/EffectKind.h"
+
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -371,6 +373,22 @@ bool IsDataPath(std::string_view path)
                                });
 }
 
+// A type of an effect catalogue: "<kind>.<name>", the kind as the catalogue files write it ("particle.smoke2").
+bool IsEffectTypeName(std::string_view text)
+{
+    const size_t dot = text.find('.');
+    if (dot == std::string_view::npos || dot + 1 == text.size())
+    {
+        return false;
+    }
+    const std::string_view kind = text.substr(0, dot);
+    const std::string_view name = text.substr(dot + 1);
+    const bool knownKind = std::ranges::any_of(Data::Effects::EffectKinds, [kind](Data::Effects::EffectKind k)
+                                               { return Data::Effects::GetEffectKindName(k) == kind; });
+    return knownKind && std::isalpha(static_cast<unsigned char>(name.front())) != 0 &&
+           std::ranges::all_of(name, [](char c) { return std::isalnum(static_cast<unsigned char>(c)) != 0; });
+}
+
 // A model's file without its extension: "Skill/spear01".
 bool IsModelPath(std::string_view path)
 {
@@ -498,6 +516,20 @@ bool ReadArg(Reader& reader, const OrderedJson& json, const std::string& field, 
         if (spec.kind == ArgKind::System && !IsDottedName(text))
         {
             reader.Fatal(field, "is not a system name (dot-separated words, as \"skill.deathStab.cast\")");
+            return false;
+        }
+        arg = std::move(text);
+        return true;
+    }
+    case ArgKind::EffectType:
+    {
+        std::string text;
+        if (!ReadString(reader, json, field, "an effect type as \"<kind>.<name>\"", text))
+            return false;
+        if (!IsEffectTypeName(text))
+        {
+            reader.Fatal(field, "is not an effect type (\"effect\", \"particle\", \"joint\" or \"sprite\", a dot "
+                                "and the type's name in its catalogue, as \"particle.smoke2\")");
             return false;
         }
         arg = std::move(text);
