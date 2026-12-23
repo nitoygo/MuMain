@@ -90,6 +90,13 @@ public:
 /// The key a draw records `key` under: the object a copy is drawn as, else the key itself.
 [[nodiscard]] const void* DrawKey(const void* key);
 
+/// What a draw's random value takes from its key. The game keys by address, which moves from process to process; a
+/// recording that must draw the same values in every run names its keys by their place instead.
+using DrawIdentity = std::uint64_t (*)(const void* key);
+
+/// Draws key by `identity` from now on (nullptr: by address). Returns the identity it replaces.
+DrawIdentity SetDrawIdentity(DrawIdentity identity);
+
 /// FpsCheck for a draw, from DrawRand: the same in every pass of a frame.
 bool DrawFpsCheck(std::int32_t referenceFrames, double animationFactor, const void* key, std::uint32_t salt);
 

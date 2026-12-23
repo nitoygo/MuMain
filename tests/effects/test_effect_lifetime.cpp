@@ -5,6 +5,7 @@
 #include "EffectRecorder.h"
 #include "EffectTestData.h"
 #include "LifetimeBaseline.h"
+#include "PinnedWorld.h"
 
 #include "Core/Globals/_enum.h"
 #include "Data/GameData/EffectData/EffectKind.h"
@@ -465,9 +466,12 @@ void CheckLifetimes(int part)
         [&checker, &drawsChecker](const std::string& description, const EffectCall& call, const Conditions& conditions)
         {
             Record draws;
+            const std::uint64_t unnamed = PinnedWorld::UnnamedDrawKeys();
             const Record record = RecordEffectLifetime(call, conditions, &draws);
             checker.Check(description, record);
             drawsChecker.Check(description, draws);
+            CHECK_MESSAGE(PinnedWorld::UnnamedDrawKeys() == unnamed,
+                          description << " drew random values keyed by an object the recording cannot name");
             if (Truncated(record))
             {
                 CHECK_MESSAGE(Persistent(description), description << " outlives the frame limit");

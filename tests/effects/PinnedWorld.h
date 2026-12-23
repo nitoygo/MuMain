@@ -3,6 +3,7 @@
 #include "Engine/Object/ZzzCharacter.h"
 #include "Engine/Object/ZzzInfomation.h"
 #include "Engine/Object/ZzzObject.h"
+#include "Core/Utilities/Random.h"
 #include "Render/Models/ZzzBMD.h"
 #include "Scenes/SceneCore.h"
 #include "World/MapInfra/w_MapProcess.h"
@@ -81,8 +82,14 @@ struct World
 // Set up once, with the game's own CreateCharacterPointer.
 World& GetWorld();
 
+// How many draws keyed their random values by an object outside the places the pinned world names (the effect, skill
+// effect, sprite, joint, particle, leaf, point, boid and fish slots, the characters, the pattern object and the owner
+// joint): their values follow the object's address, which moves from process to process.
+[[nodiscard]] std::uint64_t UnnamedDrawKeys();
+
 // Pins the globals the effect code reads (the frame factor, the clock, the scene, the map, the hero, the characters,
-// the audio backend, the model slots, the hero's stats, the map process) and restores them afterwards.
+// the audio backend, the model slots, the hero's stats, the map process, what draws key their random values by) and
+// restores them afterwards.
 class PinnedGlobals
 {
 public:
@@ -103,5 +110,6 @@ private:
     CHARACTER_MACHINE* m_machine;
     CHARACTER_ATTRIBUTE* m_attribute;
     MapProcessPtr m_mapProcess;
+    Random::DrawIdentity m_drawIdentity;
 };
 } // namespace PinnedWorld
