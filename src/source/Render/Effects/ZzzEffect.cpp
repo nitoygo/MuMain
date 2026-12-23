@@ -9023,7 +9023,9 @@ void DescribeEffectShadow(const OBJECT& effect, Render::EffectDrawing::EffectDra
 {
     using namespace Render::EffectDrawing;
     const OBJECT* o = &effect;
-    vec3_t Light;
+    // Black until a case colours it: a SubType no case colours (BITMAP_MAGIC+1 SubType 14 and up) lays a mark that
+    // adds no light.
+    vec3_t Light{};
     float Luminosity = (float)(Random::DrawRand(o, 1) % 4 + 8) * 0.1f;
     float Rotation, Scale;
     out.SetState({.blend = Blend::Glow});
