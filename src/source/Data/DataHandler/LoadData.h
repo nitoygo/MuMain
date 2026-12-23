@@ -52,6 +52,9 @@ public:
     // The file AccessModel opened into the slot, for error messages and the
     // editor. It stays after the model is released.
     std::wstring GetModelFile(int Model) const;
+    // Records the file a slot holds without opening it (GetModelFile reads it back), for code that fills slots its
+    // own way: the effect recorders, whose slots are stand-ins, name the files the game loads into them.
+    void RememberModelFile(int Model, const std::wstring& path);
 #ifdef _EDITOR
     // The world that was active when AccessModel or ShareModel last filled
     // the slot (Core::AssetLoadWorld: the loading screen or a map), for the
@@ -63,7 +66,6 @@ public:
 private:
     void OpenModelTextures(int Model, std::span<const std::wstring> SubFolders, int Wrap, int Type,
                            std::vector<TextureProblem>* Problems);
-    void RememberModelFile(int Model, const std::wstring& path);
 
     std::vector<std::wstring> m_modelFiles;
 #ifdef _EDITOR

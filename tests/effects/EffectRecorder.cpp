@@ -11,6 +11,7 @@
 #include "Engine/Object/ZzzObject.h"
 #include "GameLogic/Skills/SkillEffectMgr.h"
 #include "Render/Effects/EffectBlurs.h"
+#include "Render/Effects/Systems/GameSystems.h"
 #include "Render/Effects/ZzzEffect.h"
 #include "Render/Terrain/ZzzLodTerrain.h"
 #include "Scenes/SceneCore.h"
@@ -918,6 +919,8 @@ Record RecordCall(const EffectCall& call, const Conditions& conditions)
     const BlurImage& blurImage = GetBlurImage(conditions.pattern);
     RestorePools(image);
     RestoreBlurs(blurImage);
+    // No system plays from an earlier recording.
+    Render::Effects::Systems::GameSystemWorld().Clear();
     ClearTerrainLight();
     world.ResetCharacters();
     world.ResetModels();
@@ -1037,6 +1040,8 @@ Record RecordParticleLifetime(const ParticleCall& call, const Conditions& condit
     const BlurImage& blurImage = GetBlurImage(conditions.pattern);
     RestorePools(image);
     RestoreBlurs(blurImage);
+    // No system plays from an earlier recording.
+    Render::Effects::Systems::GameSystemWorld().Clear();
     ClearTerrainLight();
     world.ResetCharacters();
     world.ResetModels();
@@ -1112,6 +1117,8 @@ Record RecordEffectLifetime(const EffectCall& call, const Conditions& conditions
     const BlurImage& blurImage = GetBlurImage(conditions.pattern);
     RestorePools(image);
     RestoreBlurs(blurImage);
+    // No system plays from an earlier recording.
+    Render::Effects::Systems::GameSystemWorld().Clear();
     ClearTerrainLight();
     world.ResetCharacters();
     world.ResetModels();
@@ -1135,11 +1142,12 @@ Record RecordEffectLifetime(const EffectCall& call, const Conditions& conditions
     std::vector<Created> created;
     for (OBJECT* slot : LiveEffects())
         created.push_back({slot, slot->Type, slot->SubType});
+    // A type that plays a system lives as long as the systems it started.
     const auto anyAlive = [&created]
     {
         std::erase_if(created, [](const Created& c)
                       { return !c.slot->Live || c.slot->Type != c.type || c.slot->SubType != c.subType; });
-        return !created.empty();
+        return !created.empty() || Render::Effects::Systems::GameSystemWorld().InstanceCount() > 0;
     };
     Record record;
     RecordFrame(record, "create: ", image, blurImage);

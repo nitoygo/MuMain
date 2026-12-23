@@ -205,8 +205,6 @@ sends its own skill data doesn't change how skills look.
 
 ## Running
 
-Not built yet; this is the design the first framework change implements.
-
 - **Load:** systems compile once into flat programs: modules resolved to functions, values to fixed-size records,
   names to indices. Nothing reads JSON or compares strings while the game runs.
 - **Simulate:** in the update, never in the draw ([ADR 0003](adr/0003-draw-does-not-change-game-state.md)). Each
@@ -283,6 +281,9 @@ Moving a type or a cue must not change what the player sees
 - **Draw recordings:** every draw description the effect and model drawers receive, frame by frame, over a type's or
   a cue's whole life. What the player sees, independent of where the effect lives, so they prove a move into
   systems.
+
+The recorders play the shipped systems as the game does (`EffectTestData::LoadShippedSystems`): a type that plays a
+system is recorded through the system's draws for as long as the system plays.
 
 A move keeps its recordings unchanged wherever that costs nothing extra. Where matching would need a concept that
 only copies the old code's internals (the order of random rolls, float evaluation order), the move accepts the
