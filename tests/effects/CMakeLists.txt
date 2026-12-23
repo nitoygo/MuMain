@@ -1,3 +1,8 @@
+# A lifetime part records hundreds of calls, each up to 2000 frames: on the slowest CI runner (macOS) a part of 32 takes
+# up to about 80 s, and the costliest calls do not split evenly across parts. Long enough for those, still short enough
+# to stop a hang long before the job does.
+set(MU_EFFECT_RECORDING_TIMEOUT_SECONDS 300)
+
 mu_add_test(
     NAME test_particle_draw_order
     SOURCES
@@ -34,6 +39,7 @@ target_compile_definitions(test_effect_creation PRIVATE
 # pinned world. A binary of its own, as test_effect_creation.
 mu_add_test(
     NAME test_particle_lifetime
+    TIMEOUT ${MU_EFFECT_RECORDING_TIMEOUT_SECONDS}
     SOURCES
         DrawRecorder.cpp
         EffectRecorder.cpp
@@ -78,6 +84,7 @@ mu_add_test(
 # frame in the effect recorder's pinned world. A binary of its own, as test_effect_creation.
 mu_add_test(
     NAME test_effect_lifetime
+    TIMEOUT ${MU_EFFECT_RECORDING_TIMEOUT_SECONDS}
     SOURCES
         DrawRecorder.cpp
         EffectRecorder.cpp
