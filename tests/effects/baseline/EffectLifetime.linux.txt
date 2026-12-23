@@ -613,6 +613,8 @@ summonerEquipHeadNeil subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1
 summonerEquipHeadNeil subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 frameFactor 1 pattern A	4961366781409971726
 summonerEquipHeadNeil subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 frameFactor 0.5 pattern A	5388143551462167790
 summonerEquipHeadNeil subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 frameFactor 1 pattern A	9219099635960272654
+summonerSummonLagul subType 1 owner joint scale 0 pkKey 0 skill 0/0/0 target -1 frameFactor 0.5 pattern A	2860798492361498733
+summonerSummonLagul subType 1 owner joint scale 0 pkKey 0 skill 0/0/0 target -1 frameFactor 1 pattern A	8687270633024639673
 swellOfMagicPower subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 frameFactor 0.5 pattern A	16984175164203023012
 swellOfMagicPower subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 frameFactor 1 pattern A	15224529070352392368
 swordLeft01EmpireGuardianBossGaion subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 frameFactor 0.5 pattern A	8118107038373400163
