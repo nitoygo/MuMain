@@ -214,7 +214,31 @@ GLuint LodFallbackTexture(const BMD& model, const LodMesh& mesh, int index)
     }
     return index < model.NumMeshs ? model.IndexTexture[index] : BITMAP_UNKNOWN;
 }
+
+// A linked image that is the very file the mesh already has from its texture folders: loading it again would add a
+// second reference to the same bitmap and lose the roles the folders' pass gave it (skin, hair).
+bool HasLinkedFile(const SkinnedModel& skinned, int image, GLuint current)
+{
+    if (image < 0 || static_cast<std::size_t>(image) >= skinned.images.size() || current == BITMAP_UNKNOWN)
+    {
+        return false;
+    }
+    const ModelImage& own = skinned.images[static_cast<std::size_t>(image)];
+    if (!own.bytes.empty() || own.file.empty())
+    {
+        return false;
+    }
+    const BITMAP_t* bitmap = Bitmaps.FindTexture(current);
+    return bitmap != nullptr && SameTextureFile(bitmap->FileName, own.file);
+}
 } // namespace
+
+bool SameTextureFile(std::wstring_view left, std::wstring_view right)
+{
+    const auto normal = [](wchar_t c) { return c == L'/' ? L'\\' : static_cast<wchar_t>(std::towlower(c)); };
+    return std::equal(left.begin(), left.end(), right.begin(), right.end(),
+                      [&normal](wchar_t a, wchar_t b) { return normal(a) == normal(b); });
+}
 
 int OpenEmbeddedTextures(BMD& model, const std::wstring& modelFile, int wrap, int filter)
 {
@@ -225,9 +249,16 @@ int OpenEmbeddedTextures(BMD& model, const std::wstring& modelFile, int wrap, in
     }
     EmbeddedTextureLoader loader(*skinned, modelFile, wrap, filter);
     int textured = 0;
+    // A mesh its texture name hides (BITMAP_HIDE, set by the folders' pass) stays hidden: its images are not loaded.
+    const auto hidden = [&model](int mesh) { return mesh < model.NumMeshs && model.IndexTexture[mesh] == BITMAP_HIDE; };
     for (int mesh = 0; mesh < model.NumMeshs && mesh < static_cast<int>(skinned->meshImages.size()); ++mesh)
     {
-        const GLuint texture = loader.Texture(skinned->MaterialOf(0, mesh).image);
+        const int image = skinned->MaterialOf(0, mesh).image;
+        if (hidden(mesh) || HasLinkedFile(*skinned, image, model.IndexTexture[mesh]))
+        {
+            continue;
+        }
+        const GLuint texture = loader.Texture(image);
         if (texture != BITMAP_UNKNOWN)
         {
             model.IndexTexture[mesh] = texture;
@@ -237,6 +268,10 @@ int OpenEmbeddedTextures(BMD& model, const std::wstring& modelFile, int wrap, in
     skinned->meshNormalTextures.assign(skinned->meshNormalMaps.size(), BITMAP_UNKNOWN);
     for (size_t mesh = 0; mesh < skinned->meshNormalMaps.size(); ++mesh)
     {
+        if (hidden(static_cast<int>(mesh)))
+        {
+            continue;
+        }
         skinned->meshNormalTextures[mesh] =
             loader.Texture(skinned->MaterialOf(0, static_cast<int>(mesh)).normalMap.image);
     }
@@ -251,10 +286,17 @@ int OpenEmbeddedTextures(BMD& model, const std::wstring& modelFile, int wrap, in
         normalTextures.resize(meshes.size());
         for (size_t mesh = 0; mesh < meshes.size(); ++mesh)
         {
+            const GLuint fallback = LodFallbackTexture(model, meshes[mesh], static_cast<int>(mesh));
+            if (fallback == BITMAP_HIDE)
+            {
+                textures[mesh] = BITMAP_HIDE;
+                normalTextures[mesh] = BITMAP_UNKNOWN;
+                continue;
+            }
             const MeshMaterial material = skinned->MaterialOf(static_cast<int>(lod) + 1, static_cast<int>(mesh));
-            const GLuint texture = loader.Texture(material.image);
-            textures[mesh] =
-                texture != BITMAP_UNKNOWN ? texture : LodFallbackTexture(model, meshes[mesh], static_cast<int>(mesh));
+            const GLuint texture =
+                HasLinkedFile(*skinned, material.image, fallback) ? fallback : loader.Texture(material.image);
+            textures[mesh] = texture != BITMAP_UNKNOWN ? texture : fallback;
             normalTextures[mesh] = loader.Texture(material.normalMap.image);
         }
     }

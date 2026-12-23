@@ -253,9 +253,11 @@ std::wstring DescribeSearchedPaths(std::span<const std::wstring> subFolders, con
 }
 
 // Whether mesh `mesh` of a model loaded from a glTF binary has an image of its own that it can use
-// (OpenEmbeddedTextures): one the file carries, or a linked texture that is stored. A link to a missing file leaves the
-// mesh its named texture, which is then looked up and reported as for a mesh without an image.
-bool HasOwnImage(const BMD& model, int mesh)
+// (OpenEmbeddedTextures): one the file carries, or a linked texture that is stored and is not the file its texture name
+// is looked up as in the folders. A link to a missing file, or to that same file, leaves the mesh its named texture,
+// which is then looked up and reported as for a mesh without an image.
+bool HasOwnImage(const BMD& model, int mesh, std::span<const std::wstring> subFolders,
+                 const std::wstring& textureFileName)
 {
     const Render::Models::Gltf::SkinnedModel* skinned = Render::Models::Gltf::SkinnedModelOf(model);
     if (skinned == nullptr)
@@ -268,7 +270,14 @@ bool HasOwnImage(const BMD& model, int mesh)
         return false;
     }
     const Render::Models::Gltf::ModelImage& own = skinned->images[static_cast<std::size_t>(image)];
-    return !own.bytes.empty() || Render::Sprites::TextureFileExists(own.file);
+    if (!own.bytes.empty())
+    {
+        return true;
+    }
+    const bool folderFile = std::ranges::any_of(
+        subFolders, [&](const std::wstring& subFolder)
+        { return Render::Models::Gltf::SameTextureFile(GetTexturePath(subFolder, textureFileName), own.file); });
+    return !folderFile && Render::Sprites::TextureFileExists(own.file);
 }
 
 void ShowMissingTexture(const std::wstring& modelFile, int model, std::span<const std::wstring> subFolders,
@@ -319,7 +328,7 @@ void CLoadData::OpenModelTextures(int Model, std::span<const std::wstring> SubFo
 
         const bool hidden = Data::Items::IsHiddenTexture(fileName);
         // A mesh with an image of its own (OpenEmbeddedTextures, below) needs no texture from the folders.
-        const bool hasImage = HasOwnImage(*pModel, i);
+        const bool hasImage = HasOwnImage(*pModel, i, SubFolders, textureFileName);
         // Other types keep the texture they have; item models report them.
         if (Problems != nullptr && !hidden && !hasImage && Data::Items::GetStoredTextureFileNames(fileName).empty())
         {

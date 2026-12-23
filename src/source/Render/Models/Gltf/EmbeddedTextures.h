@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <string>
+#include <string_view>
 #include <vector>
 
 class BMD;
@@ -36,6 +37,10 @@ bool DecodeEmbeddedImage(const ModelImage& image, DecodedImage& decoded, std::st
 // with the same texture name, else that of the BMD mesh of the same index -
 // so it runs after the BMD's textures were opened - and loads the normal maps
 // of the meshes of every LOD (SkinnedModel::meshNormalTextures,
-// lodNormalTextures).
+// lodNormalTextures). A mesh its texture name hides (BITMAP_HIDE) stays hidden, and a mesh that already has the
+// file its linked image names (found in the model's texture folders) keeps it: nothing more is loaded for either.
 int OpenEmbeddedTextures(BMD& model, const std::wstring& modelFile, int wrap, int filter);
+
+// Whether two content paths ("Data\Player\x.jpg") name the same file: compared ignoring case, either slash.
+bool SameTextureFile(std::wstring_view left, std::wstring_view right);
 } // namespace Render::Models::Gltf
