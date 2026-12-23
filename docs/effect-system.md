@@ -136,8 +136,8 @@ An emitter runs its modules in stage order, each stage's modules in the order wr
 | Stage | When | Typical modules |
 |---|---|---|
 | `spawn` | each frame of the system | `burst`, `rate`, `onEvent` |
-| `initialize` | once per new element | `lifetime`, `atAttachPoint`, `atTarget`, `alongFacing`, `velocity`, `rotation`, `color`, `scale`, `frame` |
-| `update` | each frame of each element | `gravity`, `drag`, `followOwner`, `scaleOverLife`, `colorOverLife`, `frameOverLife`, `orbit`, `groundCollision` |
+| `initialize` | once per new element | `lifetime`, `atAttachPoint`, `atTarget`, `alongFacing`, `velocity`, `radialVelocity`, `rotation`, `color`, `scale`, `frame` |
+| `update` | each frame of each element | `gravity`, `drag`, `followOwner`, `scaleOverLife`, `colorOverLife`, `frameOverLife`, `orbit`, `groundCollision`, `spin`, `spawnType` |
 | `events` | when the system starts or ends (`systemStart`, `systemEnd`), or an emitter's element is born, dies, hits the ground or loses its owner (`born`, `died`, `hitGround`, `ownerGone`); each event lists modules under `do` | `spawnSystem`, `playSound`, `hook` |
 
 The full list, with every parameter, its unit and default, is generated from the modules themselves into

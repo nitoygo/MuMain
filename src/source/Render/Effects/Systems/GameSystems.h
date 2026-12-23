@@ -1,10 +1,13 @@
 #pragma once
 
 #include "Data/GameData/EffectData/Cues/CueJson.h"
+#include "Data/GameData/EffectData/Systems/SystemJson.h"
 #include "Render/Effects/Systems/SystemWorld.h"
 
 #include <functional>
+#include <optional>
 #include <string>
+#include <vector>
 
 class OBJECT;
 
@@ -21,6 +24,12 @@ void AddHook(std::string name, HookFunction hook);
 // Reads the system files and the cue file (Data/Effects/Cues.json) and makes them playable; false with the problems in
 // `errorMessage` when a file is wrong.
 bool LoadGameSystems(std::string& errorMessage);
+
+// The same from files read already: the system files, the cue file's text (none: no cues) and the problems reading
+// them found. The effect recorders load the shipped files this way.
+bool LoadGameSystems(std::vector<Data::Effects::Systems::SystemSource> sources,
+                     const std::optional<std::string>& cueText, std::vector<Data::Items::ItemDataIssue> issues,
+                     std::string& errorMessage);
 
 // The playing systems of the game.
 SystemWorld& GameSystemWorld();

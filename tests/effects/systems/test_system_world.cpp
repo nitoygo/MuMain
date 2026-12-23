@@ -225,3 +225,113 @@ TEST_CASE("A mesh renderer draws the model at each element in its light [effects
     f.world.Describe(f.At(), drawer);
     CHECK(models.drawn.empty());
 }
+
+TEST_CASE("Ground collision lands an element on the ground in the frame it would sink [effects][systems]")
+{
+    Fixture f;
+    f.Load({Source("test.rock", R"("emitters": [{"name": "rock", "capacity": 1,
+        "spawn": [{"module": "burst", "count": 1}],
+        "initialize": [{"module": "lifetime", "value": {"frames": 40}}, {"module": "offset", "value": [0, 0, 10]},
+                       {"module": "velocity", "value": [0, 0, -30]}, {"module": "scale", "value": 0.5}],
+        "update": [{"module": "groundCollision", "bounce": 0.5, "lifeLoss": {"frames": 5}},
+                   {"module": "spin", "value": [-16, 0, 0], "byScale": true, "grounded": [-128, 0, 0]}],
+        "renderers": [{"renderer": "mesh", "model": "Skill/spear01"}]}])")});
+
+    REQUIRE(f.world.Spawn("test.rock", {}, f.At()));
+    f.world.Update(f.At());
+    Models models;
+    Drawer drawer;
+    f.world.Describe(f.At(), drawer, &models);
+    REQUIRE(models.drawn.size() == 1);
+    // At 10 and falling 30 a frame it would end at -20: it ends on the ground instead, on its way up at half speed.
+    CHECK(models.drawn[0].position[2] == doctest::Approx(0.f));
+    // A grounded frame turns at the grounded rate, times the scale.
+    CHECK(models.drawn[0].angle[0] == doctest::Approx(-64.f));
+
+    f.world.Update(f.At());
+    models.drawn.clear();
+    f.world.Describe(f.At(), drawer, &models);
+    CHECK(models.drawn[0].position[2] == doctest::Approx(15.f));
+    // In the air again: the turn is back to the usual rate.
+    CHECK(models.drawn[0].angle[0] == doctest::Approx(-72.f));
+}
+
+TEST_CASE("A grounded element loses the life groundCollision takes each frame it lands [effects][systems]")
+{
+    Fixture f;
+    f.Load({Source("test.rock", R"("emitters": [{"name": "rock", "capacity": 1,
+        "spawn": [{"module": "burst", "count": 1}],
+        "initialize": [{"module": "lifetime", "value": {"frames": 12}}],
+        "update": [{"module": "groundCollision", "lifeLoss": {"frames": 5}}]}])")});
+
+    // It stays on the ground (no bounce), so each frame takes 1 of age and 5 of life: 12 lasts 2 frames.
+    REQUIRE(f.world.Spawn("test.rock", {}, f.At()));
+    f.world.Update(f.At());
+    CHECK(f.Elements() == 1);
+    f.world.Update(f.At());
+    CHECK(f.Elements() == 0);
+}
+
+TEST_CASE("A radial velocity sends elements out around the up axis at their speed [effects][systems]")
+{
+    Fixture f;
+    f.Load({Source("test.debris", R"("emitters": [{"name": "piece", "capacity": 1,
+        "spawn": [{"module": "burst", "count": 1}],
+        "initialize": [{"module": "lifetime", "value": {"frames": 10}}, {"module": "radialVelocity", "speed": 10}],
+        "update": [{"module": "drag", "value": 0.5, "axes": "horizontal"}, {"module": "gravity", "value": 4}],
+        "renderers": [{"renderer": "mesh", "model": "Skill/spear01"}]}])")});
+
+    REQUIRE(f.world.Spawn("test.debris", {.origin = {0.f, 0.f, 100.f}}, f.At()));
+    f.world.Update(f.At());
+    Models models;
+    Drawer drawer;
+    f.world.Describe(f.At(), drawer, &models);
+    REQUIRE(models.drawn.size() == 1);
+    // The roll of 0.5 is half a turn: straight back. Drag halves the horizontal speed and leaves the fall to gravity.
+    CHECK(models.drawn[0].position[0] == doctest::Approx(0.f).epsilon(0.001));
+    CHECK(models.drawn[0].position[1] == doctest::Approx(-5.f));
+    CHECK(models.drawn[0].position[2] == doctest::Approx(96.f));
+}
+
+TEST_CASE("Elements create catalogue types at their rate [effects][systems]")
+{
+    Fixture f;
+    f.Load({Source("test.smoky", R"("emitters": [{"name": "piece", "capacity": 2,
+        "spawn": [{"module": "burst", "count": 2}],
+        "initialize": [{"module": "lifetime", "value": {"frames": 10}}, {"module": "offset", "value": [0, 0, 30]}],
+        "update": [{"module": "spawnType", "type": "particle.smoke2", "rate": {"perFrame": 0.6}}]}])")});
+
+    REQUIRE(f.world.Spawn("test.smoky", {}, f.At()));
+    // 0.6 a frame: no whole one, and the roll of 0.5 is below the 0.6 left, so each element creates one.
+    f.world.Update(f.At());
+    CHECK(f.sink.log == std::vector<std::string>(2, "type particle 33 at z 30"));
+    // Half a reference frame: 0.3 expected, and the roll of 0.5 is above it.
+    f.sink.log.clear();
+    f.world.Update(f.At(0.5f));
+    CHECK(f.sink.log.empty());
+}
+
+TEST_CASE("A system the game starts during the update starts after it [effects][systems]")
+{
+    Fixture f;
+    f.Load({Source("test.parent", R"("emitters": [{"name": "dot", "capacity": 4,
+        "spawn": [{"module": "rate", "rate": {"perFrame": 1}}],
+        "initialize": [{"module": "lifetime", "value": {"frames": 2}}],
+        "events": [{"on": "born", "do": [{"module": "hook", "hook": "startChild"}]}]}])"),
+            Source("test.child", R"("emitters": [{"name": "dot", "capacity": 1,
+        "spawn": [{"module": "burst", "count": 1}],
+        "initialize": [{"module": "lifetime", "value": {"frames": 5}}]}])")});
+
+    int started = 0;
+    f.sink.onHook = [&f, &started]
+    {
+        if (f.world.Spawn("test.child", {}, f.At()))
+            ++started;
+    };
+    REQUIRE(f.world.Spawn("test.parent", {}, f.At()));
+    const int afterStart = f.world.InstanceCount();
+    f.world.Update(f.At());
+    // Each born element started a child; the children joined the list once the update was done.
+    CHECK(started >= 1);
+    CHECK(f.world.InstanceCount() == afterStart + 1);
+}

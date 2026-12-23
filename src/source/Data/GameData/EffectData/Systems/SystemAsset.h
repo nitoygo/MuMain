@@ -52,6 +52,9 @@ enum class ArgKind : std::uint8_t
     System,
     // The name of a C++ hook.
     Hook,
+    // A type of the effect catalogues (Data/Effects/*Types.json) as "<kind>.<name>", "particle.smoke2": what a system
+    // creates of the effects not moved to systems yet.
+    EffectType,
 };
 
 // One parameter of a module, as the module registers it: the schema files are checked against, the editor shows and

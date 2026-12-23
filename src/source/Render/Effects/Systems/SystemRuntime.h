@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Data/GameData/EffectData/EffectKind.h"
 #include "Data/GameData/EffectData/Systems/SystemAsset.h"
 
 #include <array>
@@ -29,6 +30,13 @@ using Vec3 = std::array<float, 3>;
 // An element's life when no module gives it one: it lives as long as its system.
 constexpr float EndlessLife = std::numeric_limits<float>::infinity();
 
+// States an update module sets on an element for the modules after it in the same frame (Elements::flags).
+enum ElementFlag : std::uint8_t
+{
+    // The element reached the ground this frame (groundCollision).
+    Grounded = 1u << 0,
+};
+
 // The elements of one emitter, a column per field. Positions are in world units, relative to the system's origin
 // for an emitter in owner space; angles in degrees; ages and lives in reference frames.
 struct Elements
@@ -43,6 +51,8 @@ struct Elements
     std::vector<Components> color;
     // Rolled at birth; values that vary per element after birth derive from it, so they need no more rolls.
     std::vector<std::uint32_t> seed;
+    // ElementFlag bits.
+    std::vector<std::uint8_t> flags;
     int count = 0;
 
     void Reserve(int capacity);
@@ -93,6 +103,13 @@ using ParameterValue = std::variant<std::monostate, Components, const OBJECT*, s
 
 class SystemWorld;
 
+// A type of the effect catalogues, as CreateEffect, CreateParticle, CreateJoint or CreateSprite take it.
+struct EffectTypeRef
+{
+    Data::Effects::EffectKind kind = Data::Effects::EffectKind::Effect;
+    int type = -1;
+};
+
 // What happens outside the system when its events fire: sounds, other systems, hooks.
 class EventSink
 {
@@ -100,6 +117,9 @@ public:
     virtual ~EventSink() = default;
     virtual void PlaySound(int sound, const Vec3& at) = 0;
     virtual void CallHook(std::string_view hook, const OBJECT* owner, const Vec3& at) = 0;
+    // Creates an effect of a type not moved to systems yet, as the code creates it: at `at`, turned by `angle`
+    // (degrees around x, y and z), lit by `light`.
+    virtual void CreateType(const EffectTypeRef& type, const Vec3& at, const Vec3& angle, const Vec3& light) = 0;
 };
 
 // One frame's inputs.
@@ -175,6 +195,8 @@ public:
     virtual int Model(std::string_view path) = 0;
     // The sound's number (ESound); -1 when the sound catalogue has no such id.
     virtual int Sound(std::string_view id) = 0;
+    // The type of "<kind>.<name>" ("particle.smoke2") in the effect catalogues; its type is -1 when none has it.
+    virtual EffectTypeRef EffectType(std::string_view kindAndName) = 0;
 };
 
 // A model drawn at an element (the mesh renderer): what the game's model drawing needs, in the systems' terms.

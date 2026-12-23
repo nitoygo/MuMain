@@ -390,6 +390,53 @@ ModuleDefinition AlongFacing()
             { return std::make_unique<AlongFacingStep>(Args(input)); }};
 }
 
+// Sends each new element out from where it starts in a direction of its own: around the up axis, or any way.
+class RadialVelocityStep final : public Step
+{
+public:
+    explicit RadialVelocityStep(const Args& args)
+        : m_speed(args.Value(0)), m_sphere(args.Text(1, "horizontal") == "sphere")
+    {
+    }
+
+    void Apply(ElementRange& range) override
+    {
+        constexpr float FullTurn = 2.f * std::numbers::pi_v<float>;
+        for (int i = range.first; i < range.end; ++i)
+        {
+            const float speed = m_speed.ScalarAt(range, i);
+            RandomStream* random = range.frame.random;
+            const float turn = random != nullptr ? random->Unit() * FullTurn : 0.f;
+            // Uniform over the sphere: the height uniform from -1 to 1, the turn uniform around it.
+            const float up = m_sphere && random != nullptr ? random->Unit() * 2.f - 1.f : 0.f;
+            const float across = std::sqrt(std::max(0.f, 1.f - up * up));
+            const Vec3 direction{-std::sin(turn) * across, std::cos(turn) * across, up};
+            Vec3& velocity = range.elements.velocity[static_cast<size_t>(i)];
+            for (size_t axis = 0; axis < 3; ++axis)
+                velocity[axis] += direction[axis] * speed;
+        }
+    }
+
+private:
+    ValueReader m_speed;
+    bool m_sphere;
+};
+
+const std::vector<std::string> RadialChoices = {"horizontal", "sphere"};
+
+ModuleDefinition RadialVelocity()
+{
+    return {{"radialVelocity",
+             Stage::Initialize,
+             {ValueParam("speed", ValueSize::Scalar, "world units per frame", "how fast each element moves out", true),
+              KindParam("directions", ArgKind::Choice,
+                        "\"horizontal\" (default): any way around the up axis; \"sphere\": any way at all", false,
+                        RadialChoices)},
+             "Gives each new element a velocity in a random direction of its own."},
+            [](const CompileInput& input) -> std::unique_ptr<Step>
+            { return std::make_unique<RadialVelocityStep>(Args(input)); }};
+}
+
 // Sets a scalar or vector field from a value: at birth (initialize) or each frame (update, typically a curve over
 // life).
 class SetFieldStep final : public Step
@@ -476,7 +523,10 @@ ModuleDefinition Gravity()
 class DragStep final : public Step
 {
 public:
-    explicit DragStep(const Args& args) : m_value(args.Value(0)) {}
+    explicit DragStep(const Args& args)
+        : m_value(args.Value(0)), m_axes(args.Text(1, "all") == "horizontal" ? HorizontalAxes : AllAxes)
+    {
+    }
 
     void Apply(ElementRange& range) override
     {
@@ -484,21 +534,31 @@ public:
         {
             // Exponential per reference frame (ADR 0001).
             const float keep = std::pow(std::clamp(1.f - m_value.ScalarAt(range, i), 0.f, 1.f), range.frame.step);
-            for (float& axis : range.elements.velocity[static_cast<size_t>(i)])
-                axis *= keep;
+            Vec3& velocity = range.elements.velocity[static_cast<size_t>(i)];
+            for (size_t axis = 0; axis < m_axes; ++axis)
+                velocity[axis] *= keep;
         }
     }
 
 private:
+    // x and y come first, then the up axis.
+    static constexpr size_t HorizontalAxes = 2;
+    static constexpr size_t AllAxes = 3;
+
     ValueReader m_value;
+    size_t m_axes;
 };
+
+const std::vector<std::string> DragAxesChoices = {"all", "horizontal"};
 
 ModuleDefinition Drag()
 {
     return {{"drag",
              Stage::Update,
              {ValueParam("value", ValueSize::Scalar, "share of speed lost per frame",
-                         "0 keeps the speed, 1 stops at once", true, 0.f, 1.f)},
+                         "0 keeps the speed, 1 stops at once", true, 0.f, 1.f),
+              KindParam("axes", ArgKind::Choice, "\"all\" (default), or \"horizontal\" to leave the fall alone", false,
+                        DragAxesChoices)},
              "Slows elements down."},
             [](const CompileInput& input) -> std::unique_ptr<Step> { return std::make_unique<DragStep>(Args(input)); }};
 }
@@ -506,28 +566,39 @@ ModuleDefinition Drag()
 class SpinStep final : public Step
 {
 public:
-    explicit SpinStep(const Args& args) : m_value(args.Value(0)) {}
+    explicit SpinStep(const Args& args)
+        : m_value(args.Value(0)), m_byScale(args.Flag(1, false)), m_grounded(args.Value(2))
+    {
+    }
 
     void Apply(ElementRange& range) override
     {
         for (int i = range.first; i < range.end; ++i)
         {
-            const Components v = m_value.At(range, i);
-            Vec3& rotation = range.elements.rotation[static_cast<size_t>(i)];
+            const auto k = static_cast<size_t>(i);
+            const bool grounded = m_grounded.IsSet() && (range.elements.flags[k] & ElementFlag::Grounded) != 0;
+            const Components v = grounded ? m_grounded.At(range, i) : m_value.At(range, i);
+            const float times = (m_byScale ? range.elements.scale[k] : 1.f) * range.frame.step;
+            Vec3& rotation = range.elements.rotation[k];
             for (size_t axis = 0; axis < 3; ++axis)
-                rotation[axis] += v[axis] * range.frame.step;
+                rotation[axis] += v[axis] * times;
         }
     }
 
 private:
     ValueReader m_value;
+    bool m_byScale;
+    ValueReader m_grounded;
 };
 
 ModuleDefinition Spin()
 {
     return {{"spin",
              Stage::Update,
-             {ValueParam("value", ValueSize::Vector3, "degrees per frame", "turn around x, y and z", true)},
+             {ValueParam("value", ValueSize::Vector3, "degrees per frame", "turn around x, y and z", true),
+              KindParam("byScale", ArgKind::Bool, "the turn is times the element's scale: bigger pieces turn faster"),
+              ValueParam("grounded", ValueSize::Vector3, "degrees per frame",
+                         "the turn in a frame the element reached the ground (groundCollision before this module)")},
              "Turns elements."},
             [](const CompileInput& input) -> std::unique_ptr<Step> { return std::make_unique<SpinStep>(Args(input)); }};
 }
@@ -568,26 +639,39 @@ ModuleDefinition FrameOverLife()
             { return std::make_unique<FrameOverLifeStep>(Args(input)); }};
 }
 
-// Keeps elements above the terrain; one that reaches it fires hitGround, and bounces or stops.
+// Keeps elements above the terrain; one that reaches it fires hitGround, and bounces or stops. The check is on where
+// the element is about to move this frame, so it lands on the ground instead of sinking in for a frame. A landed
+// element is marked Grounded for the modules after this one.
 class GroundCollisionStep final : public Step
 {
 public:
-    explicit GroundCollisionStep(const Args& args) : m_bounce(args.Value(0)), m_dies(args.Flag(1, false)) {}
+    explicit GroundCollisionStep(const Args& args)
+        : m_bounce(args.Value(0)), m_dies(args.Flag(1, false)),
+          m_lifeLoss(static_cast<float>(args.Frames(2).value_or(0.0)))
+    {
+    }
 
     void Apply(ElementRange& range) override
     {
         if (range.frame.view == nullptr)
             return;
+        const float step = range.frame.step;
         for (int i = range.first; i < range.end; ++i)
         {
             const auto k = static_cast<size_t>(i);
+            range.elements.flags[k] &= static_cast<std::uint8_t>(~ElementFlag::Grounded);
+            Vec3& velocity = range.elements.velocity[k];
             const Vec3 world = WorldPosition(range.elements, i, range.instance, range.emitter);
-            const float ground = range.frame.view->TerrainHeightAt(world[0], world[1]);
-            if (world[2] > ground || range.elements.velocity[k][2] > 0.f)
+            const Vec3 next{world[0] + velocity[0] * step, world[1] + velocity[1] * step,
+                            world[2] + velocity[2] * step};
+            const float ground = range.frame.view->TerrainHeightAt(next[0], next[1]);
+            if (next[2] > ground || velocity[2] > 0.f)
                 continue;
-            range.elements.position[k][2] += ground - world[2];
-            range.elements.velocity[k][2] =
-                -range.elements.velocity[k][2] * (m_bounce.IsSet() ? m_bounce.ScalarAt(range, i) : 0.f);
+            velocity[2] = -velocity[2] * (m_bounce.IsSet() ? m_bounce.ScalarAt(range, i) : 0.f);
+            // Where the move at the end of the update leaves it on the ground.
+            range.elements.position[k][2] += ground - velocity[2] * step - world[2];
+            range.elements.flags[k] |= ElementFlag::Grounded;
+            range.elements.lifetime[k] -= m_lifeLoss * step;
             range.world.FireElementEvent(range.instance, range.emitter, EventKind::HitGround, i, range.frame);
             if (m_dies)
                 range.elements.lifetime[k] = range.elements.age[k];
@@ -597,6 +681,7 @@ public:
 private:
     ValueReader m_bounce;
     bool m_dies;
+    float m_lifeLoss;
 };
 
 ModuleDefinition GroundCollision()
@@ -605,10 +690,62 @@ ModuleDefinition GroundCollision()
              Stage::Update,
              {ValueParam("bounce", ValueSize::Scalar, "share of speed kept",
                          "0 stops on the ground (default), 1 bounces back fully", false, 0.f, 1.f),
-              KindParam("dies", ArgKind::Bool, "the element dies where it lands")},
+              KindParam("dies", ArgKind::Bool, "the element dies where it lands"),
+              KindParam("lifeLoss", ArgKind::Duration, "life the element loses each frame it is on the ground")},
              "Keeps elements above the terrain and fires hitGround when one lands."},
             [](const CompileInput& input) -> std::unique_ptr<Step>
             { return std::make_unique<GroundCollisionStep>(Args(input)); }};
+}
+
+// Each element creates effects of a catalogue type as it moves: as many per frame as the rate says, on average.
+class SpawnTypeStep final : public Step
+{
+public:
+    SpawnTypeStep(const Args& args, EffectTypeRef type)
+        : m_type(type), m_perFrame(static_cast<float>(args.PerFrame(1).value_or(0.0))), m_light(args.Value(2))
+    {
+    }
+
+    void Apply(ElementRange& range) override
+    {
+        if (m_type.type < 0 || range.frame.events == nullptr || range.frame.random == nullptr)
+            return;
+        const float expected = m_perFrame * range.frame.step;
+        const float whole = std::floor(expected);
+        for (int i = range.first; i < range.end; ++i)
+        {
+            int count = static_cast<int>(whole);
+            if (range.frame.random->Unit() < expected - whole)
+                ++count;
+            if (count == 0)
+                continue;
+            const auto k = static_cast<size_t>(i);
+            const Components light = m_light.IsSet() ? m_light.At(range, i) : Components{1.f, 1.f, 1.f, 1.f};
+            const Vec3 at = WorldPosition(range.elements, i, range.instance, range.emitter);
+            for (int n = 0; n < count; ++n)
+                range.frame.events->CreateType(m_type, at, range.elements.rotation[k], {light[0], light[1], light[2]});
+        }
+    }
+
+private:
+    EffectTypeRef m_type;
+    float m_perFrame;
+    ValueReader m_light;
+};
+
+ModuleDefinition SpawnType()
+{
+    return {{"spawnType",
+             Stage::Update,
+             {KindParam("type", ArgKind::EffectType, "the type to create, as \"particle.smoke2\"", true),
+              KindParam("rate", ArgKind::Rate, "how many each element creates, per frame or per second", true),
+              ValueParam("light", ValueSize::Vector3, "linear colour", "the light the type is created with (white)")},
+             "Creates effects of a type of the effect catalogues where each element is, turned as it is."},
+            [](const CompileInput& input) -> std::unique_ptr<Step>
+            {
+                const Args args(input);
+                return std::make_unique<SpawnTypeStep>(args, input.assets.EffectType(args.Text(0)));
+            }};
 }
 
 // ---- events ------------------------------------------------------------------------------------------------------
@@ -869,6 +1006,7 @@ void AddBuiltInModules(ModuleRegistry& registry)
     registry.Add(Offset());
     registry.Add(AlongFacing());
     registry.Add(Velocity());
+    registry.Add(RadialVelocity());
     registry.Add(SetField<SetFieldStep::Field::Scale>("scale", Stage::Initialize, ValueSize::Scalar, "times",
                                                       "Sets each new element's scale.", 0.f));
     registry.Add(SetField<SetFieldStep::Field::Color>("color", Stage::Initialize, ValueSize::Vector4,
@@ -888,6 +1026,7 @@ void AddBuiltInModules(ModuleRegistry& registry)
                                                       "Sets each element's colour every frame."));
     registry.Add(FrameOverLife());
     registry.Add(GroundCollision());
+    registry.Add(SpawnType());
     // Event
     registry.Add(PlaySound());
     registry.Add(SpawnSystem());

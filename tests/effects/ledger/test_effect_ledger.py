@@ -70,6 +70,13 @@ class EffectLedgerTests(unittest.TestCase):
         lines = [line.rsplit("\t", 1)[0] + "\t" + status if needle in line else line for line in lines]
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
+    def test_the_systems_runtime_is_not_scanned(self):
+        # What the runtime creates, a system file decides (spawnType): its calls are not places of their own.
+        self.write("Render/Effects/Systems/GameSystems.cpp",
+                   "void CreateType(int type)\n{\n    CreateParticle(type, p, a, l);\n}\n")
+        self.assertEqual(self.run_tool("update").returncode, 0)
+        self.assertNotIn("Render/Effects/Systems/", self.ledger())
+
     def test_update_lists_type_cases_spawns_and_the_sounds_beside_them(self):
         self.assertEqual(self.run_tool("update").returncode, 0)
         rows = self.ledger().splitlines()[1:]

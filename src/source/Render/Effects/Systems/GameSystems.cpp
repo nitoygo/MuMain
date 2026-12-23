@@ -11,9 +11,11 @@
 #include "Data/DataHandler/LoadData.h"
 #include "Data/GameData/EffectData/EffectTypeCatalogue.h"
 #include "Data/GameData/Common/DataPaths.h"
+#include "Engine/Object/ZzzCharacter.h"
 #include "Engine/Object/ZzzObject.h"
 #include "Engine/Object/w_ObjectInfo.h"
 #include "Render/Effects/EffectDraw.h"
+#include "Render/Effects/ZzzEffect.h"
 #include "Render/Effects/Systems/CuePlayer.h"
 #include "Render/Models/ZzzBMD.h"
 #include "Render/Sprites/GlobalBitmap.h"
@@ -147,6 +149,27 @@ public:
         return static_cast<int>(*sound);
     }
 
+    // "particle.smoke2": the kind as the catalogue files write it, then the type's name in that kind's catalogue.
+    EffectTypeRef EffectType(std::string_view kindAndName) override
+    {
+        const size_t dot = kindAndName.find('.');
+        const std::string_view kindName = kindAndName.substr(0, dot);
+        const std::string_view name = dot == std::string_view::npos ? std::string_view{} : kindAndName.substr(dot + 1);
+        for (const Data::Effects::EffectKind kind : Data::Effects::EffectKinds)
+        {
+            if (Data::Effects::GetEffectKindName(kind) != kindName)
+            {
+                continue;
+            }
+            if (const std::optional<int> type = g_EffectTypeCatalogue.FindType(kind, name))
+            {
+                return {kind, *type};
+            }
+        }
+        MU_LOG_ERROR(mu::log::Get("data"), "{}: no effect type is named \"{}\"", SystemDataLabel, kindAndName);
+        return {};
+    }
+
 private:
     void ReadSlots()
     {
@@ -223,6 +246,28 @@ public:
         found->second(owner, at);
     }
 
+    void CreateType(const EffectTypeRef& type, const Vec3& at, const Vec3& angle, const Vec3& light) override
+    {
+        vec3_t position{at[0], at[1], at[2]};
+        vec3_t turn{angle[0], angle[1], angle[2]};
+        vec3_t color{light[0], light[1], light[2]};
+        switch (type.kind)
+        {
+        case Data::Effects::EffectKind::Effect:
+            CreateEffect(type.type, position, turn, color);
+            break;
+        case Data::Effects::EffectKind::Particle:
+            CreateParticle(type.type, position, turn, color);
+            break;
+        case Data::Effects::EffectKind::Joint:
+            CreateJoint(type.type, position, position, turn);
+            break;
+        case Data::Effects::EffectKind::Sprite:
+            CreateSprite(type.type, position, 1.f, color, nullptr, turn[2]);
+            break;
+        }
+    }
+
     void Add(std::string name, HookFunction hook)
     {
         m_hooks[std::move(name)] = std::move(hook);
@@ -264,10 +309,18 @@ void AddHook(std::string name, HookFunction hook)
 
 bool LoadGameSystems(std::string& errorMessage)
 {
-    const auto loadStart = std::chrono::steady_clock::now();
     std::vector<Data::Items::ItemDataIssue> issues;
-    const std::vector<Data::Effects::Systems::SystemSource> sources =
+    std::vector<Data::Effects::Systems::SystemSource> sources =
         Data::Effects::ReadEffectSystemFiles(Data::Effects::EffectSystemsFolder, issues);
+    std::optional<std::string> cues = Data::Effects::ReadEffectCueFile(Data::Effects::EffectCuesFile, issues);
+    return LoadGameSystems(std::move(sources), cues, std::move(issues), errorMessage);
+}
+
+bool LoadGameSystems(std::vector<Data::Effects::Systems::SystemSource> sources,
+                     const std::optional<std::string>& cueText, std::vector<Data::Items::ItemDataIssue> issues,
+                     std::string& errorMessage)
+{
+    const auto loadStart = std::chrono::steady_clock::now();
     Data::Effects::Systems::SystemLibrary library =
         Data::Effects::Systems::LoadSystems(sources, Game().modules.Lookup());
     issues.insert(issues.end(), library.issues.begin(), library.issues.end());
@@ -281,9 +334,9 @@ bool LoadGameSystems(std::string& errorMessage)
         }
     }
     Data::Effects::Cues::CueLibrary cues;
-    if (std::optional<std::string> text = Data::Effects::ReadEffectCueFile(Data::Effects::EffectCuesFile, issues))
+    if (cueText)
     {
-        cues = Data::Effects::Cues::ReadCues(*text, std::string(Data::Effects::EffectCuesFile));
+        cues = Data::Effects::Cues::ReadCues(*cueText, std::string(Data::Effects::EffectCuesFile));
         issues.insert(issues.end(), cues.issues.begin(), cues.issues.end());
         Data::Effects::Cues::CheckCueSystems(cues, library, std::string(Data::Effects::EffectCuesFile), issues);
     }

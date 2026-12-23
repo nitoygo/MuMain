@@ -16,6 +16,9 @@ Each row is one place, with a status:
   removed:<reason>   gone on purpose, with the reason
   missing            in the ledger but gone from the code with no replacement: an error until it gets one
 
+The effect systems' runtime (Render/Effects/Systems) is not scanned: what it creates, a system file decides (the
+spawnType module), so its calls are the data's, not places of their own.
+
 Rows are never deleted. For every group of identical places (same file, function, switch case and call) the number
 of places in the code must equal the number of `native` rows; moving a place to data changes its row's status.
 
@@ -36,6 +39,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 SOURCE = DATA = LEDGER = Path()
+# Below SOURCE: the runtime that plays system files.
+SYSTEMS_RUNTIME = ("Render", "Effects", "Systems")
 
 
 def set_root(root: Path) -> None:
@@ -376,7 +381,8 @@ def scan(listed: set[tuple]) -> tuple[Counter, dict[tuple, str]]:
     `listed` holds the groups the ledger has already: a sound away from any spawn counts only when listed."""
     native: Counter = Counter()
     for path in sorted(SOURCE.rglob("*")):
-        if path.suffix in (".cpp", ".h", ".hpp", ".inl") and "ThirdParty" not in path.parts:
+        in_runtime = path.relative_to(SOURCE).parts[: len(SYSTEMS_RUNTIME)] == SYSTEMS_RUNTIME
+        if path.suffix in (".cpp", ".h", ".hpp", ".inl") and "ThirdParty" not in path.parts and not in_runtime:
             for place in scan_file(path):
                 if place.area == "quietSound":
                     place = Place("sound", place.file, place.function, place.context, place.what)

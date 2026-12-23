@@ -29,6 +29,7 @@ void Elements::Reserve(int capacity)
     frame.resize(size);
     color.resize(size);
     seed.resize(size);
+    flags.resize(size);
     count = std::min(count, capacity);
 }
 
@@ -53,6 +54,7 @@ int Elements::Add()
     frame[i] = 0.f;
     color[i] = {1.f, 1.f, 1.f, 1.f};
     seed[i] = 0;
+    flags[i] = 0;
     return count++;
 }
 
@@ -78,6 +80,7 @@ void Elements::RemoveExpired()
             frame[to] = frame[from];
             color[to] = color[from];
             seed[to] = seed[from];
+            flags[to] = flags[from];
         }
         ++kept;
     }
@@ -342,7 +345,18 @@ const CompiledSystem* SystemWorld::Find(std::string_view name) const
 bool SystemWorld::Spawn(std::string_view name, const SpawnRequest& request, const Frame& frame)
 {
     const CompiledSystem* system = Find(name);
-    return system != nullptr && Start(*system, request, frame);
+    if (system == nullptr)
+    {
+        return false;
+    }
+    // The game's code can start a system while the systems update (a system creates an effect type that plays one):
+    // it starts after them, so the instance list does not move under the update.
+    if (m_updating)
+    {
+        m_pending.push_back({std::string(name), request});
+        return true;
+    }
+    return Start(*system, request, frame);
 }
 
 void SystemWorld::Queue(std::string_view name, SpawnRequest request, const Frame& frame)
@@ -419,7 +433,10 @@ void SystemWorld::StartPending(const Frame& frame)
         pending.swap(m_pending);
         for (const PendingSpawn& spawn : pending)
         {
-            Spawn(spawn.name, spawn.request, frame);
+            if (const CompiledSystem* system = Find(spawn.name))
+            {
+                Start(*system, spawn.request, frame);
+            }
         }
     }
     m_pending.clear();
