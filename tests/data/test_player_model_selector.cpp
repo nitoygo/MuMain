@@ -66,7 +66,9 @@ struct BodyClientFolder
              std::filesystem::directory_iterator(std::filesystem::path(MU_TEST_DATA_DIR) / "Player"))
         {
             const std::string extension = entry.path().extension().string();
-            if (Data::Items::EqualsIgnoringCase(extension, ".ozj") ||
+            if (Data::Items::EqualsIgnoringCase(extension, ".jpg") ||
+                Data::Items::EqualsIgnoringCase(extension, ".png") ||
+                Data::Items::EqualsIgnoringCase(extension, ".ozj") ||
                 Data::Items::EqualsIgnoringCase(extension, ".ozt"))
                 std::filesystem::copy_file(entry.path(), path / "Data" / "Player" / entry.path().filename());
         }
@@ -194,7 +196,7 @@ TEST_CASE("Mixed hair asset generations fall back to original Dark Lord heads [p
             // New Updated with older Player: the new alias is absent. Old Updated with new Player:
             // its old hair name is absent. The mesh data is otherwise identical across those releases.
             if (!oldImprovedName)
-                std::filesystem::remove(client.path / "Data" / "Player" / "hairhq_R.OZJ");
+                std::filesystem::remove(client.path / "Data" / "Player" / "hairhq_R.jpg");
             ClientFolderScope folder(client.path);
             PlayerTextureScope textures;
             TestModelSlots slots;
@@ -228,7 +230,7 @@ TEST_CASE("Missing or undecodable improved body textures select originals, S6 ch
         const BodyClientFolder client;
         const std::string helm = BodyFile(PlayerBodyParts[0], 0, CLASS_KNIGHT);
         client.AddImproved(helm);
-        const auto texture = client.path / "Data" / "Player" / "skin_hq_class02.OZJ";
+        const auto texture = client.path / "Data" / "Player" / "skin_hq_class02.jpg";
         if (corrupt)
             std::ofstream(texture, std::ios::binary | std::ios::trunc) << "not a JPEG";
         else
@@ -256,7 +258,7 @@ TEST_CASE("Improved bodies keep legitimate cached texture fallback [player-selec
     const BodyClientFolder client;
     const std::string helm = BodyFile(PlayerBodyParts[0], 0, CLASS_KNIGHT);
     client.AddImproved(helm);
-    const auto texture = client.path / "Data" / "Player" / "skin_hq_class02.OZJ";
+    const auto texture = client.path / "Data" / "Player" / "skin_hq_class02.jpg";
     std::filesystem::create_directories(client.path / "Data" / "Other");
     std::filesystem::rename(texture, client.path / "Data" / "Other" / texture.filename());
     ClientFolderScope folder(client.path);
@@ -300,7 +302,7 @@ TEST_CASE("Improved bodies use textures supplied only by the active pack [player
     const BodyClientFolder client;
     const std::string helm = BodyFile(PlayerBodyParts[0], 0, CLASS_KNIGHT);
     client.AddImproved(helm);
-    const auto texture = client.path / "Data" / "Player" / "skin_hq_class02.OZJ";
+    const auto texture = client.path / "Data" / "Player" / "skin_hq_class02.jpg";
     const auto pack = client.path / "Data" / "TexturePacks" / "body-test" / "Player";
     std::filesystem::create_directories(pack);
     std::filesystem::rename(texture, pack / texture.filename());
@@ -334,10 +336,10 @@ TEST_CASE("Rejected bodies with shared texture slots release only their acquired
             const BodyClientFolder client(CLASS_DARK_LORD);
             const std::string helm = BodyFile(PlayerBodyParts[0], 0, CLASS_DARK_LORD);
             client.AddImproved(helm);
-            const auto skin = client.path / "Data" / "Player" / "skin_hq_class05.OZJ";
+            const auto skin = client.path / "Data" / "Player" / "skin_hq_class05.jpg";
             std::filesystem::create_directories(client.path / "Data" / "Other");
             std::filesystem::rename(skin, client.path / "Data" / "Other" / skin.filename());
-            std::filesystem::remove(client.path / "Data" / "Player" / "hairhq_R.OZJ");
+            std::filesystem::remove(client.path / "Data" / "Player" / "hairhq_R.jpg");
             ClientFolderScope folder(client.path);
             PlayerTextureScope textures;
             TestModelSlots slots;
@@ -383,7 +385,7 @@ TEST_CASE("Rejected bodies distinguish acquired bitmap zero from unsupported tex
         const BodyClientFolder client(CLASS_DARK_LORD);
         const std::string helm = BodyFile(PlayerBodyParts[0], 0, CLASS_DARK_LORD);
         client.AddImproved(helm);
-        std::filesystem::remove(client.path / "Data" / "Player" / "hairhq_R.OZJ");
+        std::filesystem::remove(client.path / "Data" / "Player" / "hairhq_R.jpg");
         ClientFolderScope folder(client.path);
         PlayerTextureScope textures;
         TestModelSlots slots;

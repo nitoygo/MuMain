@@ -2,6 +2,7 @@
 #include <cctype>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <string>
@@ -10,17 +11,16 @@
 #include <doctest.h>
 
 #include "Render/Textures/AlphaTestHoles.h"
-#include "Render/Textures/OztFile.h"
+
+#include <SDL3/SDL_iostream.h>
+#include <SDL3/SDL_surface.h>
 
 namespace
 {
 using Render::Textures::HasAlphaTestHoles;
-namespace Ozt = Render::Textures::Ozt;
 
 constexpr std::size_t BytesPerPixel = 4;
 constexpr std::uint8_t Opaque = 255;
-// The largest texture of CGlobalBitmap (MAX_WIDTH, MAX_HEIGHT).
-constexpr int MaxSize = 1024;
 
 const std::filesystem::path DataDirectory = MU_TEST_DATA_DIR;
 
@@ -35,12 +35,12 @@ void SetAlpha(std::vector<std::uint8_t>& image, int rowPixels, int x, int y, std
     image[(static_cast<std::size_t>(y) * rowPixels + x) * BytesPerPixel + 3] = alpha;
 }
 
-bool IsOztFile(const std::filesystem::path& path)
+bool IsPngFile(const std::filesystem::path& path)
 {
     std::string extension = path.extension().string();
     std::transform(extension.begin(), extension.end(), extension.begin(),
                    [](unsigned char character) { return static_cast<char>(std::tolower(character)); });
-    return extension == ".ozt";
+    return extension == ".png";
 }
 
 std::vector<std::uint8_t> ReadFile(const std::filesystem::path& path)
@@ -89,26 +89,33 @@ TEST_CASE("A buffer too small for the image, or no image, has no holes [render][
     CHECK_FALSE(HasAlphaTestHoles(image, 2, 1, 1));
 }
 
-// Most item textures of the .tga kind have holes (the cut-outs of wings, sets and capes); a few are solid.
+// Most item textures of the .tga kind (stored as PNG) have holes (the cut-outs of wings, sets and capes); a few are
+// solid.
 TEST_CASE("The shipped item textures with alpha have holes or none [render][alpha_test_holes]")
 {
     int withHoles = 0;
     int withoutHoles = 0;
     for (const auto& entry : std::filesystem::recursive_directory_iterator(DataDirectory / "Item"))
     {
-        if (!entry.is_regular_file() || !IsOztFile(entry.path()))
+        if (!entry.is_regular_file() || !IsPngFile(entry.path()))
         {
             continue;
         }
         const std::vector<std::uint8_t> file = ReadFile(entry.path());
-        const Ozt::Header header = Ozt::ReadHeader(file, MaxSize, MaxSize);
-        if (header.status != Ozt::Status::Valid)
-        {
-            continue;
-        }
-        std::vector<std::uint8_t> pixels(static_cast<std::size_t>(header.width) * header.height * BytesPerPixel);
-        Ozt::CopyPixels(file, header, pixels, header.width);
-        if (HasAlphaTestHoles(pixels, header.width, header.height, header.width))
+        SDL_Surface* loaded = SDL_LoadPNG_IO(SDL_IOFromConstMem(file.data(), file.size()), true);
+        REQUIRE_MESSAGE(loaded != nullptr, entry.path().string());
+        SDL_Surface* rgba = SDL_ConvertSurface(loaded, SDL_PIXELFORMAT_RGBA32);
+        SDL_DestroySurface(loaded);
+        REQUIRE(rgba != nullptr);
+        // Rows packed tightly, as the loader lays them out.
+        std::vector<std::uint8_t> pixels(static_cast<std::size_t>(rgba->w) * rgba->h * BytesPerPixel);
+        for (int y = 0; y < rgba->h; ++y)
+            std::memcpy(pixels.data() + static_cast<std::size_t>(y) * rgba->w * BytesPerPixel,
+                        static_cast<const std::uint8_t*>(rgba->pixels) + static_cast<std::size_t>(y) * rgba->pitch,
+                        static_cast<std::size_t>(rgba->w) * BytesPerPixel);
+        const bool holes = HasAlphaTestHoles(pixels, rgba->w, rgba->h, rgba->w);
+        SDL_DestroySurface(rgba);
+        if (holes)
         {
             ++withHoles;
         }

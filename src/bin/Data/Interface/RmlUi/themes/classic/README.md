@@ -15,9 +15,9 @@ The interface of the original 0.97 client, drawn with its own art.
     pieces);
   - `Data/Logo/Classic/` — the 0.97 login box and character select art.
 - **Paths** are relative to the stylesheet: from a stylesheet here, `../../../Classic/Menu02.jpg`
-  and `../../../../Logo/Classic/0box.jpg`. The engine opens `.jpg` as `.OZJ` and `.tga` as `.OZT`.
+  and `../../../../Logo/Classic/0box.jpg`. The engine reads a `.jpg` name from the `.jpg` file and a `.tga` name from the `.png`.
 - **Sizes**: an `@spritesheet` gives each sprite its real size.
-  `tools/classic_theme/oz_texture_sizes.py ../../../Classic --recursive` lists them.
+  `tools/classic_theme/texture_sizes.py ../../../Classic --recursive` lists them.
 - **Derived textures**: where 0.97 tiles or stretches a texture over a known size, the result ships
   beside the originals (`Nis_vframe_tall`, `Message_box2_268`, `Message_box1_60x5`,
   `Message_box1_40x7`, `Message_box1_440x300`, `Message_box2_440`); where the original drew a

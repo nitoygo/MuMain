@@ -25,7 +25,7 @@ void Close();
 
 // A folder of the content whose files are read in place of the content's own at `at`: with {"Override", ""},
 // Override/Data/Player/player.glb is read for Data/Player/player.glb; with {"Data/TexturePacks/hd", "Data"},
-// Data/TexturePacks/hd/World1/Tile.OZJ for Data/World1/Tile.OZJ. Both are content paths ("" for `at` is the
+// Data/TexturePacks/hd/World1/Tile.jpg for Data/World1/Tile.jpg. Both are content paths ("" for `at` is the
 // whole content), matched in any case.
 struct Mount
 {

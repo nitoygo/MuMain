@@ -10,7 +10,7 @@ Translates one RML document and its theme's RCSS into plain HTML/CSS:
 - data bindings (data-for, data-if, data-visible, data-class-*, data-style-*, data-attr-*,
   data-value, data-checked, data-rml, {{...}}) are evaluated against a JSON model;
 - @spritesheet sprites and image()/ninepatch()/tiled-box() decorators are drawn from the game's own
-  textures (.OZT/.OZJ), gradients become CSS gradients, and the bundled fonts are used.
+  textures (.jpg/.png, or the game's .OZJ/.OZT), gradients become CSS gradients, and the bundled fonts are used.
 
 Optionally screenshots the result with a Chromium-based browser (Chrome, Edge, Chromium).
 
@@ -134,19 +134,25 @@ def theme_setting(chain, section, key):
 
 
 # ---------------------------------------------------------------------------------------------
-# Textures: the game's .OZT (TGA behind a 4 byte header) and .OZJ (JPEG behind a 24 byte header)
+# Textures: standard images (.jpg, .png) and the game's wrappers of them, .OZT (TGA behind a 4 byte header) and .OZJ
+# (JPEG behind a 24 byte header)
+
+# The files an image path is stored as, the one the game reads first first (Render/Textures/TextureForms.h). A file
+# with the path's own extension comes last: the game does not read a loose .tga, but a theme being drawn up may hold one.
+STORED_FORMS = {".tga": (".png", ".ozt", ".tga"), ".jpg": (".jpg", ".ozj"), ".jpeg": (".jpeg", ".ozj")}
 
 
 def find_texture(path):
-    """The file the game loads for an image path: .tga is stored as .OZT, .jpg as .OZJ."""
-    alternatives = {".tga": ".ozt", ".jpg": ".ozj", ".jpeg": ".ozj"}
+    """The file the game loads for an image path: .jpg is stored as .jpg or .OZJ, .tga as .png or .OZT (or .tga)."""
     suffix = path.suffix.lower()
-    candidates = {suffix, alternatives.get(suffix, suffix)} - {""}
     directory = path.parent
-    if directory.is_dir():
-        for entry in directory.iterdir():
-            if entry.stem.lower() == path.stem.lower() and entry.suffix.lower() in candidates and entry.is_file():
-                return entry
+    if not suffix or not directory.is_dir():
+        return None
+    files = {entry.name.lower(): entry for entry in directory.iterdir() if entry.is_file()}
+    for candidate in STORED_FORMS.get(suffix, (suffix,)):
+        found = files.get(path.stem.lower() + candidate)
+        if found:
+            return found
     return None
 
 

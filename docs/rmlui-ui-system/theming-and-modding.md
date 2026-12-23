@@ -173,7 +173,7 @@ warning still appears at its original readable size on eligible battle maps.
 The pieces are in `Data/Interface/MapNameOrnament`, cut out of the original images by
 `tools/MapNameFont/ornament.py`:
 
-- `SwirlLeft.OZT`, `SwirlRight.OZT` and one icon per original image (`lorencia.OZT`, ...).
+- `SwirlLeft.png`, `SwirlRight.png` and one icon per original image (`lorencia.png`, ...).
 - `Layout.json`: where each piece sat in the 166 x 90 image, in its pixels; the banner places
   each map's icon there.
 - `MapIcons.json`: which icon each map shows, by map number. Give a new map an icon by adding
@@ -275,13 +275,12 @@ themes/<your-theme-name>/
 }
 ```
 
-**Only this engine's proprietary OZT/OZJ containers are actually read, not plain PNG/JPG/BMP.**
-`CGlobalBitmap::LoadImage` only recognizes two extensions, `.jpg`/`.tga` — and **both internally
-swap the extension to `.OZJ`/`.OZT` before opening.** Concretely: if your RCSS references
-`panel_bg.tga`, the file that actually needs to exist on disk is `panel_bg.OZT`, not a real
-`.tga`. `tools/MapNameFont/ozt.py` writes an RGBA image as `.OZT` (`write_ozt`),
-so a theme can bring its own art: the `modern` theme's icons are white outlines tinted per
-state with `image-color`.
+**Images are referenced by a `.jpg` or `.tga` name and stored as standard files.**
+`CGlobalBitmap::LoadImage` recognizes the two names the game uses, `.jpg`/`.tga`, and reads the
+file stored for them (`Render/Textures/TextureForms.h`): `panel_bg.tga` is read from `panel_bg.png`
+(or MU's older `panel_bg.OZT`), `panel_bg.jpg` from `panel_bg.jpg` (or `panel_bg.OZJ`). A plain
+`.tga` file is not read. So a theme brings its own art as PNG or JPEG files from any image
+editor: the `modern` theme's icons are white outlines tinted per state with `image-color`.
 
 **RmlUi file images load at their original dimensions**, including non-power-of-two images.
 Use `@spritesheet` when selecting a rectangle from an atlas, or when a named sprite makes the
@@ -494,9 +493,9 @@ by `var(--text-scale, 1)`, so the text size setting (`[UI] TextScalePercent`) re
   every open window's document in place, but doesn't persist to `config.ini` — a relaunch still
   uses whatever's saved there. The model survives the rebuild, so a window needs no resync of its
   own; what it sized or placed from the old theme's metrics goes in its view's `afterReload`.
-- **Custom theme images require the engine's proprietary OZT/OZJ format, not plain PNG/JPG** —
-  see [Bringing your own images to a theme](#bringing-your-own-images-to-a-theme) above. No
-  converter tool exists in this repo, and a missing/wrong-format image fails silently.
+- **Custom theme images are named `.tga`/`.jpg` and stored as `.png`/`.jpg`** — see
+  [Bringing your own images to a theme](#bringing-your-own-images-to-a-theme) above. A missing
+  image fails silently.
 - **Every themed document belongs to a `ThemedView`**, so `$theme` covers all of them; a new
   window declares one.
 - **Theme identity must never drive C++ branching** — `architecture-principles.md` §30. Where a

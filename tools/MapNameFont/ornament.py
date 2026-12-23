@@ -5,7 +5,7 @@ swirl and each map's icon, as separate images.
     python tools/MapNameFont/ornament.py --data "<MU client>/Data" --out src/bin/Data/Interface/MapNameOrnament
 
 --data is the client's Data folder (it needs Local/Eng, Por and Spn/ImgsMapName). --out gets
-SwirlLeft.OZT, SwirlRight.OZT, one <banner>.OZT per banner with its icon, and Layout.json with where
+SwirlLeft.png, SwirlRight.png, one <banner>.png per banner with its icon, and Layout.json with where
 each piece sat in the 166 x 90 banner. --preview writes a page that shows every banner rebuilt from
 the pieces next to the original. See README.md.
 """
@@ -20,7 +20,7 @@ from scipy import ndimage
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from ozt import over, read_ozt, write_ozt, write_png  # noqa: E402
+from ozt import over, read_image, write_png, write_png_rgba  # noqa: E402
 
 LANGUAGES = ("Eng", "Por", "Spn")
 NOT_A_BANNER = "mapnameaddstrife"   # the Gens battle-zone strip above the banner, no ornament
@@ -39,9 +39,9 @@ def load_banners(local_dir):
     banners = {}
     for language in LANGUAGES:
         folder = local_dir / language / "ImgsMapName"
-        banners[language] = {path.stem.lower(): (path.stem, read_ozt(path).astype(np.float32))
+        banners[language] = {path.stem.lower(): (path.stem, read_image(path).astype(np.float32))
                              for path in sorted(folder.iterdir())
-                             if path.suffix.lower() == ".ozt" and path.stem.lower() != NOT_A_BANNER}
+                             if path.suffix.lower() in (".png", ".ozt") and path.stem.lower() != NOT_A_BANNER}
     return banners
 
 
@@ -201,7 +201,7 @@ def write_preview(folder, out_dir, layout, local_dir):
     height, width = layout["banner"]["height"], layout["banner"]["width"]
 
     def put(canvas, name, spot):
-        piece = read_ozt(out_dir / f"{name}.OZT").astype(np.float32)
+        piece = read_image(out_dir / f"{name}.png").astype(np.float32)
         area = canvas[spot["y"]:spot["y"] + piece.shape[0], spot["x"]:spot["x"] + piece.shape[1]]
         alpha = piece[..., 3:4] / 255.0
         area[:] = piece[..., :3] * alpha + area * (1 - alpha)
@@ -209,7 +209,7 @@ def write_preview(folder, out_dir, layout, local_dir):
     rows = []
     for name, spot in layout["icons"].items():
         original = next((local_dir / "Eng" / "ImgsMapName").glob(name + ".*"))
-        write_png(folder / f"{name}.png", over(read_ozt(original), background))
+        write_png(folder / f"{name}.png", over(read_image(original), background))
         canvas = np.empty((height, width, 3), np.float32)
         canvas[:] = background
         for swirl, swirl_spot in layout["swirls"].items():
@@ -245,7 +245,7 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     layout = {"banner": {"width": width, "height": height}, "swirls": {}, "icons": {}}
     for name, (piece, (top, left)) in sorted(pieces.items(), key=lambda item: item[0].lower()):
-        write_ozt(args.out / f"{name}.OZT", piece)
+        write_png_rgba(args.out / f"{name}.png", piece)
         group = "swirls" if name in SWIRLS else "icons"
         layout[group][name] = {"x": left, "y": top, "width": piece.shape[1], "height": piece.shape[0]}
     (args.out / "Layout.json").write_text(json.dumps(layout, indent=2) + "\n", encoding="utf-8")

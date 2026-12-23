@@ -33,7 +33,7 @@ using Engine::Object::PlayerBodyParts;
 const std::filesystem::path ClientFolder = std::filesystem::path(MU_TEST_DATA_DIR).parent_path();
 const std::filesystem::path PlayerFolder = std::filesystem::path(MU_TEST_DATA_DIR) / "Player";
 constexpr int BodyClass = CLASS_KNIGHT;
-constexpr const char* RoleFixtureSource = "skin_wizard_01.OZJ";
+constexpr const char* RoleFixtureSource = "skin_wizard_01.jpg";
 constexpr int PlayerHeadBone = 20;
 constexpr float MinimumPartExtent = 1.f;
 constexpr float MaximumCoordinate = 10000.f;
@@ -470,7 +470,7 @@ struct RoleFixture
 
     void Add(const std::string& stem) const
     {
-        std::filesystem::copy_file(PlayerFolder / RoleFixtureSource, client / "Data" / SubFolder / (stem + ".OZJ"));
+        std::filesystem::copy_file(PlayerFolder / RoleFixtureSource, client / "Data" / SubFolder / (stem + ".jpg"));
     }
 
     static constexpr const char* SubFolder = "PlayerBodyRoles";

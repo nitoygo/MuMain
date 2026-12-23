@@ -197,34 +197,46 @@ void CInGameShop::BindRmlModel(Rml::DataModelConstructor& c, InGameShopRmlModel&
     c.BindEventCallback("igs_gift",
                         [queue](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
                         {
-                            queue([] { CreateOkMessageBoxWithTitle(I18N::Game::RestrictedFunction, I18N::Game::ThisFunctionIsNotSupportedIn); });
+                            queue(
+                                []
+                                {
+                                    CreateOkMessageBoxWithTitle(I18N::Game::RestrictedFunction,
+                                                                I18N::Game::ThisFunctionIsNotSupportedIn);
+                                });
                         });
     c.BindEventCallback("igs_charge",
                         [queue](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
                         {
-                            queue([] { CreateOkMessageBoxWithTitle(I18N::Game::RestrictedFunction, I18N::Game::ThisFunctionIsNotSupportedIn); });
+                            queue(
+                                []
+                                {
+                                    CreateOkMessageBoxWithTitle(I18N::Game::RestrictedFunction,
+                                                                I18N::Game::ThisFunctionIsNotSupportedIn);
+                                });
                         });
     c.BindEventCallback("igs_refresh",
                         [this, queue](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
                         {
-                            queue([this]
-                                  {
-                                      if (SendsRequests())
-                                          SocketClient->ToGameServer()->SendCashShopPointInfoRequest();
-                                  });
+                            queue(
+                                [this]
+                                {
+                                    if (SendsRequests())
+                                        SocketClient->ToGameServer()->SendCashShopPointInfoRequest();
+                                });
                         });
-    c.BindEventCallback("igs_use",
-                        [this, queue](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { queue([this] { UseStorageItem(); }); });
-    c.BindEventCallback("igs_close",
-                        [this, queue](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { queue([this] { Close(); }); });
+    c.BindEventCallback("igs_use", [this, queue](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                        { queue([this] { UseStorageItem(); }); });
+    c.BindEventCallback("igs_close", [this, queue](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                        { queue([this] { Close(); }); });
     c.BindEventCallback("igs_banner",
                         [this, queue](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
                         {
-                            queue([this]
-                                  {
-                                      if (m_bBannerLink && !m_BannerSource.empty())
-                                          leaf::OpenExplorer(m_szBannerURL);
-                                  });
+                            queue(
+                                [this]
+                                {
+                                    if (m_bBannerLink && !m_BannerSource.empty())
+                                        leaf::OpenExplorer(m_szBannerURL);
+                                });
                         });
     c.BindEventCallback("igs_select_storage",
                         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args)
@@ -279,7 +291,8 @@ void CInGameShop::SyncRmlModel()
     SyncField(binder, &InGameShopRmlModel::categories, "categories", radio(categoryNames, m_SelectedCategory));
 
     std::vector<PackageEntry> packages(INGAMESHOP_DISPLAY_ITEMLIST_SIZE);
-    for (int i = 0; i < g_InGameShopSystem->GetSizePackageAsDisplayPackage() && i < INGAMESHOP_DISPLAY_ITEMLIST_SIZE; ++i)
+    for (int i = 0; i < g_InGameShopSystem->GetSizePackageAsDisplayPackage() && i < INGAMESHOP_DISPLAY_ITEMLIST_SIZE;
+         ++i)
     {
         CShopPackage* pPackage = g_InGameShopSystem->GetDisplayPackage(i);
         wchar_t value[MAX_TEXT_LENGTH] = {};
@@ -290,13 +303,15 @@ void CInGameShop::SyncRmlModel()
     }
     SyncField(binder, &InGameShopRmlModel::packages, "packages", std::move(packages));
     SyncField(binder, &InGameShopRmlModel::page, "page", std::to_string(g_InGameShopSystem->GetSelectPage()));
-    SyncField(binder, &InGameShopRmlModel::totalPages, "total_pages", std::to_string(g_InGameShopSystem->GetTotalPages()));
+    SyncField(binder, &InGameShopRmlModel::totalPages, "total_pages",
+              std::to_string(g_InGameShopSystem->GetTotalPages()));
 
     SyncField(binder, &InGameShopRmlModel::storageTabs, "storage_tabs",
               radio({Narrow(I18N::Game::Storage), Narrow(I18N::Game::GiftInventory)}, m_StorageBox));
     SyncStorageRows();
     SyncField(binder, &InGameShopRmlModel::storagePage, "storage_page", std::to_string(m_iStorageCurrentPage));
-    SyncField(binder, &InGameShopRmlModel::storageTotalPages, "storage_total_pages", std::to_string(m_iStorageTotalPage));
+    SyncField(binder, &InGameShopRmlModel::storageTotalPages, "storage_total_pages",
+              std::to_string(m_iStorageTotalPage));
 
     SyncField(binder, &InGameShopRmlModel::buyLabel, "buy_label", Narrow(I18N::Game::Buy1124));
     SyncField(binder, &InGameShopRmlModel::giftHint, "gift_hint", Narrow(I18N::Game::SendWCoin));
@@ -441,14 +456,16 @@ void CInGameShop::UseStorageItem()
 
     if (m_StorageBox == IGS_SAFEKEEPING_LISTBOX)
     {
-        ShowIGSStorageItemInfoDialog(pSelectItem->m_iStorageSeq, pSelectItem->m_iStorageItemSeq, pSelectItem->m_wItemCode, static_cast<char>(pSelectItem->m_szType),
-            pSelectItem->m_szName, pSelectItem->m_szNum, pSelectItem->m_szPeriod);
+        ShowIGSStorageItemInfoDialog(pSelectItem->m_iStorageSeq, pSelectItem->m_iStorageItemSeq,
+                                     pSelectItem->m_wItemCode, static_cast<char>(pSelectItem->m_szType),
+                                     pSelectItem->m_szName, pSelectItem->m_szNum, pSelectItem->m_szPeriod);
     }
     else if (m_StorageBox == IGS_PRESENTBOX_LISTBOX)
     {
-        ShowIGSGiftStorageItemInfoDialog(pSelectItem->m_iStorageSeq, pSelectItem->m_iStorageItemSeq, pSelectItem->m_wItemCode,
-            pSelectItem->m_szType, pSelectItem->m_szSendUserName, pSelectItem->m_szMessage,
-            pSelectItem->m_szName, pSelectItem->m_szNum, pSelectItem->m_szPeriod);
+        ShowIGSGiftStorageItemInfoDialog(pSelectItem->m_iStorageSeq, pSelectItem->m_iStorageItemSeq,
+                                         pSelectItem->m_wItemCode, pSelectItem->m_szType, pSelectItem->m_szSendUserName,
+                                         pSelectItem->m_szMessage, pSelectItem->m_szName, pSelectItem->m_szNum,
+                                         pSelectItem->m_szPeriod);
     }
 }
 
@@ -516,17 +533,20 @@ bool CInGameShop::IsInGameShopOpen()
     if (Hero->Movement)
         return false;
 
-    if (!(Hero->SafeZone) && !(WD_0LORENCIA == gMapManager.WorldActive && WD_3NORIA == gMapManager.WorldActive && WD_2DEVIAS == gMapManager.WorldActive && WD_51HOME_6TH_CHAR == gMapManager.WorldActive))
+    if (!(Hero->SafeZone) && !(WD_0LORENCIA == gMapManager.WorldActive && WD_3NORIA == gMapManager.WorldActive &&
+                               WD_2DEVIAS == gMapManager.WorldActive && WD_51HOME_6TH_CHAR == gMapManager.WorldActive))
     {
         CreateOkMessageBoxWithTitle(I18N::Game::Error, I18N::Game::YouCanOnlyOpenMUItemShopInATownOrSafeZone);
-        g_ConsoleDebug->Write(MCD_NORMAL, L"InGameShopStatue.Txt Return - false <%ls>", I18N::Game::YouCanOnlyOpenMUItemShopInATownOrSafeZone);
+        g_ConsoleDebug->Write(MCD_NORMAL, L"InGameShopStatue.Txt Return - false <%ls>",
+                              I18N::Game::YouCanOnlyOpenMUItemShopInATownOrSafeZone);
         return false;
     }
 
     if (g_InGameShopSystem->IsShopOpen() == false)
     {
         CreateOkMessageBoxWithTitle(I18N::Game::Error, I18N::Game::CannotOpenMUItemShopPleaseReconnectToTheGame);
-        g_ConsoleDebug->Write(MCD_NORMAL, L"InGameShopStatue.Txt Return - false <%ls>", I18N::Game::CannotOpenMUItemShopPleaseReconnectToTheGame);
+        g_ConsoleDebug->Write(MCD_NORMAL, L"InGameShopStatue.Txt Return - false <%ls>",
+                              I18N::Game::CannotOpenMUItemShopPleaseReconnectToTheGame);
         return false;
     }
     g_ConsoleDebug->Write(MCD_NORMAL, L"InGameShopStatue.Txt Return - true");
@@ -550,10 +570,7 @@ void CInGameShop::InitBanner(wchar_t* pszFileName, wchar_t* pszBannerURL)
 
     m_bBannerLink = pszBannerURL != NULL && pszBannerURL[0] != '#';
 
-    // The downloaded .jpg becomes the .OZJ the game's image loader reads.
-    if (Bitmaps.Convert_Format(pszFileName) == false)
-        return;
-
+    // The downloaded .jpg is a file the game's image loader reads as it is (Render/Textures/TextureForms.h).
     m_BannerSource = BannerSource(pszFileName);
     if (pszBannerURL != NULL)
         wcsncpy_s(m_szBannerURL, pszBannerURL, _TRUNCATE);
@@ -597,10 +614,14 @@ void CInGameShop::InitCategoryBtn()
     m_SelectedCategory = 0;
 }
 
-void CInGameShop::AddStorageItem(int iStorageSeq, int iStorageItemSeq, int iStorageGroupCode, int iProductSeq, int iPriceSeq, int iCashPoint, wchar_t chItemType, wchar_t* pszUserName /* = NULL */, wchar_t* pszMessage /* = NULL */)
+void CInGameShop::AddStorageItem(int iStorageSeq, int iStorageItemSeq, int iStorageGroupCode, int iProductSeq,
+                                 int iPriceSeq, int iCashPoint, wchar_t chItemType, wchar_t* pszUserName /* = NULL */,
+                                 wchar_t* pszMessage /* = NULL */)
 {
     int iValue = -1;
-    wchar_t szText[MAX_TEXT_LENGTH] = { '\0', };
+    wchar_t szText[MAX_TEXT_LENGTH] = {
+        '\0',
+    };
     GameShop::StorageItem Item;
 
     Item.m_iStorageSeq = iStorageSeq;
@@ -633,7 +654,9 @@ void CInGameShop::AddStorageItem(int iStorageSeq, int iStorageItemSeq, int iStor
 
     if (chItemType == 'C' || chItemType == 'c')
     {
-        wchar_t szValue[MAX_TEXT_LENGTH] = { '\0', };
+        wchar_t szValue[MAX_TEXT_LENGTH] = {
+            '\0',
+        };
         ConvertGold(iCashPoint, szValue);
         // Name
         mu_swprintf(Item.m_szName, I18N::Game::WCoinSCoins, szValue);
@@ -650,12 +673,15 @@ void CInGameShop::AddStorageItem(int iStorageSeq, int iStorageItemSeq, int iStor
         if (iPriceSeq > 0)
         {
             // Name
-            if (g_InGameShopSystem->GetProductInfoFromPriceSeq(iProductSeq, iPriceSeq, CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_ITEMNAME, iValue, Item.m_szName) == false)
+            if (g_InGameShopSystem->GetProductInfoFromPriceSeq(iProductSeq, iPriceSeq,
+                                                               CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_ITEMNAME, iValue,
+                                                               Item.m_szName) == false)
             {
                 mu_swprintf(Item.m_szName, L"aaa");
             }
 
-            g_InGameShopSystem->GetProductInfoFromPriceSeq(iProductSeq, iPriceSeq, CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_NUM, iValue, szText);
+            g_InGameShopSystem->GetProductInfoFromPriceSeq(iProductSeq, iPriceSeq,
+                                                           CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_NUM, iValue, szText);
             if (iValue > 0)
             {
                 mu_swprintf(Item.m_szNum, L"%d %ls", iValue, szText);
@@ -667,7 +693,8 @@ void CInGameShop::AddStorageItem(int iStorageSeq, int iStorageItemSeq, int iStor
             }
 
             // Period
-            g_InGameShopSystem->GetProductInfoFromPriceSeq(iProductSeq, iPriceSeq, CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_USE_LIMIT_PERIOD, iValue, szText);
+            g_InGameShopSystem->GetProductInfoFromPriceSeq(
+                iProductSeq, iPriceSeq, CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_USE_LIMIT_PERIOD, iValue, szText);
             if (iValue > 0)
             {
                 mu_swprintf(Item.m_szPeriod, L"%d %ls", iValue, szText);
@@ -677,16 +704,19 @@ void CInGameShop::AddStorageItem(int iStorageSeq, int iStorageItemSeq, int iStor
                 mu_swprintf(Item.m_szPeriod, L"-");
             }
 
-            g_InGameShopSystem->GetProductInfoFromPriceSeq(iProductSeq, iPriceSeq, CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_ITEMCODE, iValue, szText);
+            g_InGameShopSystem->GetProductInfoFromPriceSeq(
+                iProductSeq, iPriceSeq, CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_ITEMCODE, iValue, szText);
             Item.m_wItemCode = iValue;
         }
         else
         {
-            if (g_InGameShopSystem->GetProductInfoFromProductSeq(iProductSeq, CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_ITEMNAME, iValue, Item.m_szName) == false)
+            if (g_InGameShopSystem->GetProductInfoFromProductSeq(
+                    iProductSeq, CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_ITEMNAME, iValue, Item.m_szName) == false)
                 return;
 
             // Num
-            g_InGameShopSystem->GetProductInfoFromProductSeq(iProductSeq, CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_NUM, iValue, szText);
+            g_InGameShopSystem->GetProductInfoFromProductSeq(iProductSeq, CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_NUM,
+                                                             iValue, szText);
             if (iValue > 0)
             {
                 mu_swprintf(Item.m_szNum, L"%d %ls", iValue, szText);
@@ -698,7 +728,8 @@ void CInGameShop::AddStorageItem(int iStorageSeq, int iStorageItemSeq, int iStor
             }
 
             // Period
-            g_InGameShopSystem->GetProductInfoFromProductSeq(iProductSeq, CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_USE_LIMIT_PERIOD, iValue, szText);
+            g_InGameShopSystem->GetProductInfoFromProductSeq(
+                iProductSeq, CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_USE_LIMIT_PERIOD, iValue, szText);
             if (iValue > 0)
             {
                 mu_swprintf(Item.m_szPeriod, L"%d %ls", iValue, szText);
@@ -708,7 +739,8 @@ void CInGameShop::AddStorageItem(int iStorageSeq, int iStorageItemSeq, int iStor
                 mu_swprintf(Item.m_szPeriod, L"-");
             }
 
-            g_InGameShopSystem->GetProductInfoFromProductSeq(iProductSeq, CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_ITEMCODE, iValue, szText);
+            g_InGameShopSystem->GetProductInfoFromProductSeq(
+                iProductSeq, CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_ITEMCODE, iValue, szText);
             Item.m_wItemCode = iValue;
         }
     }
@@ -846,4 +878,4 @@ void CInGameShop::UpdateStorageItemList()
     }
 }
 
-#endif //PBG_ADD_INGAMESHOP_UI_ITEMSHOP
+#endif // PBG_ADD_INGAMESHOP_UI_ITEMSHOP

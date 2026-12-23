@@ -114,7 +114,7 @@ The loader matches the file to the model's BMD. It refuses a file (see
   without one uses the texture its primitive's or material's
   `"extras": {"texture": "<name>"}` names in the monster's texture folders
   (`Data/Monsters/Models.json`), opened as for the BMD. Embedded images are PNG or
-  JPEG (opaque, as an OZJ texture is), at most 2048 × 2048.
+  JPEG (opaque, as a .jpg texture is), at most 2048 × 2048.
 - **Linked images:** an image's `uri` is a path relative to the model file,
   `%`-escaped as glTF requires (`../Texture/skin01.png`), to a `.jpg` or
   `.png` file. The game loads it as the texture of that name with its `.jpg`

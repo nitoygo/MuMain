@@ -6,10 +6,11 @@
 
 #include "imgui.h"
 #include "MapTextureImport.h"
-#include "Render/Sprites/GlobalBitmap.h"    // Bitmaps[]
-#include "Render/Textures/ZzzTexture.h"     // LoadBitmap / DeleteBitmap
+#include "Render/Sprites/GlobalBitmap.h" // Bitmaps[]
+#include "Render/Textures/ZzzTexture.h"  // LoadBitmap / DeleteBitmap
 #include "UI/Console/MuEditorConsoleUI.h"
 #include "../MuEditor/UI/Common/KeyboardSelection.h"
+#include "Render/Textures/TextureForms.h"
 
 // Painter's current tile selection (ZzzInterface.cpp) - set it after import so the
 // freshly-added texture is ready to paint on the Texture tab.
@@ -23,61 +24,52 @@ namespace fs = std::filesystem;
 
 namespace
 {
-    // Root of the client data tree (relative to the working directory, same base
-    // LoadBitmap prepends).
-    const wchar_t* DATA_ROOT = L"Data";
+// Root of the client data tree (relative to the working directory, same base
+// LoadBitmap prepends).
+const wchar_t* DATA_ROOT = L"Data";
 
-    // Dedicated scratch bitmap-index base for preview textures. Sits far above the
-    // game's own indices (which top out around the low 33000s + dynamic range) so
-    // browser previews never collide with real textures.
-    constexpr unsigned int BROWSER_SLOT_BASE = 40'000'000u;
+// Dedicated scratch bitmap-index base for preview textures. Sits far above the
+// game's own indices (which top out around the low 33000s + dynamic range) so
+// browser previews never collide with real textures.
+constexpr unsigned int BROWSER_SLOT_BASE = 40'000'000u;
 
-    // Cap on previews loaded at once (one world's tile set is well under this).
-    constexpr int MAX_PREVIEWS = 128;
+// Cap on previews loaded at once (one world's tile set is well under this).
+constexpr int MAX_PREVIEWS = 128;
 
-    // Thumbnail grid.
-    constexpr float THUMB_SIZE = 64.0f;
-    constexpr int   COLUMNS    = 5;
+// Thumbnail grid.
+constexpr float THUMB_SIZE = 64.0f;
+constexpr int COLUMNS = 5;
 
-    std::wstring ToLower(std::wstring s)
-    {
-        std::transform(s.begin(), s.end(), s.begin(),
-                       [](wchar_t c) { return (wchar_t)std::towlower(c); });
-        return s;
-    }
-
-    // A terrain tile texture is Tile*/ExtTile*/AlphaTile* with an image extension.
-    bool IsTileTextureFile(const fs::path& p)
-    {
-        if (!p.has_extension())
-            return false;
-        const std::wstring ext = ToLower(p.extension().wstring());
-        const bool imageExt = (ext == L".jpg" || ext == L".jpeg" || ext == L".tga" ||
-                               ext == L".ozj" || ext == L".ozt" || ext == L".png" ||
-                               ext == L".bmp");
-        if (!imageExt)
-            return false;
-
-        const std::wstring stem = ToLower(p.stem().wstring());
-        return stem.rfind(L"tile", 0) == 0 ||       // TileGrass01, TileRock01, ...
-               stem.rfind(L"exttile", 0) == 0 ||    // ExtTile01..16
-               stem.rfind(L"alphatile", 0) == 0;    // AlphaTile*/AlphaTileGround*
-    }
-
-    // The client stores terrain textures as OZJ/OZT but its loader is driven by
-    // the plain .jpg/.tga names (LoadBitmap swaps .jpg->.OZJ, .tga->.OZT). So to
-    // load a file we discovered on disk, hand LoadBitmap the .jpg/.tga form and
-    // let it swap back to the real OZJ/OZT.
-    std::wstring LoaderName(const fs::path& p)
-    {
-        const std::wstring ext = ToLower(p.extension().wstring());
-        if (ext == L".ozj")
-            return p.stem().wstring() + L".jpg";
-        if (ext == L".ozt")
-            return p.stem().wstring() + L".tga";
-        return p.filename().wstring();  // already .jpg/.tga/etc.
-    }
+std::wstring ToLower(std::wstring s)
+{
+    std::transform(s.begin(), s.end(), s.begin(), [](wchar_t c) { return (wchar_t)std::towlower(c); });
+    return s;
 }
+
+// A terrain tile texture is Tile*/ExtTile*/AlphaTile* with an image extension.
+bool IsTileTextureFile(const fs::path& p)
+{
+    if (!p.has_extension())
+        return false;
+    const std::wstring ext = ToLower(p.extension().wstring());
+    const bool imageExt = (ext == L".jpg" || ext == L".jpeg" || ext == L".tga" || ext == L".ozj" || ext == L".ozt" ||
+                           ext == L".png" || ext == L".bmp");
+    if (!imageExt)
+        return false;
+
+    const std::wstring stem = ToLower(p.stem().wstring());
+    return stem.rfind(L"tile", 0) == 0 ||    // TileGrass01, TileRock01, ...
+           stem.rfind(L"exttile", 0) == 0 || // ExtTile01..16
+           stem.rfind(L"alphatile", 0) == 0; // AlphaTile*/AlphaTileGround*
+}
+
+// The game's loader takes the name the textures are asked for (.jpg/.tga), whatever form the file on disk is
+// stored in (Render/Textures/TextureForms.h): X.png and X.OZT are "X.tga", X.OZJ is "X.jpg".
+std::wstring LoaderName(const fs::path& p)
+{
+    return Render::Textures::AskedNameOf(p.filename().wstring()).value_or(p.filename().wstring());
+}
+} // namespace
 
 CMapTextureBrowser& CMapTextureBrowser::GetInstance()
 {
@@ -107,7 +99,11 @@ void CMapTextureBrowser::ScanWorlds()
         bool hasDigit = false;
         for (size_t i = 5; i < name.size(); ++i)
         {
-            if (!iswdigit(name[i])) { hasDigit = false; break; }
+            if (!iswdigit(name[i]))
+            {
+                hasDigit = false;
+                break;
+            }
             n = n * 10 + (name[i] - L'0');
             hasDigit = true;
         }
@@ -155,7 +151,7 @@ void CMapTextureBrowser::LoadWorld(int world)
     {
         if ((int)m_previews.size() >= MAX_PREVIEWS)
             break;
-        m_previews.push_back({ file.filename().wstring(), slot, false, false });
+        m_previews.push_back({file.filename().wstring(), slot, false, false});
         ++slot;
     }
 
@@ -167,8 +163,7 @@ void CMapTextureBrowser::LoadPending(Preview& p)
     // LoadBitmap prepends "Data\\", so pass the path relative to Data root:
     // "World<N>\<jpg-or-tga name>". bCheck=false so a bad file logs quietly
     // instead of popping an error box.
-    const std::wstring relative = L"World" + std::to_wstring(m_selectedWorld) + L"\\" +
-                                  LoaderName(fs::path(p.file));
+    const std::wstring relative = L"World" + std::to_wstring(m_selectedWorld) + L"\\" + LoaderName(fs::path(p.file));
     p.loaded = LoadBitmap(relative.c_str(), p.slot, GL_LINEAR, GL_REPEAT, false);
     p.attempted = true;
 }
@@ -180,8 +175,7 @@ void CMapTextureBrowser::Render(int defaultWorld)
 
     if (m_worlds.empty())
     {
-        ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.6f, 1.0f),
-                           "No Data\\World* folders found in the working directory.");
+        ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.6f, 1.0f), "No Data\\World* folders found in the working directory.");
         return;
     }
 
@@ -226,14 +220,14 @@ void CMapTextureBrowser::Render(int defaultWorld)
         const int slot = Editor::TextureImport::UseTextureFile(defaultWorld, src);
         if (slot >= 0)
         {
-            SelectMapping = slot;  // ready to paint with it on the Texture tab
+            SelectMapping = slot; // ready to paint with it on the Texture tab
             char s[96];
             snprintf(s, sizeof(s), "Added to slot %d - selected on the Texture tab.", slot);
             m_status = s;
         }
         else
         {
-            m_status = "Failed - no free ExtTile slot, or unsupported format (OZT).";
+            m_status = "Failed - no free ExtTile slot, or not a JPEG tile.";
         }
     }
     ImGui::EndDisabled();
@@ -278,7 +272,7 @@ void CMapTextureBrowser::Render(int defaultWorld)
 
     ImGui::BeginChild("BrowserThumbs", ImVec2(0, 0), false);
     std::string hoveredThisFrame;
-    int loadBudget = 6;   // decode + GPU upload is lighter than a model preview, but still throttle
+    int loadBudget = 6; // decode + GPU upload is lighter than a model preview, but still throttle
     for (int idx = 0; idx < (int)m_previews.size(); ++idx)
     {
         Preview& p = m_previews[idx];
@@ -306,7 +300,7 @@ void CMapTextureBrowser::Render(int defaultWorld)
         else if (p.attempted)
             clicked = ImGui::Button("fail", ImVec2(THUMB_SIZE, THUMB_SIZE));
         else
-            clicked = ImGui::Button("...", ImVec2(THUMB_SIZE, THUMB_SIZE));   // pending
+            clicked = ImGui::Button("...", ImVec2(THUMB_SIZE, THUMB_SIZE)); // pending
 
         if (ImGui::IsItemHovered())
         {

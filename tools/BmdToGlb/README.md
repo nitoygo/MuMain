@@ -4,7 +4,7 @@ Converts a MU BMD model (versions 0xA and 0xC) to a glTF 2.0 binary that
 follows the loader's rules in [`docs/glb-models.md`](../../docs/glb-models.md). [`FORMAT.md`](FORMAT.md) lists what
 the converter writes on top of those rules and what belongs in the file versus the data JSON.
 
-Standard library only. Pillow is optional: with it, JPEG textures (`.OZJ`) embed as PNG, which the loader needs;
+Standard library only (and `tools/Textures/texture_forms.py`). Pillow is optional: with it, JPEG textures embed as PNG, which the loader needs;
 without it they embed as JPEG, which viewers such as Blender read but the loader skips.
 
 ## Use
@@ -13,7 +13,7 @@ without it they embed as JPEG, which viewers such as Blender read but the loader
 # For the game: meshes name their texture in extras; the loader opens it from the model's texture folders.
 python -I tools/BmdToGlb/bmd_to_glb.py src/bin/Data/Monster/Monster14.bmd Monster14.glb --held 6 --model MODEL_ELITE_YETI
 
-# Also linking each texture by uri (viewers open the .jpg/.png files; the game loads OZJ/OZT under the same name):
+# Also linking each texture by uri (viewers and the game open the .jpg/.png files; an OZJ/OZT is linked by its standard name):
 # the first folder that holds the texture, written relative to the GLB.
 python -I tools/BmdToGlb/bmd_to_glb.py Monster14.bmd src/bin/Data/Monster/Monster14.glb --link-textures src/bin/Data/Monster,src/bin/Data/Player
 
@@ -21,7 +21,7 @@ python -I tools/BmdToGlb/bmd_to_glb.py Monster14.bmd src/bin/Data/Monster/Monste
 # get a material linking that copy; Data/Monsters/Models.json "mapVariants" picks the variant by map.
 python -I tools/BmdToGlb/bmd_to_glb.py Monster71.bmd src/bin/Data/Monster/Monster71.glb --link-textures src/bin/Data/Monster --variant chaosCastle=src/bin/Data/NPC
 
-# With the textures inside (Blender, or a self-contained file): OZT as PNG, OZJ as PNG with Pillow, else JPEG.
+# With the textures inside (Blender, or a self-contained file): PNG as is, JPEG as PNG with Pillow, else JPEG.
 python -I tools/BmdToGlb/bmd_to_glb.py src/bin/Data/Player/HelmMale02.bmd HelmMale02.glb --embed-textures src/bin/Data/Player
 ```
 

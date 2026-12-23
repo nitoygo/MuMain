@@ -103,7 +103,7 @@ RmlUi renders through its own vendored SDL_GPU backend
 (`src/ThirdParty/RmlUi/Backends/RmlUi_Renderer_SDL_GPU.cpp`) rather than a bridge against
 `IMuRenderer`'s game-oriented primitives. `RmlUiRenderInterface`
 (`Render/RmlUi/RmlUiRenderInterface.cpp/.h`) subclasses it, overriding only
-`LoadTexture`/`ReleaseTexture` so game assets (`.OZT`/`.OZJ`) route through `CGlobalBitmap`.
+`LoadTexture`/`ReleaseTexture` so game assets (stored forms, texture packs) route through `CGlobalBitmap`.
 The submodule points at the fork `nitoygo/RmlUi` (`integration/sdl-gpu-parity`), which carries
 the renderer work upstream doesn't have yet; renderer changes are committed there first, then the
 submodule pin is moved. CMake fetches the pinned commit without its history and tracks that

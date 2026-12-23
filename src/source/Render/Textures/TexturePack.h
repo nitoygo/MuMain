@@ -11,8 +11,8 @@
 // A texture pack replaces the game's textures with its own files. Each pack is
 // a folder in Data/TexturePacks that mirrors Data, mounted at Data
 // (Content::Mount): with the pack "upscaled" active,
-// Data/World1/TileGrass01.OZJ is read from
-// Data/TexturePacks/upscaled/World1/TileGrass01.OZJ when the pack has that
+// Data/World1/TileGrass01.jpg is read from
+// Data/TexturePacks/upscaled/World1/TileGrass01.jpg when the pack has that
 // file, and from Data otherwise. One pack is active at a time, chosen in the
 // options and mounted at startup, before every other mount.
 namespace Render::Textures::TexturePack
