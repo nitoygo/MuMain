@@ -27,6 +27,7 @@
 #include <memory>
 #include <string>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 // The particle wind MoveParticles keeps from frame to frame (ZzzEffectParticle.cpp).
@@ -810,9 +811,32 @@ template <typename Reseed, typename Draw> std::string CountDraws(Reseed reseed, 
     return "more than " + std::to_string(DrawLimit);
 }
 
+// The seed the recording running now started both sequences with.
+unsigned s_recordSeed = RecordSeed;
+
+// Seeds both sequences for one recording, and the draw counts with them, until it ends.
+class SeedScope
+{
+public:
+    explicit SeedScope(unsigned seed) : m_previous(std::exchange(s_recordSeed, seed))
+    {
+        Random::SeedRand(seed);
+        Random::Seed(seed);
+    }
+    ~SeedScope()
+    {
+        s_recordSeed = m_previous;
+    }
+    SeedScope(const SeedScope&) = delete;
+    SeedScope& operator=(const SeedScope&) = delete;
+
+private:
+    unsigned m_previous;
+};
+
 std::string CountRandDraws()
 {
-    return CountDraws([] { Random::SeedRand(RecordSeed); }, [] { return Random::Rand(); });
+    return CountDraws([] { Random::SeedRand(s_recordSeed); }, [] { return Random::Rand(); });
 }
 
 // RangeInt over 2^31 values takes exactly one value of the 32-bit engine on
@@ -820,7 +844,7 @@ std::string CountRandDraws()
 // (Random::UnitDouble and FpsCheck take two).
 std::string CountRandomDraws()
 {
-    return CountDraws([] { Random::Seed(RecordSeed); }, [] { return Random::RangeInt(0, INT32_MAX); });
+    return CountDraws([] { Random::Seed(s_recordSeed); }, [] { return Random::RangeInt(0, INT32_MAX); });
 }
 
 } // namespace
@@ -934,13 +958,13 @@ void RecordDrawsKept(Record& record)
     record.push_back({"draws.Random", random});
     if (rand.front() != 'm')
     {
-        Random::SeedRand(RecordSeed);
+        Random::SeedRand(s_recordSeed);
         for (int i = std::stoi(rand); i > 0; --i)
             Random::Rand();
     }
     if (random.front() != 'm')
     {
-        Random::Seed(RecordSeed);
+        Random::Seed(s_recordSeed);
         for (int i = std::stoi(random); i > 0; --i)
             Random::RangeInt(0, INT32_MAX);
     }
@@ -1020,8 +1044,7 @@ Record RecordParticleLifetime(const ParticleCall& call, const Conditions& condit
     vec3_t position{call.position[0], call.position[1], call.position[2]};
     vec3_t angle{call.angle[0], call.angle[1], call.angle[2]};
     vec3_t light{call.light[0], call.light[1], call.light[2]};
-    Random::SeedRand(RecordSeed);
-    Random::Seed(RecordSeed);
+    const SeedScope seedScope(conditions.seed);
     CreateParticle(call.type, position, angle, light, call.subType, call.scale, OwnerObject(call.owner));
 
     // Every slot is free before the call, so the particle the call created is the first. CreateParticle may write
@@ -1096,8 +1119,7 @@ Record RecordEffectLifetime(const EffectCall& call, const Conditions& conditions
     vec3_t position{call.position[0], call.position[1], call.position[2]};
     vec3_t angle{call.angle[0], call.angle[1], call.angle[2]};
     vec3_t light{call.light[0], call.light[1], call.light[2]};
-    Random::SeedRand(RecordSeed);
-    Random::Seed(RecordSeed);
+    const SeedScope seedScope(conditions.seed);
     CreateEffect(call.type, position, angle, light, call.subType, OwnerObject(call.owner), call.pkKey, call.skillIndex,
                  call.skill, call.skillSerialNum, call.scale, call.targetIndex);
 

@@ -4,6 +4,7 @@
 
 #include "EffectRecorder.h"
 #include "EffectTestData.h"
+#include "FrameRateComparison.h"
 #include "LifetimeBaseline.h"
 #include "PinnedWorld.h"
 
@@ -12,10 +13,12 @@
 #include "Data/GameData/EffectData/EffectTypeCatalogue.h"
 
 #include <algorithm>
+#include <array>
 #include <cstdlib>
 #include <functional>
 #include <map>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -43,6 +46,52 @@ constexpr const char* DrawsBaselineHeader =
     "# Moving an effect into an effect system leaves its lines as they are; a deliberate\n"
     "# change rewrites them (MU_EFFECT_RECORDER_WRITE=1).\n";
 const LifetimeBaseline::File DrawsBaseline{MU_EFFECT_DRAWS_BASELINE, DrawsBaselineHeader};
+
+// The calls whose lifetime at 50 FPS is not their lifetime at 25 FPS in reference time (FrameRateComparison): the
+// effects whose move was not made to step by time. Porting one to data matches its 25 FPS record.
+constexpr const char* FrameRateListHeader =
+    "# The effect calls that move, die or spawn differently at 50 FPS than at 25 FPS, in\n"
+    "# reference time (FrameRateComparison): one line per call, then how. Their move\n"
+    "# steps by the frame where it should step by time; the 25 FPS record is the game as\n"
+    "# it was made. Rewritten with the baselines (MU_EFFECT_RECORDER_WRITE=1).\n";
+// The pools RecordEffectLifetime empties after each frame (FreeSpawned).
+constexpr std::array<std::string_view, 2> EffectSpawnPools{"Particles[", "Joints["};
+constexpr FrameRateComparison::Subject EffectSubject{"Effects[0]", EffectSpawnPools};
+
+// The seed of the second 25 FPS recording, which tells chance from the frame rate.
+constexpr unsigned OtherSeed = PinnedWorld::RecordSeed + 1;
+
+// Pairs each call's 25 FPS records with its 50 FPS ones as ForEachCall visits them, 25 FPS first.
+class FrameRatePairs
+{
+public:
+    // The call's differences once its records are in, else nothing. Records the call again with OtherSeed at each
+    // rate.
+    std::optional<std::pair<std::string, std::string>> Add(const std::string& description, const EffectCall& call,
+                                                           const Conditions& conditions, Record record)
+    {
+        const std::string name = FrameRateComparison::CallOf(description);
+        Conditions otherSeed = conditions;
+        otherSeed.seed = OtherSeed;
+        Record otherSeedRecord = RecordEffectLifetime(call, otherSeed);
+        if (conditions.frameFactor == ReferenceFrameFactor)
+        {
+            m_reference[name] = {std::move(record), std::move(otherSeedRecord)};
+            return std::nullopt;
+        }
+        const auto reference = m_reference.find(name);
+        if (reference == m_reference.end())
+            return std::nullopt;
+        std::string differences = FrameRateComparison::Compare(
+            {reference->second.first, reference->second.second, record, otherSeedRecord}, EffectSubject);
+        m_reference.erase(reference);
+        return std::pair{name, std::move(differences)};
+    }
+
+private:
+    static constexpr float ReferenceFrameFactor = 1.f;
+    std::map<std::string, std::pair<Record, Record>> m_reference;
+};
 
 // The SubTypes other than 0 that a type's creation data or its code in CreateEffect, MoveEffect or its move handler
 // tells apart.
@@ -397,6 +446,128 @@ TEST_CASE("Each frame of an effect lifetime records what the effect passes drew 
     }
 }
 
+namespace
+{
+// A record of the subject Effects[0] living `frames` frames, its Position[2] `step` higher each frame, and `spawns`
+// particles coming to life in its first frames.
+Record SubjectRecord(int frames, float step, int spawns = 0, float angle = 0.f)
+{
+    Record record;
+    for (int frame = 1; frame <= frames; ++frame)
+    {
+        const std::string prefix = "frame " + std::to_string(frame) + ": ";
+        record.push_back({prefix + "Effects[0].Live", "true"});
+        record.push_back({prefix + "Effects[0].Position[2]", std::to_string(step * static_cast<float>(frame))});
+        record.push_back({prefix + "Effects[0].Angle[2]", std::to_string(angle)});
+        for (int spawn = 0; spawn < spawns && spawn < frame; ++spawn)
+            record.push_back({prefix + "Particles[" + std::to_string(spawn) + "].Live", "true"});
+    }
+    return record;
+}
+
+constexpr FrameRateComparison::Subject TestSubject{"Effects[0]"};
+
+// `perFrame` objects made in a spawn pool each frame, each live only in that frame, as the effect recorder frees them.
+Record SpawningRecord(int frames, int perFrame)
+{
+    Record record = SubjectRecord(frames, 0.f);
+    for (int frame = 1; frame <= frames; ++frame)
+    {
+        for (int spawn = 0; spawn < perFrame; ++spawn)
+            record.push_back(
+                {"frame " + std::to_string(frame) + ": Particles[" + std::to_string(spawn) + "].Live", "true"});
+    }
+    return record;
+}
+
+constexpr std::array<std::string_view, 1> TestSpawnPools{"Particles["};
+constexpr FrameRateComparison::Subject SpawningSubject{"Effects[0]", TestSpawnPools};
+} // namespace
+
+TEST_CASE("A move that steps by time does the same at 50 FPS as at 25 FPS [effects][frame-rate]")
+{
+    const Record reference = SubjectRecord(10, 4.f);
+    CHECK(FrameRateComparison::Compare({reference, reference, SubjectRecord(20, 2.f), SubjectRecord(20, 2.f)},
+                                       TestSubject)
+              .empty());
+}
+
+TEST_CASE("A move that steps by the frame differs at 50 FPS, from the first frame it moves [effects][frame-rate]")
+{
+    const Record reference = SubjectRecord(10, 4.f);
+    CHECK(FrameRateComparison::Compare({reference, reference, SubjectRecord(20, 4.f), SubjectRecord(20, 4.f)},
+                                       TestSubject) == "Position[2] at 1");
+}
+
+TEST_CASE("What the other seed changes is chance, not the frame rate [effects][frame-rate]")
+{
+    const Record reference = SubjectRecord(10, 4.f, 0, 30.f);
+    const Record otherSeed = SubjectRecord(10, 4.f, 0, 90.f);
+    CHECK(FrameRateComparison::Compare(
+              {reference, otherSeed, SubjectRecord(20, 2.f, 0, 50.f), SubjectRecord(20, 2.f, 0, 70.f)}, TestSubject)
+              .empty());
+}
+
+TEST_CASE("Spawning by the frame keeps twice as much alive at 50 FPS [effects][frame-rate]")
+{
+    // A particle more each frame, alive to the end: 1 + 2 + ... + 10 reference frames at 25 FPS, 1 + 2 + ... + 20
+    // half frames at 50 FPS.
+    const Record reference = SubjectRecord(10, 4.f, 10);
+    CHECK(FrameRateComparison::Compare({reference, reference, SubjectRecord(20, 2.f, 20), SubjectRecord(20, 2.f, 20)},
+                                       TestSubject) == "children 55 vs 105");
+}
+
+TEST_CASE("Spawning by chance differs at 50 FPS only when both seeds lie apart from 25 FPS [effects][frame-rate]")
+{
+    // A chance per frame: the 25 FPS seeds spawn alike, one 50 FPS seed fewer than them and the other more.
+    const Record reference = SubjectRecord(10, 4.f, 10);
+    CHECK(FrameRateComparison::Compare({reference, reference, SubjectRecord(20, 2.f, 6), SubjectRecord(20, 2.f, 20)},
+                                       TestSubject)
+              .empty());
+}
+
+TEST_CASE("An object made again in a slot the same frame it died counts as a spawn [effects][frame-rate]")
+{
+    // One particle of 2 frames' life made each reference frame: at 25 FPS it dies and is made again in slot 0 every
+    // frame, so the slot never shows dead; at 50 FPS each half frame spawns with half the chance.
+    const auto record = [](int frames, int framesPerSpawn)
+    {
+        Record made = SubjectRecord(frames, 0.f);
+        for (int frame = 1; frame <= frames; ++frame)
+        {
+            const std::string prefix = "frame " + std::to_string(frame) + ": ";
+            made.push_back({prefix + "Particles[0].Live", "true"});
+            made.push_back({prefix + "Particles[0].LifeTime", std::to_string(2 - (frame - 1) % framesPerSpawn)});
+        }
+        return made;
+    };
+    const Record reference = record(10, 1);
+    CHECK(FrameRateComparison::Compare({reference, reference, record(20, 2), record(20, 2)}, TestSubject).empty());
+}
+
+TEST_CASE("Spawns freed each frame count objects, the same in game time at both rates [effects][frame-rate]")
+{
+    // One spawn every other frame at 50 FPS is one per reference frame, as at 25 FPS.
+    const Record reference = SpawningRecord(10, 1);
+    Record half = SubjectRecord(20, 0.f);
+    for (int frame = 2; frame <= 20; frame += 2)
+        half.push_back({"frame " + std::to_string(frame) + ": Particles[0].Live", "true"});
+    CHECK(FrameRateComparison::Compare({reference, reference, half, half}, SpawningSubject).empty());
+}
+
+TEST_CASE("A spawn each frame makes twice as many at 50 FPS [effects][frame-rate]")
+{
+    const Record reference = SpawningRecord(10, 1);
+    const Record half = SpawningRecord(20, 1);
+    CHECK(FrameRateComparison::Compare({reference, reference, half, half}, SpawningSubject) == "spawns 10 vs 20");
+}
+
+TEST_CASE("A call's two frame factors share one description without the factor [effects][frame-rate]")
+{
+    CHECK(FrameRateComparison::CallOf("flare subType 3 owner hero frameFactor 0.5 pattern A") ==
+          "flare subType 3 owner hero pattern A");
+}
+
 TEST_CASE("Every SubType that is not recorded is one the table lists [effects][lifetime]")
 {
     for (const auto& [effect, reason] : NotRecorded)
@@ -418,22 +589,36 @@ TEST_CASE("The effect lifetime baseline has one line per recorded call [effects]
         EffectTestData::BuildShippedRegistry();
         std::vector<std::pair<std::string, std::string>> lines;
         std::vector<std::pair<std::string, std::string>> drawLines;
-        ForEachCall(
-            0, 1,
-            [&lines, &drawLines](const std::string& description, const EffectCall& call, const Conditions& conditions)
-            {
-                Record draws;
-                lines.emplace_back(description,
-                                   LifetimeBaseline::ValueOf(RecordEffectLifetime(call, conditions, &draws)));
-                drawLines.emplace_back(description, LifetimeBaseline::ValueOf(draws));
-            });
+        FrameRatePairs pairs;
+        FrameRateComparison::Findings findings;
+        ForEachCall(0, 1,
+                    [&lines, &drawLines, &pairs, &findings](const std::string& description, const EffectCall& call,
+                                                            const Conditions& conditions)
+                    {
+                        Record draws;
+                        Record record = RecordEffectLifetime(call, conditions, &draws);
+                        lines.emplace_back(description, LifetimeBaseline::ValueOf(record));
+                        drawLines.emplace_back(description, LifetimeBaseline::ValueOf(draws));
+                        if (const auto found = pairs.Add(description, call, conditions, std::move(record));
+                            found && !found->second.empty())
+                            findings.insert(*found);
+                    });
         Baseline.Write(lines);
         DrawsBaseline.Write(drawLines);
+        if (LifetimeBaseline::PlatformName() == nullptr)
+            FrameRateComparison::Write(MU_EFFECT_FRAME_RATE_LIST, FrameRateListHeader, findings);
         return;
     }
     std::vector<std::string> calls;
     ForEachCall(0, 1, [&calls](const std::string& description, const EffectCall&, const Conditions&)
                 { calls.push_back(description); });
+    std::set<std::string, std::less<>> pairedCalls;
+    for (const std::string& call : calls)
+        pairedCalls.insert(FrameRateComparison::CallOf(call));
+    for (const auto& [call, differences] : FrameRateComparison::Read(MU_EFFECT_FRAME_RATE_LIST))
+    {
+        CHECK_MESSAGE(pairedCalls.contains(call), "the frame rate list names no recorded call: " << call);
+    }
     for (const LifetimeBaseline::File* file : {&Baseline, &DrawsBaseline})
     {
         const LifetimeBaseline::Lines expected = file->ReadBaseline();

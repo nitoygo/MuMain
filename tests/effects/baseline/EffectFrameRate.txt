@@ -1,0 +1,413 @@
+# The effect calls that move, die or spawn differently at 50 FPS than at 25 FPS, in
+# reference time (FrameRateComparison): one line per call, then how. Their move
+# steps by the frame where it should step by time; the 25 FPS record is the game as
+# it was made. Rewritten with the baselines (MU_EFFECT_RECORDER_WRITE=1).
+airForce subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 1
+aliceBuffSkillEffect subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+aliceBuffSkillEffect subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+aliceBuffSkillEffect subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+aliceBuffSkillEffect subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	LifeTime at 1
+aliceBuffSkillEffect subType 4 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	LifeTime at 1
+aliceBuffSkillEffect2 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+aliceBuffSkillEffect2 subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+aliceBuffSkillEffect2 subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+aliceBuffSkillEffect2 subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	LifeTime at 1
+aliceBuffSkillEffect2 subType 4 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	LifeTime at 1
+arrowAutoLoad subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Angle[2] at 1
+arrowBestCrossbow subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 1
+arrowBomb subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 2
+arrowBomb subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 2
+arrowBomb subType 99 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 2
+arrowDouble subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	EyeLeft[0] at 1
+arrowDrill subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	EyeLeft[0] at 1
+arrowDrill subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	EyeLeft[0] at 1
+arrowGamble subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	EyeLeft[0] at 1
+arrowGamble subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	EyeLeft[0] at 1
+arrowGamble subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	EyeLeft[0] at 1
+arrowGamble subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	EyeLeft[0] at 1
+arrowGamble subType 4 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	EyeLeft[0] at 1
+arrowHoly subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	StartPosition[0] at 1
+arrowHoly subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	StartPosition[0] at 1
+arrowImpact subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+arrowNature subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+arrowNature subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+arrowNature subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+arrowNature subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+arrowNature subType 4 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+arrowRing subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	EyeLeft[0] at 1
+arrowRing subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	EyeLeft[0] at 1
+arrowRing subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	EyeLeft[0] at 1
+arrowRing subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	EyeLeft[0] at 1
+arrowRing subType 4 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	EyeLeft[0] at 1
+arrowSpark subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+arrowSpark subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+arrowSpark subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+arrowSpark subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+arrowSpark subType 4 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+arrowTankerHit subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Light[1] at 1
+arrowTankerHit subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Light[1] at 1
+arrowTankerHit subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Light[1] at 1
+arrowsre6 subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Scale at 26
+arrowsre6 subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Scale at 16
+aurora subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	LifeTime at 1
+balgasSkill subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 1
+battleGuard2 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 16
+bigMeteo1 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Gravity at 7; children 12 vs 5
+bigMeteo2 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Gravity at 7; children 12 vs 5
+bigMeteo3 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Gravity at 7; children 12 vs 5
+bigStone1 subType 5 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[0] at 1
+bigStone2 subType 5 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[0] at 1
+bladeSkill subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+blizzardModel subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	children 6 vs 0
+bone1 subType 5 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[0] at 1
+bone2 subType 5 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[0] at 1
+bossAttack subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1; lives 38 vs 42
+bossAttack subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 2
+bossAttack subType 10 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1; lives 38 vs 42
+bossAttack subType 12 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1; lives 38 vs 42
+bossAttack subType 13 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 3; lives 41 vs 44
+bossAttack subType 14 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 2
+changeUpCylinder subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+changeUpEffect subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 714 vs 380; children 627 vs 332
+changeUpEffect subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 714 vs 380; children 627 vs 332
+chromeEnergy2 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Light[0] at 21
+circle subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 1
+circle subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 1
+circle subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 1
+circle subType 4 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 1
+circleLight subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 1
+circleLight subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 1
+circleLight subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 1
+circleLight subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 1; spawns 221 vs 116
+circleLight subType 4 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 1
+combo subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Scale at 1
+condraStone subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 9 vs 5; children 21 vs 6
+condraStone1 subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 9 vs 5; children 21 vs 6
+condraStone2 subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 9 vs 5; children 21 vs 6
+condraStone3 subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 9 vs 5; children 21 vs 6
+condraStone4 subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 9 vs 5; children 21 vs 6
+condraStone5 subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 9 vs 5; children 21 vs 6
+crater subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 51
+crater subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 21
+crater subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 31
+cursedTempleProtectionSkill subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	children 0 vs 50
+damage01Mono subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Light[0] at 7
+darkElfSkill subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 1; spawns 180 vs 81
+darkScream subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[1] at 1
+darkScreamFire subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+darkScreamFire subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+darkScreamFire subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+darkScreamFire subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+darkScreamFire subType 4 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+deasuler subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Angle[1] at 1
+deathSpiSkill subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Angle[2] at 1; spawns 567 vs 1029
+dragon subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Angle[1] at 1
+dungeonStone1 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Direction[1] at 26
+earthQuake1 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 1
+earthQuake1 subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 1
+earthQuake2 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 1
+earthQuake2 subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 1
+earthQuake2 subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 1
+earthQuake3 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 23
+earthQuake4 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 1
+earthQuake5 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 1; spawns 5 vs 2
+earthQuake5 subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 1; spawns 5 vs 2
+earthQuake6 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 23
+earthQuake7 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 1
+earthQuake8 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 1
+earthQuake8 subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 1
+effectFlameStrike subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 16
+effectSapitresAttack1 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	children 9 vs 5
+effectSdAura subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	LifeTime at 1
+empireGuardianBossFlameStrike subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Angle[0] at 11
+empireGuardianBossFlameStrike subType 11 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+empireGuardianBossFlameStrike subType 12 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+empireGuardianBossFlameStrike subType 20 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+empireGuardianBossFlameStrike subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 31
+enemyInfluenceGround subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	LifeTime at 1
+fallStoneEffect subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	children 9 vs 3
+fallStoneEffect subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 14
+fenrirThunder subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+fireModel subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	children 18 vs 8
+fireModel subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Direction[2] at 4; spawns 9 vs 5; children 18 vs 5
+fireModel subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	lives 40 vs 61
+fireModel subType 4 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	children 18 vs 3
+fireModel subType 5 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1; children 18 vs 6
+fireModel subType 6 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	children 21 vs 8
+firecracker subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 92 vs 53
+firecracker subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 84 vs 48
+flyBigStone1 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Direction[2] at 1; lives 71 vs 69; children 6 vs 0
+flyBigStone1 subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Direction[2] at 1; lives 71 vs 69; children 6 vs 0
+flyBigStone1 subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1; lives 34 vs 40
+flyBigStone2 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Direction[2] at 1; lives 71 vs 69; children 6 vs 0
+flyBigStone2 subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Direction[2] at 1; lives 71 vs 69; children 6 vs 0
+ghost subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	lives 295 vs 395
+groundStone subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 33
+groundStone2 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 33
+iceGiantPart5 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+iceGiantPart6 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+iceSmall subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 5 vs 3
+iceSmall subType 12 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 5 vs 3
+iceSmall subType 13 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 7 vs 3
+illusionOfKundun subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Direction[2] at 31
+illusionOfKundun subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Direction[2] at 31
+illusionOfKundun subType 4 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Direction[2] at 31
+impact subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+infinityArrow subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[0] at 1
+infinityArrow subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[0] at 1
+infinityArrow1 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+infinityArrow1 subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+infinityArrow1 subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+infinityArrow1 subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+infinityArrow2 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+infinityArrow2 subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+infinityArrow2 subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+infinityArrow2 subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+infinityArrow3 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+infinityArrow3 subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+infinityArrow3 subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+infinityArrow3 subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+infinityArrow4 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[0] at 1
+ironRiderArrow subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	EyeLeft[2] at 1
+jointForce subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 9
+jointForce subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+jointThunder2 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 2 vs 4
+kalimaFallingStone subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Angle[0] at 1
+kentaurosArrow subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Direction[0] at 10
+kundunPart1 subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Direction[2] at 31
+kundunPart1 subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Direction[2] at 31
+kundunPart1 subType 4 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Direction[2] at 31
+kundunPart2 subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Direction[2] at 31
+kundunPart2 subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Direction[2] at 31
+kundunPart2 subType 4 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Direction[2] at 31
+kundunPart3 subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Direction[2] at 31
+kundunPart3 subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Direction[2] at 31
+kundunPart3 subType 4 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Direction[2] at 31
+kundunPart4 subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Direction[2] at 31
+kundunPart4 subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Direction[2] at 31
+kundunPart4 subType 4 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Direction[2] at 31
+kundunPart5 subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Direction[2] at 31
+kundunPart5 subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Direction[2] at 31
+kundunPart5 subType 4 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Direction[2] at 31
+kundunPart6 subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Direction[2] at 31
+kundunPart6 subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Direction[2] at 31
+kundunPart6 subType 4 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Direction[2] at 31
+kundunPart7 subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Direction[2] at 31
+kundunPart7 subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Direction[2] at 31
+kundunPart7 subType 4 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Direction[2] at 31
+kundunPart8 subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Direction[2] at 31
+kundunPart8 subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Direction[2] at 31
+kundunPart8 subType 4 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Direction[2] at 31
+kundunPhoenix subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 16
+kundunSkill subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 10 vs 5; children 190 vs 98
+kundunSkill subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	PKKey at 1; spawns 24 vs 12; children 678 vs 352
+kundunSkill subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 4644 vs 2922; children 24562 vs 14947
+laceArrow subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	EyeLeft[0] at 1
+laceArrow subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	EyeLeft[0] at 1
+laceArrow subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	EyeLeft[0] at 1
+laceArrow subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	EyeLeft[0] at 1
+laceArrow subType 4 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	EyeLeft[0] at 1
+light subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	lives 206 vs 297
+lightningShock subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Direction[1] at 6; lives 15 vs 12; children 36 vs 0
+magic subType 10 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 21
+magic subType 11 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Light[0] at 15
+magic subType 12 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Scale at 1
+magic subType 13 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Light[0] at 15
+magic subType 14 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Light[0] at 15
+magic subType 9 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 21
+magic1 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 1
+magic2 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 1; spawns 80 vs 40
+magic2 subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 1; spawns 100 vs 48
+magicCapsule2 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 11
+magicCircle1 subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 60 vs 120
+magicCircle1 subType 15 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 60 vs 120
+magicGround2 subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 60 vs 120
+magicGround2 subType 15 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 60 vs 120
+magicZin subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 31
+magicZin subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 21
+magicZin subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 11
+manaRune subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Scale at 11
+manaRune subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+mayaStone1 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 18 vs 9; children 21 vs 6
+mayaStone2 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 18 vs 9; children 21 vs 6
+mayaStone3 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 18 vs 9; children 21 vs 6
+mayaStone4 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 5 vs 3
+mayaStone5 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 5 vs 3
+meteo1 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 5 vs 3
+meteo1 subType 12 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 5 vs 3
+meteo1 subType 13 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 7 vs 3
+meteo2 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 5 vs 3
+meteo2 subType 12 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 5 vs 3
+meteo2 subType 13 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 7 vs 3
+moonHarvestMoon subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Light[0] at 46
+moveTargetPositionEffect subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Light[0] at 21
+multiShot1 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+multiShot1 subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+multiShot1 subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+multiShot1 subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+multiShot1 subType 4 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+multiShot2 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+multiShot2 subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+multiShot2 subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+multiShot2 subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+multiShot2 subType 4 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+multiShot3 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+multiShot3 subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+multiShot3 subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+multiShot3 subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+multiShot3 subType 4 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+narcondraStone subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 9 vs 5; children 21 vs 6
+narcondraStone1 subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 9 vs 5; children 21 vs 6
+narcondraStone2 subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 9 vs 5; children 21 vs 6
+narcondraStone3 subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 9 vs 5; children 21 vs 6
+orora subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	lives 100 vs 40; spawns 4 vs 1
+orora subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	lives 100 vs 40; spawns 4 vs 1
+ourInfluenceGround subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	LifeTime at 1
+phoenixShot subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	AnimationFrame at 1
+pierPart subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Angle[2] at 1
+pierPart subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Angle[2] at 1
+piercing subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	StartPosition[0] at 1
+piercing subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	StartPosition[0] at 1
+piercing subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	StartPosition[0] at 1
+piercing subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	StartPosition[0] at 1
+piercing2 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+piercing2 subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+piercing2 subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+pinLight subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	LifeTime at 1
+pinLight subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	LifeTime at 1
+poison subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+projectile subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 21
+protectGuild subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Angle[2] at 13
+ringOfGradation subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+shieldCrash subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Light[0] at 1
+shieldCrash subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Light[0] at 1
+shieldCrash subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Light[0] at 1
+shieldCrash2 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Light[0] at 1
+shiny5 subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	LifeTime at 1
+shiny5 subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	LifeTime at 1
+shockWave subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Light[0] at 1
+shockWave subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Light[0] at 1
+shockWave subType 11 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Light[0] at 15
+shockWave subType 12 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Scale at 1
+shockWave subType 13 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Light[0] at 35
+shockWave subType 14 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 11
+shockWave subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Light[0] at 1
+shockWave subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Light[0] at 1
+shockWave subType 4 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Light[0] at 5
+shockWave subType 5 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Light[0] at 15
+shockWave subType 7 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Light[0] at 5
+shockWave subType 8 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Light[0] at 5
+shockWave1 subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Light[0] at 1
+shockWave1 subType 4 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Light[0] at 1
+shockWave2 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[0] at 1
+shotgun subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	StartPosition[1] at 1
+skillBlast subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Angle[0] at 14; spawns 4 vs 1
+skillFissure subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	lives 21 vs 18; spawns 141 vs 82; children 7 vs 3
+skillFuryStrike subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Direction[1] at 1; children 216 vs 105
+skillInferno subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 1
+skillInferno subType 4 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Gravity at 1
+skillInferno subType 5 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 1
+skillInferno subType 8 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 1
+skillJavelin subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+skillJavelin subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+skillJavelin subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+skillWheel2 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[0] at 1
+skull subType 4 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 8
+skullModel subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	StartPosition[2] at 1
+snow1 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+snow2 subType 11 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 31
+snow3 subType 11 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 31
+sparks subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	LifeTime at 1
+staffOfDestruction subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	children 18 vs 5
+stone1 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 5 vs 3
+stone1 subType 11 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 31
+stone1 subType 12 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 5 vs 3
+stone2 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 5 vs 3
+stone2 subType 11 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 31
+stone2 subType 12 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 5 vs 3
+storm subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshTexCoordU at 1
+storm subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 1
+storm subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	children 884 vs 345
+storm subType 4 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	children 884 vs 345
+storm subType 5 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	children 884 vs 345
+storm subType 6 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	children 884 vs 345
+storm subType 7 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	children 884 vs 345
+storm subType 8 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 1
+storm3 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 122 vs 65
+stunStone subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1; children 29 vs 0
+stunStone subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Angle[0] at 22; lives 24 vs 22
+summon subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Light[0] at 31
+summonerCastingEffect1 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 21
+summonerCastingEffect11 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 21
+summonerCastingEffect111 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 21
+summonerCastingEffect2 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 21
+summonerCastingEffect22 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 21
+summonerCastingEffect222 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 21
+summonerCastingEffect4 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 6
+summonerEquipHeadLagul subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+summonerEquipHeadNeil subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+summonerEquipHeadSahamutt subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+summonerSummonLagul subType 1 owner joint scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+summonerSummonNeil subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 61
+summonerSummonNeil subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 61
+summonerSummonNeil subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 61
+summonerSummonNeilGround1 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+summonerSummonNeilGround2 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+summonerSummonNeilGround3 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+summonerSummonNeilKnife1 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 31
+summonerSummonNeilKnife2 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 31
+summonerSummonNeilKnife3 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 31
+summonerSummonSahamutt subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 15
+summonerSummonSahamutt subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 15
+summonerSummonSahamutt subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 15
+summonerWristRingEffect subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	LifeTime at 1
+swordForceModel subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 3
+swordForceModel subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+swordForceModel subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 3
+swordForceModel subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+swordLeft01EmpireGuardianBossGaion subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Angle[0] at 1
+swordLeft01EmpireGuardianBossGaion subType 11 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+swordLeft01EmpireGuardianBossGaion subType 12 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+swordLeft01EmpireGuardianBossGaion subType 20 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+swordLeft01EmpireGuardianBossGaion subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 31
+swordLeft02EmpireGuardianBossGaion subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Angle[0] at 1
+swordLeft02EmpireGuardianBossGaion subType 11 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+swordLeft02EmpireGuardianBossGaion subType 12 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+swordLeft02EmpireGuardianBossGaion subType 20 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+swordLeft02EmpireGuardianBossGaion subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 31
+swordMain01EmpireGuardianBossGaion subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	LifeTime at 10
+swordMain01EmpireGuardianBossGaion subType 11 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+swordMain01EmpireGuardianBossGaion subType 12 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+swordMain01EmpireGuardianBossGaion subType 20 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+swordMain01EmpireGuardianBossGaion subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 31
+swordRight01EmpireGuardianBossGaion subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Angle[0] at 1
+swordRight01EmpireGuardianBossGaion subType 11 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+swordRight01EmpireGuardianBossGaion subType 12 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+swordRight01EmpireGuardianBossGaion subType 20 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+swordRight01EmpireGuardianBossGaion subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 31
+swordRight02EmpireGuardianBossGaion subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Angle[0] at 1
+swordRight02EmpireGuardianBossGaion subType 11 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+swordRight02EmpireGuardianBossGaion subType 12 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+swordRight02EmpireGuardianBossGaion subType 20 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+swordRight02EmpireGuardianBossGaion subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 31
+tail subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 1
+targetPositionEffect1 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Light[0] at 11
+targetPositionEffect2 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Light[0] at 21
+towerGatePlane subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	LifeTime at 1
+twlight subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 11
+twlight subType 4 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Light[0] at 13
+volcanoOfMonk subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 71
+volcanoOfMonk subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	spawns 15 vs 8; children 18 vs 9
+volcanoOfMonk subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	LifeTime at 34; spawns 15 vs 8; children 18 vs 9
+volcanoStone subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Angle[0] at 1
+waterWave subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
+wave subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 2
+waveForce subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	BlendMeshLight at 1
+waves subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Scale at 1
+waves subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Scale at 5
+waves subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Scale at 9
+waves subType 5 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Scale at 3
+waves subType 6 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Scale at 3
+wolfHeadEffect subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+wolfHeadEffect2 subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Alpha at 1
+woosistone subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 pattern A	Position[2] at 1
