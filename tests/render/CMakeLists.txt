@@ -177,7 +177,7 @@ mu_add_test(
 )
 
 # The OZT reader of CGlobalBitmap::OpenTga, without the renderer, and the holes it finds in a texture's alpha.
-# It also reads the OZT files shipped in src/bin/Data.
+# It also reads the textures shipped in src/bin/Data.
 mu_add_test(
     NAME ozt_file_tests
     SOURCES
@@ -185,6 +185,8 @@ mu_add_test(
         test_ozt_file.cpp
         ${CMAKE_SOURCE_DIR}/src/source/Render/Textures/AlphaTestHoles.cpp
         ${CMAKE_SOURCE_DIR}/src/source/Render/Textures/OztFile.cpp
+    LINK_LIBS
+        SDL3::SDL3
 )
 target_compile_definitions(ozt_file_tests PRIVATE
     MU_TEST_DATA_DIR="${CMAKE_SOURCE_DIR}/src/bin/Data"
