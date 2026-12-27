@@ -6477,10 +6477,10 @@ void ReceiveGetItem(std::span<const BYTE> ReceiveBuffer)
             UI::Chat::PostSystem(szMessage, mu::ui::window::TYPE_SYSTEM_MESSAGE);
 
             int Type = pickedItem->Type;
-            if (GameLogic::Items::IsJewelItem(pickedItem))
-                PlayBuffer(SOUND_JEWEL01, &Hero->Object);
-            else if (Type == ITEM_GEMSTONE)
+            if (Type == ITEM_GEMSTONE)
                 PlayBuffer(SOUND_JEWEL02, &Hero->Object);
+            else if (GameLogic::Items::IsJewelItem(pickedItem))
+                PlayBuffer(SOUND_JEWEL01, &Hero->Object);
             else
                 PlayBuffer(SOUND_GET_ITEM01, &Hero->Object);
         }
