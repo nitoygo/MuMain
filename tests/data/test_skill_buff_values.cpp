@@ -835,6 +835,7 @@ TEST_CASE("The character stats sum the server's values over the buffs whose valu
 void ReceiveSkillStatus(std::span<const BYTE> ReceiveBuffer);
 void ReceiveBuffState(const BYTE* ReceiveBuffer);
 void ResetHeroForNewWorld();
+void RegisterBuffInView(eBuffState buff, OBJECT* o);
 
 namespace
 {
@@ -937,4 +938,45 @@ TEST_CASE("Joining a world forgets the times and values the server sent for the 
     ResetHeroForNewWorld();
     CHECK_FALSE(TheBuffTimeControl().GetRemainingMilliseconds(static_cast<eBuffState>(CriticalDamage)).has_value());
     CHECK(GameLogic::Buffs::HeroServerBuffValues().Find(CriticalDamage) == nullptr);
+}
+
+TEST_CASE("The hero coming into its own view again keeps the time and values of its running buffs (B24, B25) [buffs]")
+{
+    HandlerScope scope;
+    REQUIRE(scope.data.loaded);
+    constexpr int CriticalDamage = 5;
+    constexpr int Blessings = 35; // Jack O'Lantern Blessings, 30 minutes in Buffs.json
+    const auto critical = static_cast<eBuffState>(CriticalDamage);
+    const auto blessings = static_cast<eBuffState>(Blessings);
+    std::uint64_t now = 1000;
+    TheBuffTimeControl().SetClock([&now] { return now; });
+
+    std::vector<std::uint8_t> packet = ExtendedStatus(CriticalDamage, 180, {{CriticalDamageBonusId, 0, 126.0f}});
+    packet[4] = static_cast<std::uint8_t>(HandlerScope::HeroKey >> 8);
+    packet[5] = static_cast<std::uint8_t>(HandlerScope::HeroKey & 0xFF);
+    ReceiveSkillStatus(packet);
+    now += 60000;
+
+    // A map change: the character is made again without buffs, then its packet names the running ones.
+    Hero->Object.m_BuffMap.ClearBuff();
+    RegisterBuffInView(critical, &Hero->Object);
+    CHECK(g_isCharacterBuff((&Hero->Object), critical));
+    REQUIRE(GameLogic::Buffs::HeroServerBuffValues().Find(CriticalDamage) != nullptr);
+    CHECK(GameLogic::Buffs::HeroServerBuffValues().Find(CriticalDamage)->front().value == doctest::Approx(126.0f));
+    CHECK(TheBuffTimeControl().GetRemainingMilliseconds(critical) == 120000u);
+
+    // One the server sent nothing for (the hero just joined): an item buff gets its own duration, as before.
+    RegisterBuffInView(blessings, &Hero->Object);
+    CHECK(TheBuffTimeControl().GetSource(blessings) == BuffTimeControl::TimeSource::Fallback);
+    // Another map change doesn't restart it.
+    now += 60000;
+    Hero->Object.m_BuffMap.ClearBuff();
+    RegisterBuffInView(blessings, &Hero->Object);
+    CHECK(TheBuffTimeControl().GetRemainingMilliseconds(blessings) == 1740000u);
+
+    // Someone else's buff leaves the hero's alone.
+    RegisterBuffInView(critical, &CharactersClient[1].Object);
+    CHECK(TheBuffTimeControl().GetRemainingMilliseconds(critical) == 60000u);
+
+    TheBuffTimeControl().SetClock([] { return static_cast<std::uint64_t>(GetTickCount64()); });
 }
