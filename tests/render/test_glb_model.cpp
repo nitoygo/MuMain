@@ -502,6 +502,32 @@ TEST_CASE("glb_model: conventions 1 names are the BMD's bytes, conventions 2 nam
     CHECK(text->PartNames == std::vector<std::string>{"\xC3\xA9"});
 }
 
+TEST_CASE("glb_model: a name too long for its field is cut before the character that would not fit")
+{
+    char field[6];
+    Render::Models::Gltf::CopyName(field, "Bip01");
+    CHECK(std::string(field) == "Bip01");
+    Render::Models::Gltf::CopyName(field, "Bip01 Head");
+    CHECK(std::string(field) == "Bip01");
+    // "\xEB\xA8\xB8\xEB\xA6\xAC" is two 3-byte characters; five bytes fit, so only the first stays.
+    Render::Models::Gltf::CopyName(field, "\xEB\xA8\xB8\xEB\xA6\xAC");
+    CHECK(std::string(field) == "\xEB\xA8\xB8");
+
+    // A conventions 2 model name of 32 two-byte characters (64 bytes) keeps 31 of them in the 64-byte field.
+    Glb glb = Glb::Read(YetiGlb);
+    std::string name;
+    for (int i = 0; i < 32; ++i)
+        name += "\xC3\xA9";
+    glb.json["asset"]["extras"]["mu"]["name"] = name;
+    glb.json["asset"]["extras"]["mu"]["conventions"] = 2;
+    TemporaryFile file;
+    glb.Write(file.Path());
+    std::string reason;
+    auto model = std::make_unique<BMD>();
+    REQUIRE(Render::Models::Gltf::LoadGlbAsModel(*model, file.Path(), reason));
+    CHECK(std::string(model->Name) == name.substr(0, 62));
+}
+
 TEST_CASE("glb_model: an attach.<role> node below a joint names the bone the role hangs from")
 {
     Glb glb = Glb::Read(YetiGlb);
@@ -3375,6 +3401,82 @@ TEST_CASE("glb_model: every converted BMD opens like its BMD")
     for (const auto& [kind, count] : problems)
         MESSAGE(kind << ": " << count);
     CHECK(checked > 0);
+}
+
+namespace
+{
+bool IsAscii(std::string_view text)
+{
+    return std::ranges::none_of(text, [](char c) { return static_cast<unsigned char>(c) >= 0x80; });
+}
+
+// How a file upgraded by tools/BmdToGlb/glb_conventions.py differs from its older copy when the game opens it; empty
+// when only names that were not ASCII differ.
+std::string UpgradeProblem(const std::filesystem::path& before, const std::filesystem::path& after)
+{
+    auto a = std::make_unique<BMD>();
+    auto b = std::make_unique<BMD>();
+    std::string reasonA, reasonB;
+    const bool openedA = Render::Models::Gltf::LoadGlbAsModel(*a, before, reasonA);
+    const bool openedB = Render::Models::Gltf::LoadGlbAsModel(*b, after, reasonB);
+    if (openedA != openedB)
+        return openedB ? "opens only upgraded" : "refused after the upgrade: " + reasonB;
+    if (!openedA)
+        return {};
+    if (IsAscii(a->Name) && std::strcmp(a->Name, b->Name) != 0)
+        return "model name";
+    if (a->NumBones != b->NumBones || a->NumMeshs != b->NumMeshs || a->NumActions != b->NumActions)
+        return "counts";
+    for (int i = 0; i < a->NumBones; ++i)
+    {
+        const Bone_t& x = a->Bones[i];
+        const Bone_t& y = b->Bones[i];
+        if (x.Parent != y.Parent || x.Dummy != y.Dummy || (IsAscii(x.Name) && std::strcmp(x.Name, y.Name) != 0))
+            return "bone " + std::to_string(i);
+    }
+    for (int i = 0; i < a->NumMeshs; ++i)
+        if (a->Meshs[i].NumVertices != b->Meshs[i].NumVertices || a->Meshs[i].NumTriangles != b->Meshs[i].NumTriangles)
+            return "mesh " + std::to_string(i);
+    if (a->PartNames != b->PartNames)
+        return "part names";
+    for (int i = 0; i < a->NumActions; ++i)
+        if (a->Actions[i].NumAnimationKeys != b->Actions[i].NumAnimationKeys ||
+            a->Actions[i].LockPositions != b->Actions[i].LockPositions)
+            return "action " + std::to_string(i);
+    return {};
+}
+} // namespace
+
+// The gate of a conventions upgrade: MU_GLB_UPGRADE_DIR holds before/ and after/, the same files below each, older
+// and upgraded. Without the variable it does nothing.
+TEST_CASE("glb_model: every upgraded file opens like its older copy, names aside")
+{
+    const char* upgrade = std::getenv("MU_GLB_UPGRADE_DIR");
+    if (upgrade == nullptr || *upgrade == '\0')
+        return;
+    const std::filesystem::path before = std::filesystem::path(upgrade) / "before";
+    const std::filesystem::path after = std::filesystem::path(upgrade) / "after";
+    REQUIRE(std::filesystem::is_directory(before));
+    int checked = 0;
+    int differing = 0;
+    for (const auto& entry : std::filesystem::recursive_directory_iterator(before))
+    {
+        if (!entry.is_regular_file() || entry.path().extension() != ".glb")
+            continue;
+        const std::filesystem::path relative = std::filesystem::relative(entry.path(), before);
+        if (!IsAscii(reinterpret_cast<const char*>(relative.generic_u8string().c_str())))
+            continue; // the loader's narrow paths take ASCII names, as the game's model files are
+        const std::string problem = UpgradeProblem(entry.path(), after / relative);
+        ++checked;
+        if (!problem.empty())
+        {
+            ++differing;
+            MESSAGE(relative.generic_string() << ": " << problem);
+        }
+    }
+    MESSAGE(checked << " files checked");
+    CHECK(checked > 0);
+    CHECK(differing == 0);
 }
 
 TEST_CASE("glb_model: a linked image names the texture the game asks for, from the model file's folder")

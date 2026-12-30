@@ -5,7 +5,9 @@
 #include <filesystem>
 #include <map>
 #include <optional>
+#include <span>
 #include <string>
+#include <string_view>
 
 class BMD;
 
@@ -42,6 +44,10 @@ bool LoadGlbAsModel(BMD& model, const std::filesystem::path& file, std::string& 
 // clip (extras lock_positions) or one that holds its last key (extras loops false) has one key more, as MU stops or
 // wraps those a key early.
 int ClipKeysOfLength(float seconds, bool lockPositions, bool held);
+// Copies `name` into the fixed field `out` (a bone's or a model's name), NUL-terminated. A name too long is cut
+// before the UTF-8 character that would not fit whole, so a conventions 2 name stays UTF-8; a conventions 1 name
+// came from a BMD field no longer than the field, so it is never cut.
+void CopyName(std::span<char> out, std::string_view name);
 // The texture an image of the model file `modelFile` links to (glTF images[].uri, %-escapes decoded), as the game
 // asks for it (ModelImage::file): the uri taken from the model file's folder, '\' between folders, with the
 // ".jpg"/".tga" extension of its texture form (Render::Textures::AskedNameOf), so "x.png" next to

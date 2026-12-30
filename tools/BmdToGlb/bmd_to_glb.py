@@ -13,7 +13,7 @@ included, through its texture packs; viewers open the standard files. --embed-te
 the file, OZT as PNG and OZJ as the JPEG it holds. --variant NAME=DIR[,DIR...] (with --link-textures) adds a material
 variant (KHR_materials_variants) linking the textures from those folders instead.
 
---conventions 2 writes what viewers read in place of MU's habits: names in UTF-8 (the BMD's Korean code page decoded),
+Conventions 2 (the default) write what viewers read in place of MU's habits: names in UTF-8 (the BMD's Korean code page decoded),
 a material whose texture has holes as alphaMode MASK at the game's alpha test, and no extras.lod (LOD 0 is a node
 without one; coarser LODs are MSFT_lod).
 """
@@ -217,7 +217,7 @@ def finite_keys(values, src, bone, action):
     return out
 
 
-def convert(src, dst, held=(), model=None, embed=None, link=None, variants=(), conventions=1):
+def convert(src, dst, held=(), model=None, embed=None, link=None, variants=(), conventions=max(CONVENTIONS)):
     if conventions not in CONVENTIONS:
         raise ValueError(f'conventions {conventions}: expected one of {CONVENTIONS}')
     m = bmd.parse(open(src, 'rb').read(), keep_anim=True)
@@ -387,9 +387,9 @@ def main():
     ap.add_argument('glb')
     ap.add_argument('--held', default='', help='actions that stop on their last key, e.g. 6 (a monster\'s die)')
     ap.add_argument('--model', help='MuMain model code name, recorded in asset.extras.mu')
-    ap.add_argument('--conventions', type=int, choices=CONVENTIONS, default=1,
-                    help='1: names as the BMD\'s bytes, extras.lod (default); 2: UTF-8 names, MASK materials for '
-                         'textures with holes, LODs as MSFT_lod')
+    ap.add_argument('--conventions', type=int, choices=CONVENTIONS, default=max(CONVENTIONS),
+                    help='2 (default): UTF-8 names, MASK materials for textures with holes, LODs as MSFT_lod; '
+                         '1: names as the BMD\'s bytes, extras.lod, for comparing with older files')
     textures = ap.add_mutually_exclusive_group()
     textures.add_argument('--embed-textures', metavar='DIR', help='folder holding the textures the meshes name')
     textures.add_argument('--link-textures', metavar='DIR[,DIR...]',
