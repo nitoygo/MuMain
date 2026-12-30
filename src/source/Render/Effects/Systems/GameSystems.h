@@ -4,6 +4,7 @@
 #include "Data/GameData/EffectData/Systems/SystemJson.h"
 #include "Render/Effects/Systems/SystemWorld.h"
 
+#include <filesystem>
 #include <functional>
 #include <optional>
 #include <string>
@@ -30,6 +31,16 @@ bool LoadGameSystems(std::string& errorMessage);
 bool LoadGameSystems(std::vector<Data::Effects::Systems::SystemSource> sources,
                      const std::optional<std::string>& cueText, std::vector<Data::Items::ItemDataIssue> issues,
                      std::string& errorMessage);
+
+// Reads the system files and the cue file again (the effect type catalogue stays as it is): the playing systems stop,
+// and what plays from then on plays the new files. A file that is wrong leaves the loaded systems as they were: false,
+// with the problems in `errorMessage`. The `$effects reload` command and the editor's file watch call it.
+bool ReloadGameSystems(std::string& errorMessage);
+
+// Where on disk the systems and the cues are read from, every mount's place first (folders and the cue file, whether
+// they exist or not): what a tool watches to reload them. Content paths are folders of the working directory on the
+// desktop, where the editor runs.
+std::vector<std::filesystem::path> GameSystemFileRoots();
 
 // The playing systems of the game.
 SystemWorld& GameSystemWorld();

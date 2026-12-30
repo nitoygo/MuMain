@@ -20,6 +20,7 @@
 #include "Render/Lighting/DynamicLightHistory.h"
 #include "Render/PostProcessing/PostProcessingSetting.h"
 #include "Render/Look/LookPresetSetting.h"
+#include "Render/Effects/Systems/GameSystems.h"
 #include "Render/PostProcessing/EdgeSmoothing.h"
 #include "Render/PostProcessing/RenderScale.h"
 #include "Render/Renderer/Antialiasing.h"
@@ -604,6 +605,16 @@ ConsoleCommandResult CmuConsoleDebug::CheckCommand(const std::wstring& strComman
         SetDisableEffects(true);
         if (g_pOption)
             g_pOption->SetRenderAllEffects(false);
+        return Handled();
+    }
+    else if (strCommand.compare(L"$effects reload") == 0)
+    {
+        // The effect systems and cues read again from their files (Data/Effects/Systems, Cues.json).
+        std::string error;
+        if (!Render::Effects::Systems::ReloadGameSystems(error))
+        {
+            return BadArgument(L"the effect systems were not reloaded, see the log");
+        }
         return Handled();
     }
     else if (strCommand.compare(L"$effects on") == 0)

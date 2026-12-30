@@ -556,6 +556,9 @@ void CMuEditorCore::Update()
     // The texts that name items follow the editor's name edits, undo and revert.
     g_ItemDataHandler.RefreshItemTextsIfNamesChanged();
 
+    // Effect systems saved in a text editor show without a restart.
+    m_effectSystemsWatch.Update();
+
     // Apply a pending UI scale change between frames (never mid-frame).
     if (m_bScaleDirty)
     {

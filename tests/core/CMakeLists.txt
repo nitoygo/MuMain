@@ -124,6 +124,14 @@ mu_add_test(
 )
 
 mu_add_test(
+    NAME test_file_stamp
+    SOURCES
+        test_file_stamp.cpp
+    LINK_LIBS
+        MuClient
+)
+
+mu_add_test(
     NAME test_staged_load
     SOURCES
         test_staged_load.cpp

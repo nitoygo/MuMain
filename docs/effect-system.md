@@ -215,8 +215,11 @@ sends its own skill data doesn't change how skills look.
 - **Budgets and quality:** each system can cap its instances and elements and cull by distance; Classic,
   Enhanced and the browser build can scale spawn counts per system (all 1 by default).
 - **Lights:** the `light` renderer adds point lights to the scene's light grid.
-- **Reload:** development builds and MuEditor reload a system when its file changes; the editor's effect browser
-  previews it with a timeline to scrub.
+- **Reload:** `$effects reload` reads the system files and `Cues.json` again in any build, and MuEditor does it by
+  itself when one of them changes on disk (it looks twice a second). The playing systems stop and the new files play
+  from then on; a file that is wrong leaves the loaded systems as they were, with the problems in the log. The effect
+  type catalogue is not read again. Previewing a system in the editor's effect browser, with a timeline to scrub, is
+  not built yet.
 
 ---
 

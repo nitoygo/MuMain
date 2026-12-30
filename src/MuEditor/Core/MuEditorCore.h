@@ -4,6 +4,7 @@
 
 #include "stdafx.h"
 
+#include "EffectSystemsWatch.h"
 #include "../MuEditor/UI/Common/MuEditorToolWindows.h"
 
 struct SDL_Window;
@@ -104,6 +105,7 @@ private:
 
     float m_UIScale;        // 1.0 = default ImGui size
     bool  m_bScaleDirty;    // apply the new scale at the start of the next frame
+    EffectSystemsWatch m_effectSystemsWatch;
     // The mouse buttons whose press the editor took (SDL_BUTTON_MASK bits), so
     // that their releases stay with it too.
     unsigned int m_claimedButtons = 0;

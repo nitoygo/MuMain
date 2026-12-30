@@ -5,6 +5,7 @@
 #include "Audio/DSPlaySound.h"
 #include "Audio/SoundIds.h"
 #include "Audio/SoundSource.h"
+#include "Core/Content/ContentStore.h"
 #include "Core/Utilities/Log/MuLogger.h"
 #include "Data/DataHandler/DataIssueReport.h"
 #include "Data/DataHandler/EffectData/EffectSystemStorage.h"
@@ -354,6 +355,35 @@ bool LoadGameSystems(std::vector<Data::Effects::Systems::SystemSource> sources,
     MU_LOG_INFO(mu::log::Get("data"), "Loaded {} effect systems from {} and {} cues in {:.1f} ms", count,
                 Data::Effects::EffectSystemsFolder, Game().cues.cues.size(), elapsed.count());
     return true;
+}
+
+bool ReloadGameSystems(std::string& errorMessage)
+{
+    if (!LoadGameSystems(errorMessage))
+    {
+        MU_LOG_WARN(mu::log::Get("data"), "{}: not reloaded, the loaded systems stay: {}", SystemDataLabel,
+                    errorMessage);
+        return false;
+    }
+    return true;
+}
+
+std::vector<std::filesystem::path> GameSystemFileRoots()
+{
+    std::vector<std::filesystem::path> roots;
+    for (const std::string_view file : {Data::Effects::EffectSystemsFolder, Data::Effects::EffectCuesFile})
+    {
+        const std::optional<Content::Path> path = Content::Path::From(std::string(file));
+        if (!path)
+        {
+            continue;
+        }
+        for (const Content::Layer& layer : Content::Layers(*path))
+        {
+            roots.emplace_back(Data::Paths::ToLoaderPath(layer.place.str()));
+        }
+    }
+    return roots;
 }
 
 SystemWorld& GameSystemWorld()
