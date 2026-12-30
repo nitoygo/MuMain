@@ -22,6 +22,7 @@
 #include <filesystem>
 #include <memory>
 #include <optional>
+#include <string_view>
 #include <unordered_map>
 #include <vector>
 
@@ -241,8 +242,63 @@ std::optional<nlohmann::json> Extras(const cgltf_data* data, const cgltf_extras&
     return json;
 }
 
+// The `mu` conventions a file says it follows (asset.extras.mu.conventions), 1 when it says none.
+int ConventionsOf(const cgltf_data* data)
+{
+    const auto extras = Extras(data, data->asset.extras);
+    if (!extras)
+    {
+        return 1;
+    }
+    const auto mu = extras->find("mu");
+    if (mu == extras->end() || !mu->is_object())
+    {
+        return 1;
+    }
+    const auto conventions = mu->find("conventions");
+    return conventions != mu->end() && conventions->is_number_integer() ? conventions->get<int>() : 1;
+}
+
+// The LOD a node is in by MSFT_lod: a node lists its coarser LODs' nodes in `ids`, the first LOD 1. -1 when no node
+// lists it.
+int MsftLodOf(const cgltf_data* data, const cgltf_node* node)
+{
+    const auto index = static_cast<long long>(node - data->nodes);
+    for (cgltf_size n = 0; n < data->nodes_count; ++n)
+    {
+        const cgltf_node& owner = data->nodes[n];
+        for (cgltf_size e = 0; e < owner.extensions_count; ++e)
+        {
+            const cgltf_extension& extension = owner.extensions[e];
+            if (!extension.name || std::string_view(extension.name) != "MSFT_lod" || !extension.data)
+            {
+                continue;
+            }
+            const nlohmann::json lod = nlohmann::json::parse(extension.data, nullptr, false);
+            const auto ids = lod.is_object() ? lod.find("ids") : lod.end();
+            if (lod.is_discarded() || !lod.is_object() || ids == lod.end() || !ids->is_array())
+            {
+                continue;
+            }
+            for (std::size_t i = 0; i < ids->size(); ++i)
+            {
+                if ((*ids)[i].is_number_integer() && (*ids)[i].get<long long>() == index)
+                {
+                    return static_cast<int>(i) + 1;
+                }
+            }
+        }
+    }
+    return -1;
+}
+
+// A mesh node's LOD: from MSFT_lod, else extras.lod, else 0.
 int LodOf(const cgltf_data* data, const cgltf_node* node)
 {
+    if (const int lod = MsftLodOf(data, node); lod >= 0)
+    {
+        return lod;
+    }
     const auto extras = Extras(data, node->extras);
     if (!extras)
     {
@@ -460,13 +516,18 @@ private:
             return false;
         }
         data_.reset(data);
-        // cgltf leaves JSON escapes in names; a BMD bone name may hold a backslash or a tab.
+        // cgltf leaves JSON escapes in names; a BMD bone name may hold a backslash or a tab. Conventions 1 write a
+        // name as the BMD's bytes, conventions 2 in UTF-8, which the game keeps.
+        const bool bmdBytes = ConventionsOf(data) < 2;
         for (cgltf_size i = 0; i < data->nodes_count; ++i)
         {
             if (data->nodes[i].name)
             {
                 cgltf_decode_string(data->nodes[i].name);
-                ToBmdBytes(data->nodes[i].name);
+                if (bmdBytes)
+                {
+                    ToBmdBytes(data->nodes[i].name);
+                }
             }
         }
         // Material names are part names, held as texture names are.
@@ -475,7 +536,10 @@ private:
             if (data->materials[i].name)
             {
                 cgltf_decode_string(data->materials[i].name);
-                ToBmdBytes(data->materials[i].name);
+                if (bmdBytes)
+                {
+                    ToBmdBytes(data->materials[i].name);
+                }
             }
         }
         // The file is self-contained: no buffer is read from another file or a data URI.
@@ -1705,7 +1769,10 @@ bool LoadGlbAsModel(BMD& model, const std::filesystem::path& file, std::string& 
         extras && extras->contains("mu") && (*extras)["mu"].value("name", "").size() > 0)
     {
         std::string name = (*extras)["mu"].value("name", "");
-        ToBmdBytes(name.data());
+        if (ConventionsOf(data.get()) < 2)
+        {
+            ToBmdBytes(name.data());
+        }
         std::snprintf(model.Name, sizeof(model.Name), "%s", name.c_str());
     }
     // As BMD::Open2 ends: no head bone or stream mesh unless the model entry names one.

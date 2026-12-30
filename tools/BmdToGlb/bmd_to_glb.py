@@ -1,5 +1,5 @@
 """Convert a MU BMD model (v0xA or v0xC) to a glTF 2.0 binary that follows MuMain's
-GLB conventions (docs/glb-models.md, `mu` conventions 1), and keep the BMD facts glTF has no slot for in `extras`
+GLB conventions (docs/glb-models.md, `mu` conventions 1 or 2), and keep the BMD facts glTF has no slot for in `extras`
 (FORMAT.md next to this file).
 
     python -I bmd_to_glb.py Monster14.bmd Monster14.glb --held 6 --model MODEL_ELITE_YETI
@@ -12,6 +12,10 @@ holds it in any form, named as the standard file (x.jpg, x.png): the game loads 
 included, through its texture packs; viewers open the standard files. --embed-textures instead embeds the textures in
 the file, OZT as PNG and OZJ as the JPEG it holds. --variant NAME=DIR[,DIR...] (with --link-textures) adds a material
 variant (KHR_materials_variants) linking the textures from those folders instead.
+
+--conventions 2 writes what viewers read in place of MU's habits: names in UTF-8 (the BMD's Korean code page decoded),
+a material whose texture has holes as alphaMode MASK at the game's alpha test, and no extras.lod (LOD 0 is a node
+without one; coarser LODs are MSFT_lod).
 """
 import argparse, json, math, os, struct, sys, urllib.parse
 
@@ -21,6 +25,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bmd
 from bmd import part_names
 
+CONVENTIONS = (1, 2)
+# The code page of the BMD's names (bones, the model's).
+BMD_CODE_PAGE = 'cp949'
+# The game's alpha test drops a pixel whose alpha is at or below this (Render/Textures/AlphaTestHoles.h).
+ALPHA_TEST_DROPS_AT_OR_BELOW = 63
+# glTF's MASK keeps alpha at or above the cutoff: 0.25 keeps 64 and drops 63, as the game does.
+ALPHA_CUTOFF = 0.25
 KEY_SECONDS = 0.04  # one MU key per 25 fps reference frame; the loader samples clips by phase, so only the ratio counts
 F32 = struct.Struct('<f')
 
@@ -118,6 +129,43 @@ def texture_link(folders, name, glb_dir):
     return None
 
 
+def utf8_name(name):
+    """A BMD name (its bytes as code points below 256, bmd.cstr) as text: the code page decoded. A fixed-size BMD field
+    can cut a name inside its last character; that byte is dropped."""
+    raw = name.encode('latin-1')
+    try:
+        return raw.decode(BMD_CODE_PAGE)
+    except UnicodeDecodeError as e:
+        if e.start != len(raw) - 1:
+            raise
+        return raw[:-1].decode(BMD_CODE_PAGE)
+
+
+def texture_rgba(folders, name):
+    """(width, height, rgba) of the first stored form of a .tga texture in `folders` the tools can read, or None: an
+    OZT, or a PNG written unfiltered (texture_forms.png). A .jpg texture has no alpha."""
+    stem, ext = os.path.splitext(name)
+    if ext.lower() != '.tga':
+        return None
+    for folder in folders:
+        files = {f.lower(): f for f in os.listdir(folder)} if os.path.isdir(folder) else {}
+        for e in ('.png', '.ozt'):
+            real = files.get((stem + e).lower())
+            if not real:
+                continue
+            data = open(os.path.join(folder, real), 'rb').read()
+            try:
+                return texture_forms.png_rgba(data) if e == '.png' else texture_forms.ozt_rgba(data)
+            except ValueError:
+                return None
+    return None
+
+
+def has_holes(rgba):
+    """Whether the game's alpha test drops a pixel of the image (Render/Textures/AlphaTestHoles.cpp)."""
+    return rgba is not None and any(a <= ALPHA_TEST_DROPS_AT_OR_BELOW for a in rgba[2][3::4])
+
+
 # ---- glTF writing ---------------------------------------------------------------------------------------------
 
 class Glb:
@@ -169,13 +217,19 @@ def finite_keys(values, src, bone, action):
     return out
 
 
-def convert(src, dst, held=(), model=None, embed=None, link=None, variants=()):
+def convert(src, dst, held=(), model=None, embed=None, link=None, variants=(), conventions=1):
+    if conventions not in CONVENTIONS:
+        raise ValueError(f'conventions {conventions}: expected one of {CONVENTIONS}')
     m = bmd.parse(open(src, 'rb').read(), keep_anim=True)
+    if conventions >= 2:
+        m['name'] = utf8_name(m['name'])
+        for b in m['bones']:
+            b['name'] = utf8_name(b['name'])
     bones, actions = m['bones'], m['actions']
     g = Glb()
     j = g.j
     j['asset'] = {'version': '2.0', 'generator': 'MuMain bmd_to_glb',
-                  'extras': {'mu': dict({'conventions': 1, 'source': os.path.basename(src),
+                  'extras': {'mu': dict({'conventions': conventions, 'source': os.path.basename(src),
                                          'bmdVersion': m['version'], 'name': m['name']},
                                         **({'model': model} if model else {}))}}
 
@@ -248,6 +302,8 @@ def convert(src, dst, held=(), model=None, embed=None, link=None, variants=()):
                   file=sys.stderr)
         if index is not None:
             material['pbrMetallicRoughness']['baseColorTexture'] = {'index': index}
+            if conventions >= 2 and has_holes(texture_rgba([embed] if embed else link, mesh['texture'])):
+                material['alphaMode'], material['alphaCutoff'] = 'MASK', ALPHA_CUTOFF
         materials.append(material)
         for vi, (_, folders) in enumerate(variants):
             other = texture_link(folders, mesh['texture'], os.path.dirname(os.path.abspath(dst)))
@@ -282,7 +338,10 @@ def convert(src, dst, held=(), model=None, embed=None, link=None, variants=()):
         j['samplers'] = [{'magFilter': 9729, 'minFilter': 9987, 'wrapS': 10497, 'wrapT': 10497}]
         j['textures'] = [{'source': i, 'sampler': 0} for i in range(len(images))]
     j['meshes'] = [{'name': 'LOD0', 'primitives': prims}]
-    j['nodes'].append({'name': 'LOD0', 'mesh': 0, 'skin': 0, 'extras': {'lod': 0}})
+    lod0 = {'name': 'LOD0', 'mesh': 0, 'skin': 0}
+    if conventions == 1:
+        lod0['extras'] = {'lod': 0}
+    j['nodes'].append(lod0)
     j['scenes'] = [{'name': model or m['name'], 'nodes': [0, len(j['nodes']) - 1]}]
     j['scene'] = 0
 
@@ -328,6 +387,9 @@ def main():
     ap.add_argument('glb')
     ap.add_argument('--held', default='', help='actions that stop on their last key, e.g. 6 (a monster\'s die)')
     ap.add_argument('--model', help='MuMain model code name, recorded in asset.extras.mu')
+    ap.add_argument('--conventions', type=int, choices=CONVENTIONS, default=1,
+                    help='1: names as the BMD\'s bytes, extras.lod (default); 2: UTF-8 names, MASK materials for '
+                         'textures with holes, LODs as MSFT_lod')
     textures = ap.add_mutually_exclusive_group()
     textures.add_argument('--embed-textures', metavar='DIR', help='folder holding the textures the meshes name')
     textures.add_argument('--link-textures', metavar='DIR[,DIR...]',
@@ -346,7 +408,7 @@ def main():
         variants.append((name, [x for x in folders.split(',') if x.strip()]))
     held = {int(x) for x in a.held.split(',') if x.strip()}
     link = [x for x in a.link_textures.split(',') if x.strip()] if a.link_textures else None
-    m = convert(a.bmd, a.glb, held, a.model, a.embed_textures, link, variants)
+    m = convert(a.bmd, a.glb, held, a.model, a.embed_textures, link, variants, a.conventions)
     print(f'{a.glb}: {len(m["bones"])} bones, {len(m["meshes"])} meshes, {len(m["actions"])} actions')
 
 

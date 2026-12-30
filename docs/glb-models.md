@@ -105,10 +105,14 @@ The loader matches the file to the model's BMD. It refuses a file (see
   no negative weights, all on the skin. Up to four weights per vertex skin
   positions and normals, on the GPU and wherever the game reads vertices.
   LOD 0 needs at most as many meshes as the BMD may have (`MAX_MESH`).
-- **LODs (optional):** mesh nodes with `"extras": {"lod": 1}` or `2` on the
-  same skin; LOD 2 needs LOD 1, and mesh *i* of a LOD stands in for BMD mesh
-  *i* (from one mesh up to LOD 0's count). The LOD drawn also casts the
-  planar shadow.
+- **LODs (optional):** mesh nodes on the same skin, listed by the LOD 0
+  node's `MSFT_lod` `ids` (finest first: LOD 1, then LOD 2) or marked
+  `"extras": {"lod": 1}` or `2`; LOD 2 needs LOD 1, and mesh *i* of a LOD
+  stands in for BMD mesh *i* (from one mesh up to LOD 0's count). The LOD
+  drawn also casts the planar shadow.
+- **Names:** `asset.extras.mu.conventions` 2 says the file's names are
+  UTF-8, which the game keeps. Without it (or at 1), a name whose code points
+  are all below 256 is read back as the BMD's bytes (`tools/BmdToGlb/FORMAT.md`).
 - **Textures:** the image of the material's base colour texture is the
   mesh's texture: one the file carries, or one it links to by `uri`. A mesh
   without one uses the texture its primitive's or material's

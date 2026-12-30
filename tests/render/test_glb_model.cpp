@@ -483,6 +483,25 @@ TEST_CASE("glb_model: a model names its parts: a BMD by its textures, a glTF fil
     CHECK(shared.PartNames == model->PartNames);
 }
 
+TEST_CASE("glb_model: conventions 1 names are the BMD's bytes, conventions 2 names stay UTF-8")
+{
+    // U+00E9 is one code point below 256: conventions 1 read it back as the BMD byte 0xE9.
+    Glb glb = Glb::Read(YetiGlb);
+    glb.json["materials"][0]["name"] = "\xC3\xA9";
+    TemporaryFile file;
+    glb.Write(file.Path());
+    std::string reason;
+    auto bytes = std::make_unique<BMD>();
+    REQUIRE(Render::Models::Gltf::LoadGlbAsModel(*bytes, file.Path(), reason));
+    CHECK(bytes->PartNames == std::vector<std::string>{"\xE9"});
+
+    glb.json["asset"]["extras"]["mu"]["conventions"] = 2;
+    glb.Write(file.Path());
+    auto text = std::make_unique<BMD>();
+    REQUIRE(Render::Models::Gltf::LoadGlbAsModel(*text, file.Path(), reason));
+    CHECK(text->PartNames == std::vector<std::string>{"\xC3\xA9"});
+}
+
 TEST_CASE("glb_model: an attach.<role> node below a joint names the bone the role hangs from")
 {
     Glb glb = Glb::Read(YetiGlb);
@@ -2523,6 +2542,36 @@ TEST_CASE("glb_model: the planar shadow follows the LOD being drawn")
         CHECK(ShadowCorners(*model, model->NumMeshs, ground, lod) == 0);
         model->ActiveLod = 0;
     }
+}
+
+TEST_CASE("glb_model: the loader takes LOD 1 and 2 from MSFT_lod as from extras.lod")
+{
+    Glb glb = Glb::Read(YetiGlb);
+    AddLodNode(glb, 1, 2);
+    AddLodNode(glb, 2, 4);
+    // The LOD 0 node lists its coarser LODs' nodes, finest first; no node carries extras.lod.
+    std::vector<std::size_t> lodNodes(3);
+    for (std::size_t n = 0; n < glb.json["nodes"].size(); ++n)
+    {
+        nlohmann::json& node = glb.json["nodes"][n];
+        const std::string name = node.value("name", "");
+        if (name == "LOD0" || name == "LOD1" || name == "LOD2")
+        {
+            lodNodes[static_cast<std::size_t>(name.back() - '0')] = n;
+            node.erase("extras");
+        }
+    }
+    glb.json["nodes"][lodNodes[0]]["extensions"]["MSFT_lod"] = {{"ids", {lodNodes[1], lodNodes[2]}}};
+    glb.json["extensionsUsed"] = {"MSFT_lod"};
+    TemporaryFile file;
+    glb.Write(file.Path());
+
+    const auto model = OpenYetiGlb(file.Path());
+    const auto* skinned = SkinnedModelOf(*model);
+    REQUIRE(skinned->LodCount() == 3);
+    const size_t lod0Triangles = Lod0Indices(Glb::Read(YetiGlb)).size() / 3;
+    CHECK(TriangleCount(skinned->lods[0]) == (lod0Triangles + 1) / 2);
+    CHECK(TriangleCount(skinned->lods[1]) == (lod0Triangles + 3) / 4);
 }
 
 TEST_CASE("glb_model: the exported Elite Yeti alone has one LOD")
