@@ -21,6 +21,7 @@
 #include <map>
 #include <span>
 #include <string>
+#include <string_view>
 #include <system_error>
 #include <vector>
 
@@ -179,6 +180,61 @@ void WritePlainJpeg(const std::filesystem::path& path)
     in.close();
     std::ofstream out(path, std::ios::binary | std::ios::trunc);
     out.write(bytes.data() + 24, static_cast<std::streamsize>(bytes.size() - 24));
+}
+
+// The bytes of a file, and a file of these bytes.
+std::vector<std::uint8_t> ReadBytes(const std::filesystem::path& path)
+{
+    std::ifstream in(path, std::ios::binary);
+    return {std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
+}
+void WriteBytes(const std::filesystem::path& path, const std::vector<std::uint8_t>& bytes)
+{
+    std::ofstream out(path, std::ios::binary | std::ios::trunc);
+    out.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
+}
+std::uint32_t PngCrc(std::span<const std::uint8_t> bytes)
+{
+    std::uint32_t crc = 0xFFFFFFFFu;
+    for (const std::uint8_t byte : bytes)
+    {
+        crc ^= byte;
+        for (int bit = 0; bit < 8; ++bit)
+        {
+            crc = (crc >> 1) ^ (0xEDB88320u & (0u - (crc & 1u)));
+        }
+    }
+    return ~crc;
+}
+// WritePng's image, marked as upscaled 2x by a tEXt chunk after IHDR (Render/Textures/UpscaleMarker.h).
+void WriteScaledPng(const std::filesystem::path& path, std::uint8_t shade)
+{
+    WritePng(path, shade);
+    std::vector<std::uint8_t> png = ReadBytes(path);
+    constexpr std::size_t AfterHeader = 8 + 8 + 13 + 4; // signature, IHDR's length/type, its data, its CRC
+    const std::string_view text("tEXtMU-Scale\0"
+                                "2",
+                                4 + 10);
+    std::vector<std::uint8_t> chunk{0, 0, 0, 10};
+    chunk.insert(chunk.end(), text.begin(), text.end());
+    const std::uint32_t crc = PngCrc(std::span<const std::uint8_t>(chunk).subspan(4));
+    chunk.insert(chunk.end(), {static_cast<std::uint8_t>(crc >> 24), static_cast<std::uint8_t>(crc >> 16),
+                               static_cast<std::uint8_t>(crc >> 8), static_cast<std::uint8_t>(crc)});
+    png.insert(png.begin() + AfterHeader, chunk.begin(), chunk.end());
+    WriteBytes(path, png);
+}
+// WritePlainJpeg's image, marked as upscaled 2x by a comment segment after SOI and JFIF's APP0.
+void WriteScaledJpeg(const std::filesystem::path& path)
+{
+    WritePlainJpeg(path);
+    std::vector<std::uint8_t> jpeg = ReadBytes(path);
+    const std::string_view comment = "MU-Scale=2";
+    std::vector<std::uint8_t> segment{0xFF, 0xFE, 0, static_cast<std::uint8_t>(comment.size() + 2)};
+    segment.insert(segment.end(), comment.begin(), comment.end());
+    REQUIRE(jpeg[3] == 0xE0);
+    const std::size_t afterApp0 = 4 + (std::size_t{jpeg[4]} << 8 | jpeg[5]);
+    jpeg.insert(jpeg.begin() + static_cast<std::ptrdiff_t>(afterApp0), segment.begin(), segment.end());
+    WriteBytes(path, jpeg);
 }
 
 // A fixture folder for one test, emptied first and removed afterwards.
@@ -839,6 +895,34 @@ TEST_CASE("a .jpg texture stored as a plain JPEG loads as its OZJ does [texture_
     REQUIRE(bitmaps.LoadImage(902u, L"Data\\Interface\\plain.jpg"));
     CHECK_FALSE(packed.empty());
     CHECK(record.pixels == packed);
+    bitmaps.UnloadAllImages();
+}
+
+TEST_CASE("a plain PNG and JPEG with a scale load mipmapped at their original size [texture_forms]")
+{
+    record = {};
+    record.noDevice = true;
+    const FixtureFolder fixture("scaled_standard");
+    WriteScaledPng(fixture.path / "Data" / "Interface" / "scaled.png", 50);
+    WriteScaledJpeg(fixture.path / "Data" / "Interface" / "scaled.jpg");
+    const ClientFolderScope client(fixture.path);
+    CGlobalBitmap bitmaps;
+
+    REQUIRE(bitmaps.LoadImage(903u, L"Data\\Interface\\scaled.tga"));
+    CHECK(record.width == 2);
+    CHECK(record.mipmapped);
+    CHECK(bitmaps.FindTexture(903u)->Width == 1.0f);
+    CHECK(bitmaps.FindTexture(903u)->Height == 1.0f);
+
+    REQUIRE(bitmaps.LoadImage(904u, L"Data\\Interface\\scaled.jpg"));
+    CHECK(record.width == 2);
+    CHECK(record.mipmapped);
+    CHECK(bitmaps.FindTexture(904u)->Width == 1.0f);
+
+    // A canvas keeps its pixels, brought back to the original size.
+    REQUIRE(bitmaps.LoadImage(905u, L"Data\\Interface\\scaled.tga", GL_NEAREST, GL_CLAMP_TO_EDGE, true, false, true));
+    CHECK(record.width == 1);
+    CHECK(bitmaps.FindTexture(905u)->Buffer != nullptr);
     bitmaps.UnloadAllImages();
 }
 

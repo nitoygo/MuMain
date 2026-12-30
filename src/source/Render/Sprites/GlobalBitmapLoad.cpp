@@ -611,10 +611,11 @@ std::optional<DecodedTexture> DecodeJpeg(const TextureDecodeRequest& request, co
         return std::nullopt;
     }
 
-    // A marked file holds an image up to its scale times the largest original. Only MU's files carry the marker.
-    const bool marked = encoding == Render::Textures::TextureEncoding::MuJpeg;
-    const int markedScale =
-        marked ? Render::Textures::Upscale::ReadMarkedScale(jpegBuf) : Render::Textures::Upscale::NoScale;
+    // An upscaled file holds an image up to its scale times the largest original: OZJ says it in its marker, a plain
+    // JPEG in a comment segment.
+    const int markedScale = encoding == Render::Textures::TextureEncoding::MuJpeg
+                                ? Render::Textures::Upscale::ReadMarkedScale(jpegBuf)
+                                : Render::Textures::Upscale::ReadJpegScale(jpegBuf);
     const int maxWidth = Render::Sprites::kBitmapMaximumWidth * markedScale;
     const int maxHeight = Render::Sprites::kBitmapMaximumHeight * markedScale;
 
@@ -658,8 +659,7 @@ std::optional<DecodedTexture> DecodeJpeg(const TextureDecodeRequest& request, co
 
     const int textureWidth = request.padToPowerOfTwo ? NextPowerOfTwo(jpegWidth, maxWidth) : jpegWidth;
     const int textureHeight = request.padToPowerOfTwo ? NextPowerOfTwo(jpegHeight, maxHeight) : jpegHeight;
-    const int scale = marked ? Render::Textures::Upscale::ReadScale(jpegBuf, textureWidth, textureHeight)
-                             : Render::Textures::Upscale::NoScale;
+    const int scale = Render::Textures::Upscale::ScaleFor(markedScale, textureWidth, textureHeight);
     const bool upscaled = scale > Render::Textures::Upscale::NoScale && !request.keepPixels;
 
     auto pNewBitmap = CreateBitmapStorage(request.index, request.filename, textureWidth, textureHeight, 3);
@@ -775,8 +775,10 @@ std::optional<DecodedTexture> DecodeTga(const TextureDecodeRequest& request, con
 std::optional<DecodedTexture> DecodePng(const TextureDecodeRequest& request, const TextureFileBytes& file,
                                         TextureDecodeResult& result)
 {
-    const int maxWidth = Render::Sprites::kBitmapMaximumWidth;
-    const int maxHeight = Render::Sprites::kBitmapMaximumHeight;
+    // An upscaled PNG says its scale in a text chunk and holds an image up to that scale times the largest original.
+    const int markedScale = Render::Textures::Upscale::ReadPngScale(file.bytes);
+    const int maxWidth = Render::Sprites::kBitmapMaximumWidth * markedScale;
+    const int maxHeight = Render::Sprites::kBitmapMaximumHeight * markedScale;
     Render::Textures::PngImage image;
     std::string error;
     if (!Render::Textures::DecodePng(file.bytes, maxWidth, maxHeight, image, error))
@@ -788,7 +790,11 @@ std::optional<DecodedTexture> DecodePng(const TextureDecodeRequest& request, con
 
     const int Width = request.padToPowerOfTwo ? NextPowerOfTwo(image.width, maxWidth) : image.width;
     const int Height = request.padToPowerOfTwo ? NextPowerOfTwo(image.height, maxHeight) : image.height;
+    const int scale = Render::Textures::Upscale::ScaleFor(markedScale, Width, Height);
+    const bool upscaled = scale > Render::Textures::Upscale::NoScale && !request.keepPixels;
     auto pNewBitmap = CreateBitmapStorage(request.index, request.filename, Width, Height, 4);
+    pNewBitmap->Width = static_cast<float>(Width / scale);
+    pNewBitmap->Height = static_cast<float>(Height / scale);
     const std::size_t BufferSize = pNewBitmap->BufferStorage.size();
     const std::size_t imageRowBytes = static_cast<std::size_t>(image.width) * 4u;
     const std::size_t textureRowBytes = static_cast<std::size_t>(Width) * 4u;
@@ -807,12 +813,16 @@ std::optional<DecodedTexture> DecodePng(const TextureDecodeRequest& request, con
     DecodedTexture decoded;
     decoded.uploadWidth = Width;
     decoded.uploadHeight = Height;
+    if (request.keepPixels && scale > Render::Textures::Upscale::NoScale)
+    {
+        ShrinkCanvas(*pNewBitmap, decoded.uploadWidth, decoded.uploadHeight, scale);
+    }
     pNewBitmap->TextureNumber = request.index;
     pNewBitmap->worldTexture = request.worldTexture;
     pNewBitmap->wrapRepeat = request.wrapMode == GL_REPEAT;
-    pNewBitmap->scale = 1;
+    pNewBitmap->scale = static_cast<std::uint8_t>(upscaled ? scale : 1);
     pNewBitmap->sourceFile = file.path;
-    decoded.mips = PlanMipLevels(request.worldTexture && request.filteringEnabled, pNewBitmap->Buffer,
+    decoded.mips = PlanMipLevels(upscaled || (request.worldTexture && request.filteringEnabled), pNewBitmap->Buffer,
                                  decoded.uploadWidth, decoded.uploadHeight, true, result.mipSeconds);
     decoded.bitmap = std::move(pNewBitmap);
     return decoded;

@@ -27,7 +27,11 @@ a successful build or a macOS run is not evidence for Linux or Windows.
 Bitmap uploads go through three persistent 4 MiB RGBA8 slots (12 MiB requested
 staging, before driver overhead), sized for the 1024 × 1024 limit of original
 images. Upscaled art (`Render/Textures/UpscaleMarker.h`) is accepted up to its
-marked scale times that limit, at most 4096 × 4096. A level larger than one slot
+marked scale times that limit, at most 4096 × 4096. An OZJ or OZT carries the
+scale in a `MUX` marker over its first 4 bytes; a plain `.jpg` in a comment
+segment `MU-Scale=2`, a `.png` in a `tEXt` chunk `MU-Scale` / `2`, before the
+image data. `tools/Textures/standard_forms.py` moves a marker into that
+metadata when it converts a wrapper. A level larger than one slot
 is staged in bands of rows, one submission per slot, so the staging allocation
 stays fixed whatever the image size: a 4096 px image takes 16 bands of 256 rows.
 Smaller mip levels share a slot. Growing the slots would only cut the number of
