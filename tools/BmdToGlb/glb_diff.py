@@ -132,10 +132,12 @@ def report(base, head, paths, limit=40):
         print(f'\n{len(rows) - limit} more changes, each in fewer files (--limit N shows more).')
 
 
-def textconv(path):
-    document, rest = parse(Path(path).read_bytes(), path)
-    print(json.dumps(document, indent=1, ensure_ascii=False))
-    print(f'binary chunk: {len(rest)} bytes, sha256 {hashlib.sha256(rest).hexdigest()}')
+def textconv(data, name):
+    """A file's JSON chunk, indented, and its binary chunk's size and hash, as UTF-8 (git reads textconv output as
+    UTF-8; conventions 2 names are any Unicode, which the console's code page may not hold)."""
+    document, rest = parse(data, name)
+    text = json.dumps(document, indent=1, ensure_ascii=False)
+    return f'{text}\nbinary chunk: {len(rest)} bytes, sha256 {hashlib.sha256(rest).hexdigest()}\n'.encode()
 
 
 def self_check():
@@ -155,11 +157,15 @@ def self_check():
     assert got == ["node added: 'attach.hand'", 'nodes count 1 -> 2'], got
     assert changes(glb(base, b'\0' * 8), glb(base, b'\1' * 8)) == ['binary chunk changed']
     assert changes(None, glb(base)) == ['file added']
+    korean = {'nodes': [{'name': '\ubc14\uc774\ud154'}], 'asset': {'version': '2.0'}}
+    assert '"\ubc14\uc774\ud154"' in textconv(glb(korean), 'korean.glb').decode('utf-8')
 
 
 def main(argv):
+    sys.stdout.reconfigure(encoding='utf-8')
     if argv[:1] == ['textconv'] and len(argv) == 2:
-        textconv(argv[1])
+        sys.stdout.flush()
+        sys.stdout.buffer.write(textconv(Path(argv[1]).read_bytes(), argv[1]))
         return 0
     if argv[:1] == ['report'] and len(argv) >= 2:
         rest = argv[1:]
