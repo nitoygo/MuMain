@@ -2,7 +2,9 @@
 
 OZJ: a JPEG behind a 24-byte header (MuJpeg, Render/Sprites/GlobalBitmapLoad.cpp). OZT: a 32-bit TGA behind a 4-byte
 header, the pixels right after the TGA header, BGRA, bottom row first, whatever the TGA descriptor says
-(Render/Textures/OztFile.cpp). An upscaled file starts with 'M' 'U' 'X' and its scale (Render/Textures/UpscaleMarker.h).
+(Render/Textures/OztFile.cpp). An upscaled file starts with 'M' 'U' 'X' and its scale in place of the wrapper header's
+first 4 bytes; a standard image says the scale in its metadata instead, a JPEG comment "MU-Scale=2" or a PNG text chunk
+"MU-Scale" "2" before the image data (Render/Textures/UpscaleMarker.h).
 The game asks for "X.jpg" (stored as X.jpg or X.OZJ) and "X.tga" (X.png or X.OZT): Render/Textures/TextureForms.h.
 """
 import struct
@@ -12,6 +14,10 @@ OZJ_HEADER_SIZE = 24
 OZT_HEADER_SIZE = 4
 TGA_HEADER_SIZE = 18
 UPSCALE_MARKER = b'MUX'
+UPSCALE_SCALES = (2, 4)
+SCALE_KEY = b'MU-Scale'
+JPEG_COMMENT = b'\xff\xfe'
+JPEG_FIRST_APP, JPEG_LAST_APP = 0xE0, 0xEF
 JPEG_START = b'\xff\xd8\xff'
 # The only OZT depth the game reads (OztFile.cpp ReadableBitsPerPixel).
 OZT_BITS_PER_PIXEL = 32
@@ -27,13 +33,34 @@ class Unreadable(ValueError):
     """A wrapper the game does not read as an image: converting it would change what the game shows."""
 
 
-def png(width, height, rgba):
-    """An 8-bit RGBA PNG of `rgba` (rows top first)."""
+def png(width, height, rgba, scale=1):
+    """An 8-bit RGBA PNG of `rgba` (rows top first), with a scale text chunk when upscaled."""
     stride = width * 4
     rows = b''.join(b'\0' + rgba[y * stride:(y + 1) * stride] for y in range(height))
     chunk = lambda tag, data: struct.pack('>I', len(data)) + tag + data + struct.pack('>I', zlib.crc32(tag + data))
-    return (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, 6, 0, 0, 0))
+    text = chunk(b'tEXt', SCALE_KEY + b'\0' + str(scale).encode()) if scale != 1 else b''
+    return (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, 6, 0, 0, 0)) + text
             + chunk(b'IDAT', zlib.compress(rows, PNG_COMPRESSION_LEVEL)) + chunk(b'IEND', b''))
+
+
+def marked_scale(data):
+    """The scale of a wrapper's upscale marker: 2 or 4, else 1 (UpscaleMarker.cpp ReadMarkedScale)."""
+    if data[:len(UPSCALE_MARKER)] == UPSCALE_MARKER and len(data) > len(UPSCALE_MARKER):
+        scale = data[len(UPSCALE_MARKER)]
+        return scale if scale in UPSCALE_SCALES else 1
+    return 1
+
+
+def jpeg_with_scale(jpeg, scale):
+    """The JPEG with a comment segment saying its scale after the application segments that lead it (JFIF's APP0
+    must follow SOI), or as it is at scale 1."""
+    if scale == 1:
+        return jpeg
+    at = 2
+    while at + 4 <= len(jpeg) and jpeg[at] == 0xFF and JPEG_FIRST_APP <= jpeg[at + 1] <= JPEG_LAST_APP:
+        at += 2 + struct.unpack_from('>H', jpeg, at + 2)[0]
+    comment = SCALE_KEY + b'=' + str(scale).encode()
+    return jpeg[:at] + JPEG_COMMENT + struct.pack('>H', len(comment) + 2) + comment + jpeg[at:]
 
 
 def png_rgba(data):
@@ -54,19 +81,19 @@ def png_rgba(data):
 
 
 def jpeg_of_ozj(data):
-    """The JPEG an OZJ holds."""
-    if data[:len(UPSCALE_MARKER)] == UPSCALE_MARKER:
-        raise Unreadable('upscale marker: a standard file carries none (scale from size)')
+    """The JPEG an OZJ holds; an upscaled OZJ's scale goes into a comment segment."""
+    if data[:len(UPSCALE_MARKER)] == UPSCALE_MARKER and marked_scale(data) == 1:
+        raise Unreadable('upscale marker with a scale the game does not read')
     jpeg = data[OZJ_HEADER_SIZE:]
     if jpeg[:len(JPEG_START)] != JPEG_START:
         raise Unreadable('no JPEG after the 24-byte header')
-    return jpeg
+    return jpeg_with_scale(jpeg, marked_scale(data))
 
 
 def ozt_rgba(data):
     """(width, height, rgba rows top first) of an OZT, as OztFile.cpp reads it."""
-    if data[:len(UPSCALE_MARKER)] == UPSCALE_MARKER:
-        raise Unreadable('upscale marker: a standard file carries none (scale from size)')
+    if data[:len(UPSCALE_MARKER)] == UPSCALE_MARKER and marked_scale(data) == 1:
+        raise Unreadable('upscale marker with a scale the game does not read')
     if len(data) < OZT_HEADER_SIZE + TGA_HEADER_SIZE:
         raise Unreadable('file too small')
     tga = data[OZT_HEADER_SIZE:]
@@ -93,9 +120,10 @@ def ozt_rgba(data):
 
 
 def png_of_ozt(data):
-    """The PNG of an OZT's image, checked to decode to the pixels the game reads."""
+    """The PNG of an OZT's image, checked to decode to the pixels the game reads; an upscaled OZT's scale goes into a
+    text chunk."""
     width, height, rgba = ozt_rgba(data)
-    out = png(width, height, rgba)
+    out = png(width, height, rgba, marked_scale(data))
     if png_rgba(out) != (width, height, rgba):
         raise AssertionError('PNG does not decode to the OZT pixels')
     return out

@@ -78,7 +78,7 @@ public:
     const CompiledSystem* Find(std::string_view name) const;
 
     // Starts a system: it spawns its first elements at once, so they are seen this frame. False when there is no
-    // system of that name or its budget is full.
+    // system of that name or its budget is full. During an update it starts when the update is done, as Queue does.
     bool Spawn(std::string_view name, const SpawnRequest& request, const Frame& frame);
     // Advances every system by the frame's step.
     void Update(const Frame& frame);

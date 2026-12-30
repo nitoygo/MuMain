@@ -7,10 +7,12 @@
 
 #include "Core/Platform/IPlatformAudio.h"
 #include "Core/Utilities/Random.h"
+#include "Engine/AI/ZzzAI.h"
 #include "Engine/Object/ZzzCharacter.h"
 #include "Engine/Object/ZzzObject.h"
 #include "GameLogic/Skills/SkillEffectMgr.h"
 #include "Render/Effects/EffectBlurs.h"
+#include "Render/Effects/Systems/GameSystems.h"
 #include "Render/Effects/ZzzEffect.h"
 #include "Render/Terrain/ZzzLodTerrain.h"
 #include "Scenes/SceneCore.h"
@@ -38,6 +40,30 @@ namespace EffectRecorder
 {
 namespace
 {
+// Whole reference frames pass as CalcFPS takes them (TakeReferenceFrameSteps), so code that steps once a reference
+// frame (REFERENCE_FRAME_STEP) runs at the recording's frame factor as it does in the game. The step the recording
+// found is restored when it ends.
+class ReferenceFrameClock
+{
+public:
+    ReferenceFrameClock() : m_previousStep(REFERENCE_FRAME_STEP) {}
+    ~ReferenceFrameClock()
+    {
+        REFERENCE_FRAME_STEP = m_previousStep;
+    }
+    ReferenceFrameClock(const ReferenceFrameClock&) = delete;
+    ReferenceFrameClock& operator=(const ReferenceFrameClock&) = delete;
+
+    void Step()
+    {
+        REFERENCE_FRAME_STEP = TakeReferenceFrameSteps(m_referenceFrames, FPS_ANIMATION_FACTOR);
+    }
+
+private:
+    int m_previousStep;
+    float m_referenceFrames = 0.f;
+};
+
 // The second set of call arguments: uneven values that no case or default uses.
 constexpr float UnevenScale = 1.75f;
 constexpr short UnevenPkKey = 37;
@@ -918,6 +944,8 @@ Record RecordCall(const EffectCall& call, const Conditions& conditions)
     const BlurImage& blurImage = GetBlurImage(conditions.pattern);
     RestorePools(image);
     RestoreBlurs(blurImage);
+    // No system plays from an earlier recording.
+    Render::Effects::Systems::GameSystemWorld().Clear();
     ClearTerrainLight();
     world.ResetCharacters();
     world.ResetModels();
@@ -1037,6 +1065,8 @@ Record RecordParticleLifetime(const ParticleCall& call, const Conditions& condit
     const BlurImage& blurImage = GetBlurImage(conditions.pattern);
     RestorePools(image);
     RestoreBlurs(blurImage);
+    // No system plays from an earlier recording.
+    Render::Effects::Systems::GameSystemWorld().Clear();
     ClearTerrainLight();
     world.ResetCharacters();
     world.ResetModels();
@@ -1056,8 +1086,10 @@ Record RecordParticleLifetime(const ParticleCall& call, const Conditions& condit
     CompareArray(record, "create: call.Light", light, call.light);
     int frame = 0;
     int afterDeath = Particles[0].Live ? -1 : 0;
+    ReferenceFrameClock clock;
     while (afterDeath < FramesAfterDeath && frame < LifetimeFrameLimit)
     {
+        clock.Step();
         MoveParticles();
         ++frame;
         DrawRecorder::DrawFrame(draws, FramePrefix(frame));
@@ -1112,6 +1144,8 @@ Record RecordEffectLifetime(const EffectCall& call, const Conditions& conditions
     const BlurImage& blurImage = GetBlurImage(conditions.pattern);
     RestorePools(image);
     RestoreBlurs(blurImage);
+    // No system plays from an earlier recording.
+    Render::Effects::Systems::GameSystemWorld().Clear();
     ClearTerrainLight();
     world.ResetCharacters();
     world.ResetModels();
@@ -1135,11 +1169,12 @@ Record RecordEffectLifetime(const EffectCall& call, const Conditions& conditions
     std::vector<Created> created;
     for (OBJECT* slot : LiveEffects())
         created.push_back({slot, slot->Type, slot->SubType});
+    // A type that plays a system lives as long as the systems it started.
     const auto anyAlive = [&created]
     {
         std::erase_if(created, [](const Created& c)
                       { return !c.slot->Live || c.slot->Type != c.type || c.slot->SubType != c.subType; });
-        return !created.empty();
+        return !created.empty() || Render::Effects::Systems::GameSystemWorld().InstanceCount() > 0;
     };
     Record record;
     RecordFrame(record, "create: ", image, blurImage);
@@ -1152,8 +1187,10 @@ Record RecordEffectLifetime(const EffectCall& call, const Conditions& conditions
     const int ownerLeaves = static_cast<int>(std::ceil(OwnerLeavesAfter / conditions.frameFactor));
     // The limit is game time: as many reference frames at either frame factor.
     const int frameLimit = static_cast<int>(std::ceil(LifetimeFrameLimit / conditions.frameFactor));
+    ReferenceFrameClock clock;
     while (afterDeath < FramesAfterDeath && frame < frameLimit)
     {
+        clock.Step();
         if (frame == ownerLeaves)
             OwnerLeaves(call.owner);
         // The game drops the sprites of the last frame before it moves the next.

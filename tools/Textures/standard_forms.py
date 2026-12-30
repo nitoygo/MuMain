@@ -6,8 +6,9 @@ Three steps, each safe to run again (a tree already converted changes nothing):
 
 1. convert: every OZJ becomes the JPEG it holds (X.OZJ -> X.jpg), every OZT a PNG of the pixels the game reads
    (X.OZT -> X.png); the wrapper is deleted. A wrapper the game does not read as an image (no JPEG behind an OZJ's
-   header, an OZT that is not 32-bit raw pixels) or an upscaled one (MUX marker) stays as it is, listed in the report:
-   converting it would change what the game shows.
+   header, an OZT that is not 32-bit raw pixels, a MUX marker with a scale the game does not read) stays as it is,
+   listed in the report: converting it would change what the game shows. An upscaled wrapper's scale moves into the
+   standard file's metadata (a JPEG comment, a PNG text chunk).
 2. relink: a GLB material named by extras.texture gets a glTF image linking the standard file (images[].uri, relative
    to the GLB), when the folder the game reads it from is known:
    - the model's textureFolders in Items/Models/*.json or Monsters/Models.json, the first folder holding it;

@@ -23,6 +23,19 @@ MuMain's loader rules (space, joints, clips, meshes, LODs, textures) are in `doc
 
 Names (bones, the model's) are the BMD's bytes, one code point per byte (the Korean code page shows as Latin-1); the loader turns them back into those bytes.
 
+## `mu` conventions 2 (`--conventions 2`)
+
+What viewers and other tools read, in place of MU's habits. The rest is conventions 1.
+
+| Where | Conventions 1 | Conventions 2 |
+|---|---|---|
+| `asset.extras.mu.conventions` | 1 | 2 |
+| Names (bones, the model's, the skin's) | The BMD's bytes, one code point per byte | UTF-8: the BMD's bytes decoded from its code page (CP949). A character a fixed-size BMD field cut in half is dropped; shipped files have this only in model names, which nothing looks up. The loader keeps the names as they are |
+| material `alphaMode` | `OPAQUE` | `MASK` with `alphaCutoff` 0.25 when the linked or embedded `.tga` texture has a pixel the game's alpha test drops (alpha 63 and below, `Render/Textures/AlphaTestHoles.h`), so viewers show the holes the game shows; else `OPAQUE`. The game finds holes in the image itself and reads neither field |
+| LODs | `extras.lod` on each mesh node | LOD 0's node lists the coarser LODs' nodes in `MSFT_lod` `ids`; no `extras.lod`. The loader reads both |
+
+Shipped files stay at conventions 1 until a tool or a port writes them again; the loader reads both.
+
 With these, the BMD can be rebuilt from the GLB, except for the lightmap coordinates and `Normal_t.BindVertex`, which MuMain doesn't use.
 
 ## Next: what else the file should carry

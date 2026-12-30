@@ -136,8 +136,8 @@ An emitter runs its modules in stage order, each stage's modules in the order wr
 | Stage | When | Typical modules |
 |---|---|---|
 | `spawn` | each frame of the system | `burst`, `rate`, `onEvent` |
-| `initialize` | once per new element | `lifetime`, `atAttachPoint`, `atTarget`, `alongFacing`, `velocity`, `rotation`, `color`, `scale`, `frame` |
-| `update` | each frame of each element | `gravity`, `drag`, `followOwner`, `scaleOverLife`, `colorOverLife`, `frameOverLife`, `orbit`, `groundCollision` |
+| `initialize` | once per new element | `lifetime`, `atAttachPoint`, `atTarget`, `alongFacing`, `velocity`, `radialVelocity`, `rotation`, `color`, `scale`, `frame` |
+| `update` | each frame of each element | `gravity`, `drag`, `followOwner`, `scaleOverLife`, `colorOverLife`, `frameOverLife`, `orbit`, `groundCollision`, `spin`, `spawnType` |
 | `events` | when the system starts or ends (`systemStart`, `systemEnd`), or an emitter's element is born, dies, hits the ground or loses its owner (`born`, `died`, `hitGround`, `ownerGone`); each event lists modules under `do` | `spawnSystem`, `playSound`, `hook` |
 
 The full list, with every parameter, its unit and default, is generated from the modules themselves into
@@ -205,8 +205,6 @@ sends its own skill data doesn't change how skills look.
 
 ## Running
 
-Not built yet; this is the design the first framework change implements.
-
 - **Load:** systems compile once into flat programs: modules resolved to functions, values to fixed-size records,
   names to indices. Nothing reads JSON or compares strings while the game runs.
 - **Simulate:** in the update, never in the draw ([ADR 0003](adr/0003-draw-does-not-change-game-state.md)). Each
@@ -217,8 +215,11 @@ Not built yet; this is the design the first framework change implements.
 - **Budgets and quality:** each system can cap its instances and elements and cull by distance; Classic,
   Enhanced and the browser build can scale spawn counts per system (all 1 by default).
 - **Lights:** the `light` renderer adds point lights to the scene's light grid.
-- **Reload:** development builds and MuEditor reload a system when its file changes; the editor's effect browser
-  previews it with a timeline to scrub.
+- **Reload:** `$effects reload` reads the system files and `Cues.json` again in any build, and MuEditor does it by
+  itself when one of them changes on disk (it looks twice a second). The playing systems stop and the new files play
+  from then on; a file that is wrong leaves the loaded systems as they were, with the problems in the log. The effect
+  type catalogue is not read again. Previewing a system in the editor's effect browser, with a timeline to scrub, is
+  not built yet.
 
 ---
 
@@ -255,8 +256,9 @@ A type moves by naming its system in the effect catalogue, the one file where th
 (`Data/Effects/EffectTypes.json`). `CreateEffect` then starts the system instead of filling a pool slot:
 
 ```json
-{"name": "gate", "code": "MODEL_GATE", "system": "map.gate.debris",
- "systemVariants": [{"subTypes": [2], "system": "map.gate.debris.small"}]}
+{"name": "gate", "code": "MODEL_GATE", "system": "map.gate.piece1",
+ "systemVariants": [{"subTypes": [1], "system": "map.gate.piece1.fast"},
+                    {"subTypes": [2], "system": "map.gate.piece1.small"}]}
 ```
 
 A SubType a variant lists plays the variant's system; the others play `system`, or the C++ when the entry has none.
@@ -283,6 +285,9 @@ Moving a type or a cue must not change what the player sees
 - **Draw recordings:** every draw description the effect and model drawers receive, frame by frame, over a type's or
   a cue's whole life. What the player sees, independent of where the effect lives, so they prove a move into
   systems.
+
+The recorders play the shipped systems as the game does (`EffectTestData::LoadShippedSystems`): a type that plays a
+system is recorded through the system's draws for as long as the system plays.
 
 A move keeps its recordings unchanged wherever that costs nothing extra. Where matching would need a concept that
 only copies the old code's internals (the order of random rolls, float evaluation order), the move accepts the

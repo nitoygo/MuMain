@@ -1,0 +1,18 @@
+{
+  "formatVersion": 1,
+  "name": "map.gate.piece2.small",
+  "extends": "map.gate.piece2",
+  "emitters": [
+    {
+      "name": "piece",
+      "initialize": [
+        {"module": "offset", "value": [0, 0, 50], "frame": "world"},
+        {"module": "radialVelocity", "speed": {"range": [6.4, 19.1]}},
+        {"module": "velocity", "value": {"range": [[0, 0, 2], [0, 0, 6]]}, "frame": "world"},
+        {"module": "lifetime", "value": {"frames": 32}, "randomExtra": {"frames": 15}},
+        {"module": "scale", "value": {"range": [0.48, 0.66]}},
+        {"module": "rotation", "value": {"range": [[0, 0, 0], [360, 360, 360]]}}
+      ]
+    }
+  ]
+}

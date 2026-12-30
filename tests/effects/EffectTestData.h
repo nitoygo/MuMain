@@ -18,6 +18,12 @@ std::filesystem::path ShippedEffectDirectory();
 
 const Data::Effects::EffectTypesLoadResult& ShippedTypes();
 
+// The effect systems as the game loads them on the loading screen: the shipped catalogue in g_EffectTypeCatalogue
+// (so CreateEffect plays a type's system), the shipped systems and cues, and the files of the model slots their mesh
+// renderers draw. Done once; BuildShippedRegistry does it too. A system that draws a model with no slot here fails
+// the test.
+void LoadShippedSystems();
+
 // The registry as the game builds it on the loading screen, without the
 // creation values of `withoutCreationValuesOf` (so their legacy cases run
 // while they are still in ZzzEffect.cpp) and with `extraRows` in place of the

@@ -115,3 +115,14 @@ mu_add_test(
         MuClient
 )
 target_compile_definitions(test_effect_systems PRIVATE MU_TEST_DATA_DIR="${CMAKE_SOURCE_DIR}/src/bin/Data")
+
+# The game's effect systems (Render/Effects/Systems/GameSystems.cpp) read again: what a reload keeps and replaces.
+mu_add_test(
+    NAME test_game_systems
+    SOURCES
+        systems/test_game_systems_reload.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
+    LINK_LIBS
+        MuClient
+        mu_test_effect_data
+)
