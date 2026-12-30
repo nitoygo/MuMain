@@ -18,7 +18,8 @@ void Stamp(const std::filesystem::path& file, FileStamp& stamp)
     const auto written = std::filesystem::last_write_time(file, error);
     if (error)
         return;
-    stamp.files.push_back({file.generic_string(), size, written.time_since_epoch().count()});
+    // The clock's own ticks, compared only for equality; libc++ counts them in a 128-bit integer.
+    stamp.files.push_back({file.generic_string(), size, static_cast<std::int64_t>(written.time_since_epoch().count())});
 }
 } // namespace
 
