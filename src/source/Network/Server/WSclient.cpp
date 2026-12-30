@@ -25,6 +25,7 @@
 #include "UI/Core/NpcWindowHandlers.h"
 #include "UI/Social/SocialUpdates.h"
 #include <memory>
+#include <optional>
 #include <cmath>
 #include <vector>
 #include "Guild/GuildCache.h"
@@ -2821,6 +2822,8 @@ void ReceiveChangePlayer(std::span<const BYTE> ReceiveBuffer)
 
 void RegisterBuff(eBuffState buff, OBJECT* o, const int bufftime = 0);
 
+void RegisterBuffInView(eBuffState buff, OBJECT* o);
+
 void UnRegisterBuff(eBuffState buff, OBJECT* o);
 
 void ReceiveCreatePlayerViewportExtended(std::span<const BYTE> ReceiveBuffer)
@@ -2941,7 +2944,7 @@ void ReceiveCreatePlayerViewportExtended(std::span<const BYTE> ReceiveBuffer)
         for (int j = 0; j < Data->s_BuffCount; ++j)
         {
             auto buff = static_cast<eBuffState>(buffs[j]);
-            RegisterBuff(buff, o);
+            RegisterBuffInView(buff, o);
             battleCastle::SettingBattleFormation(c, buff);
             g_ConsoleDebug->Write(MCD_RECEIVE, L"ID : %ls, Buff : %d", c->ID, static_cast<int>(buff));
         }
@@ -3081,7 +3084,7 @@ void ReceiveCreateTransformViewport(std::span<const BYTE> ReceiveBuffer)
 
             for (int j = 0; j < Data2->s_BuffCount; ++j)
             {
-                RegisterBuff(static_cast<eBuffState>(Data2->s_BuffEffectState[j]), o);
+                RegisterBuffInView(static_cast<eBuffState>(Data2->s_BuffEffectState[j]), o);
                 battleCastle::SettingBattleFormation(c, static_cast<eBuffState>(Data2->s_BuffEffectState[j]));
 
                 g_ConsoleDebug->Write(MCD_RECEIVE, L"ID : %ls, Buff : %d", c->ID,
@@ -15966,7 +15969,9 @@ void ClearBuffPhysicalEffect(eBuffState buff, OBJECT* o)
     }
 }
 
-void RegisterBuff(eBuffState buff, OBJECT* o, const int bufftime)
+// Puts the buff on the object. `bufftime` starts its time on the hero and forgets the values of an earlier activation;
+// without one, both stay as they are.
+static void PutBuffOn(eBuffState buff, OBJECT* o, std::optional<int> bufftime)
 {
     if (!o)
     {
@@ -15990,11 +15995,11 @@ void RegisterBuff(eBuffState buff, OBJECT* o, const int bufftime)
         g_CharacterRegisterBuff(o, buff);
         GameLogic::Monsters::Setup::NoteServerBuff(*o, static_cast<int>(buff), true);
 
-        if (o == &Hero->Object)
+        if (o == &Hero->Object && bufftime.has_value())
         {
             // Any buff of the hero keeps its time, and a new one restarts it (buffs design section 4, P1, P2). The
             // values the server sent for an earlier activation are gone; an extended C1 07 brings the new ones.
-            g_RegisterBuffTime(buff, bufftime);
+            g_RegisterBuffTime(buff, *bufftime);
             GameLogic::Buffs::HeroServerBuffValues().Clear(static_cast<int>(buff));
         }
 
@@ -16003,6 +16008,22 @@ void RegisterBuff(eBuffState buff, OBJECT* o, const int bufftime)
             InsertBuffLogicalEffect(buff, o);
         }
     }
+}
+
+void RegisterBuff(eBuffState buff, OBJECT* o, const int bufftime)
+{
+    PutBuffOn(buff, o, bufftime);
+}
+
+// A buff a character has when it comes into view. OpenMU sends the hero into its own view too, on every map change and
+// transformation, with the numbers of its running buffs only: they are no new activations, and the extended C1 07 with
+// their time and values doesn't come again. So what the server sent for them stays.
+void RegisterBuffInView(eBuffState buff, OBJECT* o)
+{
+    const bool sentBefore =
+        o == &Hero->Object && (GameLogic::Buffs::HeroServerBuffValues().Find(static_cast<int>(buff)) != nullptr ||
+                               TheBuffTimeControl().GetSource(buff).has_value());
+    PutBuffOn(buff, o, sentBefore ? std::nullopt : std::optional<int>(0));
 }
 
 void UnRegisterBuff(eBuffState buff, OBJECT* o)
