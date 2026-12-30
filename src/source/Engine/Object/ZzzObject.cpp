@@ -5840,10 +5840,10 @@ void CreateItemDrop(ITEM_t* ip, ItemCreationParams params, vec3_t position, bool
 
     if (isFreshDrop)
     {
-        if (GameLogic::Items::IsJewelItem(n))
-            PlayBuffer(SOUND_JEWEL01, &ip->Object);
-        else if (Type == ITEM_GEMSTONE)
+        if (Type == ITEM_GEMSTONE)
             PlayBuffer(SOUND_JEWEL02, &ip->Object);
+        else if (GameLogic::Items::IsJewelItem(n))
+            PlayBuffer(SOUND_JEWEL01, &ip->Object);
         else
             PlayBuffer(SOUND_DROP_ITEM01, &ip->Object);
     }

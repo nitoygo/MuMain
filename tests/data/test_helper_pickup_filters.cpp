@@ -236,6 +236,23 @@ TEST_CASE("Helper All and Selected retain their category semantics [data][helper
     CHECK_FALSE(GameLogic::Automation::ShouldPickUpHelperItem(config, &money));
 }
 
+TEST_CASE("Helper jewel filter picks up the Gemstone and the Jewel of Harmony [data][helper][pickup]")
+{
+    ClientDataScope client(ShippedClientDirectory);
+    LoadShippedItems();
+    MUHelper::ConfigData config;
+    config.bPickSelectItems = true;
+    for (const int type : {ITEM_GEMSTONE, ITEM_JEWEL_OF_HARMONY})
+    {
+        CAPTURE(type);
+        ITEM item = MakeItem(type);
+        config.bPickJewel = false;
+        CHECK_FALSE(GameLogic::Automation::ShouldPickUpHelperItem(config, &item));
+        config.bPickJewel = true;
+        CHECK(GameLogic::Automation::ShouldPickUpHelperItem(config, &item));
+    }
+}
+
 TEST_CASE("Helper socket filter picks up items with at least the minimum socket count [data][helper][pickup]")
 {
     MUHelper::ConfigData config;

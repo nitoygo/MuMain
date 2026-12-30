@@ -1820,7 +1820,7 @@
         "pl": "Kamień szlachetny",
         "pt": "Pedra preciosa"
       },
-      "tags": ["valuable"],
+      "tags": ["jewel", "valuable"],
       "description": [
         {
           "text": {
@@ -1863,7 +1863,7 @@
         "pl": "Klejnot Harmonii",
         "pt": "Joia da harmonia"
       },
-      "tags": ["valuable"],
+      "tags": ["jewel", "valuable"],
       "description": [
         {
           "text": "@reinforcementJewel"
