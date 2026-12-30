@@ -10,6 +10,8 @@ src/source/Core/Platform/WinFile.h	Win32 file	2	platform shim: the Win32/CRT fil
 src/source/Core/Platform/WinFileFind.h	Win32 file	1	platform shim: the Win32/CRT file calls themselves
 src/source/Core/Platform/WinFileFind.h	fopen	2	platform shim: the Win32/CRT file calls themselves
 src/source/Core/Platform/WinIni.cpp	fopen	2	per-user file in the user folder, not content
+src/source/Core/Utilities/FileStamp.cpp	filesystem listing	2	watches the loose files of folder mounts for $effects reload and the editor, not content reads
+src/source/Core/Utilities/FileStamp.cpp	filesystem probe	3	watches the loose files of folder mounts for $effects reload and the editor, not content reads
 src/source/Core/Utilities/PlatformInfo.cpp	fopen	1	system information (/etc/os-release), not content
 src/source/Data/DataHandler/CommonDataSaver.cpp	Win32 file	3	writes content (editor saver backups)
 src/source/Data/DataHandler/CommonDataSaver.inl	fopen	2	writes content (editor saver, backs up the original)
