@@ -75,6 +75,10 @@ add_test(NAME model_files_check_fixtures
 # What the BMD converter writes under GLB conventions 1 and 2 (tools/BmdToGlb/FORMAT.md).
 add_test(NAME bmd_to_glb_conventions
     COMMAND "${Python3_EXECUTABLE}" -I "${MU_TESTS}/test_bmd_to_glb_conventions.py")
+# Every shipped glTF binary follows the newest conventions (tools/BmdToGlb/glb_conventions.py upgrade brings one up).
+add_test(NAME shipped_glbs_follow_newest_conventions
+    COMMAND "${Python3_EXECUTABLE}" -I "${MU_REPO_ROOT}/tools/BmdToGlb/glb_conventions.py" check
+            "${MU_REPO_ROOT}/src/bin")
 # A map's object types are its objectTypes (Data/Maps/Maps.json) under MAX_WORLD_OBJECTS, never a literal 159/160.
 add_test(NAME object_types_not_bounded_by_literals
     COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/check_object_type_bounds.py" "${MU_REPO_ROOT}")

@@ -1441,7 +1441,7 @@ private:
                 bone.BoneMatrixes = new BoneMatrix_t[std::max<short>(model_.NumActions, 1)]();
                 continue;
             }
-            std::snprintf(bone.Name, sizeof(bone.Name), "%s", source.name.c_str());
+            CopyName(bone.Name, source.name);
             // Keys like a BMD bone's for code that reads a bone's keys (the pose itself comes from the clips): a clip
             // of MU keys gives each key; otherwise, or for a joint without a channel, the rest value.
             vec3_t restAngles;
@@ -1681,6 +1681,21 @@ int ClipKeysOfLength(float seconds, bool lockPositions, bool held)
     return std::max(1, intervals + (lockPositions || held ? 1 : 0));
 }
 
+void CopyName(std::span<char> out, std::string_view name)
+{
+    if (out.empty())
+        return;
+    std::size_t length = std::min(name.size(), out.size() - 1);
+    // Back off continuation bytes (10xxxxxx) and the lead byte of the character the cut splits.
+    if (length < name.size())
+    {
+        while (length > 0 && (static_cast<unsigned char>(name[length]) & 0xC0) == 0x80)
+            --length;
+    }
+    std::memcpy(out.data(), name.data(), length);
+    out[length] = '\0';
+}
+
 bool LoadGlbAsModel(BMD& model, const std::filesystem::path& file, std::string& reason)
 {
     reason.clear();
@@ -1773,7 +1788,7 @@ bool LoadGlbAsModel(BMD& model, const std::filesystem::path& file, std::string& 
         {
             ToBmdBytes(name.data());
         }
-        std::snprintf(model.Name, sizeof(model.Name), "%s", name.c_str());
+        CopyName(model.Name, name);
     }
     // As BMD::Open2 ends: no head bone or stream mesh unless the model entry names one.
     model.Init(false);

@@ -58,6 +58,8 @@ instead of a mesh number, and a look several models share names it by a role (`D
 python -I tools/BmdToGlb/glb_parts.py default src/bin/Data      # default names on converted files, re-runnable
 python -I tools/BmdToGlb/glb_parts.py rename <file> 1=glow       # give part 1 a role
 python -I tools/BmdToGlb/glb_parts.py check src/bin/Data        # ctest model_part_names_are_roles
+python -I tools/BmdToGlb/glb_conventions.py upgrade <file-or-folder>  # bring older files to conventions 2 (FORMAT.md)
+python -I tools/BmdToGlb/glb_conventions.py check src/bin       # ctest shipped_glbs_follow_newest_conventions
 python -I tools/BmdToGlb/look_parts.py [report.json]             # the part each look's mesh numbers land on
 python -I tools/BmdToGlb/name_code.py report <file.cpp>...       # C++ bone numbers: the name each can take, or why not
 python -I tools/BmdToGlb/name_code.py write <file.cpp>...        # write those names (then check_model_index_literals.py --update)

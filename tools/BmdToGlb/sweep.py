@@ -16,7 +16,8 @@ def convert_one(job):
     src, dst = job
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     try:
-        bmd_to_glb.convert(src, dst)
+        # Conventions 1: the check compares the model's and bones' names byte for byte with the BMD's.
+        bmd_to_glb.convert(src, dst, conventions=1)
         return src, 'ok'
     except Exception as e:  # a BMD the converter cannot read is a sweep result, not a stop
         return src, f'{type(e).__name__}: {e}'

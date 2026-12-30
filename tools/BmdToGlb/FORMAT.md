@@ -1,8 +1,8 @@
 # What the GLB carries
 
-## Today: `mu` conventions 1
+## `mu` conventions 1: the base
 
-MuMain's loader rules (space, joints, clips, meshes, LODs, textures) are in `docs/glb-models.md`. What `bmd_to_glb.py` writes:
+MuMain's loader rules (space, joints, clips, meshes, LODs, textures) are in `docs/glb-models.md`. What `bmd_to_glb.py --conventions 1` writes; conventions 2 change some rows (below):
 
 | Where | Field | Meaning | Read by MuMain |
 |---|---|---|---|
@@ -23,7 +23,7 @@ MuMain's loader rules (space, joints, clips, meshes, LODs, textures) are in `doc
 
 Names (bones, the model's) are the BMD's bytes, one code point per byte (the Korean code page shows as Latin-1); the loader turns them back into those bytes.
 
-## `mu` conventions 2 (`--conventions 2`)
+## `mu` conventions 2 (the default)
 
 What viewers and other tools read, in place of MU's habits. The rest is conventions 1.
 
@@ -34,7 +34,9 @@ What viewers and other tools read, in place of MU's habits. The rest is conventi
 | material `alphaMode` | `OPAQUE` | `MASK` with `alphaCutoff` 0.25 when the linked or embedded `.tga` texture has a pixel the game's alpha test drops (alpha 63 and below, `Render/Textures/AlphaTestHoles.h`), so viewers show the holes the game shows; else `OPAQUE`. The game finds holes in the image itself and reads neither field |
 | LODs | `extras.lod` on each mesh node | LOD 0's node lists the coarser LODs' nodes in `MSFT_lod` `ids`; no `extras.lod`. The loader reads both |
 
-Shipped files stay at conventions 1 until a tool or a port writes them again; the loader reads both.
+Every shipped file follows conventions 2 (ctest `shipped_glbs_follow_newest_conventions`). `glb_conventions.py upgrade`
+brings a conventions 1 file there without its BMD, to the byte the file the converter writes. The loader still reads
+conventions 1, for files made before them; `sweep.py` writes conventions 1 to compare names with the BMD's bytes.
 
 With these, the BMD can be rebuilt from the GLB, except for the lightmap coordinates and `Normal_t.BindVertex`, which MuMain doesn't use.
 
