@@ -257,22 +257,22 @@ public:
     // constructing them (OpenPlayers): a model constructed anywhere else (a tool, a test) reads no stale memory, e.g.
     // Animation adding BodyHeight to a root that locks its position.
     int BoneFoot[4]{};
-    float BodyScale = 0.f;
+    float BodyScale{};
     vec3_t BodyOrigin{};
     vec3_t BodyAngle{};
-    float BodyHeight = 0.f;
-    char StreamMesh = 0;
-    char Skin = 0;
+    float BodyHeight{};
+    char StreamMesh{};
+    char Skin{};
     bool          HideSkin;
-    float Velocity = 0.f;
-    unsigned short CurrentAction = 0;
-    unsigned short PriorAction = 0;
-    float CurrentAnimation = 0.f;
-    short CurrentAnimationFrame = 0;
-    int renderCount = 0;
-    float fTransformedSize = 0.f;
+    float Velocity{};
+    unsigned short CurrentAction{};
+    unsigned short PriorAction{};
+    float CurrentAnimation{};
+    short CurrentAnimationFrame{};
+    int renderCount{};
+    float fTransformedSize{};
 
-    unsigned int m_iBMDSeqID = 0;
+    unsigned int m_iBMDSeqID{};
     bool				bLightMap;
     bool				bOffLight;
     char				iBillType;
