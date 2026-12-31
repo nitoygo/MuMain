@@ -3,6 +3,7 @@
 
 #include "GameLogic/Automation/Attack.h"
 #include "GameLogic/Automation/Movement.h"
+#include "GameLogic/Combat/CombatTarget.h"
 #include "GameLogic/Combat/SkillExecution.h"
 #include "GameLogic/Skills/SkillManager.h"
 #include "Engine/AI/ZzzAI.h"
@@ -11,6 +12,7 @@
 #include "Data/GameData/SkillData/SkillDatabase.h"
 
 #include <algorithm>
+#include <optional>
 
 // Movement/target globals are defined in ZzzInterface.cpp.
 extern MovementSkill g_MovementSkill;
@@ -215,6 +217,12 @@ SkillResult CastSkill(ActionSkillType skill, bool targetRequired, int targetKey,
     g_MovementSkill.m_iSkill = slot;
     g_MovementSkill.m_bMagic = true;
 
+    // ExecuteSkill resolves the aim again, which without a target would be the ground under the cursor.
+    std::optional<GameLogic::Combat::SelfAimScope> selfAim;
+    if (!targetRequired)
+    {
+        selfAim.emplace();
+    }
     const int executed = GameLogic::Combat::ExecuteSkill(Hero, skill, skillDistance);
     // With auto-attack on, ExecuteSkill arms the per-frame repeat (Attacking = 2), which would recast
     // this skill before the caller picks the next one; -1 is the state with auto-attack off.

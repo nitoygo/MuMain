@@ -46,6 +46,8 @@
 #include "GameLogic/Skills/SkillManager.h"
 #include "World/MapInfra/w_MapHeaders.h"
 
+#include <cmath>
+
 extern int SelectedCharacter, TargetX, TargetY;
 extern bool SelectFlag;
 
@@ -53,6 +55,8 @@ namespace GameLogic::Combat
 {
 namespace
 {
+bool s_aimAtSelf = false;
+
 // A direction skill only takes the direction from its aim, so an aim beyond the
 // skill's range is pulled back along it instead of making the hero walk there.
 void PullDirectionAimIntoRange(CHARACTER* c, int skill, float distance)
@@ -64,6 +68,17 @@ void PullDirectionAimIntoRange(CHARACTER* c, int skill, float distance)
     SkillAim::PullIntoRange(c->Object.Position, c->TargetPosition, distance, TERRAIN_SCALE);
 }
 
+// The caster's own place, a step ahead: the skills that turn to their aim keep the caster's facing, where an aim at
+// the exact place would have no direction and turn it to angle 0.
+void AimAhead(CHARACTER* c)
+{
+    constexpr float Step = 1.0f;
+    const float facing = c->Object.Angle[2] * Q_PI / 180.0f;
+    VectorCopy(c->Object.Position, c->TargetPosition);
+    c->TargetPosition[0] += std::sin(facing) * Step;
+    c->TargetPosition[1] -= std::cos(facing) * Step;
+}
+
 void SetTargetTile(const CHARACTER* c)
 {
     TargetX = (int)(c->TargetPosition[0] / TERRAIN_SCALE);
@@ -71,8 +86,26 @@ void SetTargetTile(const CHARACTER* c)
 }
 } // namespace
 
+SelfAimScope::SelfAimScope() : m_previous(s_aimAtSelf)
+{
+    s_aimAtSelf = true;
+}
+
+SelfAimScope::~SelfAimScope()
+{
+    s_aimAtSelf = m_previous;
+}
+
 bool CheckTarget(CHARACTER* c, int skill, float distance)
 {
+    if (s_aimAtSelf)
+    {
+        AimAhead(c);
+        TargetX = c->PositionX;
+        TargetY = c->PositionY;
+        return true;
+    }
+
     if (SelectedCharacter >= 0 && SelectedCharacter < MAX_CHARACTERS_CLIENT)
     {
         VectorCopy(CharactersClient[SelectedCharacter].Object.Position, c->TargetPosition);
