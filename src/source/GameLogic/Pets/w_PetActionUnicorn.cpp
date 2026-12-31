@@ -23,7 +23,7 @@ PetActionUnicorn::PetActionUnicorn()
     m_isRooting = false;
 
     m_dwSendDelayTime = 0;
-    m_dwRootingTime = 0;
+    m_dwRootingTime = timeGetTime(); // 0 would end the first flight at once
     m_dwRoundCountDelay = 0;
     m_state = eAction_Stand;
 

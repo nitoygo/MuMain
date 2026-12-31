@@ -87,30 +87,6 @@ PetProcess::~PetProcess()
 
 void PetProcess::Init()
 {
-    PetActionStandPtr actionStand = PetActionStand::Make();
-    m_petsAction.insert(make_pair(PC4_ELF, actionStand));
-    //m_petsAction.insert( make_pair( 4, actionStand ) );
-
-    PetActionRoundPtr actionRound = PetActionRound::Make();
-    m_petsAction.insert(make_pair(PC4_TEST, actionRound));
-
-    PetActionDemonPtr actionTest = PetActionDemon::Make();
-    m_petsAction.insert(make_pair(PC4_SATAN, actionTest));
-
-    PetActionCollecterPtr actionCollecter = PetActionCollecter::Make();
-    m_petsAction.insert(make_pair(XMAS_RUDOLPH, actionCollecter));
-
-#ifdef PJH_ADD_PANDA_PET
-    PetActionCollecterAddPtr actionCollecter_Add = PetActionCollecterAdd::Make();
-    m_petsAction.insert(make_pair(PANDA, actionCollecter_Add));
-#endif //#ifdef PJH_ADD_PANDA_PET
-
-    PetActionUnicornPtr actionUnicorn = PetActionUnicorn::Make();
-    m_petsAction.insert(make_pair(UNICORN, actionUnicorn));
-
-    PetActionCollecterSkeletonPtr actionCollecter_Skeleton = PetActionCollecterSkeleton::Make();
-    m_petsAction.insert(make_pair(SKELETON, actionCollecter_Skeleton));
-
     LoadData();
 }
 
@@ -129,22 +105,31 @@ void PetProcess::Destroy()
         }
     }
     m_petsList.clear();
-
-    m_petsAction.clear();
 }
 
-Weak_Ptr(PetAction) PetProcess::Find(int key)
+PetActionPtr PetProcess::MakeAction(int key)
 {
-    auto iter = m_petsAction.find(key);
-
-    if (iter != m_petsAction.end())
+    switch (key)
     {
-        return (*iter).second;
+    case PC4_ELF:
+        return PetActionStand::Make();
+    case PC4_TEST:
+        return PetActionRound::Make();
+    case PC4_SATAN:
+        return PetActionDemon::Make();
+    case XMAS_RUDOLPH:
+        return PetActionCollecter::Make();
+#ifdef PJH_ADD_PANDA_PET
+    case PANDA:
+        return PetActionCollecterAdd::Make();
+#endif // PJH_ADD_PANDA_PET
+    case UNICORN:
+        return PetActionUnicorn::Make();
+    case SKELETON:
+        return PetActionCollecterSkeleton::Make();
+    default:
+        return nullptr;
     }
-
-    Weak_Ptr(PetAction) temp;
-
-    return temp;
 }
 
 void PetProcess::Register(Smart_Ptr(PetObject) pPet)
@@ -303,9 +288,14 @@ bool PetProcess::CreatePet(int itemType, int modelType, vec3_t Position, CHARACT
             _tempPet->SetBlendMesh(petInfo.lock()->GetBlendMesh());
         }
 
+        // An action keeps the pet's state and timers: every pet has its own, shared only by its action types.
+        std::map<int, PetActionPtr> petActions;
         for (int i = 0; i < _count; i++)
         {
-            _tempPet->SetActions((PetObject::ActionType)i, Find(action[i]), speed[i]);
+            PetActionPtr& petAction = petActions[action[i]];
+            if (!petAction)
+                petAction = MakeAction(action[i]);
+            _tempPet->SetActions((PetObject::ActionType)i, petAction, speed[i]);
         }
         Register(_tempPet);
         return TRUE;

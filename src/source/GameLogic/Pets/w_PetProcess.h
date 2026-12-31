@@ -80,8 +80,7 @@ class PetProcess
 {
 public:
     typedef std::list<Smart_Ptr(PetObject)> PetList;
-    typedef std::map<int, Smart_Ptr(PetAction)> ActionMap; // actionNum, actionClass
-    typedef std::map<int, Smart_Ptr(PetInfo)> InfoMap;     // PetType, PetInfo
+    typedef std::map<int, Smart_Ptr(PetInfo)> InfoMap; // PetType, PetInfo
 
 public:
     static PetProcessPtr Make();
@@ -91,7 +90,7 @@ private:
     void Register(Smart_Ptr(PetObject) pPet);
     void UnRegister(CHARACTER* Owner, int itemType, bool isUnregistAll = false);
 
-    Weak_Ptr(PetAction) Find(int key);
+    static PetActionPtr MakeAction(int key);
 
     void Init();
     void Destroy();
@@ -111,7 +110,6 @@ public:
 
 private:
     PetList m_petsList;
-    ActionMap m_petsAction;
     InfoMap m_petsInfo;
 };
 

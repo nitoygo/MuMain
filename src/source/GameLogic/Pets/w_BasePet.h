@@ -28,7 +28,7 @@ public:
     OBJECT* GetObject() { return m_obj; }
     bool IsSameOwner(OBJECT* Owner);
     bool IsSameObject(OBJECT* Owner, int itemType);
-    void SetActions(ActionType type, Weak_Ptr(PetAction) action, float speed);
+    void SetActions(ActionType type, PetActionPtr action, float speed);
     void SetCommand(int targetKey, ActionType cmdType);
 
     void SetScale(float scale = 0.0f);
@@ -54,7 +54,7 @@ private:
     PetObject();
 
 public:
-    typedef std::map< ActionType, Weak_Ptr(PetAction) > ActionMap;
+    typedef std::map<ActionType, PetActionPtr> ActionMap;
     typedef std::map< ActionType, float > SpeedMap;
 
 private:

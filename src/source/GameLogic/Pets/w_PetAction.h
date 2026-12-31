@@ -4,6 +4,7 @@
 #include "Render/Models/ZzzBMD.h"
 #pragma once
 
+SmartPointer(PetAction);
 class PetAction
 {
 public:

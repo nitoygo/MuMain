@@ -183,9 +183,9 @@ bool PetObject::IsSameObject(OBJECT* Owner, int itemType)
     return (Owner == m_obj->Owner && itemType == m_itemType) ? TRUE : FALSE;
 }
 
-void PetObject::SetActions(ActionType type, Weak_Ptr(PetAction) action, float speed)
+void PetObject::SetActions(ActionType type, PetActionPtr action, float speed)
 {
-    if (action.expired() == TRUE)
+    if (!action)
         return;
 
     m_actionMap.insert(std::make_pair(type, action));
