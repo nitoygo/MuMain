@@ -1187,11 +1187,8 @@ void AttackWizard(CHARACTER* c, int Skill, float Distance)
     return;
     case AT_SKILL_NOVA:
     {
-        int iTargetKey = getTargetCharacterKey(c, SelectedCharacter);
-        if (iTargetKey == -1) {
-            iTargetKey = HeroKey;
-        }
-        SendRequestMagic(Skill, iTargetKey);
+        const WORD targetKey = GetExplicitAttackTargetKey(c);
+        SendRequestMagic(Skill, targetKey != kUndefinedTargetKey ? targetKey : HeroKey);
 
         SetAttackSpeed();
         SetAction(o, PLAYER_SKILL_HELL_START);
