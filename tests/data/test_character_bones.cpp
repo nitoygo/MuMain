@@ -224,9 +224,9 @@ TEST_CASE("A draw's outlines, guild mark and Christmas copies use the pose its b
     OBJECT posed = o;
     posed.BoneTransform = const_cast<vec34_t*>(drawn);
     float expected[3][4];
-    RenderGuild(&posed);
+    RenderGuild(&posed, BITMAP_GUILD);
     std::memcpy(expected, ParentMatrix, sizeof(expected));
-    RenderGuild(&o);
+    RenderGuild(&o, BITMAP_GUILD);
     CHECK(std::memcmp(ParentMatrix, expected, sizeof(expected)) == 0);
     CHECK(std::memcmp(drawn[26], bones[26], sizeof(expected)) != 0);
 }

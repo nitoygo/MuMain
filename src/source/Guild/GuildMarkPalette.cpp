@@ -43,3 +43,21 @@ std::string Guild::MarkPalette::CellColor(int paletteIndex)
     }
     return text;
 }
+
+std::array<std::uint8_t, Guild::MarkPalette::CellCount * 4>
+Guild::MarkPalette::MarkPixels(std::span<const std::uint8_t, CellCount> cells)
+{
+    std::array<std::uint8_t, CellCount * 4> pixels{};
+    for (std::size_t i = 0; i < cells.size(); ++i)
+    {
+        const std::uint8_t paletteIndex = cells[i];
+        if (paletteIndex == 0 || paletteIndex >= ColorCount)
+            continue;
+        const Rgb c = kPalette[paletteIndex];
+        pixels[i * 4] = c.r;
+        pixels[i * 4 + 1] = c.g;
+        pixels[i * 4 + 2] = c.b;
+        pixels[i * 4 + 3] = 255;
+    }
+    return pixels;
+}

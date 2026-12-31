@@ -731,8 +731,8 @@ TEST_CASE("Guild marks drawn later are drawn where their characters stand [draw-
     Engine::Object::Attachments::BeginFrame();
     const auto scene = [&]
     {
-        RenderGuild(&first, MODEL_BODY_ARMOR);
-        RenderGuild(&second, MODEL_BODY_ARMOR);
+        RenderGuild(&first, BITMAP_GUILD, MODEL_BODY_ARMOR);
+        RenderGuild(&second, BITMAP_GUILD, MODEL_BODY_ARMOR);
     };
     CheckDrawnLaterAsAtOnce(scene);
 }

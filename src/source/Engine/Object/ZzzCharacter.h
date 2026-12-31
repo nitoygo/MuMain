@@ -173,7 +173,7 @@ void PushingCharacter(CHARACTER* c, OBJECT* o);
 bool CharacterAnimation(CHARACTER* c, OBJECT* o);
 bool AttackStage(CHARACTER* c, OBJECT* o);
 
-void RenderGuild(const OBJECT* o, int Type = -1, vec3_t vPos = NULL);
+void RenderGuild(const OBJECT* o, std::uint32_t markTexture, int Type = -1, vec3_t vPos = NULL);
 void SpawnBoneLight(OBJECT* o, int Texture, float Scale, int Bone, float x, float y, float z);
 void SpawnProtectGuildMark(CHARACTER* c);
 
