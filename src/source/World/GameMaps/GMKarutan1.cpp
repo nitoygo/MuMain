@@ -256,8 +256,9 @@ void CGMKarutan1::RenderAfterObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
     case 119:
     {
         float fLumi = (sinf(WorldTime * 0.001f) + 1.f) * 0.5f;
-        b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-        b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 1, fLumi);
+        b->RenderMesh(b->FindMesh("so_lived01"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
+        b->RenderMesh(b->FindMesh("solived01_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                      b->FindMesh("solived01_R"), fLumi);
     }
     break;
     }

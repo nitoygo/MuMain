@@ -295,17 +295,17 @@ bool M37Kanturu1st::RenderKanturu1stObjectVisual(const OBJECT* pObject, DrawLook
     {
     case 85:
         pModel->BeginRender(look.alpha);
-        pModel->RenderMesh(3, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                           look.blendMeshU, look.blendMeshV);
-        pModel->RenderMesh(3, RENDER_CHROME | RENDER_DARK, look.alpha, look.blendMesh, look.blendMeshLight,
-                           look.blendMeshU, look.blendMeshV, BITMAP_CHROME);
+        pModel->RenderMesh(pModel->FindMesh("chogatea02_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                           look.blendMeshLight, look.blendMeshU, look.blendMeshV);
+        pModel->RenderMesh(pModel->FindMesh("chogatea02_R"), RENDER_CHROME | RENDER_DARK, look.alpha, look.blendMesh,
+                           look.blendMeshLight, look.blendMeshU, look.blendMeshV, BITMAP_CHROME);
         pModel->EndRender();
         break;
     case 96:
-        pModel->StreamMesh = 0;
+        pModel->StreamMesh = static_cast<char>(pModel->FindMesh("cho_gate_d"));
         SetAlphaFuncRef(0.f);
-        pModel->RenderMesh(0, RENDER_TEXTURE, 1.0f, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                           -(int)WorldTime % 20000 * 0.00005f);
+        pModel->RenderMesh(pModel->FindMesh("cho_gate_d"), RENDER_TEXTURE, 1.0f, look.blendMesh, look.blendMeshLight,
+                           look.blendMeshU, -(int)WorldTime % 20000 * 0.00005f);
         SetAlphaFuncRef(0.25f);
         pModel->StreamMesh = -1;
         break;
@@ -326,7 +326,8 @@ bool M37Kanturu1st::RenderKanturu1stObjectMesh(const OBJECT* o, DrawLook& look, 
             look.hiddenMesh = 1;
             b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                           look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(1, RENDER_TEXTURE, look.alpha, 1, fLumi, look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("cho_scarp_01_r"), RENDER_TEXTURE, look.alpha, b->FindMesh("cho_scarp_01_r"),
+                          fLumi, look.blendMeshU, look.blendMeshV);
 
             return true;
         }
@@ -367,10 +368,10 @@ void M37Kanturu1st::RenderKanturu1stAfterObjectMesh(const OBJECT* o, DrawLook& l
     {
         b->BeginRender(look.alpha);
 
-        b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, look.blendMeshV);
-        b->RenderMesh(0, RENDER_CHROME7 | RENDER_DARK, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV, BITMAP_CHROME);
+        b->RenderMesh(b->FindMesh("songk3crystal_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV);
+        b->RenderMesh(b->FindMesh("songk3crystal_R"), RENDER_CHROME7 | RENDER_DARK, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, BITMAP_CHROME);
         b->EndRender();
     }
     break;
@@ -378,8 +379,8 @@ void M37Kanturu1st::RenderKanturu1stAfterObjectMesh(const OBJECT* o, DrawLook& l
     case 105:
         b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU, look.blendMeshV,
                       look.hiddenMesh);
-        b->RenderMesh(1, RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, look.blendMeshV, BITMAP_CHROME);
+        b->RenderMesh(b->FindMesh("handd2_R"), RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, BITMAP_CHROME);
         break;
 
     case 77:

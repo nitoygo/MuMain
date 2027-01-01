@@ -239,9 +239,9 @@ def access_model_calls(text, values, excluded):
 _folders = None
 
 
-def world_object_file(value, world, values):
-    """The file a map object slot loads in a world (Data/Object<folder>/Object<slot+1>), or None. Lorencia loads its
-    objects by their own names, so it has none here."""
+def world_object_path(value, world, values):
+    """The file a map object slot opens in a world (Data/Object<folder>/Object<slot+1>), whether or not it is
+    there, or None. Lorencia loads its objects by their own names, so it has none here."""
     global _folders
     if _folders is None:
         maps = json.load(open(os.path.join(DATA, 'Maps', 'Maps.json'), encoding='utf-8'))['maps']
@@ -249,8 +249,21 @@ def world_object_file(value, world, values):
     first, end = values.get('MODEL_WORLD_OBJECT'), values.get('MAX_WORLD_OBJECTS')
     if first is None or end is None or not first <= value < end or world == 0:
         return None
-    file = f'Data/Object{_folders.get(world, world + 1)}/Object{value - first + 1:02d}.glb'
-    return file if os.path.exists(os.path.join(DATA, '..', file)) else None
+    return f'Data/Object{_folders.get(world, world + 1)}/Object{value - first + 1:02d}.glb'
+
+
+def world_object_files(value, worlds, values, exists=None):
+    """The files a map object slot loads across the worlds a site runs in, or None. A world whose folder has no file
+    for the slot is left out: a world change releases every object model and loads each slot's file only if it is
+    there (CMapManager::LoadWorldObjects), so the slot is empty in that world and a draw of it reaches nothing. A world
+    the slot opens no numbered file in (Lorencia) leaves the file unknown, and so does a slot no world has a file for.
+    An Override copy counts as the file, as it does for AccessModel."""
+    exists = exists or (lambda file: os.path.exists(os.path.join(ROOT, 'src', 'bin', file)))
+    paths = [world_object_path(value, w, values) for w in sorted(worlds or ())]
+    if not paths or None in paths:
+        return None
+    files = {copy for file in paths for copy in (file, f'Override/{file}') if exists(copy)}
+    return files or None
 
 
 def world_test(expr, values, depth=0, exact=False, cls=None):
@@ -775,9 +788,9 @@ def sites(path, values, by_slot, by_monster):
             if value is not None and value not in table and kind == 'type':
                 # A map object: its file is the world's numbered object, for each world the site can run in.
                 worlds = worlds_around(code, closer, m.start(), values) if worlds is None else worlds
-                objects = [world_object_file(value, w, values) for w in sorted(worlds or ())]
-                if worlds and all(objects):
-                    files |= set(objects)
+                objects = world_object_files(value, worlds, values)
+                if objects:
+                    files |= objects
                     continue
             if value is None or value not in table:
                 files = None
@@ -877,6 +890,15 @@ void Open(int count)
 '''
     found = sorted(access_model_calls(loads, {'MODEL_A': 1, 'MODEL_B': 4, 'MODEL_C': 8, 'MODEL_ITEM': 20}, [(20, 30)]))
     assert found == [(1, 'Data/Skill/Storm.glb'), (4, 'Data/Skill/Stone09.glb'), (5, 'Data/Skill/Stone10.glb')], found
+    slots = {'MODEL_WORLD_OBJECT': 0, 'MAX_WORLD_OBJECTS': 256}
+    on_disk = {'Data/Object70/Object38.glb', 'Data/Object71/Object38.glb'}.__contains__
+    assert world_object_files(37, {69, 70, 71}, slots, on_disk) == {'Data/Object70/Object38.glb',
+                                                                   'Data/Object71/Object38.glb'}
+    assert world_object_files(37, {0, 69}, slots, on_disk) is None  # Lorencia opens no numbered file
+    assert world_object_files(37, {71}, slots, on_disk) is None  # no world has the file
+    assert world_object_files(300, {69}, slots, on_disk) is None  # not a map object slot
+    assert world_object_files(37, {71}, slots, {'Override/Data/Object72/Object38.glb'}.__contains__) == {
+        'Override/Data/Object72/Object38.glb'}  # an Override copy fills the slot
     check_callers()
 
 

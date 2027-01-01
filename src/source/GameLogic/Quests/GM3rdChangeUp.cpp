@@ -261,7 +261,7 @@ bool SEASON3A::CGM3rdChangeUp::RenderObjectMesh(const OBJECT* o, DrawLook& look,
         switch (o->Type)
         {
         case 79:
-            b->StreamMesh = 0;
+            b->StreamMesh = static_cast<char>(b->FindMesh("song_lava1"));
             b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                           -(int)WorldTime % 10000 * 0.0001f);
             b->StreamMesh = -1;
@@ -313,7 +313,7 @@ void SEASON3A::CGM3rdChangeUp::RenderAfterObjectMesh(const OBJECT* o, DrawLook& 
         b->StreamMesh = -1;
         break;
     case 84:
-        b->StreamMesh = 0;
+        b->StreamMesh = static_cast<char>(b->FindMesh("songlight_R"));
         float fLumi = (sinf(WorldTime * 0.001f) + 1.f) * 0.5f;
         b->RenderBody(RENDER_TEXTURE, look.alpha, 0, fLumi, (int)WorldTime % 10000 * 0.0001f, look.blendMeshV,
                       look.hiddenMesh);
