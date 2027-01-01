@@ -6618,11 +6618,11 @@ void RenderPartObjectBody(BMD* b, const OBJECT* o, DrawLook& look, int Type, flo
         if (RenderType & RENDER_CHROME)
         {
             Vector(0.75f, 0.55f, 0.5f, b->BodyLight);
-            b->RenderMesh(0, RENDER_CHROME4 | RENDER_BRIGHT, Alpha, look.blendMesh, look.blendMeshLight,
-                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("ng01"), RENDER_CHROME4 | RENDER_BRIGHT, Alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV);
             Vector(1.f, 1.f, 1.f, b->BodyLight);
-            b->RenderMesh(0, RENDER_CHROME | RENDER_TEXTURE | RENDER_BRIGHT, Alpha, look.blendMesh, look.blendMeshLight,
-                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("ng01"), RENDER_CHROME | RENDER_TEXTURE | RENDER_BRIGHT, Alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV);
         }
     }
     else if (o->Kind == KIND_PLAYER && o->Type == MODEL_PLAYER && o->SubType == MODEL_SKELETON_PCBANG)

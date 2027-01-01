@@ -1,10 +1,10 @@
 # check_model_index_literals.py: file<TAB>kind<TAB>how many numbers it may still have. Lower it, never raise it.
 src/source/Data/DataHandler/MonsterData/MonsterModelLoader.cpp	bone	1
 src/source/Engine/AI/GOBoid.h	link bone	2
-src/source/Engine/Object/ZzzCharacter.cpp	bone	5
+src/source/Engine/Object/ZzzCharacter.cpp	bone	2
 src/source/Engine/Object/ZzzCharacter.cpp	link bone	4
 src/source/Engine/Object/ZzzObject.cpp	bone	7
-src/source/Engine/Object/ZzzObject.cpp	mesh	37
+src/source/Engine/Object/ZzzObject.cpp	mesh	35
 src/source/Engine/Object/ZzzOpenData.cpp	mesh	1
 src/source/Engine/Object/w_CharacterInfo.h	link bone	1
 src/source/Engine/Object/w_ObjectInfo.cpp	link bone	1
@@ -20,13 +20,12 @@ src/source/GameLogic/Pets/w_PetActionUnicorn.cpp	bone	3
 src/source/GameLogic/Pets/w_PetProcess.h	link bone	1
 src/source/GameLogic/Skills/SummonSystem.cpp	bone	1
 src/source/Render/Effects/Behaviors/EffectBehaviors.cpp	bone	1
-src/source/Render/Effects/Behaviors/MoveHandlers.cpp	bone	21
+src/source/Render/Effects/Behaviors/MoveHandlers.cpp	bone	19
 src/source/Render/Effects/ZzzEffect.cpp	bone	4
 src/source/Render/Effects/ZzzEffect.cpp	mesh	2
 src/source/Render/Effects/ZzzEffectJoint.cpp	bone	8
 src/source/Render/Effects/ZzzEffectParticle.cpp	bone	3
 src/source/Render/Items/ItemRenderStyles.cpp	bone	1
-src/source/Render/Items/ItemRenderStyles.cpp	mesh	3
 src/source/Render/Models/SMD2BMD.cpp	bone	1
 src/source/UI/Events/CursedTempleSystem.cpp	bone	3
 src/source/World/GameMaps/GMCrywolf1st.cpp	mesh	1

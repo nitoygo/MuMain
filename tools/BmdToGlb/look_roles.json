@@ -16,6 +16,7 @@
     "gambleItem": {"1": "body", "2": "glow"},
     "gigantis": {"0": "body", "1": "horn", "2": "weapon"},
     "goldenOrSilverBox": {"1": "metal", "2": "body"},
+    "helperNpcPlate": {"0": "armor"},
     "jewelryCase": {"0": "flame", "1": "body"},
     "kentauros": {"1": "body"},
     "sealOfAscension": {"0": "body", "1": "mark"},

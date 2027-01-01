@@ -190,7 +190,11 @@ roles of both tables into the files. `tools/BmdToGlb/name_code.py verify`, a
 static test, fails when a name that code draws by is missing from a model the
 draw reaches, unless that model has fewer parts than the name's place on the
 others (it never had one there). A renamed part, or a remaster that drops one,
-shows up there.
+shows up there. The models a draw reaches are those of the condition around it
+on the object's type (`o->Type`, a monster number) or on the model index it
+draws (`b = &Models[Type]`), the model of a constant slot, or, for a render
+style still written in code, the models of the items and effect types that name
+the style in their `renderStyle`.
 
 ## Logs
 

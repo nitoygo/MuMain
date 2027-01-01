@@ -10729,7 +10729,7 @@ void UpdateEventCharacterEffects(OBJECT* o)
             VectorCopy(o->Position, b->BodyOrigin);
             b->Animation(BoneTransform, o->AnimationFrame, o->PriorAnimationFrame, o->PriorAction, o->Angle,
                          o->HeadAngle);
-            b->TransformPosition(BoneTransform[43], vRelativePos, vtaWorldPos, false);
+            b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone18")], vRelativePos, vtaWorldPos, false);
             vtaWorldPos[2] += 20.f;
 
             CreateParticle(BITMAP_CHERRYBLOSSOM_EVENT_PETAL, vtaWorldPos, o->Angle,
@@ -10738,7 +10738,7 @@ void UpdateEventCharacterEffects(OBJECT* o)
 
         VectorCopy(o->Position, b->BodyOrigin);
         b->Animation(BoneTransform, o->AnimationFrame, o->PriorAnimationFrame, o->PriorAction, o->Angle, o->HeadAngle);
-        b->TransformPosition(BoneTransform[43], vRelativePos, vtaWorldPos, false);
+        b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone18")], vRelativePos, vtaWorldPos, false);
         vtaWorldPos[2] += 20.f;
 
         if (rand_fps_check(1))
@@ -10755,7 +10755,7 @@ void UpdateEventCharacterEffects(OBJECT* o)
         Vector(0.7f, 0.2f, 0.6f, vLight);
         VectorCopy(o->Position, b->BodyOrigin);
         b->Animation(BoneTransform, o->AnimationFrame, o->PriorAnimationFrame, o->PriorAction, o->Angle, o->HeadAngle);
-        b->TransformPosition(BoneTransform[3], vRelativePos, vtaWorldPos, false);
+        b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 Spine")], vRelativePos, vtaWorldPos, false);
         CreateSprite(BITMAP_LIGHT, vtaWorldPos, 5.f, vLight, o, 0.f);
 
         int iRedFlarePos[] = {53, 56, 59, 62};

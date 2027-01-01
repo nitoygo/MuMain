@@ -67,11 +67,12 @@ bool RenderHelperNpcPlate(BMD* b, const OBJECT* o, DrawLook& look, int Type, flo
     VectorCopy(b->BodyLight, Light);
     Vector(0.9f, 0.7f, 1.0f, b->BodyLight);
 
-    b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU, look.blendMeshV);
-    b->RenderMesh(0, RENDER_BRIGHT | RENDER_CHROME, look.alpha, 1, look.blendMeshLight, look.blendMeshU,
-                  look.blendMeshV, BITMAP_FENRIR_THUNDER);
-    b->RenderMesh(0, RENDER_BRIGHT | RENDER_METAL, look.alpha, 1, look.blendMeshLight, look.blendMeshU, look.blendMeshV,
-                  BITMAP_FENRIR_THUNDER);
+    b->RenderMesh(b->FindMesh("armor"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                  look.blendMeshU, look.blendMeshV);
+    b->RenderMesh(b->FindMesh("armor"), RENDER_BRIGHT | RENDER_CHROME, look.alpha, 1, look.blendMeshLight,
+                  look.blendMeshU, look.blendMeshV, BITMAP_FENRIR_THUNDER);
+    b->RenderMesh(b->FindMesh("armor"), RENDER_BRIGHT | RENDER_METAL, look.alpha, 1, look.blendMeshLight,
+                  look.blendMeshU, look.blendMeshV, BITMAP_FENRIR_THUNDER);
     VectorCopy(Light, b->BodyLight);
     return true;
 }

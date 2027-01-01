@@ -576,9 +576,12 @@ def case_group(code, closer, body, at):
         last, end = first - 1, labels[first].start()
 
 
-def subject(expr):
-    """('type', object) for o->Type / c->Object.Type, ('monster', character) for c->MonsterIndex, else None."""
+def subject(expr, index=None):
+    """('type', object) for o->Type / c->Object.Type, ('monster', character) for c->MonsterIndex, ('type', '=Type')
+    for the model index `index` a drawn model is `&Models[index]` of, else None."""
     expr = expr.strip()
+    if index and expr == index:
+        return 'type', '=' + index
     m = re.fullmatch(r'(\w+)->Type', expr)
     if m:
         return 'type', m.group(1)
@@ -591,7 +594,7 @@ def subject(expr):
     return None
 
 
-def equalities(cond):
+def equalities(cond, index=None):
     """(subject, [labels]) for `A == X || A == Y ...`, or None."""
     parts = [p.strip() for p in re.split(r'\|\|', cond)]
     found = None
@@ -603,7 +606,7 @@ def equalities(cond):
         m = re.fullmatch(r'(.+?)\s*==\s*(\w+(?:\s*\+\s*\w+)?)', part)
         if not m:
             return None
-        s = subject(m.group(1))
+        s = subject(m.group(1), index)
         if s is None or (found and s != found):
             return None
         found = s
@@ -611,24 +614,24 @@ def equalities(cond):
     return found, labels
 
 
-def model_test(cond):
+def model_test(cond, index=None):
     """(subject, [labels]) of an if's model test: equalities (`equalities`), a range `A >= X && A <= Y` (one label
     `X..Y`), or either joined by && to tests of other things, which only narrow it; else None."""
     cond = ' '.join(cond.split())
     while cond.startswith('(') and cond.endswith(')') and matching_paren(cond, 0) == len(cond) - 1:
         cond = cond[1:-1].strip()
     parts = [p.strip() for p in split_top(cond, '&&')]
-    tests = [p for p in parts if mentions_model(p)]
+    tests = [p for p in parts if mentions_model(p, index)]
     if len(parts) == 1 or len(split_top(cond, '||')) > 1:
-        return equalities(cond)
+        return equalities(cond, index)
     if len(tests) == 1:
-        return model_test(tests[0])
+        return model_test(tests[0], index)
     bounds = {}
     for part in tests:
         while part.startswith('(') and part.endswith(')') and matching_paren(part, 0) == len(part) - 1:
             part = part[1:-1].strip()
         m = re.fullmatch(r'(.+?)\s*(>=|<=)\s*(\w+(?:\s*\+\s*\d+)?)', part)
-        s = subject(m.group(1)) if m else None
+        s = subject(m.group(1), index) if m else None
         if s is None or m.group(2) in bounds or bounds.get('subject', s) != s:
             return None
         bounds[m.group(2)], bounds['subject'] = m.group(3), s
@@ -637,10 +640,12 @@ def model_test(cond):
     return None
 
 
-def mentions_model(text):
-    """Whether a condition may test which model an object has. A worn item's type (`c->BodyPart[i].Type`,
-    `c->Weapon[i].Type`) is not the model drawn: it is a test of other things."""
+def mentions_model(text, index=None):
+    """Whether a condition may test which model an object has, or the model index `index` itself. A worn item's type
+    (`c->BodyPart[i].Type`, `c->Weapon[i].Type`) is not the model drawn: it is a test of other things."""
     text = re.sub(r'\b(?:BodyPart|Weapon)\s*\[[^\]]*\]\s*\.\s*Type\b', 'Item', text)
+    if index and re.search(r'(?<![\w>.])' + re.escape(index) + r'\b', text):
+        return True
     return re.search(r'(->|\.)(Type|MonsterIndex)\b', text) is not None
 
 
@@ -679,13 +684,14 @@ def caller_context(code, closer, func, obj, depth=0):
     return ('type', obj, labels) if calls else None
 
 
-def context(code, closer, at):
-    """(kind, owner, labels) of the model condition a site runs under, or (None, why)."""
+def context(code, closer, at, index=None):
+    """(kind, owner, labels) of the model condition a site runs under, or (None, why). With `index`, a test of that
+    model index is a model condition too (owner '=index')."""
     stack = enclosing(code, closer, at)
     # A braceless if/else right before the site's statement.
     start = max(code.rfind(';', 0, at), code.rfind('{', 0, at), code.rfind('}', 0, at)) + 1
     statement = code[start:at]
-    if re.search(r'\b(if|else)\b', statement) and mentions_model(statement):
+    if re.search(r'\b(if|else)\b', statement) and mentions_model(statement, index):
         return None, 'under an if without braces that tests the model'
     for brace in stack:
         # An else (or else if) only narrows the models of the conditions around its chain, so reading those, or the
@@ -698,7 +704,7 @@ def context(code, closer, at):
             continue
         keyword, cond = m.groups()
         if keyword == 'switch':
-            s = subject(cond)
+            s = subject(cond, index)
             labels, why = case_group(code, closer, brace, at)
             if s is not None:
                 if labels is None:
@@ -706,10 +712,10 @@ def context(code, closer, at):
                 return s[0], s[1], labels
             continue
         if keyword == 'if':
-            eq = model_test(cond)
+            eq = model_test(cond, index)
             if eq is not None:
                 return eq[0][0], eq[0][1], eq[1]
-            if mentions_model(cond):
+            if mentions_model(cond, index):
                 return None, f'a model test it can not read: if ({cond})'
     return None, 'no model condition around it'
 
@@ -886,17 +892,91 @@ def object_of(path, code, closer, where, at, model_var):
     return obj
 
 
+def fixed_model_files(code, where, at, model_var, values, by_slot):
+    """For `model_var = &Models[SLOT]` with a constant slot: (its files, None), or (None, why) when no file is known
+    for the slot; None when model_var is not bound to a constant slot. No condition is needed: that model is drawn."""
+    m = re.fullmatch(r'&Models\[([^\]]+)\]', binding(code, where, at, model_var) or '')
+    value = evaluate(m.group(1), values) if m else None
+    if value is None:
+        return None
+    if value in by_slot:
+        return sorted(by_slot[value]), None
+    return None, f'{m.group(1)}: no model file known for it'
+
+
+def index_of(path, code, closer, where, at, model_var, values):
+    """The model index `model_var` is the model of at `at`: Type for `model_var = &Models[Type]` with Type no constant,
+    or for a parameter every caller passes so together with Type in the function's int parameter; else None."""
+    bound = binding(code, where, at, model_var)
+    m = re.fullmatch(r'&Models\[(\w+)\]', bound or '')
+    if m:
+        return m.group(1) if evaluate(m.group(1), values) is None else None
+    if bound is None and model_var in params(header(code, where)):
+        return next((i for i in re.findall(r'\bint\s+(\w+)\s*[,)=]', header(code, where))
+                     if model_of(path, code, closer, where, model_var, i, pattern='&Models[{}]')), None)
+    return None
+
+
+_style_users = []
+
+
+def style_files(path, code, closer, where):
+    """A render style written in code (an entry `{"name", Function}` of a style table in its file, the function not
+    called directly) draws the models of the items and effect types whose renderStyle names it: (their files, None)
+    or (None, why); None for a function that is no such style."""
+    m = re.search(r'(\w+)\s*\(', header(code, where)) if where else None
+    if not m:
+        return None
+    if path not in _raw:
+        _raw[path] = open(path, encoding='utf-8', errors='replace').read()
+    entry = re.search(r'\{\s*"(\w+)"\s*,\s*' + re.escape(m.group(1)) + r'\s*\}', _raw[path])
+    if not entry:
+        return None
+    for use_path, use in uses(m.group(1)):
+        use_code, use_closer = parsed(use_path)
+        if function_start(use_code, use_closer, use.start()) and re.match(r'\s*\(', use_code[use.end():]):
+            return None  # called directly too: its models are not only the style's
+    if not _style_users:
+        import look_parts
+        _style_users.append(look_parts.find_users())
+    files = {file for _, file, _ in _style_users[0].get(('renderStyle', entry.group(1)), [])}
+    if not files or None in files:
+        return None, f'render style {entry.group(1)}: no model, or one without a file, draws it'
+    return sorted(files), None
+
+
+def draw_files(path, code, closer, where, at, model_var, values, by_slot, by_monster):
+    """(the model files `model_var` can be at `at`, None), or (None, why): the model of an object (object_of) under
+    its condition, a constant slot's, the model of an index under a condition on it, or a code render style's."""
+    obj = object_of(path, code, closer, where, at, model_var)
+    if obj is not None:
+        return site_files(path, code, closer, where, at, obj, values, by_slot, by_monster)
+    fixed = fixed_model_files(code, where, at, model_var, values, by_slot)
+    if fixed is not None:
+        return fixed
+    index = index_of(path, code, closer, where, at, model_var, values)
+    if index is not None:
+        return site_files(path, code, closer, where, at, '=' + index, values, by_slot, by_monster)
+    style = style_files(path, code, closer, where)
+    if style is not None:
+        return style
+    return None, f'{model_var} is not &Models[o->Type] in its function'
+
+
 def site_files(path, code, closer, where, at, obj, values, by_slot, by_monster):
     """(the model files a draw of obj's model at `at` can reach, None), or (None, why) when the code doesn't show
-    them: the models of the condition around it (or its callers'), each model's file, map objects per world."""
-    found = context(code, closer, at)
-    if found[0] is None and found[1] in NO_CONDITION:
+    them: the models of the condition around it (or its callers'), each model's file, map objects per world. An obj
+    '=Type' is the model of the index Type: the condition tests Type itself."""
+    index = obj[1:] if obj.startswith('=') else None
+    found = context(code, closer, at, index)
+    if found[0] is None and found[1] in NO_CONDITION and index is None:
         found = caller_context(code, closer, where, obj) or found
     if found[0] is None:
         return None, found[1]
     kind, subject_owner, labels = found
     if kind == 'type' and subject_owner not in (obj,):
-        return None, f'the condition tests {subject_owner}, the bones are {obj}\'s'
+        drawn = f'&Models[{obj[1:]}]' if obj.startswith('=') else f"{obj}'s model"
+        return None, f'the condition tests {subject_owner}, the draw is of {drawn}'
     if kind == 'monster':
         bound = binding(code, where, at, obj)
         if bound != f'&{subject_owner}->Object' and not (
@@ -964,14 +1044,10 @@ def sites(path, values, by_slot, by_monster):
             if model_var is None:
                 yield m, line, None, f'no BMD* bound to &Models[{owner}->Type] in its function'
                 continue
-            obj = owner
+            files, why = site_files(path, code, closer, where, m.start(), owner, values, by_slot, by_monster)
         else:
             model_var = owner
-            obj = object_of(path, code, closer, where, m.start(), owner)
-            if obj is None:
-                yield m, line, None, f'{owner} is not &Models[o->Type] in its function'
-                continue
-        files, why = site_files(path, code, closer, where, m.start(), obj, values, by_slot, by_monster)
+            files, why = draw_files(path, code, closer, where, m.start(), owner, values, by_slot, by_monster)
         if files is None:
             yield m, line, None, why
             continue
@@ -1002,10 +1078,7 @@ def verify(path, values, by_slot, by_monster):
         if code[m.start():m.end(1)] != m.group(1):
             continue  # in a comment
         where = function_start(code, closer, m.start())
-        obj = object_of(path, code, closer, where, m.start(), m.group(1))
-        if obj is None:
-            continue
-        files, _ = site_files(path, code, closer, where, m.start(), obj, values, by_slot, by_monster)
+        files, _ = draw_files(path, code, closer, where, m.start(), m.group(1), values, by_slot, by_monster)
         if not files:
             continue
         kind = 0 if m.group(2) == 'FindMesh' else 1
@@ -1115,6 +1188,20 @@ void Draw(OBJECT* o)
     assert context(cases, closer, at[4]) == ('type', 'o', ['MODEL_G']), context(cases, closer, at[4])
     assert context(cases, closer, at[5])[0] is None, context(cases, closer, at[5])
     assert context(cases, closer, at[6]) == ('type', 'o', ['MODEL_J + MONSTER_K']), context(cases, closer, at[6])
+    fixed = code_only("void F(OBJECT* o) { BMD* b = &Models[MODEL_X + 1]; BMD* c = &Models[o->Type]; X(); }")
+    assert fixed_model_files(fixed, 0, len(fixed) - 5, 'b', {'MODEL_X': 4}, {5: {'x.glb'}}) == (['x.glb'], None)
+    assert fixed_model_files(fixed, 0, len(fixed) - 5, 'b', {'MODEL_X': 5}, {5: {'x.glb'}})[0] is None
+    assert fixed_model_files(fixed, 0, len(fixed) - 5, 'c', {'MODEL_X': 4}, {5: {'x.glb'}}) is None
+    indexed = code_only("void F(BMD* b, OBJECT* o, int Type) { BMD* c = &Models[Type]; BMD* d = &Models[MODEL_X]; "
+                        "if (Type == MODEL_A && b->NumMeshs) { X(); } else if (o->Type == MODEL_B) { Y(); } Z(); }")
+    indexed_closer = blocks(indexed)
+    assert context(indexed, indexed_closer, indexed.index('X()'), 'Type') == ('type', '=Type', ['MODEL_A'])
+    assert context(indexed, indexed_closer, indexed.index('Y()'), 'Type') == ('type', 'o', ['MODEL_B'])
+    assert context(indexed, indexed_closer, indexed.index('X()'))[0] is None
+    assert mentions_model('Type == MODEL_A', 'Type') and not mentions_model('Type == MODEL_A')
+    assert not mentions_model('c->SubType == MODEL_A', 'Type') and not mentions_model('MyType == MODEL_A', 'Type')
+    assert index_of('', indexed, None, 0, indexed.index('Z()'), 'c', {'MODEL_X': 4}) == 'Type'
+    assert index_of('', indexed, None, 0, indexed.index('Z()'), 'd', {'MODEL_X': 4}) is None
     assert guarded_returns('if (A) { return true; } else if (B) return true; return false;') == ['A', 'B']
     assert guarded_returns('if (A) { return true; } Y(); return false;') is None
     assert empty_slot(5, {'MODEL_MONSTER01': 3, 'MODEL_MONSTER_END': 9}, {4: {'f.glb'}})

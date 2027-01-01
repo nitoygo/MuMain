@@ -45,6 +45,7 @@ struct EffectModelFile
 // changes there needs its line here. A slot whose data or draw code names a part is listed, so its stand-in finds
 // the part as the game does (the draw recorder fails on a stand-in asked for a part it has no name for).
 constexpr EffectModelFile NamedEffectModelFiles[] = {
+    {MODEL_ANGEL, "Player/Angel.glb"},
     {MODEL_ARROW_DARKSTINGER, "Skill/sketbows_arrows.glb"},
     {MODEL_ARROW_GAMBLE, "Skill/gamble_arrows01.glb"},
     {MODEL_BALGAS_SKILL, "Skill/WaveForce.glb"},

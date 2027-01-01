@@ -7561,7 +7561,7 @@ namespace Render::Effects::Behaviors
 
                 b->Animation(BoneTransform, o->AnimationFrame, o->PriorAnimationFrame, o->PriorAction, o->Angle, o->HeadAngle);
 
-                b->TransformPosition(BoneTransform[1], vRelativePos, vtaWorldPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("kwans02")], vRelativePos, vtaWorldPos, false);
                 CreateSprite(BITMAP_SHINY + 1, vtaWorldPos, 1.8f, o->Light, o, +WorldTime * 0.08f);
                 for (int i = 0; i < 7; ++i)
                 {
@@ -7570,7 +7570,7 @@ namespace Render::Effects::Behaviors
                                              Random::Rand() % 7 == 3 ? vLight2 : vLight1, 0, 0.5f);
                 }
 
-                b->TransformPosition(BoneTransform[2], vRelativePos, vtaWorldPos, false);
+                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("kwans03")], vRelativePos, vtaWorldPos, false);
                 CreateSprite(BITMAP_SHINY + 1, vtaWorldPos, 1.8f, o->Light, o, -WorldTime * 0.08f);
 
                 for (int i = 0; i < 7; ++i)
