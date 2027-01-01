@@ -183,6 +183,15 @@ name that is neither the default nor a role, is only digits, or is `none`, `all`
 each of its mesh numbers is on in each model that uses it, and the numbers
 whose parts differ between models: those need a role.
 
+Code that draws a part of several models names it the same way. When those
+models name the part differently, `tools/BmdToGlb/code_roles.json` gives each
+model file's part its role, and `tools/BmdToGlb/apply_roles.py` writes the
+roles of both tables into the files. `tools/BmdToGlb/name_code.py verify`, a
+static test, fails when a name that code draws by is missing from a model the
+draw reaches, unless that model has fewer parts than the name's place on the
+others (it never had one there). A renamed part, or a remaster that drops one,
+shows up there.
+
 ## Logs
 
 | Log line | Meaning |

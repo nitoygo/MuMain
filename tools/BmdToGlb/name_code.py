@@ -2,6 +2,7 @@
 
   python -I tools/BmdToGlb/name_code.py report <file.cpp>...   # every bone number: the name it can take, or why not
   python -I tools/BmdToGlb/name_code.py write <file.cpp>...    # rewrite the ones that can take a name
+  python -I tools/BmdToGlb/name_code.py verify [<file.cpp>...] # every name in code is on the models it reaches (all files)
 
 A site is `o->BoneTransform[20]` or `b->Bones[20]`, or the mesh of `b->RenderMesh(3, ...)`, where `b` is
 `&Models[o->Type]` in its function (or a parameter every caller passes so). The models it runs
@@ -21,7 +22,7 @@ ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, 'tests'))
 from cpp_text import code_and_source, code_only  # noqa: E402
-from name_data import name_for  # noqa: E402
+from name_data import model_names, name_for  # noqa: E402
 
 DATA = os.path.join(ROOT, 'src', 'bin', 'Data')
 ENUM_FILE = os.path.join(ROOT, 'src', 'source', 'Core', 'Globals', '_enum.h')
@@ -872,6 +873,71 @@ def matching_paren(code, open_at):
 
 # ---------------------------------------------------------------- sites
 
+def object_of(path, code, closer, where, at, model_var):
+    """The object whose model `model_var` is at `at` (`model_var = &Models[o->Type]` in its function, or a parameter
+    every caller passes so), or None."""
+    bound = binding(code, where, at, model_var)
+    bm = re.fullmatch(r'&Models\[(\w+)->Type\]', bound or '')
+    obj = bm.group(1) if bm else None
+    if bound is None and model_var in params(header(code, where)):
+        # A parameter: the object whose model every caller passes in it.
+        obj = next((o for o in re.findall(r'\bOBJECT\s*\*\s*(\w+)\s*[,)]', header(code, where))
+                    if model_of(path, code, closer, where, model_var, o)), None)
+    return obj
+
+
+def site_files(path, code, closer, where, at, obj, values, by_slot, by_monster):
+    """(the model files a draw of obj's model at `at` can reach, None), or (None, why) when the code doesn't show
+    them: the models of the condition around it (or its callers'), each model's file, map objects per world."""
+    found = context(code, closer, at)
+    if found[0] is None and found[1] in NO_CONDITION:
+        found = caller_context(code, closer, where, obj) or found
+    if found[0] is None:
+        return None, found[1]
+    kind, subject_owner, labels = found
+    if kind == 'type' and subject_owner not in (obj,):
+        return None, f'the condition tests {subject_owner}, the bones are {obj}\'s'
+    if kind == 'monster':
+        bound = binding(code, where, at, obj)
+        if bound != f'&{subject_owner}->Object' and not (
+                bound is None and model_of(path, code, closer, where, obj, subject_owner, pattern='&{}->Object')):
+            return None, f'{obj} is not &{subject_owner}->Object'
+    files = set()
+    worlds = None
+    expanded = []
+    for label in labels:
+        low, _, high = label.partition('..')
+        first, last = evaluate(low, values), evaluate(high, values) if high else None
+        if high and first is not None and last is not None:
+            expanded += [str(v) for v in range(first, last + 1)]
+        else:
+            expanded.append(label)
+    if kind == 'type':
+        live = [label for label in expanded
+                if evaluate(label, values) is None or not empty_slot(evaluate(label, values), values, by_slot)]
+        expanded = live or expanded
+    for label in expanded:
+        value = evaluate(label, values)
+        table = by_slot if kind == 'type' else by_monster
+        if value is not None and value not in table and kind == 'type':
+            # A map object: its file is the world's numbered object, for each world the site can run in.
+            worlds = worlds_around(code, closer, at, values) if worlds is None else worlds
+            objects = world_object_files(value, worlds, values)
+            if objects:
+                files |= objects
+                continue
+        if value is None or value not in table:
+            files = None
+            why = f'{label}: no model file known for it'
+            break
+        files |= table[value]
+    if files is None:
+        return None, why
+    if None in files:
+        return None, f'{"/".join(labels)}: a model of it has no file'
+    return sorted(files), None
+
+
 def sites(path, values, by_slot, by_monster):
     text = open(path, encoding='utf-8', errors='replace', newline='').read()
     code = code_only(text)
@@ -901,69 +967,52 @@ def sites(path, values, by_slot, by_monster):
             obj = owner
         else:
             model_var = owner
-            bound = binding(code, where, m.start(), owner)
-            bm = re.fullmatch(r'&Models\[(\w+)->Type\]', bound or '')
-            obj = bm.group(1) if bm else None
-            if bound is None and owner in params(header(code, where)):
-                # A parameter: the object whose model every caller passes in it.
-                obj = next((o for o in re.findall(r'\bOBJECT\s*\*\s*(\w+)\s*[,)]', header(code, where))
-                            if model_of(path, code, closer, where, owner, o)), None)
+            obj = object_of(path, code, closer, where, m.start(), owner)
             if obj is None:
                 yield m, line, None, f'{owner} is not &Models[o->Type] in its function'
                 continue
-        found = context(code, closer, m.start())
-        if found[0] is None and found[1] in NO_CONDITION:
-            found = caller_context(code, closer, where, obj) or found
-        if found[0] is None:
-            yield m, line, None, found[1]
-            continue
-        kind, subject_owner, labels = found
-        if kind == 'type' and subject_owner not in (obj,):
-            yield m, line, None, f'the condition tests {subject_owner}, the bones are {obj}\'s'
-            continue
-        if kind == 'monster':
-            bound = binding(code, where, m.start(), obj)
-            if bound != f'&{subject_owner}->Object' and not (
-                    bound is None and model_of(path, code, closer, where, obj, subject_owner, pattern='&{}->Object')):
-                yield m, line, None, f'{obj} is not &{subject_owner}->Object'
-                continue
-        files = set()
-        worlds = None
-        expanded = []
-        for label in labels:
-            low, _, high = label.partition('..')
-            first, last = evaluate(low, values), evaluate(high, values) if high else None
-            if high and first is not None and last is not None:
-                expanded += [str(v) for v in range(first, last + 1)]
-            else:
-                expanded.append(label)
-        if kind == 'type':
-            live = [label for label in expanded
-                    if evaluate(label, values) is None or not empty_slot(evaluate(label, values), values, by_slot)]
-            expanded = live or expanded
-        for label in expanded:
-            value = evaluate(label, values)
-            table = by_slot if kind == 'type' else by_monster
-            if value is not None and value not in table and kind == 'type':
-                # A map object: its file is the world's numbered object, for each world the site can run in.
-                worlds = worlds_around(code, closer, m.start(), values) if worlds is None else worlds
-                objects = world_object_files(value, worlds, values)
-                if objects:
-                    files |= objects
-                    continue
-            if value is None or value not in table:
-                files = None
-                why = f'{label}: no model file known for it'
-                break
-            files |= table[value]
+        files, why = site_files(path, code, closer, where, m.start(), obj, values, by_slot, by_monster)
         if files is None:
             yield m, line, None, why
             continue
-        if None in files:
-            yield m, line, None, f'{"/".join(labels)}: a model of it has no file'
-            continue
         name, why = name_for('mesh' if field in ('RenderMesh', 'StreamMesh') else 'bone', number, sorted(files))
         yield m, line, (name, model_var) if name else None, why or ''
+
+
+def lacking_models(name, named):
+    """The files of named ([(file, its part or bone names)]) that lack name though they have as many as the lowest
+    place name has on the others: a model with fewer never had one there, and nothing was drawn on it by number
+    either. With no file that has it, all lack it."""
+    at = [own.index(name) for _, own in named if name in own]
+    return [f for f, own in named if name not in own and (not at or len(own) > min(at))]
+
+
+NAMED = re.compile(r'\b(\w+)->(FindMesh|FindBoneOrRoot)\s*\(\s*"([^"\\]*)"\s*\)')
+
+
+def verify(path, values, by_slot, by_monster):
+    """(line, call, name, files that lack it, files) of each FindMesh("x") / FindBoneOrRoot("x") in a source file
+    whose models are known (site_files) and some of which have no such part or bone, though they have as many as the
+    place the name has on the others. A draw whose models all lack the name draws nothing; one where only some lack
+    it draws nothing on those: a renamed part, or a remaster that dropped it."""
+    text = open(path, encoding='utf-8', errors='replace', newline='').read()
+    code, source = code_and_source(text)
+    closer = blocks(code)
+    for m in NAMED.finditer(source):
+        if code[m.start():m.end(1)] != m.group(1):
+            continue  # in a comment
+        where = function_start(code, closer, m.start())
+        obj = object_of(path, code, closer, where, m.start(), m.group(1))
+        if obj is None:
+            continue
+        files, _ = site_files(path, code, closer, where, m.start(), obj, values, by_slot, by_monster)
+        if not files:
+            continue
+        kind = 0 if m.group(2) == 'FindMesh' else 1
+        named = [(f, names[kind]) for f, names in ((f, model_names(f)) for f in files) if names is not None]
+        lacking = lacking_models(m.group(3), named)
+        if lacking:
+            yield code.count('\n', 0, m.start()) + 1, m.group(2), m.group(3), lacking, files
 
 
 def rename_mesh(text, m, expr):
@@ -1071,6 +1120,10 @@ void Draw(OBJECT* o)
     assert empty_slot(5, {'MODEL_MONSTER01': 3, 'MODEL_MONSTER_END': 9}, {4: {'f.glb'}})
     assert not empty_slot(4, {'MODEL_MONSTER01': 3, 'MODEL_MONSTER_END': 9}, {4: {'f.glb'}})
     assert not empty_slot(10, {'MODEL_MONSTER01': 3, 'MODEL_MONSTER_END': 9}, {})
+    short, long_, renamed = ('a', ['body']), ('b', ['body', 'glow']), ('c', ['body', 'shine'])
+    assert lacking_models('glow', [short, long_]) == []  # a has no part 1: nothing drew there
+    assert lacking_models('glow', [long_, renamed]) == ['c']  # c has a part 1 under another name
+    assert lacking_models('gone', [short, long_]) == ['a', 'b']
     assert evaluate('(MODEL_X + 2) * 3', {'MODEL_X': 1}) == 9 and evaluate('MODEL_Y + 1', {}) is None
     drawn = 'b->RenderMesh(2, RENDER_TEXTURE, a, 2, 1.f); b->RenderMesh(3, F, a, 4, 1.f);'
     first, second = list(SITE.finditer(drawn))
@@ -1176,12 +1229,24 @@ void Caller(CHARACTER* c, OBJECT* o, OBJECT* p)
 
 
 def main(argv):
-    if len(argv) < 2 or argv[0] not in ('report', 'write'):
+    if argv[:1] == ['verify'] and len(argv) == 1:
+        # Every source file that names a part or bone.
+        argv = argv + sorted(p for p in sources() if p.endswith('.cpp') and re.search(
+            r'(FindMesh|FindBoneOrRoot)\s*\(\s*"', open(p, encoding='utf-8', errors='replace').read()))
+    if len(argv) < 2 or argv[0] not in ('report', 'write', 'verify'):
         print(__doc__)
         return 2
     self_check()
     values = enum_values()
     by_slot, by_monster = model_files(values)
+    if argv[0] == 'verify':
+        lacking = 0
+        for path in argv[1:]:
+            for line, call, name, missing, files in verify(path, values, by_slot, by_monster):
+                lacking += 1
+                print(f'{path}:{line}: {call}("{name}") is not on {", ".join(missing)} (of {len(files)} models)')
+        print(f'{lacking} named draws miss a model they reach')
+        return 1 if lacking else 0
     total = named = 0
     for path in argv[1:]:
         found = list(sites(path, values, by_slot, by_monster))

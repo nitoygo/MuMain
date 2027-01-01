@@ -1,9 +1,10 @@
-"""Gives the parts of the models that draw a shared look their role names (look_roles.json, PartRoles.json).
+"""Gives the parts of the models that draw a shared look, or that one draw in code reaches, their role names
+(look_roles.json, code_roles.json, PartRoles.json).
 
   python -I tools/BmdToGlb/apply_roles.py [--dry-run]
 
 For each look and mesh number in look_roles.json, every model that draws the look (look_parts.find_users) gets that
-role as the part's name. Refuses, before changing any file, a part that two looks want under different roles, two
+role as the part's name; each model file and mesh number in code_roles.json gets its role the same way. Refuses, before changing any file, a part that two looks want under different roles, two
 parts of one model under one role, and a role PartRoles.json lacks. Re-runnable: a part that has its role already is
 left as it is.
 """
@@ -15,6 +16,20 @@ import glb_parts
 import look_parts
 
 TABLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'look_roles.json')
+CODE_TABLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'code_roles.json')
+
+
+def defined_looks():
+    """The names of the looks RenderStyles.json and Effects.json define."""
+    names = set()
+    for file in ('Effects/RenderStyles.json', 'Effects/Effects.json'):
+        path = os.path.join(look_parts.DATA, file)
+        if os.path.exists(path):
+            data = json.load(open(path, encoding='utf-8'))
+            for entries in data.values():
+                if isinstance(entries, list):
+                    names |= {e['name'] for e in entries if isinstance(e, dict) and isinstance(e.get('name'), str)}
+    return names
 
 
 def plan():
@@ -26,14 +41,23 @@ def plan():
     problems = []
     for look, meshes in table.items():
         models = users.get(('renderStyle', look), []) + users.get(('effect', look), [])
-        if not models:
-            problems.append(f'{look}: no model draws it')
+        if not models and look not in defined_looks():
+            problems.append(f'{look}: no such look in RenderStyles.json or Effects.json')
+        elif not models:
+            print(f'note: {look}: no model draws it, so its roles rename nothing', file=sys.stderr)
         for mesh, role in meshes.items():
             if role not in known:
                 problems.append(f'{look}: {role!r} is no role of PartRoles.json')
             for _, file, _ in models:
                 if file:
                     wanted[file][int(mesh)].add((role, look))
+    for file, meshes in json.load(open(CODE_TABLE, encoding='utf-8'))['models'].items():
+        if look_parts.parts_of(file) is None:
+            problems.append(f'{file}: code_roles.json names a model that is not there')
+        for mesh, role in meshes.items():
+            if role not in known:
+                problems.append(f'{file}: {role!r} is no role of PartRoles.json')
+            wanted[file][int(mesh)].add((role, 'code'))
     result = {}
     for file, meshes in wanted.items():
         parts = look_parts.parts_of(file) or []

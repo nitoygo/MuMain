@@ -984,8 +984,8 @@ bool CursedTemple::RenderObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
     case MODEL_ILLUSION_SORCERER_SPIRIT_LIGHTNING:
     case MODEL_ILLUSION_SORCERER_SPIRIT_ICE:
     {
-        b->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV);
+        b->RenderMesh(b->FindMesh("body"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                      look.blendMeshU, look.blendMeshV);
         float fLumi = (sinf(WorldTime * 0.002f) + 1.f) * 0.8f;
         b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, WorldTime * 0.02f, 0, fLumi * 4.f, look.blendMeshU,
                       look.blendMeshV);

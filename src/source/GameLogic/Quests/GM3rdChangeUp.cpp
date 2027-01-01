@@ -276,9 +276,10 @@ bool SEASON3A::CGM3rdChangeUp::RenderObjectMesh(const OBJECT* o, DrawLook& look,
         case 83:
         {
             float fLumi = (sinf(WorldTime * 0.0005f)) * 10.f;
-            b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+            b->RenderMesh(b->FindMesh("body"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(b->FindMesh("glow"), RENDER_TEXTURE, look.alpha, b->FindMesh("glow"), fLumi, look.blendMeshU,
                           look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(1, RENDER_TEXTURE, look.alpha, 1, fLumi, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
         }
             return true;
         case 57:

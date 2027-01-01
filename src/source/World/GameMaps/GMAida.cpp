@@ -303,9 +303,9 @@ bool M33Aida::RenderAidaObjectVisual(const OBJECT* pObject, DrawLook& look, BMD*
         pModel->BodyLight[1] = 0.52f;
         pModel->BodyLight[2] = 0.52f;
 
-        pModel->StreamMesh = 0;
-        pModel->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                           look.blendMeshU, look.blendMeshV);
+        pModel->StreamMesh = static_cast<char>(pModel->FindMesh("effect"));
+        pModel->RenderMesh(pModel->FindMesh("effect"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                           look.blendMeshLight, look.blendMeshU, look.blendMeshV);
         pModel->StreamMesh = -1;
 
         pModel->EndRender();
@@ -328,8 +328,8 @@ bool M33Aida::RenderAidaObjectVisual(const OBJECT* pObject, DrawLook& look, BMD*
     case 78:
     {
         pModel->BeginRender(1.0f);
-        pModel->StreamMesh = 0;
-        pModel->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+        pModel->StreamMesh = static_cast<char>(pModel->FindMesh("body"));
+        pModel->RenderMesh(pModel->FindMesh("body"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
                            (int)WorldTime % 100000 * 0.0002f, look.blendMeshV);
         pModel->StreamMesh = -1;
         pModel->EndRender();

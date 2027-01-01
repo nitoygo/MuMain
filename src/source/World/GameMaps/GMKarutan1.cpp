@@ -221,9 +221,9 @@ void CGMKarutan1::RenderAfterObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
     break;
     case 55:
     case 57:
-        b->StreamMesh = 0;
-        b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, (int)WorldTime % 10000 * 0.0001f);
+        b->StreamMesh = static_cast<char>(b->FindMesh("body"));
+        b->RenderMesh(b->FindMesh("body"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, (int)WorldTime % 10000 * 0.0001f);
         b->StreamMesh = -1;
         break;
     case 58:

@@ -578,8 +578,8 @@ bool M39Kanturu3rd::RenderKanturu3rdObjectMesh(const OBJECT* o, DrawLook& look, 
         case MODEL_MAYASTONE5:
         case MODEL_MAYASTONEFIRE:
         {
-            b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("body"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV);
         }
         return true;
         case 8:
@@ -1190,8 +1190,8 @@ bool M39Kanturu3rd::RenderKanturu3rdMonsterObjectMesh(const OBJECT* o, DrawLook&
     case MODEL_STORM2:
     {
         VectorCopy(o->Light, b->BodyLight);
-        b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV);
+        b->RenderMesh(b->FindMesh("body"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                      look.blendMeshU, look.blendMeshV);
         b->RenderMesh(b->FindMesh("wind01"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
                       look.blendMeshLight, look.blendMeshU, look.blendMeshV);
         b->RenderMesh(b->FindMesh("windline"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,

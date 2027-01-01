@@ -1031,8 +1031,8 @@ bool DrawBodyByCode(const OBJECT* o, DrawLook& look, BMD* b)
     }
     else if (o->Type >= MODEL_SUMMONER_SUMMON_NEIL_GROUND1 && o->Type <= MODEL_SUMMONER_SUMMON_NEIL_GROUND3)
     {
-        b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 0, look.alpha, look.blendMeshU, look.blendMeshV,
-                      -1);
+        b->RenderMesh(b->FindMesh("body"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, b->FindMesh("body"), look.alpha,
+                      look.blendMeshU, look.blendMeshV, -1);
         b->RenderMesh(b->FindMesh("bossrocklight_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
                       b->FindMesh("bossrocklight_R"), look.alpha, -WorldTime * 0.001f, look.blendMeshV, -1);
     }
@@ -1254,8 +1254,8 @@ void Draw_RenderObject(const OBJECT* o, bool Translate, int Select, bool cloaked
             if (!M39Kanturu3rd::IsInKanturu3rd())
             {
                 VectorCopy(o->Light, b->BodyLight);
-                b->RenderMesh(b->FindMesh("macardkmono"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                              look.blendMeshLight, look.blendMeshU, look.blendMeshV);
+                b->RenderMesh(b->FindMesh("body"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                              look.blendMeshU, look.blendMeshV);
                 b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
                               look.blendMeshU, look.blendMeshV);
                 b->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
@@ -1403,8 +1403,9 @@ void Draw_RenderObject(const OBJECT* o, bool Translate, int Select, bool cloaked
                 }
                 else if (o->Type == 39 || o->Type == 41)
                 {
-                    b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-                    b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight);
+                    b->RenderMesh(b->FindMesh("body"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
+                    b->RenderMesh(b->FindMesh("glow"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                                  look.blendMeshLight);
                 }
                 else if (o->Type == 46)
                 {
@@ -1527,29 +1528,29 @@ void Draw_RenderObject(const OBJECT* o, bool Translate, int Select, bool cloaked
 
                 if (o->Type == MODEL_FENRIR_GOLD)
                 {
-                    b->StreamMesh = static_cast<char>(b->FindMesh("panril_golden"));
+                    b->StreamMesh = static_cast<char>(b->FindMesh("body"));
 
-                    b->RenderMesh(b->FindMesh("panril_golden"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV);
-                    b->RenderMesh(b->FindMesh("panril_golden"), RENDER_TEXTURE | RENDER_BRIGHT | RENDER_CHROME,
-                                  look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU, look.blendMeshV);
-                    b->RenderMesh(b->FindMesh("panril03"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV);
+                    b->RenderMesh(b->FindMesh("body"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                                  look.blendMeshU, look.blendMeshV);
+                    b->RenderMesh(b->FindMesh("body"), RENDER_TEXTURE | RENDER_BRIGHT | RENDER_CHROME, look.alpha,
+                                  look.blendMesh, look.blendMeshLight, look.blendMeshU, look.blendMeshV);
+                    b->RenderMesh(b->FindMesh("metal"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                                  look.blendMeshU, look.blendMeshV);
 
                     b->StreamMesh = -1;
                 }
                 else
                 {
-                    b->StreamMesh = 0;
+                    b->StreamMesh = static_cast<char>(b->FindMesh("body"));
 
-                    b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                                  look.blendMeshV);
-                    b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                                  look.blendMeshV);
+                    b->RenderMesh(b->FindMesh("body"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                                  look.blendMeshU, look.blendMeshV);
+                    b->RenderMesh(b->FindMesh("metal"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                                  look.blendMeshU, look.blendMeshV);
 
                     // custom glow? :
-                    b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT | RENDER_CHROME, look.alpha, look.blendMesh,
-                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV);
+                    b->RenderMesh(b->FindMesh("metal"), RENDER_TEXTURE | RENDER_BRIGHT | RENDER_CHROME, look.alpha,
+                                  look.blendMesh, look.blendMeshLight, look.blendMeshU, look.blendMeshV);
 
                     if (o->CurrentAction == FENRIR_ATTACK_SKILL)
                     {
@@ -1557,8 +1558,8 @@ void Draw_RenderObject(const OBJECT* o, bool Translate, int Select, bool cloaked
                         b->BodyLight[1] = 1.0f;
                         b->BodyLight[2] = 1.0f;
 
-                        b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT | RENDER_CHROME, look.alpha, look.blendMesh,
-                                      look.blendMeshLight, look.blendMeshU, look.blendMeshV);
+                        b->RenderMesh(b->FindMesh("metal"), RENDER_TEXTURE | RENDER_BRIGHT | RENDER_CHROME, look.alpha,
+                                      look.blendMesh, look.blendMeshLight, look.blendMeshU, look.blendMeshV);
                     }
                     b->StreamMesh = -1;
                 }

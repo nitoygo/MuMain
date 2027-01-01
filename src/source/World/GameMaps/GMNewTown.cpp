@@ -866,17 +866,17 @@ void GMNewTown::RenderObjectAfterCharacter(const OBJECT* pObject, DrawLook& look
     }
     else if (pObject->Type == 78)
     {
-        pModel->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                           look.blendMeshV);
-        pModel->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+        pModel->RenderMesh(pModel->FindMesh("body"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
                            look.blendMeshU, look.blendMeshV);
+        pModel->RenderMesh(pModel->FindMesh("body"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                           look.blendMeshLight, look.blendMeshU, look.blendMeshV);
     }
     else if (pObject->Type == 79)
     {
-        pModel->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                           look.blendMeshV);
-        pModel->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+        pModel->RenderMesh(pModel->FindMesh("body"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
                            look.blendMeshU, look.blendMeshV);
+        pModel->RenderMesh(pModel->FindMesh("body"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                           look.blendMeshLight, look.blendMeshU, look.blendMeshV);
     }
 }
 

@@ -68,6 +68,10 @@ add_test(NAME effect_ledger_check_fixtures
 # Code names a model's bones and parts; the baseline holds the bone and mesh numbers still to name, and only goes down.
 add_test(NAME model_index_literals_only_go_down
     COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/check_model_index_literals.py" "${MU_REPO_ROOT}")
+# Each part or bone name code draws by is on every model the draw reaches (a renamed part or a remaster that drops one
+# would draw nothing there).
+add_test(NAME model_names_in_code_are_on_their_models
+    COMMAND "${Python3_EXECUTABLE}" -I "${MU_REPO_ROOT}/tools/BmdToGlb/name_code.py" verify)
 add_test(NAME model_index_literals_check_fixtures
     COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/test_check_model_index_literals.py")
 add_test(NAME model_files_check_fixtures
