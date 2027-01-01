@@ -5735,12 +5735,12 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
             {
                 if (rand_fps_check(4))
                 {
-                    b->TransformPosition(o->BoneTransform[26], p, Position, true);
+                    b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R UpperArm")], p, Position, true);
                     CreateParticle(BITMAP_RAIN_CIRCLE + 1, Position, o->Angle, Light);
                 }
                 if (rand_fps_check(4))
                 {
-                    b->TransformPosition(o->BoneTransform[35], p, Position, true);
+                    b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 L UpperArm")], p, Position, true);
                     CreateParticle(BITMAP_RAIN_CIRCLE + 1, Position, o->Angle, Light);
                 }
             }

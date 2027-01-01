@@ -562,15 +562,15 @@ bool M39Kanturu3rd::RenderKanturu3rdObjectMesh(const OBJECT* o, DrawLook& look, 
         case MODEL_MAYASTAR:
         {
             VectorCopy(o->Light, b->BodyLight);
-            b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("SwordEffor2"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV);
             Vector(1.f, 1.f, 1.f, b->BodyLight);
         }
         return true;
         case MODEL_MAYASTONE1:
         {
-            b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
+            b->RenderMesh(b->FindMesh("hollstone"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
         }
         case MODEL_MAYASTONE2:
         case MODEL_MAYASTONE3:
@@ -702,22 +702,23 @@ void M39Kanturu3rd::RenderKanturu3rdAfterObjectMesh(const OBJECT* o, DrawLook& l
         case MODEL_STORM3:
         {
             VectorCopy(o->Light, b->BodyLight);
-            b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
-            b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+            b->RenderMesh(b->FindMesh("clouds2"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
                           look.blendMeshU, look.blendMeshV);
-            b->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                          look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("wind01"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("windline"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                          look.blendMeshLight, look.blendMeshU, look.blendMeshV);
             Vector(1.f, 1.f, 1.f, b->BodyLight);
         }
         break;
         case MODEL_MAYAHANDSKILL:
         {
             VectorCopy(o->Light, b->BodyLight);
-            b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 0, look.blendMeshLight, look.blendMeshU,
+            b->RenderMesh(b->FindMesh("eff_lightinga03"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                          b->FindMesh("eff_lightinga03"), look.blendMeshLight, look.blendMeshU,
                           -(int)WorldTime % 2000 * 0.001f);
-            b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 1, look.blendMeshLight,
-                          -(int)WorldTime % 2000 * 0.001f, look.blendMeshV);
+            b->RenderMesh(b->FindMesh("blast2_r"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, b->FindMesh("blast2_r"),
+                          look.blendMeshLight, -(int)WorldTime % 2000 * 0.001f, look.blendMeshV);
         }
         break;
         }
@@ -1191,10 +1192,10 @@ bool M39Kanturu3rd::RenderKanturu3rdMonsterObjectMesh(const OBJECT* o, DrawLook&
         VectorCopy(o->Light, b->BodyLight);
         b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                       look.blendMeshV);
-        b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, look.blendMeshV);
-        b->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, look.blendMeshV);
+        b->RenderMesh(b->FindMesh("wind01"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV);
+        b->RenderMesh(b->FindMesh("windline"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV);
         Vector(1.f, 1.f, 1.f, b->BodyLight);
     }
     return true;

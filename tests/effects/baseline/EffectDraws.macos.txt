@@ -347,9 +347,6 @@ swordRight02EmpireGuardianBossGaion subType 1 owner hero scale 0 pkKey 0 skill 0
 swordRight02EmpireGuardianBossGaion subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 frameFactor 1 pattern A	6681835895044077749
 swordRight02EmpireGuardianBossGaion subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 frameFactor 0.5 pattern A	11720280331201721674
 swordRight02EmpireGuardianBossGaion subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 frameFactor 1 pattern A	2924591371180718901
-volcanoOfMonk subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 frameFactor 0.5 pattern A	15558140456598767100
-volcanoOfMonk subType 1 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 frameFactor 1 pattern A	14775147824725263615
-volcanoOfMonk subType 3 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 frameFactor 0.5 pattern A	2355014882217323710
 wallPart1 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 frameFactor 0.5 pattern A	6605432260470371111
 wallPart1 subType 0 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 frameFactor 1 pattern A	17861615548806725947
 wallPart1 subType 2 owner hero scale 0 pkKey 0 skill 0/0/0 target -1 frameFactor 0.5 pattern A	6605432260470371111

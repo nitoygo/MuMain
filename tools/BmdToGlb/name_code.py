@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, 'tests'))
-from cpp_text import code_only  # noqa: E402
+from cpp_text import code_and_source, code_only  # noqa: E402
 from name_data import name_for  # noqa: E402
 
 DATA = os.path.join(ROOT, 'src', 'bin', 'Data')
@@ -135,7 +135,105 @@ def model_files(values):
                     by_monster[number['number']].add(slot_file[slot])
                 elif slot:
                     by_monster[number['number']].add(None)  # a model with no file: not resolvable
+    for value, files in access_model_files(values).items():
+        by_slot.setdefault(value, set()).update(files)
     return by_slot, by_monster
+
+
+ACCESS_MODEL = re.compile(r'\bAccessModel\s*\(')
+LOOP = re.compile(r'\bfor\s*\(\s*int\s+(\w+)\s*=\s*([^;]+);\s*(\w+)\s*(<=?)\s*([^;]+);\s*(?:\+\+\s*\w+|\w+\s*\+\+)\s*\)')
+
+
+def data_slot_ranges(values):
+    """The slot ranges AccessModel calls in code don't tell the whole story of: map objects (each world loads its
+    numbered files there), items (the item model table) and player bodies (PlayerBodyModels). None is read."""
+    ranges = []
+    if 'MODEL_WORLD_OBJECT' in values and 'MAX_WORLD_OBJECTS' in values:
+        ranges.append((values['MODEL_WORLD_OBJECT'], values['MAX_WORLD_OBJECTS']))  # world_object_file answers them
+    if 'MODEL_ITEM' in values and 'MAX_ITEM' in values:
+        ranges.append((values['MODEL_ITEM'], values['MODEL_ITEM'] + values['MAX_ITEM']))
+    if 'MODEL_BODY_HELM' in values and 'MODEL_BODY_BOOTS' in values and 'MODEL_BODY_NUM' in values:
+        ranges.append((values['MODEL_BODY_HELM'], values['MODEL_BODY_BOOTS'] + values['MODEL_BODY_NUM']))
+    return ranges
+
+
+def loop_range(code, at, var, values):
+    """The values `var` takes at position `at`, when `at` is in the body of a `for (int var = A; var < B; ++var)`
+    with A and B known; None otherwise."""
+    for m in reversed(list(LOOP.finditer(code, 0, at))):
+        if m.group(1) != var or m.group(3) != var:
+            continue
+        body = m.end()
+        while body < len(code) and code[body].isspace():
+            body += 1
+        if code.startswith('{', body):
+            depth, end = 0, body
+            for end in range(body, len(code)):
+                depth += {'{': 1, '}': -1}.get(code[end], 0)
+                if depth == 0:
+                    break
+        else:
+            end = code.find(';', body)
+        if not body <= at <= end:
+            continue
+        first, last = evaluate(m.group(2), values), evaluate(m.group(5), values)
+        if first is None or last is None:
+            return None
+        return range(first, last + 1 if m.group(4) == '<=' else last)
+    return None
+
+
+def access_model_files(values):
+    """{slot value: {files}} from every AccessModel call in src/source whose slot is known (access_model_calls). A
+    slot loaded in several places gets every file: a name must fit them all. An Override copy of a file is added."""
+    excluded = data_slot_ranges(values)
+    out = defaultdict(set)
+    for root, _, names in os.walk(os.path.join(ROOT, 'src', 'source')):
+        for f in names:
+            if not f.endswith('.cpp'):
+                continue
+            text = open(os.path.join(root, f), encoding='utf-8', errors='replace').read()
+            if 'AccessModel' not in text:
+                continue
+            for slot, file in access_model_calls(active(text), values, excluded):
+                out[slot].add(file)
+                if os.path.exists(os.path.join(ROOT, 'src', 'bin', 'Override', file)):
+                    out[slot].add(f'Override/{file}')
+    return out
+
+
+def access_model_calls(text, values, excluded):
+    """(slot value, file) of each `AccessModel(SLOT, L"dir", L"name"[, index])` call in a source text whose slot is
+    a constant, or `BASE + i` inside a counted `for` over i (the index then evaluated per i), and outside the
+    excluded ranges. The file is the one AccessModel opens (GetModelFileName: name, the index with a leading 0 below
+    10, .glb). A call that passes names from data is skipped: its slots are in data_slot_ranges or Models.json."""
+    code, source = code_and_source(text)
+    for m in ACCESS_MODEL.finditer(code):
+        close = matching_paren(code, m.end() - 1)
+        args = [a.strip() for a in split_top(source[m.end():close], ',')]
+        if len(args) < 3:
+            continue
+        strings = [re.fullmatch(r'L"([^"]*)"', a) for a in args[1:3]]
+        if not all(strings):
+            continue
+        folder, name = (s.group(1).replace('\\\\', '/') for s in strings)
+        index = args[3] if len(args) > 3 else '-1'
+        loops = {v for v in re.findall(r'\b[a-z]\w*\b', args[0] + ' ' + index) if v not in values}
+        env = [{}]
+        if loops:
+            if len(loops) != 1:
+                continue
+            var = loops.pop()
+            span = loop_range(code, m.start(), var, values)
+            if span is None:
+                continue
+            env = [{var: i} for i in span]
+        for bound in env:
+            slot = evaluate(args[0], {**values, **bound})
+            i = evaluate(index, {**values, **bound})
+            if slot is None or i is None or any(a <= slot < b for a, b in excluded):
+                continue
+            yield slot, f'{folder}{name}{"" if i == -1 else f"{i:02d}" if i < 10 else i}.glb'
 
 
 _folders = None
@@ -765,6 +863,20 @@ void Draw(CHARACTER* c, OBJECT* o)
     assert none_of('WorldActive == WD_A == false && !(WorldActive == WD_B)', w) == {3, 5}
     assert none_of('!(WorldActive == WD_A) && o->Live', w) is None
     assert world_test('WorldActive == WD_C && o->Live', w, exact=True) is None
+    loads = r'''
+void Open(int count)
+{
+    gLoadData.AccessModel(MODEL_A, L"Data\\Skill\\", L"Storm");
+    for (int i = 0; i < 2; i++)
+        gLoadData.AccessModel(MODEL_B + i, L"Data\\Skill\\", L"Stone", i + 9);
+    for (int i = 0; i < count; i++)
+        gLoadData.AccessModel(MODEL_C + i, L"Data\\Skill\\", L"Far", i + 1);
+    gLoadData.AccessModel(MODEL_ITEM + 3, L"Data\\Item\\", L"Sword");
+    gLoadData.AccessModel(slot, folder.c_str(), name.c_str());
+}
+'''
+    found = sorted(access_model_calls(loads, {'MODEL_A': 1, 'MODEL_B': 4, 'MODEL_C': 8, 'MODEL_ITEM': 20}, [(20, 30)]))
+    assert found == [(1, 'Data/Skill/Storm.glb'), (4, 'Data/Skill/Stone09.glb'), (5, 'Data/Skill/Stone10.glb')], found
     check_callers()
 
 

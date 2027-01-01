@@ -1327,7 +1327,7 @@ bool UpdateHellasMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
             if ((int)o->LifeTime == 0)
             {
                 Vector(0.f, 0.f, 0.f, p);
-                b->TransformPosition(o->BoneTransform[8], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone02")], p, Position, true);
                 Vector(1.f, 0.1f, 0.1f, Light);
                 CreateParticle(BITMAP_HOLE, Position, o->Angle, Light, 0, 3.f);
             }

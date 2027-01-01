@@ -1008,8 +1008,8 @@ bool CGM_Raklion::RenderObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
         }
         else if (o->Type == MODEL_WARP3)
         {
-            b->RenderMesh(0, RENDER_DARK, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
+            b->RenderMesh(b->FindMesh("blackhole"), RENDER_DARK, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
         }
 
         return true;
@@ -1038,8 +1038,8 @@ bool CGM_Raklion::RenderObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
         }
         else if (o->Type == MODEL_WARP6)
         {
-            b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                          look.blendMeshV);
+            b->RenderMesh(b->FindMesh("blackhole"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV);
         }
 
         return true;

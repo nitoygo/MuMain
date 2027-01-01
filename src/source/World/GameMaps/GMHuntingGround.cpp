@@ -629,9 +629,10 @@ bool M31HuntingGround::RenderHuntingGroundMonsterObjectMesh(const OBJECT* pObjec
         pModel->BeginRender(1.f);
 
         Vector(1.f, 1.f, 1.f, pModel->BodyLight);
-        pModel->RenderMesh(0, RENDER_TEXTURE, look.alpha, -1, 1.f, look.blendMeshU, look.blendMeshV);
-        pModel->RenderMesh(0, RENDER_TEXTURE, look.alpha, 0, 1.f, look.blendMeshU, look.blendMeshV,
-                           BITMAP_FISSURE_FIRE);
+        pModel->RenderMesh(pModel->FindMesh("bossrock1"), RENDER_TEXTURE, look.alpha, -1, 1.f, look.blendMeshU,
+                           look.blendMeshV);
+        pModel->RenderMesh(pModel->FindMesh("bossrock1"), RENDER_TEXTURE, look.alpha, pModel->FindMesh("bossrock1"),
+                           1.f, look.blendMeshU, look.blendMeshV, BITMAP_FISSURE_FIRE);
 
         pModel->EndRender();
 
@@ -645,7 +646,8 @@ bool M31HuntingGround::RenderHuntingGroundMonsterObjectMesh(const OBJECT* pObjec
         Vector(1.f, 1.f, 1.f, pModel->BodyLight);
 
         look.blendMeshU = sinf(WorldTime * 0.00008f) * 2.5f;
-        pModel->RenderMesh(0, RENDER_TEXTURE, look.alpha, 0, 1.f, look.blendMeshU, look.blendMeshV);
+        pModel->RenderMesh(pModel->FindMesh("bossrocklight_R"), RENDER_TEXTURE, look.alpha,
+                           pModel->FindMesh("bossrocklight_R"), 1.f, look.blendMeshU, look.blendMeshV);
         look.blendMeshU = 1.f;
 
         pModel->EndRender();

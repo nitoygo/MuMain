@@ -9,6 +9,8 @@
 #include "Render/Renderer/MuRenderer.h"
 #include "Render/Textures/ZzzOpenglUtil.h"
 
+#include "doctest.h"
+
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -239,6 +241,12 @@ public:
 
     void DrawMesh(const MeshDraw& draw) override
     {
+        // Code finds the mesh it draws by part name. A model the recording did not load is a stand-in with no part
+        // names, so the name finds nothing and the draw records as if the game drew nothing there.
+        CHECK_MESSAGE(!(draw.mesh < 0 && draw.model != nullptr && draw.model->PartNames.empty()),
+                      "model " << ModelOf(draw.model)
+                               << " is a stand-in its draw code names a part of; add its file to "
+                                  "NamedEffectModelFiles (tests/effects/EffectTestData.cpp)");
         Line line("mesh");
         line("model", ModelOf(draw.model))("mesh", draw.mesh)("flags", draw.flags)("alpha", draw.alpha)(
             "blendMesh", draw.blendMesh)("blendMeshAlpha", draw.blendMeshAlpha)("blendMeshU", draw.blendMeshU)(
