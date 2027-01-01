@@ -675,17 +675,18 @@ void GMSwampOfQuiet::MoveBlurEffect(CHARACTER* pCharacter, OBJECT* pObject, BMD*
 
                 Vector(0.f, 0.f, 0.f, StartRelative);
                 Vector(0.f, 0.f, 0.f, EndRelative);
-                pModel->TransformPosition(BoneTransform[42], StartRelative, StartPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone119")], StartRelative, StartPos,
+                                          false);
 
-                pModel->TransformPosition(BoneTransform[34], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone111")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 0);
-                pModel->TransformPosition(BoneTransform[35], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone112")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 1);
-                pModel->TransformPosition(BoneTransform[38], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone115")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 2);
-                pModel->TransformPosition(BoneTransform[39], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone116")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 3);
-                pModel->TransformPosition(BoneTransform[43], EndRelative, EndPos, false);
+                pModel->TransformPosition(BoneTransform[pModel->FindBoneOrRoot("Bone120")], EndRelative, EndPos, false);
                 CreateBlur(pCharacter, StartPos, EndPos, vLight, 0, false, 4);
 
                 fAnimationFrame += fSpeedPerFrame;
@@ -1044,7 +1045,7 @@ bool GMSwampOfQuiet::UpdateMonsterEffects(CHARACTER* pCharacter, OBJECT* pObject
     {
         Vector(1.0f, 0.6f, 0.1f, vLight);
         Vector(0.0f, 0.0f, 0.0f, vRelative);
-        pModel->TransformPosition(pObject->BoneTransform[15], vRelative, vPos, true);
+        pModel->TransformPosition(pObject->BoneTransform[pModel->FindBoneOrRoot("Bone11")], vRelative, vPos, true);
 
         CreateSprite(BITMAP_LIGHT, vPos, 2.0f, vLight, pObject);
         CreateSprite(BITMAP_LIGHT, vPos, 2.0f, vLight, pObject);

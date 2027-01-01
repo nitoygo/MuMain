@@ -527,31 +527,31 @@ void M38Kanturu2nd::Render_Kanturu2nd_AfterObjectMesh(const OBJECT* o, DrawLook&
         look.hiddenMesh = 0;
         b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU, look.blendMeshV,
                       look.hiddenMesh);
-        b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, look.blendMeshV);
+        b->RenderMesh(b->FindMesh("songk3mmater0302_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV);
     }
     else if (o->Type == 8)
     {
         b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU, look.blendMeshV,
                       look.hiddenMesh);
-        b->RenderMesh(1, RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, look.blendMeshV, BITMAP_CHROME);
+        b->RenderMesh(b->FindMesh("handd2_R"), RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, BITMAP_CHROME);
     }
     else if (o->Type == 10)
     {
         look.hiddenMesh = 2;
         b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU, look.blendMeshV,
                       look.hiddenMesh);
-        b->RenderMesh(2, RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, look.blendMeshV, BITMAP_CHROME);
+        b->RenderMesh(b->FindMesh("song_k21magma02"), RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, BITMAP_CHROME);
     }
     else if (o->Type == 35 || o->Type == 36)
     {
         look.hiddenMesh = 1;
         b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU, look.blendMeshV,
                       look.hiddenMesh);
-        b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, look.blendMeshV);
+        b->RenderMesh(b->FindMesh("songk3mmater0302_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV);
     }
     else if (o->Type == 76)
     {
@@ -561,10 +561,10 @@ void M38Kanturu2nd::Render_Kanturu2nd_AfterObjectMesh(const OBJECT* o, DrawLook&
         b->BodyLight[1] = 0.4f;
         b->BodyLight[2] = 0.4f;
 
-        b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, look.blendMeshV);
-        b->RenderMesh(0, RENDER_CHROME7 | RENDER_DARK, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV, BITMAP_CHROME);
+        b->RenderMesh(b->FindMesh("songk3crystal_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV);
+        b->RenderMesh(b->FindMesh("songk3crystal_R"), RENDER_CHROME7 | RENDER_DARK, look.alpha, look.blendMesh,
+                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, BITMAP_CHROME);
         b->EndRender();
     }
     else if (o->Type == 33 || o->Type == 59 || o->Type == 80)
@@ -1164,7 +1164,8 @@ void CTrapCanon::Render_Object(const OBJECT* o, DrawLook& look, BMD* b)
 {
     b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU, look.blendMeshV);
     float fLumi = (sinf(WorldTime * 0.002f) + 1.f) * 0.5f;
-    b->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 2, fLumi, look.blendMeshU, look.blendMeshV);
+    b->RenderMesh(b->FindMesh("cmon_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, b->FindMesh("cmon_R"), fLumi,
+                  look.blendMeshU, look.blendMeshV);
 }
 
 void CTrapCanon::Spawn_Object_Visual(CHARACTER* c, OBJECT* o, BMD* b)

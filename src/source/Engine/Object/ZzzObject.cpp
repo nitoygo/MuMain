@@ -1021,20 +1021,20 @@ bool DrawBodyByCode(const OBJECT* o, DrawLook& look, BMD* b)
     }
     else if (o->Type >= MODEL_SUMMONER_SUMMON_NEIL_NIFE1 && o->Type <= MODEL_SUMMONER_SUMMON_NEIL_NIFE3)
     {
-        b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV, -1);
+        b->RenderMesh(b->FindMesh("maskreta01"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                      look.blendMeshU, look.blendMeshV, -1);
         b->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                       look.blendMeshV, -1);
         Vector(1.0f, 0.0f, 0.0f, b->BodyLight);
-        b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 1, look.alpha, look.blendMeshU, look.blendMeshV,
-                      -1);
+        b->RenderMesh(b->FindMesh("gra"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, b->FindMesh("gra"), look.alpha,
+                      look.blendMeshU, look.blendMeshV, -1);
     }
     else if (o->Type >= MODEL_SUMMONER_SUMMON_NEIL_GROUND1 && o->Type <= MODEL_SUMMONER_SUMMON_NEIL_GROUND3)
     {
         b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 0, look.alpha, look.blendMeshU, look.blendMeshV,
                       -1);
-        b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 1, look.alpha, -WorldTime * 0.001f,
-                      look.blendMeshV, -1);
+        b->RenderMesh(b->FindMesh("bossrocklight_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
+                      b->FindMesh("bossrocklight_R"), look.alpha, -WorldTime * 0.001f, look.blendMeshV, -1);
     }
     else if (o->Type == MODEL_SUMMONER_SUMMON_LAGUL)
     {
@@ -1660,10 +1660,10 @@ void Draw_RenderObject(const OBJECT* o, bool Translate, int Select, bool cloaked
             else if (gMapManager.WorldActive == WD_8TARKAN && (o->Type == 81))
             {
                 b->BeginRender(look.alpha);
-                b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                              look.blendMeshV);
-                b->RenderMesh(0, RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
-                              look.blendMeshU, look.blendMeshV, BITMAP_CHROME);
+                b->RenderMesh(b->FindMesh("DDD"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                              look.blendMeshU, look.blendMeshV);
+                b->RenderMesh(b->FindMesh("DDD"), RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                              look.blendMeshLight, look.blendMeshU, look.blendMeshV, BITMAP_CHROME);
                 b->EndRender();
             }
             else if (gMapManager.InBloodCastle() == true && (o->Type == 28 || o->Type == 29))
@@ -1688,9 +1688,9 @@ void Draw_RenderObject(const OBJECT* o, bool Translate, int Select, bool cloaked
                 b->BodyLight[1] = 0.8f;
                 b->BodyLight[2] = 0.8f;
 
-                b->StreamMesh = 0;
-                b->RenderMesh(0, RENDER_DARK, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                              look.blendMeshV);
+                b->StreamMesh = static_cast<char>(b->FindMesh("blackhole"));
+                b->RenderMesh(b->FindMesh("blackhole"), RENDER_DARK, look.alpha, look.blendMesh, look.blendMeshLight,
+                              look.blendMeshU, look.blendMeshV);
                 b->StreamMesh = -1;
             }
             else if (gMapManager.WorldActive == WD_55LOGINSCENE && o->Type == 90)
@@ -1699,9 +1699,9 @@ void Draw_RenderObject(const OBJECT* o, bool Translate, int Select, bool cloaked
                 b->BodyLight[1] = 1.0f;
                 b->BodyLight[2] = 1.0f;
 
-                b->StreamMesh = 0;
-                b->RenderMesh(0, RENDER_DARK, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                              look.blendMeshV);
+                b->StreamMesh = static_cast<char>(b->FindMesh("sertw03"));
+                b->RenderMesh(b->FindMesh("sertw03"), RENDER_DARK, look.alpha, look.blendMesh, look.blendMeshLight,
+                              look.blendMeshU, look.blendMeshV);
                 b->StreamMesh = -1;
             }
             else
@@ -1730,13 +1730,14 @@ void Draw_RenderObject(const OBJECT* o, bool Translate, int Select, bool cloaked
                 }
                 else if (o->Type == MODEL_XMAS2008_SNOWMAN_BODY)
                 {
-                    b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                                  look.blendMeshV, look.hiddenMesh);
-                    b->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                                  look.blendMeshV, look.hiddenMesh);
+                    b->RenderMesh(b->FindMesh("snowmantree"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+                    b->RenderMesh(b->FindMesh("snowman"), RENDER_TEXTURE, look.alpha, look.blendMesh,
+                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
                     b->RenderMesh(3, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                                   look.blendMeshV, look.hiddenMesh);
-                    b->RenderMesh(1, RENDER_TEXTURE, look.alpha, 1, 0.5f, look.blendMeshU, look.blendMeshV,
+                    b->RenderMesh(b->FindMesh("snowmanwing_R"), RENDER_TEXTURE, look.alpha,
+                                  b->FindMesh("snowmanwing_R"), 0.5f, look.blendMeshU, look.blendMeshV,
                                   look.hiddenMesh);
                 }
                 else if (o->Type == MODEL_FEATHER_FOREIGN)
@@ -2379,7 +2380,7 @@ void UpdateRenderObjectEffects(OBJECT* o)
                 Vector(1.0f, 1.0f, 1.0f, Light);
                 Vector(0.f, 0.f, 0.f, vRelativePos);
 
-                b->TransformPosition(o->BoneTransform[7], vRelativePos, vWorldPos, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Head")], vRelativePos, vWorldPos, true);
                 CreateEffect(MODEL_XMAS2008_SNOWMAN_HEAD, vWorldPos, o->Angle, Light, 0, o, 0, 0);
 
                 CreateEffect(MODEL_XMAS2008_SNOWMAN_BODY, o->Position, o->Angle, Light, 0, o, 0, 0);
@@ -2391,11 +2392,11 @@ void UpdateRenderObjectEffects(OBJECT* o)
             Vector(0.f, 0.f, 0.f, vRelativePos);
             Vector(0.8f, 0.8f, 0.9f, Light);
 
-            b->TransformPosition(o->BoneTransform[7], vRelativePos, vWorldPos, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Head")], vRelativePos, vWorldPos, true);
             CreateSprite(BITMAP_LIGHT, vWorldPos, 6.0f, Light, o);
             CreateSprite(BITMAP_LIGHT, vWorldPos, 4.0f, Light, o);
 
-            b->TransformPosition(o->BoneTransform[34], vRelativePos, vWorldPos, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone20")], vRelativePos, vWorldPos, true);
             CreateParticleFpsChecked(BITMAP_SHINY, vWorldPos, o->Angle, Light, 7);
             Vector(1.0f, 0.8f, 0.2f, Light);
             CreateSprite(BITMAP_LIGHT, vWorldPos, 2.0f, Light, o);
@@ -2430,15 +2431,15 @@ void UpdateRenderObjectEffects(OBJECT* o)
         vec3_t vRelativePos, vWorldPos, Light;
         Vector(0.f, 0.f, 0.f, vRelativePos);
 
-        b->TransformPosition(o->BoneTransform[4], vRelativePos, vWorldPos, true);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Spine1")], vRelativePos, vWorldPos, true);
         Vector(1.0f, 0.8f, 0.2f, Light);
         CreateSprite(BITMAP_LIGHT, vWorldPos, 8.0f, Light, o);
 
-        b->TransformPosition(o->BoneTransform[13], vRelativePos, vWorldPos, true);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("lb00")], vRelativePos, vWorldPos, true);
         Vector(1.0f, 0.4f, 0.0f, Light);
         CreateSprite(BITMAP_LIGHT, vWorldPos, 5.0f, Light, o);
 
-        b->TransformPosition(o->BoneTransform[38], vRelativePos, vWorldPos, true);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone05")], vRelativePos, vWorldPos, true);
         Vector(1.0f, 0.8f, 0.2f, Light);
         CreateSprite(BITMAP_LIGHT, vWorldPos, 2.0f, Light, o);
 
@@ -2469,7 +2470,7 @@ void UpdateRenderObjectEffects(OBJECT* o)
         case 1:
             vRelativePos[0] = 20 + (Random::Rand() % 500 - 250) * 0.1f;
             vRelativePos[1] = (Random::Rand() % 300 - 150) * 0.1f;
-            b->TransformPosition(o->BoneTransform[16], vRelativePos, vWorldPos, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 L Forearm")], vRelativePos, vWorldPos, true);
 
             Vector((Random::Rand() % 90 + 10) * 0.01f, (Random::Rand() % 90 + 10) * 0.01f,
                    (Random::Rand() % 90 + 10) * 0.01f, Light);
@@ -2481,12 +2482,12 @@ void UpdateRenderObjectEffects(OBJECT* o)
 
             Vector(1.0f, 0.8f, 0.2f, Light);
             Vector(0.f, 0.f, 0.f, vRelativePos);
-            b->TransformPosition(o->BoneTransform[16], vRelativePos, vWorldPos, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 L Forearm")], vRelativePos, vWorldPos, true);
             CreateSprite(BITMAP_LIGHT, vWorldPos, 2.5f, Light, o);
             break;
         case 2:
             Vector(150.0f, 0.0f, 0.0f, vRelativePos);
-            b->TransformPosition(o->BoneTransform[6], vRelativePos, vWorldPos, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Neck")], vRelativePos, vWorldPos, true);
             Vector(0.8f, 0.8f, 0.9f, Light);
 
             if (o->AnimationFrame < 1)

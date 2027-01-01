@@ -1972,7 +1972,7 @@ void AttackEffect(CHARACTER* c)
             if (c->CheckAttackTime(1))
             {
                 Vector(0.f, 0.f, 0.f, p);
-                b->TransformPosition(o->BoneTransform[11], p, Position, true);
+                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("attack01")], p, Position, true);
                 Vector(o->Angle[0] - 20.f, o->Angle[1], o->Angle[2] - 30.f, Angle);
                 CreateEffect(MODEL_FIRE, Position, Angle, o->Light, 2);
                 Vector(o->Angle[0] - 30.f, o->Angle[1], o->Angle[2], Angle);
@@ -10836,7 +10836,7 @@ void UpdatePlayerEffects(CHARACTER* c, OBJECT* o, BMD* b)
         {
             Vector(-4.f, 11.f, 0.f, p);
             Vector(1.f, 1.f, 1.f, Light);
-            b->TransformPosition(o->BoneTransform[19], p, Position, true);
+            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Neck")], p, Position, true);
             // CreateSprite(BITMAP_SPARK+1,Position,0.6f,Light,NULL); //Effect Point Armor SM
 
             float scale = sinf(WorldTime * 0.001f) * 0.4f;
@@ -10918,7 +10918,7 @@ void UpdatePlayerEffects(CHARACTER* c, OBJECT* o, BMD* b)
         Vector(0.f, 0.f, 0.f, vRelativePos);
         Vector(0.f, 0.f, 0.f, vWorldPos);
         // 27 "Bip01 R Forearm"
-        b->TransformPosition(o->BoneTransform[27], vRelativePos, vWorldPos, true);
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R Forearm")], vRelativePos, vWorldPos, true);
 
         Vector(0.2f, 0.2f, 1.0f, vLight);
         CreateEffectFpsChecked(MODEL_FENRIR_THUNDER, vWorldPos, o->Angle, vLight, 2, o);
@@ -10935,7 +10935,8 @@ void UpdatePlayerEffects(CHARACTER* c, OBJECT* o, BMD* b)
         Vector(0.f, 0.f, 0.f, vRelativePos);
         Vector(0.4f, 0.4f, 0.8f, vLight);
 
-        b->TransformPosition(o->BoneTransform[37], vRelativePos, vWorldPos, true); // "Bip01 L Hand"
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 L Hand")], vRelativePos, vWorldPos,
+                             true); // "Bip01 L Hand"
 
         if (rand_fps_check(1))
         {
@@ -10945,7 +10946,8 @@ void UpdatePlayerEffects(CHARACTER* c, OBJECT* o, BMD* b)
 
         CreateSprite(BITMAP_LIGHT, vWorldPos, 1.5f, vLight, o, 0.f);
 
-        b->TransformPosition(o->BoneTransform[28], vRelativePos, vWorldPos, true); // "Bip01 R Hand"
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R Hand")], vRelativePos, vWorldPos,
+                             true); // "Bip01 R Hand"
         if (rand_fps_check(1))
         {
             CreateEffect(MODEL_FENRIR_THUNDER, vWorldPos, o->Angle, vLight, 2, o);
@@ -11136,73 +11138,73 @@ void UpdatePlayerEffects(CHARACTER* c, OBJECT* o, BMD* b)
                     if (EquipmentLevelSet == 10 && rand_fps_check(4))
                     {
                         Vector(0.0f, -18.0f, 50.0f, p);
-                        b->TransformPosition(o->BoneTransform[0], p, Position, true);
+                        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01")], p, Position, true);
                         CreateParticle(BITMAP_WATERFALL_2, Position, o->Angle, o->Light, 3);
                         Vector(0.0f, 0.0f, 70.0f, p);
-                        b->TransformPosition(o->BoneTransform[0], p, Position, true);
+                        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01")], p, Position, true);
                         CreateParticle(BITMAP_WATERFALL_2, Position, o->Angle, o->Light, 3);
                         Vector(0.0f, 18.0f, 50.0f, p);
-                        b->TransformPosition(o->BoneTransform[0], p, Position, true);
+                        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01")], p, Position, true);
                         CreateParticle(BITMAP_WATERFALL_2, Position, o->Angle, o->Light, 3);
                     }
                     else if (EquipmentLevelSet == 11 && rand_fps_check(3))
                     {
                         Vector(0.0f, -18.0f, 50.0f, p);
-                        b->TransformPosition(o->BoneTransform[0], p, Position, true);
+                        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01")], p, Position, true);
                         CreateParticle(BITMAP_WATERFALL_2, Position, o->Angle, o->Light, 3);
                         Vector(0.0f, 0.0f, 70.0f, p);
-                        b->TransformPosition(o->BoneTransform[0], p, Position, true);
+                        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01")], p, Position, true);
                         CreateParticle(BITMAP_WATERFALL_2, Position, o->Angle, o->Light, 3);
                         Vector(0.0f, 18.0f, 50.0f, p);
-                        b->TransformPosition(o->BoneTransform[0], p, Position, true);
+                        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01")], p, Position, true);
                         CreateParticle(BITMAP_WATERFALL_2, Position, o->Angle, o->Light, 3);
                     }
                     else if (EquipmentLevelSet == 12 && rand_fps_check(2))
                     {
                         Vector(0.0f, -18.0f, 50.0f, p);
-                        b->TransformPosition(o->BoneTransform[0], p, Position, true);
+                        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01")], p, Position, true);
                         CreateParticle(BITMAP_WATERFALL_2, Position, o->Angle, o->Light, 3);
                         Vector(0.0f, 0.0f, 70.0f, p);
-                        b->TransformPosition(o->BoneTransform[0], p, Position, true);
+                        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01")], p, Position, true);
                         CreateParticle(BITMAP_WATERFALL_2, Position, o->Angle, o->Light, 3);
                         Vector(0.0f, 18.0f, 50.0f, p);
-                        b->TransformPosition(o->BoneTransform[0], p, Position, true);
+                        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01")], p, Position, true);
                         CreateParticle(BITMAP_WATERFALL_2, Position, o->Angle, o->Light, 3);
                     }
                     else if (EquipmentLevelSet == 13 && rand_fps_check(1))
                     {
                         Vector(0.0f, -20.0f, 50.0f, p);
-                        b->TransformPosition(o->BoneTransform[0], p, Position, true);
+                        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01")], p, Position, true);
                         CreateParticle(BITMAP_WATERFALL_2, Position, o->Angle, o->Light, 3);
                         Vector(0.0f, 0.0f, 70.0f, p);
-                        b->TransformPosition(o->BoneTransform[0], p, Position, true);
+                        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01")], p, Position, true);
                         CreateParticle(BITMAP_WATERFALL_2, Position, o->Angle, o->Light, 3);
                         Vector(0.0f, 20.0f, 50.0f, p);
-                        b->TransformPosition(o->BoneTransform[0], p, Position, true);
+                        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01")], p, Position, true);
                         CreateParticle(BITMAP_WATERFALL_2, Position, o->Angle, o->Light, 3);
                     }
                     else if (EquipmentLevelSet == 14 && rand_fps_check(1))
                     {
                         Vector(0.0f, -20.0f, 50.0f, p);
-                        b->TransformPosition(o->BoneTransform[0], p, Position, true);
+                        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01")], p, Position, true);
                         CreateParticle(BITMAP_WATERFALL_2, Position, o->Angle, o->Light, 3);
                         Vector(0.0f, 0.0f, 70.0f, p);
-                        b->TransformPosition(o->BoneTransform[0], p, Position, true);
+                        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01")], p, Position, true);
                         CreateParticle(BITMAP_WATERFALL_2, Position, o->Angle, o->Light, 3);
                         Vector(0.0f, 20.0f, 50.0f, p);
-                        b->TransformPosition(o->BoneTransform[0], p, Position, true);
+                        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01")], p, Position, true);
                         CreateParticle(BITMAP_WATERFALL_2, Position, o->Angle, o->Light, 3);
                     }
                     else if (EquipmentLevelSet == 15 && rand_fps_check(1))
                     {
                         Vector(0.0f, -20.0f, 50.0f, p);
-                        b->TransformPosition(o->BoneTransform[0], p, Position, true);
+                        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01")], p, Position, true);
                         CreateParticle(BITMAP_WATERFALL_2, Position, o->Angle, o->Light, 3);
                         Vector(0.0f, 0.0f, 70.0f, p);
-                        b->TransformPosition(o->BoneTransform[0], p, Position, true);
+                        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01")], p, Position, true);
                         CreateParticle(BITMAP_WATERFALL_2, Position, o->Angle, o->Light, 3);
                         Vector(0.0f, 20.0f, 50.0f, p);
-                        b->TransformPosition(o->BoneTransform[0], p, Position, true);
+                        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01")], p, Position, true);
                         CreateParticle(BITMAP_WATERFALL_2, Position, o->Angle, o->Light, 3);
                     }
 
@@ -11296,7 +11298,7 @@ void UpdatePlayerEffects(CHARACTER* c, OBJECT* o, BMD* b)
                     const bool spawnTrails = rand_fps_check(1);
                     vec3_t vColor;
                     Vector(13.0f, 10.0f, 3.0f, p);
-                    b->TransformPosition(o->BoneTransform[20], p, Position, true);
+                    b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Head")], p, Position, true);
                     VectorCopy(Position, o->SetTrailLeft);
 
                     Vector(0.09f, 0.09f, 0.8f, vColor);
@@ -11313,7 +11315,7 @@ void UpdatePlayerEffects(CHARACTER* c, OBJECT* o, BMD* b)
 
                     // right
                     Vector(13.0f, 10.0f, -3.0f, p);
-                    b->TransformPosition(o->BoneTransform[20], p, Position, true);
+                    b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Head")], p, Position, true);
                     VectorCopy(Position, o->SetTrailRight);
 
                     Vector(0.09f, 0.09f, 0.8f, vColor);

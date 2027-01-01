@@ -449,14 +449,18 @@ bool GMEmpireGuardian4::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
                     Vector(0.0f, 0.0f, 0.0f, vPosBlurRelative01);
                     Vector(0.0f, 0.0f, 0.0f, vPosBlurRelative02);
 
-                    b->TransformPosition(BoneTransform[61], vPosBlurRelative01, vPosBlur01, false);
-                    b->TransformPosition(BoneTransform[51], vPosBlurRelative02, vPosBlur02, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("node_sword01")], vPosBlurRelative01,
+                                         vPosBlur01, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("node_sword02")], vPosBlurRelative02,
+                                         vPosBlur02, false);
 
                     CreateObjectBlur(o, vPosBlur01, vPosBlur02, Light, iSwordForceType, true, 1, 30);
                     CreateObjectBlur(o, vPosBlur01, vPosBlur02, Light, iSwordForceType, true, 2, 30);
 
-                    b->TransformPosition(BoneTransform[52], vPosBlurRelative01, vPosBlur01, false);
-                    b->TransformPosition(BoneTransform[60], vPosBlurRelative02, vPosBlur02, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("node_sword03")], vPosBlurRelative01,
+                                         vPosBlur01, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("node_wepon04")], vPosBlurRelative02,
+                                         vPosBlur02, false);
 
                     CreateObjectBlur(o, vPosBlur01, vPosBlur02, Light, iSwordForceType, true, 11, 30);
                     CreateObjectBlur(o, vPosBlur01, vPosBlur02, Light, iSwordForceType, true, 12, 30);
@@ -497,7 +501,7 @@ bool GMEmpireGuardian4::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
                     b->Animation(BoneTransform, fAnimationFrame, o->PriorAnimationFrame, o->PriorAction, o->Angle,
                                  o->HeadAngle);
 
-                    b->TransformPosition(BoneTransform[61], vRelative, vPosition, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("node_sword01")], vRelative, vPosition, false);
                     CreateParticleFpsChecked(BITMAP_FIRE, vPosition, o->Angle, o->Light, 0);
 
                     Vector((float)(Random::Rand() % 360), 0.f, (float)(Random::Rand() % 360), vAngle);
@@ -531,8 +535,10 @@ bool GMEmpireGuardian4::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
                     Vector(0.0f, 0.0f, 0.0f, vPosBlurRelative01);
                     Vector(0.0f, 0.0f, 0.0f, vPosBlurRelative02);
 
-                    b->TransformPosition(BoneTransform[61], vPosBlurRelative01, vPosBlur01, false);
-                    b->TransformPosition(BoneTransform[51], vPosBlurRelative02, vPosBlur02, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("node_sword01")], vPosBlurRelative01,
+                                         vPosBlur01, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("node_sword02")], vPosBlurRelative02,
+                                         vPosBlur02, false);
 
                     CreateBlur(c, vPosBlur01, vPosBlur02, Light, 2);
 
@@ -575,8 +581,10 @@ bool GMEmpireGuardian4::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
                     Vector(0.0f, 0.0f, 0.0f, vPosBlurRelative03);
                     Vector(0.0f, 0.0f, 0.0f, vPosBlurRelative04);
 
-                    b->TransformPosition(BoneTransform[52], vPosBlurRelative04, vPosBlur04, false);
-                    b->TransformPosition(BoneTransform[58], vPosBlurRelative04, vPosBlur03, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("node_sword03")], vPosBlurRelative04,
+                                         vPosBlur04, false);
+                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("node_sword04")], vPosBlurRelative04,
+                                         vPosBlur03, false);
 
                     CreateObjectBlur(o, vPosBlur03, vPosBlur04, Light, 10, false, 0);
                     CreateObjectBlur(o, vPosBlur03, vPosBlur04, Light, 10, false, 1);

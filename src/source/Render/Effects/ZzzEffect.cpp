@@ -8409,14 +8409,19 @@ void RenderEffects(bool bRenderBlendMesh)
                     pBMDSwordModel->LightEnable = true;
 
                     Vector(1.0f, 1.0f, 1.0f, pBMDSwordModel->BodyLight);
-                    pBMDSwordModel->RenderMesh(0, RENDER_TEXTURE, o->Alpha, o->BlendMesh, o->BlendMeshLight, o->BlendMeshTexCoordU, o->BlendMeshTexCoordV);
+                    pBMDSwordModel->RenderMesh(pBMDSwordModel->FindMesh("Boss_Karane_sward"), RENDER_TEXTURE, o->Alpha,
+                                               o->BlendMesh, o->BlendMeshLight, o->BlendMeshTexCoordU,
+                                               o->BlendMeshTexCoordV);
 
                     Vector(1.0f, 1.0f, 1.0f, pBMDSwordModel->BodyLight);
-                    pBMDSwordModel->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, o->Alpha, o->BlendMesh, o->BlendMeshLight, o->BlendMeshTexCoordU, o->BlendMeshTexCoordV);
+                    pBMDSwordModel->RenderMesh(pBMDSwordModel->FindMesh("mu_rgb_lights"),
+                                               RENDER_TEXTURE | RENDER_BRIGHT, o->Alpha, o->BlendMesh,
+                                               o->BlendMeshLight, o->BlendMeshTexCoordU, o->BlendMeshTexCoordV);
 
                     Vector(0.2f, 0.2f, 1.0f, pBMDSwordModel->BodyLight);
-                    pBMDSwordModel->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT, 1.0f, o->BlendMesh, o->BlendMeshLight,
-                                               o->BlendMeshTexCoordU, o->BlendMeshTexCoordV);
+                    pBMDSwordModel->RenderMesh(pBMDSwordModel->FindMesh("gra"), RENDER_TEXTURE | RENDER_BRIGHT, 1.0f,
+                                               o->BlendMesh, o->BlendMeshLight, o->BlendMeshTexCoordU,
+                                               o->BlendMeshTexCoordV);
 
                     delete[] arrEachBoneTranslations;
                 }

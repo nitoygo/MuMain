@@ -280,10 +280,11 @@ bool CGMDoppelGanger2::RenderObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
     }
     case 72:
     {
-        b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
-                      look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("chovolcano_01"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
         float fLumi = (sinf(WorldTime * 0.003f) + 1.f) * 0.5f * 0.5f + 0.5f;
-        b->RenderMesh(1, RENDER_TEXTURE, look.alpha, 1, fLumi, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(b->FindMesh("chovolcano02_R"), RENDER_TEXTURE, look.alpha, b->FindMesh("chovolcano02_R"), fLumi,
+                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
         return true;
     }
     }

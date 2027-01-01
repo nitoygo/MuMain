@@ -13,7 +13,7 @@ a mesh becomes `b->FindMesh("name")`, and so does a blend mesh argument of the s
 everything else stays and the report says why. The game looks the name up in the model it draws, so a later model
 with the bones in another order keeps the same bone.
 """
-import json, os, re, sys
+import bisect, json, os, re, sys
 from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -116,9 +116,11 @@ def model_files(values):
     """{model slot value: [files]} and {monster number: [files]} from the monster data."""
     models = json.load(open(os.path.join(DATA, 'Monsters', 'Models.json'), encoding='utf-8'))['models']
     by_slot, slot_file = {}, {}
-    for model in models:
-        slot, file = model['slot'], model.get('file')
-        if not file:
+    effects = effect_codes()
+    # A model's parts (a slot or an effect type it opens with it) are models of their own.
+    for model in models + [part for model in models for part in model.get('parts', [])]:
+        slot, file = model.get('slot') or effects.get(model.get('effect')), model.get('file')
+        if not file or not slot:
             continue
         slot_file[slot] = file
         value = evaluate(f'MODEL_MONSTER01 + {slot}' if slot.startswith('MONSTER_MODEL_') else slot, values)
@@ -138,6 +140,31 @@ def model_files(values):
     for value, files in access_model_files(values).items():
         by_slot.setdefault(value, set()).update(files)
     return by_slot, by_monster
+
+
+def effect_codes():
+    """{effect type name: its MODEL_ code} from Data/Effects/EffectTypes.json."""
+    types = json.load(open(os.path.join(DATA, 'Effects', 'EffectTypes.json'), encoding='utf-8'))
+    found = {}
+    def walk(node):
+        if isinstance(node, dict):
+            if isinstance(node.get('name'), str) and isinstance(node.get('code'), str):
+                found[node['name']] = node['code']
+            for v in node.values():
+                walk(v)
+        elif isinstance(node, list):
+            for v in node:
+                walk(v)
+    walk(types)
+    return found
+
+
+def empty_slot(value, values, by_slot):
+    """Whether a slot is a monster model slot no data opens a file into: every monster model is opened from its
+    Models.json entry (Data::Monsters::ModelLoader::Open) or an AccessModel call, so a slot with neither stays empty,
+    no object is drawn with it, and code for it never runs."""
+    first, end = values.get('MODEL_MONSTER01'), values.get('MODEL_MONSTER_END')
+    return first is not None and end is not None and first <= value < end and value not in by_slot
 
 
 ACCESS_MODEL = re.compile(r'\bAccessModel\s*\(')
@@ -317,13 +344,30 @@ def world_test(expr, values, depth=0, exact=False, cls=None):
     if m:
         qualified = m.group(1) or (cls if re.fullmatch(r'\w+\(\)', expr) else None)
         body = ' '.join((function_body(m.group(2), qualified) or '').split())
-        guarded = re.fullmatch(r'if \((.*)\) \{? ?return true; \}? ?return false;', body)
-        if guarded:
-            return world_test(guarded.group(1), values, depth + 1, exact, qualified)
+        chain = guarded_returns(body)
+        if chain:
+            return world_test(' || '.join(f'({c})' for c in chain), values, depth + 1, exact, qualified)
         returns = re.findall(r'\breturn\s+([^;]+);', body)
         if len(returns) == 1:
             return world_test(returns[0], values, depth + 1, exact, qualified)
     return None
+
+
+def guarded_returns(body):
+    """The conditions of a body `if (A) return true; else if (B) return true; ... return false;` (braces or not), or
+    None: the function returns A || B || ..."""
+    conds, rest = [], body.strip()
+    while True:
+        m = re.match(r'(?:else\s+)?if\s*\(', rest)
+        if not m:
+            break
+        close = matching_paren(rest, m.end() - 1)
+        after = re.match(r'\s*(?:\{\s*return true;\s*\}|return true;)\s*', rest[close + 1:])
+        if close >= len(rest) or not after:
+            return None
+        conds.append(rest[m.end():close])
+        rest = rest[close + 1 + after.end():]
+    return conds if conds and re.fullmatch(r'return false;', rest.strip()) else None
 
 
 def split_top(expr, op):
@@ -414,7 +458,8 @@ def none_of(cond, values, cls=None):
     worlds = set()
     for part in split_top(' '.join(cond.split()), '&&'):
         part = part.strip()
-        m = re.fullmatch(r'!\s*(.+)', part) or re.fullmatch(r'(.+?)\s*==\s*false', part)
+        m = (re.fullmatch(r'!\s*(.+)', part) or re.fullmatch(r'(.+?)\s*==\s*false', part)
+             or re.fullmatch(r'false\s*==\s*(.+)', part))
         w = world_test(m.group(1), values, cls=cls) if m else None
         if w is None:
             return None
@@ -465,33 +510,69 @@ def enclosing(code, closer, at):
     return [o for o in _openers[key][1] if o < at < closer[o]]
 
 
+LABELS = re.compile(r'^(?:\s*(?:case\s+[^:;]+?|default)\s*:(?!:))+')
+JUMP = re.compile(r'(\bbreak|\bcontinue|\breturn\b[^;]*|\bgoto\s+\w+)\s*;$')
+_sorted_openers = {}
+
+
+def flatten(code, closer, start, end):
+    """code[start:end] with each block in it written short: `{ break; }` for a block that is a case's own body (no
+    header but case labels) and ends in a jump, `{ }` for any other (an if's or a loop's, whose jump is not taken
+    every time). A block still open at end is dropped with the rest of it."""
+    key = id(closer)
+    if key not in _sorted_openers:
+        _sorted_openers[key] = (closer, sorted(closer))
+    openers = _sorted_openers[key][1]
+    out, i = [], start
+    for o in openers[bisect.bisect_left(openers, start):bisect.bisect_left(openers, end)]:
+        if o < i:
+            continue  # inside a block already written
+        out.append(code[i:o])
+        if closer[o] >= end:
+            return ''.join(out)
+        bare = header(code, o) == ''
+        out.append('{ break; }' if bare and ends_in_jump(flatten(code, closer, o + 1, closer[o])) else '{ }')
+        i = closer[o] + 1
+    out.append(code[i:end])
+    return ''.join(out)
+
+
+def ends_in_jump(text):
+    """Whether flattened code ends in a statement that always leaves: a break, continue, return or goto standing
+    alone (not under an if, else or loop), or a case body block that does."""
+    text = text.rstrip()
+    if text.endswith('}'):
+        return text.endswith('{ break; }')
+    m = JUMP.search(text)
+    if not m:
+        return False
+    lead = max(text.rfind(';', 0, m.start()), text.rfind('{', 0, m.start()), text.rfind('}', 0, m.start())) + 1
+    return not LABELS.sub('', text[lead:m.start()]).strip()
+
+
 def case_group(code, closer, body, at):
-    """The case labels a site in a switch body `body` runs under, or (None, why)."""
-    # The direct statements of the body before `at`: blocks closed before it, and a nested block still open around it
-    # (an inner switch's own case labels), are blanked.
-    plain = list(code[body + 1:at])
-    for o in closer:
-        if body < o < at:
-            for k in range(o - body, min(closer[o], at) - body):
-                if 0 <= k < len(plain):
-                    plain[k] = ' '
-    plain = ''.join(plain)
+    """The case labels a site in a switch body `body` runs under, or (None, why). A case that falls through into
+    the site's group adds its labels, and so on up: the site runs for all of them."""
+    plain = flatten(code, closer, body + 1, at)
     labels = list(CASE.finditer(plain))
     if not labels:
         return None, 'in a switch body without a case before it'
-    group = [labels[-1]]
-    for prev in reversed(labels[:-1]):
-        if plain[prev.end():group[0].start()].strip():
-            break
-        group.insert(0, prev)
-    if re.search(r'\bdefault\s*:', plain[group[-1].end():]):
-        return None, 'under a default label'
-    before = plain[:group[0].start()].rstrip()
-    if before and not re.search(r'(\bbreak|\bcontinue|\breturn\b[^;]*|\bgoto\s+\w+)\s*;$', before) and not before.endswith('}'):
-        return None, 'a case above falls through into it'
-    if before.endswith('}') and not re.search(r'(\bbreak|\bcontinue|\breturn\b[^;]*)\s*;\s*\}$', before):
-        return None, 'a case above may fall through into it'
-    return [g.group(1) for g in group], None
+    found, last, end = [], len(labels) - 1, len(plain)
+    while True:
+        first = last
+        while first > 0 and not plain[labels[first - 1].end():labels[first].start()].strip():
+            first -= 1
+        if re.search(r'\bdefault\s*:', plain[labels[last].end():end]):
+            return None, 'under a default label'
+        found = [g.group(1) for g in labels[first:last + 1]] + found
+        before = plain[:labels[first].start()]
+        if not before.strip() or ends_in_jump(before):
+            return found, None
+        if re.search(r'\bdefault\s*:', plain[labels[first - 1].end() if first else 0:labels[first].start()]):
+            return None, 'a default label falls through into it'
+        if first == 0:
+            return None, 'code before the first case runs into it'
+        last, end = first - 1, labels[first].start()
 
 
 def subject(expr):
@@ -518,7 +599,7 @@ def equalities(cond):
         part = part.strip()
         while part.startswith('(') and part.endswith(')'):
             part = part[1:-1].strip()
-        m = re.fullmatch(r'(.+?)\s*==\s*(\w+(?:\s*\+\s*\d+)?)', part)
+        m = re.fullmatch(r'(.+?)\s*==\s*(\w+(?:\s*\+\s*\w+)?)', part)
         if not m:
             return None
         s = subject(m.group(1))
@@ -529,8 +610,72 @@ def equalities(cond):
     return found, labels
 
 
+def model_test(cond):
+    """(subject, [labels]) of an if's model test: equalities (`equalities`), a range `A >= X && A <= Y` (one label
+    `X..Y`), or either joined by && to tests of other things, which only narrow it; else None."""
+    cond = ' '.join(cond.split())
+    while cond.startswith('(') and cond.endswith(')') and matching_paren(cond, 0) == len(cond) - 1:
+        cond = cond[1:-1].strip()
+    parts = [p.strip() for p in split_top(cond, '&&')]
+    tests = [p for p in parts if mentions_model(p)]
+    if len(parts) == 1 or len(split_top(cond, '||')) > 1:
+        return equalities(cond)
+    if len(tests) == 1:
+        return model_test(tests[0])
+    bounds = {}
+    for part in tests:
+        while part.startswith('(') and part.endswith(')') and matching_paren(part, 0) == len(part) - 1:
+            part = part[1:-1].strip()
+        m = re.fullmatch(r'(.+?)\s*(>=|<=)\s*(\w+(?:\s*\+\s*\d+)?)', part)
+        s = subject(m.group(1)) if m else None
+        if s is None or m.group(2) in bounds or bounds.get('subject', s) != s:
+            return None
+        bounds[m.group(2)], bounds['subject'] = m.group(3), s
+    if len(bounds) == 3:
+        return bounds['subject'], [f"{bounds['>=']}..{bounds['<=']}"]
+    return None
+
+
 def mentions_model(text):
+    """Whether a condition may test which model an object has. A worn item's type (`c->BodyPart[i].Type`,
+    `c->Weapon[i].Type`) is not the model drawn: it is a test of other things."""
+    text = re.sub(r'\b(?:BodyPart|Weapon)\s*\[[^\]]*\]\s*\.\s*Type\b', 'Item', text)
     return re.search(r'(->|\.)(Type|MonsterIndex)\b', text) is not None
+
+
+NO_CONDITION = ('no model condition in its function', 'no model condition around it')
+
+
+def caller_context(code, closer, func, obj, depth=0):
+    """The model condition of a function that has none of its own, from its callers: every call passes the object in
+    `obj`'s place as a plain name, and runs under a condition on that name's type (or, a few calls up, its callers
+    do). The function runs for the union of their labels. None when a use is not such a call."""
+    head = header(code, func)
+    m = re.search(r'(\w+)\s*\(', head)
+    names = params(head)
+    if not m or obj not in names or depth > 3:
+        return None
+    labels, calls = [], 0
+    for use_path, use in uses(m.group(1)):
+        use_code, use_closer = parsed(use_path)
+        caller = function_start(use_code, use_closer, use.start())
+        if not caller:
+            continue  # the definition or a declaration
+        if not re.match(r'\s*\(', use_code[use.end():]):
+            return None  # passed as a function pointer, or stored
+        open_at = use_code.index('(', use.end())
+        args = [' '.join(a.split()) for a in split_args(use_code[open_at + 1:matching_paren(use_code, open_at)])]
+        if len(args) != len(names) or not re.fullmatch(r'\w+', args[names.index(obj)]):
+            return None
+        arg = args[names.index(obj)]
+        found = context(use_code, use_closer, use.start())
+        if found[0] is None and found[1] in NO_CONDITION:
+            found = caller_context(use_code, use_closer, caller, arg, depth + 1) or (None, '')
+        if found[0] != 'type' or found[1] != arg:
+            return None
+        labels += found[2]
+        calls += 1
+    return ('type', obj, labels) if calls else None
 
 
 def context(code, closer, at):
@@ -560,7 +705,7 @@ def context(code, closer, at):
                 return s[0], s[1], labels
             continue
         if keyword == 'if':
-            eq = equalities(cond)
+            eq = model_test(cond)
             if eq is not None:
                 return eq[0][0], eq[0][1], eq[1]
             if mentions_model(cond):
@@ -767,6 +912,8 @@ def sites(path, values, by_slot, by_monster):
                 yield m, line, None, f'{owner} is not &Models[o->Type] in its function'
                 continue
         found = context(code, closer, m.start())
+        if found[0] is None and found[1] in NO_CONDITION:
+            found = caller_context(code, closer, where, obj) or found
         if found[0] is None:
             yield m, line, None, found[1]
             continue
@@ -782,7 +929,19 @@ def sites(path, values, by_slot, by_monster):
                 continue
         files = set()
         worlds = None
+        expanded = []
         for label in labels:
+            low, _, high = label.partition('..')
+            first, last = evaluate(low, values), evaluate(high, values) if high else None
+            if high and first is not None and last is not None:
+                expanded += [str(v) for v in range(first, last + 1)]
+            else:
+                expanded.append(label)
+        if kind == 'type':
+            live = [label for label in expanded
+                    if evaluate(label, values) is None or not empty_slot(evaluate(label, values), values, by_slot)]
+            expanded = live or expanded
+        for label in expanded:
             value = evaluate(label, values)
             table = by_slot if kind == 'type' else by_monster
             if value is not None and value not in table and kind == 'type':
@@ -858,11 +1017,60 @@ void Draw(CHARACTER* c, OBJECT* o)
     closer = blocks(code)
     at = [m.start() for m in SITE.finditer(code)]
     assert context(code, closer, at[0]) == ('type', 'o', ['MODEL_A', 'MODEL_B']), context(code, closer, at[0])
-    assert context(code, closer, at[1]) == (None, 'a case above falls through into it'), context(code, closer, at[1])
+    assert context(code, closer, at[1]) == ('type', 'o', ['MODEL_C', 'MODEL_D']), context(code, closer, at[1])
     assert context(code, closer, at[2]) == ('type', 'o', ['MODEL_E', 'MODEL_F']), context(code, closer, at[2])
     assert context(code, closer, at[3])[0] is None, context(code, closer, at[3])
     assert context(code, closer, at[4]) == ('type', 'o', ['MODEL_I']), context(code, closer, at[4])
     assert context(code, closer, at[5]) == ('type', 'o', ['MODEL_H']), context(code, closer, at[5])
+    cases = code_only("""
+void Draw(OBJECT* o)
+{
+    switch (o->Type)
+    {
+    case MODEL_A:
+    {
+        Y();
+        return;
+    }
+    case MODEL_B:
+        if (o->Live)
+            break;
+    case MODEL_C:
+    {
+        X(o->BoneTransform[1]);
+        break;
+    }
+    case MODEL_D:
+        if (o->Live) { return; }
+    case MODEL_E:
+        X(o->BoneTransform[2]);
+        break;
+    default:
+        Y();
+    case MODEL_F:
+        X(o->BoneTransform[3]);
+        break;
+    }
+    if ((o->Type >= MODEL_A && o->Type <= MODEL_C) && o->Live) { X(o->BoneTransform[4]); }
+    if (WorldActive == WD_A && o->Type == MODEL_G) { X(o->BoneTransform[5]); }
+    if (o->Type == MODEL_G || o->Live && o->Type == MODEL_H) { X(o->BoneTransform[6]); }
+    if (c->BodyPart[BODYPART_BOOTS].Type == MODEL_I && o->Type == MODEL_J + MONSTER_K) { X(o->BoneTransform[7]); }
+}
+""")
+    closer = blocks(cases)
+    at = [m.start() for m in SITE.finditer(cases)]
+    assert context(cases, closer, at[0]) == ('type', 'o', ['MODEL_B', 'MODEL_C']), context(cases, closer, at[0])
+    assert context(cases, closer, at[1]) == ('type', 'o', ['MODEL_D', 'MODEL_E']), context(cases, closer, at[1])
+    assert context(cases, closer, at[2]) == (None, 'a default label falls through into it'), context(cases, closer, at[2])
+    assert context(cases, closer, at[3]) == ('type', 'o', ['MODEL_A..MODEL_C']), context(cases, closer, at[3])
+    assert context(cases, closer, at[4]) == ('type', 'o', ['MODEL_G']), context(cases, closer, at[4])
+    assert context(cases, closer, at[5])[0] is None, context(cases, closer, at[5])
+    assert context(cases, closer, at[6]) == ('type', 'o', ['MODEL_J + MONSTER_K']), context(cases, closer, at[6])
+    assert guarded_returns('if (A) { return true; } else if (B) return true; return false;') == ['A', 'B']
+    assert guarded_returns('if (A) { return true; } Y(); return false;') is None
+    assert empty_slot(5, {'MODEL_MONSTER01': 3, 'MODEL_MONSTER_END': 9}, {4: {'f.glb'}})
+    assert not empty_slot(4, {'MODEL_MONSTER01': 3, 'MODEL_MONSTER_END': 9}, {4: {'f.glb'}})
+    assert not empty_slot(10, {'MODEL_MONSTER01': 3, 'MODEL_MONSTER_END': 9}, {})
     assert evaluate('(MODEL_X + 2) * 3', {'MODEL_X': 1}) == 9 and evaluate('MODEL_Y + 1', {}) is None
     drawn = 'b->RenderMesh(2, RENDER_TEXTURE, a, 2, 1.f); b->RenderMesh(3, F, a, 4, 1.f);'
     first, second = list(SITE.finditer(drawn))
@@ -875,6 +1083,7 @@ void Draw(CHARACTER* c, OBJECT* o)
     assert world_test('WorldActive == WD_C || o->Live', w) is None
     assert none_of('WorldActive == WD_A == false && !(WorldActive == WD_B)', w) == {3, 5}
     assert none_of('!(WorldActive == WD_A) && o->Live', w) is None
+    assert none_of('false == (WorldActive == WD_B)', w) == {5}
     assert world_test('WorldActive == WD_C && o->Live', w, exact=True) is None
     loads = r'''
 void Open(int count)
@@ -905,7 +1114,8 @@ void Open(int count)
 def check_callers():
     """model_of on a made-up source set: a hook reached through its base's virtual and a dispatcher of its own name,
     beside another class's hook of that name taking more arguments, holds; one called with another object's model
-    does not."""
+    does not. caller_context: a helper called under two case groups takes both; one also called with no condition,
+    or with another object, takes none."""
     global _sources
     fake = {
         'selfcheck_a.cpp': """
@@ -916,6 +1126,25 @@ bool Other::Hook(CHARACTER* c, OBJECT* o, BMD* b) { return false; }
 void Draw(CHARACTER* c, OBJECT* o) { BMD* b = &Models[o->Type]; proc.Hook(o, b); g_Other.Hook(c, o, b); }
 bool Lone(OBJECT* o, BMD* b) { X(o->BoneTransform[2]); return true; }
 void Bad(OBJECT* o, OBJECT* p) { BMD* b = &Models[p->Type]; Lone(o, b); }
+void Helper(CHARACTER* c, OBJECT* o) { X(o->BoneTransform[3]); }
+void Loose(OBJECT* o) { X(o->BoneTransform[4]); }
+void Wrong(OBJECT* o) { X(o->BoneTransform[5]); }
+void Caller(CHARACTER* c, OBJECT* o, OBJECT* p)
+{
+    switch (o->Type)
+    {
+    case MODEL_A:
+        Helper(c, o);
+        Wrong(p);
+        break;
+    case MODEL_B:
+    case MODEL_C:
+        Helper(c, o);
+        Loose(o);
+        break;
+    }
+    Loose(o);
+}
 """}
     saved = _sources
     _sources = [os.path.join(ROOT, name) for name in fake]
@@ -931,6 +1160,11 @@ void Bad(OBJECT* o, OBJECT* p) { BMD* b = &Models[p->Type]; Lone(o, b); }
         lone = function_start(code, closer, code.index('o->BoneTransform[2]'))
         assert model_of(path, code, closer, hook, 'b', 'o')
         assert not model_of(path, code, closer, lone, 'b', 'o')
+        helper, loose, wrong = (function_start(code, closer, code.index(f'o->BoneTransform[{n}]')) for n in (3, 4, 5))
+        found = caller_context(code, closer, helper, 'o')
+        assert found == ('type', 'o', ['MODEL_A', 'MODEL_B', 'MODEL_C']), found
+        assert caller_context(code, closer, loose, 'o') is None
+        assert caller_context(code, closer, wrong, 'o') is None
     finally:
         _sources = saved
         for name in fake:
