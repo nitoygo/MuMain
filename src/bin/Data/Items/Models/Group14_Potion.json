@@ -1453,7 +1453,7 @@
         "rotation": [270, 0, -45],
         "scale": 1
       },
-      "renderStyle": "chromeMesh0"
+      "renderStyle": "chromeBody"
     },
     {
       "number": 113,
@@ -1469,7 +1469,7 @@
         "rotation": [270, 0, -45],
         "scale": 1
       },
-      "renderStyle": "chromeMesh0"
+      "renderStyle": "chromeBody"
     },
     {
       "number": 114,
@@ -1547,7 +1547,7 @@
         "rotation": [270, 0, 0],
         "scale": 0.0035
       },
-      "renderStyle": "chromeMesh0"
+      "renderStyle": "chromeBody"
     },
     {
       "number": 121,

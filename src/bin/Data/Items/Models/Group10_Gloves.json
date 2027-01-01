@@ -680,7 +680,7 @@
       "glow": {
         "color": "leafGreen"
       },
-      "renderStyle": "onlyMesh0WithoutSkin"
+      "renderStyle": "armorWithoutSkin"
     },
     {
       "number": 37,
@@ -829,7 +829,7 @@
         "color": "lilac",
         "shineWhite": true
       },
-      "renderStyle": "onlyMesh0WithoutSkin"
+      "renderStyle": "armorWithoutSkin"
     },
     {
       "number": 45,

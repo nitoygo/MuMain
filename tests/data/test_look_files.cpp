@@ -98,7 +98,7 @@ TEST_CASE("The shipped effect file reads without problems and is in the written 
 TEST_CASE("A look's layers read every field, and write back as they were read [looks][files]")
 {
     const std::string text = WriteRenderStylesJson({
-        {"chromeMesh0",
+        {"chromeBody",
          {Layer{}, Layer{.kind = LayerKind::Reflection, .blend = Blend::Glow, .meshes = {{0}}, .glowMesh = 0}},
          {}},
         {"albatrossBow",
@@ -123,7 +123,7 @@ TEST_CASE("A look's layers read every field, and write back as they were read [l
     REQUIRE(result.looks.size() == 2);
     // Sorted by name.
     CHECK(result.looks[0].name == "albatrossBow");
-    CHECK(result.looks[1].name == "chromeMesh0");
+    CHECK(result.looks[1].name == "chromeBody");
     const Layer& texture = result.looks[0].layers[1];
     CHECK(texture.kind == LayerKind::Texture);
     CHECK(texture.texture == "Effect/Chrome01.jpg");

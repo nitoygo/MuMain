@@ -789,7 +789,7 @@
         "meshes": ["armor"],
         "shineMeshes": ["armor"]
       },
-      "renderStyle": "onlyMesh0WithoutSkin"
+      "renderStyle": "armorWithoutSkin"
     },
     {
       "number": 50,
@@ -808,7 +808,7 @@
         "meshes": ["armor"],
         "shineMeshes": ["armor"]
       },
-      "renderStyle": "onlyMesh1WithoutSkin"
+      "renderStyle": "armorWithoutSkin"
     },
     {
       "number": 51,
@@ -862,7 +862,7 @@
         "meshes": ["armor"],
         "shineMeshes": ["armor"]
       },
-      "renderStyle": "onlyMesh2WithoutSkin"
+      "renderStyle": "armorWithoutSkin"
     },
     {
       "number": 59,
@@ -884,7 +884,7 @@
         "shineMeshes": ["armor"],
         "excellentMesh": "armor"
       },
-      "renderStyle": "onlyMesh1WithoutSkin"
+      "renderStyle": "armorWithoutSkin"
     },
     {
       "number": 60,
@@ -904,7 +904,7 @@
         "shineMeshes": ["armor"],
         "excellentMesh": "armor"
       },
-      "renderStyle": "onlyMesh1WithoutSkin"
+      "renderStyle": "armorWithoutSkin"
     },
     {
       "number": 61,
@@ -924,7 +924,7 @@
         "shineMeshes": ["armor"],
         "excellentMesh": "armor"
       },
-      "renderStyle": "onlyMesh0WithoutSkin"
+      "renderStyle": "armorWithoutSkin"
     },
     {
       "number": 62,

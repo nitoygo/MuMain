@@ -1660,10 +1660,11 @@ into the file step by step, and the game looks a name up in the file first.
 Items with the same look share a style (the Storm Crow set, the archangel
 staff and crossbow, …), and a few plain looks have names of their own:
 `textured` (drawn with its texture only, whatever the drawing asks for),
-`texturedAllMeshes`, `chromeMesh0` and `chromeMesh1` (a chrome shine on
-one mesh), `onlyMesh0WithoutSkin`, `onlyMesh1WithoutSkin` and
-`onlyMesh2WithoutSkin` (in the inventory and on the ground only the armor
-mesh, without the character skin). An item without `renderStyle` is drawn
+`texturedAllMeshes`, `chromeBody` and `chromeGem` (a chrome shine on the
+model's `body` or `gem` part), `armorWithoutSkin` (in the inventory and on
+the ground only the `armor` part, without the character skin). A style names
+parts by role, never a mesh number, so a model joins it by giving its part
+that role. An item without `renderStyle` is drawn
 plainly; a new look is made in the [Style Editor](#style-editor).
 
 Most styles fit any item. A look picks a mesh, a texture or a color for

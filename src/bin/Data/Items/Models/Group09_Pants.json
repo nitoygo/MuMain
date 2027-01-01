@@ -685,7 +685,7 @@
       "glow": {
         "color": "leafGreen"
       },
-      "renderStyle": "onlyMesh0WithoutSkin"
+      "renderStyle": "armorWithoutSkin"
     },
     {
       "number": 37,

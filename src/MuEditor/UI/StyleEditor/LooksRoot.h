@@ -13,7 +13,7 @@
 
 namespace MuEditor::Looks
 {
-// A look's row in the Style Editor's tree: "chromeMesh0 (12)", with " (code)" for one still in code.
+// A look's row in the Style Editor's tree: "chromeBody (12)", with " (code)" for one still in code.
 std::string LookRowLabel(const std::string& name, int users, bool code);
 
 // A root of the Style Editor's tree (design L31): the render styles, or the effects. Its looks are those of the
@@ -33,7 +33,7 @@ public:
     std::size_t GetCount() const override;
     const std::string& GetName(std::size_t index) const override;
     bool Has(const std::string& name) const override;
-    // "chromeMesh0 (12)", "characterCard (4) (code)", "knightBlade (3) *" with changes not applied.
+    // "chromeBody (12)", "characterCard (4) (code)", "knightBlade (3) *" with changes not applied.
     std::string GetRowLabel(const std::string& name) override;
     const std::vector<Data::Colors::ColorFolder>& GetFolders() const override;
     void SetFolders(const char* step, std::vector<Data::Colors::ColorFolder> folders) override;

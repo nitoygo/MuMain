@@ -58,10 +58,10 @@ struct LookStoreScope
     LookStoreScope& operator=(const LookStoreScope&) = delete;
 };
 
-// chromeMesh0 as data: the model, then a glowing chrome pass on mesh 0.
-LookDefinition ChromeMesh0(Value reflectionOpacity = FromItem{})
+// chromeBody as data: the model, then a glowing chrome pass on mesh 0.
+LookDefinition ChromeBody(Value reflectionOpacity = FromItem{})
 {
-    return {"chromeMesh0",
+    return {"chromeBody",
             {Layer{}, Layer{.kind = LayerKind::Reflection,
                             .blend = Blend::Glow,
                             .meshes = {{0}},
@@ -357,9 +357,9 @@ ShippedLook LookNamed(const std::string& name)
 
 TEST_CASE("The draw recorder draws a real item the same way twice, and the draws reach the renderer [looks][recorder]")
 {
-    const std::vector<int> items = LookRecorder::ItemsUsing("chromeMesh0");
+    const std::vector<int> items = LookRecorder::ItemsUsing("chromeBody");
     REQUIRE_FALSE(items.empty());
-    const LookStoreScope looks({ChromeMesh0()});
+    const LookStoreScope looks({ChromeBody()});
     LookRecorder::ShippedItems shipped;
     shipped.Open(items);
     for (const Situation& situation : LookRecorder::Situations())
@@ -378,9 +378,9 @@ TEST_CASE("The draw recorder draws a real item the same way twice, and the draws
 TEST_CASE("The Style Editor's preview without a look draws an item as one that names no render style (design L41) "
           "[looks][recorder]")
 {
-    const std::vector<int> items = LookRecorder::ItemsUsing("chromeMesh0");
+    const std::vector<int> items = LookRecorder::ItemsUsing("chromeBody");
     REQUIRE_FALSE(items.empty());
-    const LookStoreScope looks({ChromeMesh0()});
+    const LookStoreScope looks({ChromeBody()});
     LookRecorder::ShippedItems shipped;
     shipped.Open(items);
     const int item = items.front();
@@ -523,18 +523,18 @@ TEST_CASE("On the relative grid a place in the world a float step away keeps one
 
 TEST_CASE("The draw recorder names the first difference between two drawings [looks][recorder]")
 {
-    const std::vector<int> items = LookRecorder::ItemsUsing("chromeMesh0");
+    const std::vector<int> items = LookRecorder::ItemsUsing("chromeBody");
     const Situation plain = LookRecorder::Situations().front();
     Record before;
     Record after;
     {
-        const LookStoreScope looks({ChromeMesh0()});
+        const LookStoreScope looks({ChromeBody()});
         LookRecorder::ShippedItems shipped;
         shipped.Open(items);
         before = LookRecorder::RecordItem(items.front(), plain);
     }
     {
-        const LookStoreScope looks({ChromeMesh0(0.5f)});
+        const LookStoreScope looks({ChromeBody(0.5f)});
         LookRecorder::ShippedItems shipped;
         shipped.Open(items);
         after = LookRecorder::RecordItem(items.front(), plain);

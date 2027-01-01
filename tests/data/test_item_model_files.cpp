@@ -2262,7 +2262,7 @@ TEST_CASE("A part model is drawn with the render style of its entry (design L28)
     g_ItemModelDatabase.SetPartModels(std::vector{wing});
     CHECK_FALSE(Styles::Render(&model, &object, look, MODEL_SWORD_35_WING, 1.f, RENDER_TEXTURE));
     // With one, the style draws it.
-    wing.renderStyle = "chromeMesh0";
+    wing.renderStyle = "chromeBody";
     g_ItemModelDatabase.SetPartModels(std::vector{wing});
     CHECK(Styles::Render(&model, &object, look, MODEL_SWORD_35_WING, 1.f, RENDER_TEXTURE));
     // Other slots have no part model.

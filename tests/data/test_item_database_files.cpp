@@ -2207,10 +2207,10 @@ TEST_CASE("A part model's change is an item edit, and saving writes PartModels.j
                                         [](const PartModel& part) { return part.model.name; });
     REQUIRE(wing != parts.end());
     const std::string before = wing->renderStyle;
-    wing->renderStyle = "chromeMesh0";
+    wing->renderStyle = "chromeBody";
     wing->model.textureFolders = {"Item", "Effect"};
     g_ItemEdits.SetPartModels("Part model", parts);
-    CHECK(g_ItemModelDatabase.FindPartModel("phoenixSoulStarWing")->renderStyle == "chromeMesh0");
+    CHECK(g_ItemModelDatabase.FindPartModel("phoenixSoulStarWing")->renderStyle == "chromeBody");
     // Its folders changed: it is opened again between frames.
     CHECK(g_ItemDataHandler.HasModelsToReopen());
     CHECK(g_ItemEdits.Undo());
@@ -2224,7 +2224,7 @@ TEST_CASE("A part model's change is an item edit, and saving writes PartModels.j
     const auto savedWing = std::ranges::find(saved.partModels, std::string("phoenixSoulStarWing"),
                                              [](const PartModel& part) { return part.model.name; });
     REQUIRE(savedWing != saved.partModels.end());
-    CHECK(savedWing->renderStyle == "chromeMesh0");
+    CHECK(savedWing->renderStyle == "chromeBody");
     CHECK(savedWing->model.textureFolders == std::vector<std::string>{"Item", "Effect"});
     g_ItemEdits.GetHistory().Clear();
     // The test opens no models: the next test starts with none left to open.

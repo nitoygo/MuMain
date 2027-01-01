@@ -118,7 +118,7 @@ public:
         issues.insert(issues.end(), std::make_move_iterator(found.begin()), std::make_move_iterator(found.end()));
     }
 
-    // "chromeMesh0", "chromeMesh0: Kris (0,0)" for a problem about an item, or the file.
+    // "chromeBody", "chromeBody: Kris (0,0)" for a problem about an item, or the file.
     void RenderSubject(const ItemDataIssue& issue) const override
     {
         const std::string look = LookOf(issue);

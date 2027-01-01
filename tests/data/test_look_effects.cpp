@@ -70,8 +70,8 @@ TEST_CASE("The shipped looks' layers read as the gallery's effects [looks][effec
     CHECK(DescribeEffect(knightBlade.layers[2]) == LayerEffect{.kind = EffectKind::Glow});
     CHECK(DescribeEffect(knightBlade.layers[3]) ==
           LayerEffect{.kind = EffectKind::Shine, .glows = true, .flows = true});
-    // chromeMesh0: a glowing shine on mesh 0.
-    const LookDefinition& chrome = ShippedLook(shipped, "chromeMesh0");
+    // chromeBody: a glowing shine on the body part.
+    const LookDefinition& chrome = ShippedLook(shipped, "chromeBody");
     CHECK(DescribeEffect(chrome.layers[1]) == LayerEffect{.kind = EffectKind::Shine, .glows = true});
     // The archangel staff's overlay texture glows and flows.
     const LookDefinition& staff = ShippedLook(shipped, "archangelStaff");

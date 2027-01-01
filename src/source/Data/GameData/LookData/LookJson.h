@@ -14,7 +14,7 @@
 // The render style file, Data/Effects/RenderStyles.json (docs/item-data.md, "Render styles and effects"):
 //
 //   { "formatVersion": 1, "kind": "renderStyle",
-//     "looks": [ { "name": "chromeMesh0",
+//     "looks": [ { "name": "chromeBody",
 //                  "layers": [ { "kind": "texture" },
 //                              { "kind": "reflection", "blend": "glow", "meshes": [0], "glowMesh": 0 } ] } ] }
 //

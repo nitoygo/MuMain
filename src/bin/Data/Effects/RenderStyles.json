@@ -49,6 +49,13 @@
       ]
     },
     {
+      "name": "armorWithoutSkin",
+      "layers": [
+        {"kind": "texture", "meshes": ["armor"], "onlyWhen": {"place": "inventoryAndGround"}},
+        {"kind": "texture", "onlyWhen": {"place": "worn"}}
+      ]
+    },
+    {
       "name": "arrowViperBow",
       "layers": [
         {"kind": "texture", "meshes": ["bow01", "bow05", "nfb", "nfb4"], "opacity": 1, "glowMesh": "none"},
@@ -245,14 +252,14 @@
       ]
     },
     {
-      "name": "chromeMesh0",
+      "name": "chromeBody",
       "layers": [
         {"kind": "texture"},
         {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["body"], "glowMesh": "body"}
       ]
     },
     {
-      "name": "chromeMesh1",
+      "name": "chromeGem",
       "layers": [
         {"kind": "texture"},
         {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["gem"], "glowMesh": "body"}
@@ -1146,27 +1153,6 @@
         {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["iui01"], "texture": "Effect/Chrome01.jpg"},
         {"kind": "texture", "meshes": ["iui02"]},
         {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": ["iui02"], "texture": "Effect/Chrome01.jpg"}
-      ]
-    },
-    {
-      "name": "onlyMesh0WithoutSkin",
-      "layers": [
-        {"kind": "texture", "meshes": ["armor"], "onlyWhen": {"place": "inventoryAndGround"}},
-        {"kind": "texture", "onlyWhen": {"place": "worn"}}
-      ]
-    },
-    {
-      "name": "onlyMesh1WithoutSkin",
-      "layers": [
-        {"kind": "texture", "meshes": ["armor"], "onlyWhen": {"place": "inventoryAndGround"}},
-        {"kind": "texture", "onlyWhen": {"place": "worn"}}
-      ]
-    },
-    {
-      "name": "onlyMesh2WithoutSkin",
-      "layers": [
-        {"kind": "texture", "meshes": ["armor"], "onlyWhen": {"place": "inventoryAndGround"}},
-        {"kind": "texture", "onlyWhen": {"place": "worn"}}
       ]
     },
     {
