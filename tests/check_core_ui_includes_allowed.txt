@@ -1,0 +1,80 @@
+# check_core_ui_includes.py: the headers of src/source/UI/ that game code (src/source outside UI/ and ThirdParty/) may
+# still include, as header<TAB>how many game files may include it<TAB>why. Lower a count or drop a line when game code
+# stops including a header (check_core_ui_includes.py --update does it); add a line only with a reason a reviewer
+# accepts.
+UI/Chat/Chat.h	4	chat balloons over characters, created by character and monster code and the chat packet handler
+UI/Chat/ChatInput.h	2	the chat line's slash-command and whisper parsing, asked by the interface loop and target selection
+UI/Chat/ChatMessages.h	13	facade: UI::Chat, the system log lines game code posts and asks about
+UI/Chat/IncomingFilters.h	1	extension point the chat packet handler passes server messages through
+UI/Chat/Whisper.h	1	the whisper level gate the chat packet handler updates
+UI/Combat/CastleSiegePhase.h	1	the castle siege state enum the server connection stores, defined beside the siege windows
+UI/Combat/SiegeUpdates.h	1	server update functions (UI::Siege) the packet handler calls
+UI/Core/NpcWindowHandlers.h	1	extension point the packet handler asks before opening an NPC's window
+UI/Core/SceneUICoordinator.h	7	the login and character scenes' window set, created and updated by the scenes and the game loop
+UI/Core/UIManager.h	36	g_pUIManager and the legacy window globals (gatekeeper, jewel harmony, item add option) game code still reaches
+UI/Core/UiExtension.h	1	extension point the packet handler notifies
+UI/Core/WindowAccess.h	21	facade: UI::Windows, showing, hiding and asking about windows by id
+UI/Core/WindowCommon.h	9	the window tier's shared free functions (message boxes, image blits, key state) game code still calls
+UI/Core/WindowManager.h	1	the window manager the developer console inspects
+UI/Core/WindowSystem.h	56	g_pNewUISystem and the window classes game code still names beyond UI::Windows
+UI/Diagnostics/DiagnosticsOverlay.h	1	the diagnostics overlay the scene manager feeds each frame
+UI/Diagnostics/PingOverlay.h	1	the ping reading the scene manager shows
+UI/Dialogs/CommonMessageBox.h	9	message box classes game code still opens directly
+UI/Dialogs/ConfirmRequest.h	10	facade: UI::Dialogs, notices and confirmations described by their content
+UI/Dialogs/CustomMessageBox.h	2	the jewel and Chaos Castle message boxes game code still opens directly
+UI/Dialogs/GenericConfirmDialog.h	3	the generic confirm dialog the bootstrap creates and the console and inventory code open
+UI/Dialogs/HelpWindow.h	1	the help window data loading fills
+UI/Dialogs/ReconnectDialog.h	2	the reconnect overlay the loading and scene manager draw
+UI/Events/CryWolfUpdates.h	1	server update functions (UI::CryWolf) the packet handler calls
+UI/Events/CursedTempleUpdates.h	1	server update functions (UI::CursedTemple) the packet handler calls
+UI/Events/DoppelgangerUpdates.h	1	server update functions (UI::Doppelganger) the packet handler calls
+UI/Events/EmpireGuardianUpdates.h	1	server update functions (UI::EmpireGuardian) the packet handler calls
+UI/Events/EventPreview.h	1	the developer console's event window previews
+UI/Events/KanturuEvent.h	1	the Kanturu entry window the world's monster spawn code reaches
+UI/Events/KanturuUpdates.h	1	server update functions (UI::Kanturu) the packet handler calls
+UI/Events/LuckyCoinUpdates.h	1	server update functions (UI::LuckyCoin) the packet handler calls
+UI/Guild/GuildUpdates.h	1	server update functions (UI::Guild) the packet handler calls
+UI/HUD/ChatLogWindow.h	1	the chat log window the developer console writes to
+UI/HUD/GensRanking.h	5	the Gens ranking window combat, selection and character info code still reach
+UI/HUD/HudUpdates.h	2	server update functions (UI::Hud) the packet handler and data loading call
+UI/HUD/Notices.h	3	the notice banner the packet handler and the scenes push lines to
+UI/HUD/Skills/SkillTooltipModel.h	1	the skill tooltip model the pet manager's header shares with the editor
+UI/HUD/UIMapName.h	10	the map name banner world and scene code show
+UI/Inventory/InventoryContents.h	4	the inventory containers server item changes are applied to
+UI/Inventory/InventoryCtrl.h	8	the item grids and drag state game code still reaches
+UI/Inventory/InventoryExtension.h	1	the inventory extension window the control socket clicks
+UI/Inventory/ItemMng.h	4	item creation parameters, defined beside the item windows
+UI/Inventory/ItemOptionTooltipModel.h	2	the set and socket option tooltip model the item option headers declare builders for
+UI/Inventory/MixUpdates.h	1	server update functions (UI::Mix) the packet handler calls
+UI/Inventory/MyShopInventory.h	1	the personal shop window inventory code still reaches
+UI/Inventory/ShopUpdates.h	1	server update functions (UI::Shop) the packet handler calls
+UI/Inventory/StorageUpdates.h	1	server update functions (UI::Storage) the packet handler calls
+UI/Inventory/TradeUpdates.h	1	server update functions (UI::Trade) the packet handler calls
+UI/Inventory/UIJewelHarmony.h	3	jewel of harmony option data, defined beside its window
+UI/MuHelper/MuHelperUpdates.h	1	server update functions (UI::MuHelper) the packet handler calls
+UI/NPCs/NpcDialogueUpdates.h	1	server update functions (UI::Npc) the packet handler calls
+UI/Options/OptionUpdates.h	4	server update functions (UI::Options) the packet handler, data loading and scenes call
+UI/Placement/WindowPlacement.h	2	window placement the bootstrap and inventory code invalidate
+UI/Quests/QuestUpdates.h	1	server update functions (UI::Quest) the packet handler calls
+UI/RmlBridge/RmlElementBox.h	1	an element's drawn box, which the control socket reads
+UI/RmlBridge/RmlRenderTarget.h	1	the render-target textures the bootstrap sets up
+UI/RmlBridge/RmlRuntimeHooks.h	1	the game's RmlUi runtime hooks the bootstrap installs
+UI/RmlBridge/RmlTheme.h	1	the active theme the loading scene reads
+UI/Social/SocialUpdates.h	1	server update functions (UI::Social) the packet handler calls
+UI/Social/SocialWindowBase.h	4	the social window family's messages and states game code still names
+UI/Social/SocialWindowManager.h	1	the social window manager Chaos Castle code closes windows through
+UI/Theme/ThemeSelection.h	1	theme selection the developer console offers
+UI/Tooltip/LegacyTextListTooltip.h	2	the shared item tooltip inventory and pet code present
+UI/Widgets/TextSearch.h	1	the text search helper the interface loop uses
+UI/Widgets/UIBaseDef.h	3	screen coordinate types sprite and event code use, defined beside the widgets
+UI/Windows/CharMakeWin.h	2	the character creation window the bootstrap and character scene run
+UI/Windows/CharSelMainWin.h	1	the character selection window the character scene runs
+UI/Windows/CreditWin.h	2	the credits window the bootstrap and login scene run
+UI/Windows/LoginSceneOverlay.h	2	the login scene's overlay the login scene and scene manager draw
+UI/Windows/LoginSceneUpdates.h	3	server update functions (UI::LoginScene) the packet handler and reconnect code call
+UI/Windows/LoginWin.h	3	the login window the bootstrap, reconnect code and control socket drive
+UI/Windows/MsgWin.h	1	the login message window the control socket reads
+UI/Windows/RememberPasswordPrompt.h	1	the remember-password prompt the developer console opens
+UI/Windows/ServerSelWin.h	1	the server selection window the control socket drives
+UI/Windows/SysMenuWin.h	2	the system menu window the bootstrap and character scene run
+UI/Windows/TitleSceneUI.h	1	the title screen's loading bar the title scene draws

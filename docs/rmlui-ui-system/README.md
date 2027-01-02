@@ -31,6 +31,13 @@ measuring space ([`layout-and-scaling.md`](layout-and-scaling.md)'s "Units and p
 infrastructure may touch the active transform; `tools/check_layout_transform_users.py` keeps it to
 that.
 
+**The windows are their own library.** `src/source/UI/` builds as `MuUI`, the rest of the game as
+`MuClient` (`src/CMakeLists.txt`). Game code reaches the windows through `UI::Chat`, `UI::Dialogs`,
+`UI::Windows` and the server update functions (`tests/check_core_ui_calls.py`) and includes only
+the UI headers `tests/check_core_ui_includes_allowed.txt` lists, a list that only shrinks; the
+windows reach the game through `GameLogic::HeroState` and `Network::GameServer`
+(`tests/check_ui_game_access.py`).
+
 **Stays native on purpose**: live 3D content (item grids, equipped items, item and character
 previews — a `RenderTarget` shows one inside a document, as the potions, the letter portrait, the
 character-creation preview and the event previews do), the mouse cursor, developer overlays, and
