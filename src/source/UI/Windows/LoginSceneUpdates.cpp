@@ -2,8 +2,8 @@
 
 #include "UI/Windows/LoginSceneUpdates.h"
 
-#include "Character/CharInfoBalloonMng.h"
-#include "Character/CharSelMainWin.h"
+#include "UI/Windows/CharInfoBalloonMng.h"
+#include "UI/Windows/CharSelMainWin.h"
 #include "Core/Utilities/Log/MuLogger.h"
 #include "Network/Server/ServerListManager.h"
 #include "UI/Core/SceneUICoordinator.h"

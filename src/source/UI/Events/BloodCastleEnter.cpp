@@ -9,6 +9,7 @@
 #include "Character/CharacterManager.h"
 #include "Audio/DSPlaySound.h"
 #include "UI/RmlBridge/RmlTheme.h"
+#include "UI/Core/WindowCommon.h"
 
 #include <string>
 #include <vector>

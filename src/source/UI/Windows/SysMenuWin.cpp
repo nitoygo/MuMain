@@ -8,7 +8,7 @@
 #include "I18N/All.h"
 
 #include "UI/Core/SceneUICoordinator.h"
-#include "Character/CharSelMainWin.h"
+#include "UI/Windows/CharSelMainWin.h"
 #include "Engine/Object/ZzzInfomation.h"
 #include "Scenes/SceneCore.h"
 

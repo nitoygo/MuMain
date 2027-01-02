@@ -5,7 +5,7 @@
 #include "Core/Globals/_enum.h"
 #include "GameLogic/Items/PersonalShopCurrency.h"
 #include "GameLogic/Items/PersonalShopTitleImp.h"
-#include "GameShop/InGameShop.h"
+#include "UI/GameShop/InGameShop.h"
 #include "UI/Core/WindowAccess.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/Inventory/InventoryCtrl.h"

@@ -7,6 +7,7 @@
 #include "Audio/DSPlaySound.h"
 #include "UI/Social/SocialWindowBase.h"
 #include "UI/Scaling/UITransform.h"
+#include "UI/Core/WindowCommon.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
 
 

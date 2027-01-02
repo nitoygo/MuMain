@@ -4,7 +4,7 @@
 
 #include "Engine/Object/ZzzCharacter.h"
 #include "GameLogic/Combat/DuelMgr.h"
-#include "GameShop/InGameShop.h"
+#include "UI/GameShop/InGameShop.h"
 #include "GameShop/InGameShopSystem.h"
 #include "GameLogic/Events/MatchEvent.h"
 #include "UI/Core/WindowManager.h"

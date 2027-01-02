@@ -11,7 +11,7 @@
 #include <string>
 #include <utility>
 
-#include "Character/CharSelMainWin.h"
+#include "UI/Windows/CharSelMainWin.h"
 #include "Core/Input/Input.h"
 #include "Core/Platform/WinCompat.h"
 #include "Core/Globals/_enum.h"

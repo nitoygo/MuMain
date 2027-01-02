@@ -9,6 +9,7 @@
 #include "Core/Time/Timer.h"
 
 #include "UI/Core/UIManager.h"
+#include "UI/Core/WindowCommon.h"
 
 extern CTimer* g_pTimer;
 

@@ -13,6 +13,7 @@
 #include "Engine/Object/ZzzCharacter.h"
 #include "I18N/All.h"
 #include "UI/RmlBridge/RmlTheme.h"
+#include "UI/Core/WindowCommon.h"
 
 #include "Audio/DSPlaySound.h"
 #include "Render/Text/CUIRenderText.h"

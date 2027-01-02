@@ -9,9 +9,9 @@
 #include "UI/Windows/ServerSelWin.h"
 #include "UI/Windows/SysMenuWin.h"
 #include "UI/Windows/LoginWin.h"
-#include "Character/CharSelMainWin.h"
-#include "Character/CharMakeWin.h"
-#include "Character/CharInfoBalloonMng.h"
+#include "UI/Windows/CharSelMainWin.h"
+#include "UI/Windows/CharMakeWin.h"
+#include "UI/Windows/CharInfoBalloonMng.h"
 
 #include <utility>
 #include "UI/Windows/LoginMainWin.h"

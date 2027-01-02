@@ -12,7 +12,7 @@
 #include "UI/Dialogs/CustomMessageBox.h"
 #include "Audio/DSPlaySound.h"
 
-#include "Guild/GuildInfoWindow.h"
+#include "UI/Guild/GuildInfoWindow.h"
 #include "UI/Inventory/MyInventory.h"
 #include "GameLogic/Items/CSItemOption.h"
 #include "World/MapInfra/MapManager.h"
@@ -24,6 +24,7 @@
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
 #include "UI/RmlBridge/RmlNativeTextSize.h"
 #include "UI/RmlBridge/RmlTheme.h"
+#include "UI/Core/WindowCommon.h"
 #include "Render/Text/CUIRenderText.h"
 
 #include <RmlUi/Core/ElementDocument.h>

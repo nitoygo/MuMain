@@ -13,6 +13,7 @@
 #include "UI/RmlBridge/RmlSyncField.h"
 #include "UI/RmlBridge/RmlTheme.h"
 #include "UI/Social/SocialWindowBase.h"
+#include "UI/Core/WindowCommon.h"
 #include "Data/GameData/SkillData/SkillDatabase.h"
 
 #include <RmlUi/Core/ElementDocument.h>

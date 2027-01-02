@@ -28,6 +28,7 @@
 #include "GameLogic/Items/ShopRestrictions.h"
 #include "GameLogic/Items/TradeRestrictions.h"
 #include "UI/Inventory/JewelDropRules.h"
+#include "UI/Core/WindowCommon.h"
 
 namespace mu::ui::window
 {

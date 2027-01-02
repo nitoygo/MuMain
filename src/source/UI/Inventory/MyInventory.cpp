@@ -5,6 +5,7 @@
 #include "UI/Core/WindowSystem.h"
 #include "UI/Inventory/CarriedItems.h"
 #include "UI/Inventory/WornItemFit.h"
+#include "UI/Core/WindowCommon.h"
 #include "Render/Items/ScopedItemDrawScale.h"
 #include "I18N/All.h"
 extern bool SelectFlag;

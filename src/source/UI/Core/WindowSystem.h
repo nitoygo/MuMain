@@ -7,7 +7,7 @@
 #include "UI/HUD/HotKey.h"
 #include "UI/HUD/ChatLogWindow.h"
 #include "UI/HUD/SlideWindow.h"
-#include "Guild/GuildMakeWindow.h"
+#include "UI/Guild/GuildMakeWindow.h"
 #include "UI/Social/FriendWindow.h"
 #include "UI/HUD/MainFrameWindow.h"
 #include "UI/HUD/ChatInputBox.h"
@@ -22,7 +22,7 @@
 #include "UI/Events/GateSwitchWindow.h"
 #include "UI/Inventory/StorageInventory.h"
 #include "UI/Inventory/StorageInventoryExt.h"
-#include "Guild/GuildInfoWindow.h"
+#include "UI/Guild/GuildInfoWindow.h"
 #include "UI/Inventory/MyShopInventory.h"
 #include "UI/Inventory/PurchaseShopInventory.h"
 #include "UI/Character/CharacterInfoWindow.h"
@@ -66,7 +66,7 @@
 #include "UI/Combat/DuelWatchMainFrameWindow.h"
 #include "UI/Combat/DuelWatchUserListWindow.h"
 #ifdef PBG_ADD_INGAMESHOP_UI_MAINFRAME
-#include "GameShop/InGameShop.h"
+#include "UI/GameShop/InGameShop.h"
 #endif //PBG_ADD_INGAMESHOP_UI_MAINFRAME
 #include "UI/Events/DoppelGangerWindow.h"
 #include "UI/Events/DoppelGangerFrame.h"

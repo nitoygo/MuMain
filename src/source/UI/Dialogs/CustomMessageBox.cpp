@@ -25,6 +25,7 @@
 #include "Core/Text/TextLineWrap.h"
 #include "Core/Utilities/StringUtils.h"
 #include "UI/Scaling/UITransform.h"
+#include "UI/Core/WindowCommon.h"
 #include "Render/Text/CUIRenderText.h"
 
 extern int DeleteIndex;
