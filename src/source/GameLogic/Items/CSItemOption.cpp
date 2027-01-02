@@ -14,6 +14,7 @@
 #include "Engine/Object/ZzzInventory.h"
 #include "Character/CharacterManager.h"
 #include "UI/Social/SocialWindowBase.h"
+#include "UI/Core/WindowAccess.h"
 #include "UI/Core/WindowSystem.h"
 #include "GameLogic/Skills/SkillManager.h"
 #include "GameLogic/Items/CSItemOption.h"
@@ -995,9 +996,9 @@ void CSItemOption::CheckRenderOptionHelper(const wchar_t* FilterName)
         return;
     }
 
-    g_pNewUISystem->Hide(mu::ui::window::INTERFACE_ITEM_EXPLANATION);
-    g_pNewUISystem->Hide(mu::ui::window::INTERFACE_HELP);
-    g_pNewUISystem->Show(mu::ui::window::INTERFACE_SETITEM_EXPLANATION);
+    UI::Windows::Hide(mu::ui::window::INTERFACE_ITEM_EXPLANATION);
+    UI::Windows::Hide(mu::ui::window::INTERFACE_HELP);
+    UI::Windows::Show(mu::ui::window::INTERFACE_SETITEM_EXPLANATION);
 
     m_byRenderOptionList = static_cast<std::uint8_t>(setIndex + 1);
 }

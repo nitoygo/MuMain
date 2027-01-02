@@ -21,6 +21,7 @@
 #include "Audio/DSPlaySound.h"
 #include "Core/Input/Input.h"
 #include "World/MapInfra/MapManager.h"
+#include "UI/Core/WindowAccess.h"
 #include "UI/Core/WindowSystem.h"
 #include "GameLogic/Items/ItemOptionSlots.h"
 #include "GameLogic/Items/PersonalShopTitleImp.h"
@@ -658,7 +659,7 @@ static std::uint8_t g_tabBar = 0;
             appendLine(TEXT_COLOR_WHITE, false, true, L"\n");
         };
 
-        if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_NPCSHOP))
+        if (UI::Windows::IsVisible(mu::ui::window::INTERFACE_NPCSHOP))
         {
             wchar_t textBuffer[kTooltipBufferCapacity] {};
             std::uint32_t gold = GetPetItemValue(&giPetManager::gs_PetInfo) / 3u;

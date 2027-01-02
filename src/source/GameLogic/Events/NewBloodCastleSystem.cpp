@@ -3,7 +3,8 @@
 #include "I18N/All.h"
 
 #include "NewBloodCastleSystem.h"
-#include "UI/Dialogs/CustomMessageBox.h"
+#include "UI/Dialogs/ConfirmRequest.h"
+#include "UI/Core/WindowAccess.h"
 #include "UI/Core/WindowSystem.h"
 #include "Audio/DSPlaySound.h"
 #include "CSChaosCastle.h"
@@ -30,7 +31,7 @@ void CNewBloodCastleSystem::SetMatchResult(const int iNumDevilRank, const int iM
 
     m_iNumResult = Success;
     memcpy(m_MatchResult, pMatchResult, sizeof(MatchResult));
-    mu::ui::window::CreateMessageBox(MSGBOX_LAYOUT_CLASS(mu::ui::window::CBloodCastleResultMsgBoxLayout));
+    UI::Dialogs::ShowBloodCastleResult();
 }
 
 void CNewBloodCastleSystem::SetMatchGameCommand(const LPPRECEIVE_MATCH_GAME_STATE data)
@@ -100,9 +101,9 @@ void CNewBloodCastleSystem::RenderMatchTimes(void)
         case 5:
             if (m_iMatchTime > 0)
             {
-                if (!g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_BLOODCASTLE_TIME))
+                if (!UI::Windows::IsVisible(mu::ui::window::INTERFACE_BLOODCASTLE_TIME))
                 {
-                    g_pNewUISystem->Show(mu::ui::window::INTERFACE_BLOODCASTLE_TIME);
+                    UI::Windows::Show(mu::ui::window::INTERFACE_BLOODCASTLE_TIME);
                 }
 
                 g_pBloodCastle->SetTime(m_iMatchTime);
@@ -116,9 +117,9 @@ void CNewBloodCastleSystem::RenderMatchTimes(void)
     }
     else
     {
-        if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_BLOODCASTLE_TIME))
+        if (UI::Windows::IsVisible(mu::ui::window::INTERFACE_BLOODCASTLE_TIME))
         {
-            g_pNewUISystem->Hide(mu::ui::window::INTERFACE_BLOODCASTLE_TIME);
+            UI::Windows::Hide(mu::ui::window::INTERFACE_BLOODCASTLE_TIME);
         }
     }
 }

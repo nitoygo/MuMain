@@ -13,6 +13,7 @@
 
 #include "World/MapInfra/MapManager.h"
 #include "UI/Inventory/InventoryCtrl.h"
+#include "UI/Core/WindowAccess.h"
 #include "UI/Core/WindowSystem.h"
 
 #include <algorithm>
@@ -73,7 +74,7 @@ void CDirection::Init()
 void CDirection::CloseAllWindows()
 {
     mu::ui::window::CInventoryCtrl::BackupPickedItem();
-    g_pNewUISystem->HideAll();
+    UI::Windows::HideAll();
 }
 
 bool CDirection::IsDirection()

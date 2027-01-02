@@ -11,9 +11,10 @@ using namespace mu::ui::window;
 #include "Render/Textures/ZzzTexture.h"
 #include "Render/Terrain/ZzzLodTerrain.h"
 #include "Scenes/SceneCore.h"
-#include "UI/Dialogs/CustomMessageBox.h"
+#include "UI/Dialogs/ConfirmRequest.h"
 #include "World/MapInfra/MapManager.h"
 #include "Audio/DSPlaySound.h"
+#include "UI/Core/WindowAccess.h"
 #include "UI/Core/WindowSystem.h"
 
 extern int g_iChatInputType;
@@ -51,7 +52,7 @@ void CNewChaosCastleSystem::SetMatchResult(const int iNumDevilRank, const int iM
 
     memcpy(m_MatchResult, pMatchResult, sizeof(MatchResult));
 
-    mu::ui::window::CreateMessageBox(MSGBOX_LAYOUT_CLASS(mu::ui::window::CChaosCastleResultMsgBoxLayout));
+    UI::Dialogs::ShowChaosCastleResult();
 }
 
 void CNewChaosCastleSystem::SetMatchGameCommand(const LPPRECEIVE_MATCH_GAME_STATE data)
@@ -131,10 +132,10 @@ void CNewChaosCastleSystem::RenderMatchTimes(void)
         case 8:
             if (m_iMatchTime > 0)
             {
-                if (!g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_CHAOSCASTLE_TIME))
+                if (!UI::Windows::IsVisible(mu::ui::window::INTERFACE_CHAOSCASTLE_TIME))
                 {
-                    g_pNewUISystem->HideAll();
-                    g_pNewUISystem->Show(mu::ui::window::INTERFACE_CHAOSCASTLE_TIME);
+                    UI::Windows::HideAll();
+                    UI::Windows::Show(mu::ui::window::INTERFACE_CHAOSCASTLE_TIME);
                 }
 
                 g_pChaosCastleTime->SetTime(m_iMatchTime);
@@ -161,9 +162,9 @@ void CNewChaosCastleSystem::RenderMatchTimes(void)
     }
     else
     {
-        if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_CHAOSCASTLE_TIME))
+        if (UI::Windows::IsVisible(mu::ui::window::INTERFACE_CHAOSCASTLE_TIME))
         {
-            g_pNewUISystem->Hide(mu::ui::window::INTERFACE_CHAOSCASTLE_TIME);
+            UI::Windows::Hide(mu::ui::window::INTERFACE_CHAOSCASTLE_TIME);
         }
     }
 }

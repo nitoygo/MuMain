@@ -35,7 +35,10 @@
 #include "Scenes/MainScene.h"
 #include "UI/Core/WindowCommon.h"
 #include "UI/Core/WindowManager.h"
+#include "UI/Chat/ChatMessages.h"
+#include "UI/Core/WindowAccess.h"
 #include "UI/Core/WindowSystem.h"
+#include "UI/Dialogs/ConfirmRequest.h"
 #include "UI/Dialogs/GenericConfirmDialog.h"
 #include "UI/HUD/ChatLogWindow.h"
 #include "UI/Core/SceneUICoordinator.h"
@@ -159,7 +162,7 @@ namespace
 struct DebugWindowName
 {
     const wchar_t* name;
-    DWORD key;
+    UI::Windows::WindowId key;
 };
 
 constexpr DebugWindowName kDebugWindows[] = {
@@ -224,15 +227,15 @@ void ListDebugWindows()
         // The log box wraps poorly on very long lines; break every ~70 characters.
         if (line.size() >= 70)
         {
-            g_pSystemLogBox->AddText(line.c_str(), mu::ui::window::TYPE_SYSTEM_MESSAGE);
+            UI::Chat::PostSystem(line.c_str(), mu::ui::window::TYPE_SYSTEM_MESSAGE);
             line.clear();
         }
     }
     if (!line.empty())
-        g_pSystemLogBox->AddText(line.c_str(), mu::ui::window::TYPE_SYSTEM_MESSAGE);
-    g_pSystemLogBox->AddText(L"add \" full\" to open it the way the game does (asks the server; "
-                             L"some windows cannot take that out of context)",
-                             mu::ui::window::TYPE_SYSTEM_MESSAGE);
+        UI::Chat::PostSystem(line.c_str(), mu::ui::window::TYPE_SYSTEM_MESSAGE);
+    UI::Chat::PostSystem(L"add \" full\" to open it the way the game does (asks the server; "
+                         L"some windows cannot take that out of context)",
+                         mu::ui::window::TYPE_SYSTEM_MESSAGE);
 }
 
 ConsoleCommandResult Handled()
@@ -409,7 +412,7 @@ ConsoleCommandResult CmuConsoleDebug::CheckCommand(const std::wstring& strComman
                 continue;
             if (viaOpeningProcess)
             {
-                g_pNewUISystem->Toggle(entry.key);
+                UI::Windows::Toggle(entry.key);
             }
             else if (mu::ui::window::CManager* manager = g_pNewUISystem->GetNewUIManager())
             {
@@ -417,8 +420,7 @@ ConsoleCommandResult CmuConsoleDebug::CheckCommand(const std::wstring& strComman
             }
             return Handled();
         }
-        g_pSystemLogBox->AddText((L"no such window: " + argument).c_str(),
-                                 mu::ui::window::TYPE_ERROR_MESSAGE);
+        UI::Chat::PostSystem((L"no such window: " + argument).c_str(), mu::ui::window::TYPE_ERROR_MESSAGE);
         return Handled();
     }
 
@@ -432,12 +434,12 @@ ConsoleCommandResult CmuConsoleDebug::CheckCommand(const std::wstring& strComman
     // A test confirmation, to check the generic dialog (dragging, layout) without a game action.
     if (strCommand.compare(L"$dialog") == 0)
     {
-        mu::ui::window::CreateOkMessageBox(L"Test dialog: drag it by any part that is not a button.");
+        UI::Dialogs::ShowOk(L"Test dialog: drag it by any part that is not a button.");
         return Handled();
     }
     if (strCommand.compare(L"$dialog title") == 0)
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(L"Test dialog", L"Drag it by any part that is not a button.");
+        UI::Dialogs::ShowOkWithTitle(L"Test dialog", L"Drag it by any part that is not a button.");
         return Handled();
     }
     // "$dialog menu <name>": an NPC's menu without the NPC, to check its layout. Its buttons act.
@@ -471,7 +473,7 @@ ConsoleCommandResult CmuConsoleDebug::CheckCommand(const std::wstring& strComman
         std::wstring names;
         for (const auto& menu : menus)
             names += std::wstring(L" ") + menu.first;
-        g_pSystemLogBox->AddText((L"$dialog menu <name>:" + names).c_str(), mu::ui::window::TYPE_SYSTEM_MESSAGE);
+        UI::Chat::PostSystem((L"$dialog menu <name>:" + names).c_str(), mu::ui::window::TYPE_SYSTEM_MESSAGE);
         return Handled();
     }
     // "$dialog item [group index [level]]": a test confirmation with a live item preview.

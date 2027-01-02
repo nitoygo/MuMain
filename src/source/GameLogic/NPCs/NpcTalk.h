@@ -12,9 +12,9 @@ struct MonsterSetup;
 struct MonsterAltarContract;
 } // namespace Data::Monsters
 
-namespace mu::ui::window
+namespace UI::Dialogs
 {
-struct GenericDialogConfig;
+struct ConfirmRequest;
 }
 
 // What the client does when the hero talks to an NPC (MOVEMENT_TALK), before
@@ -63,7 +63,7 @@ struct TalkWorld
     std::function<void()> sendEnterBarracks;
     std::function<void()> sendDarkHorseInfo;
     std::function<void()> sendDarkRavenInfo;
-    std::function<void(mu::ui::window::GenericDialogConfig config)> showDialog;
+    std::function<void(UI::Dialogs::ConfirmRequest request)> showDialog;
     std::function<void(const std::wstring& text)> systemMessage;
     std::function<void(const std::wstring& text)> errorMessage;
     std::function<void(bool repair)> setRepairShop;

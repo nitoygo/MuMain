@@ -16,6 +16,7 @@
 #include "GameLogic/Events/CSChaosCastle.h"
 #include "World/MapInfra/MapManager.h"
 #include "Character/CharacterManager.h"
+#include "UI/Core/WindowAccess.h"
 #include "UI/Core/WindowSystem.h"
 #include "GameLogic/Skills/SkillManager.h"
 #include "I18N/All.h"
@@ -184,7 +185,7 @@ void M34CryWolf1st::CheckCryWolf1stMVP(BYTE btOccupationState, BYTE btCrywolfSta
 
     if (m_CrywolfState >= CRYWOLF_STATE_READY && m_CrywolfState < CRYWOLF_STATE_ENDCYCLE)
     {
-        g_pNewUISystem->Show(mu::ui::window::INTERFACE_CRYWOLF);
+        UI::Windows::Show(mu::ui::window::INTERFACE_CRYWOLF);
     }
 
     if (m_CrywolfState == CRYWOLF_STATE_START)

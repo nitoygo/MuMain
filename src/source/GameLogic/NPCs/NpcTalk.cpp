@@ -7,7 +7,7 @@
 #include "Core/Text/Utf8.h"
 #include "Data/GameData/MonsterData/MonsterSetup.h"
 #include "Engine/Object/w_CharacterInfo.h"
-#include "UI/Dialogs/GenericConfirmDialog.h"
+#include "UI/Dialogs/ConfirmRequest.h"
 
 #include <algorithm>
 #include <array>
@@ -63,16 +63,16 @@ void RunOk(const MonsterTalkOk& ok, const TalkWorld& world)
         world.sendEnterBarracks();
 }
 
-mu::ui::window::GenericDialogConfig DialogOf(const MonsterTalkDialog& dialog, const TalkWorld& world)
+UI::Dialogs::ConfirmRequest DialogOf(const MonsterTalkDialog& dialog, const TalkWorld& world)
 {
-    mu::ui::window::GenericDialogConfig config;
+    UI::Dialogs::ConfirmRequest request;
     if (!dialog.title.IsEmpty())
-        config.lines.push_back({TextOf(dialog.title, world), true});
+        request.lines.push_back({TextOf(dialog.title, world), true});
     for (const Data::LocalizedString& line : dialog.lines)
-        config.lines.push_back({TextOf(line, world), false});
+        request.lines.push_back({TextOf(line, world), false});
     if (dialog.ok)
-        config.onPrimary = [ok = *dialog.ok, &world] { RunOk(ok, world); };
-    return config;
+        request.onAccept = [ok = *dialog.ok, &world] { RunOk(ok, world); };
+    return request;
 }
 
 void RunBlock(const MonsterTalkBlock& block, CHARACTER& npc, const TalkWorld& world)

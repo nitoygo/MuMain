@@ -125,6 +125,7 @@
 
 #include "GameLogic/Pets/w_PetProcess.h"
 
+#include "UI/Core/WindowAccess.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/Inventory/InventoryCtrl.h"
 #include "UI/Scaling/UITransform.h"
@@ -2568,19 +2569,19 @@ bool StartClient(char* szCmdLine)
         []
         {
             return mu::ui::window::CInventoryCtrl::GetPickedItem() != nullptr ||
-                   (g_pNewUISystem != nullptr && (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_NPCSHOP) ||
-                                                  g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_STORAGE)));
+                   (g_pNewUISystem != nullptr && (UI::Windows::IsVisible(mu::ui::window::INTERFACE_NPCSHOP) ||
+                                                  UI::Windows::IsVisible(mu::ui::window::INTERFACE_STORAGE)));
         });
     Core::Input::SetFeatureQuery("ChatCommands", [] { return GameLogic::Commands::Catalog().IsAvailable(); });
     Core::Input::SetContextQuery(
         "Inventory",
-        [] { return g_pNewUISystem != nullptr && g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_INVENTORY); });
+        [] { return g_pNewUISystem != nullptr && UI::Windows::IsVisible(mu::ui::window::INTERFACE_INVENTORY); });
     Core::Input::SetContextQuery(
         "Storage",
-        [] { return g_pNewUISystem != nullptr && g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_STORAGE); });
+        [] { return g_pNewUISystem != nullptr && UI::Windows::IsVisible(mu::ui::window::INTERFACE_STORAGE); });
     Core::Input::SetContextQuery(
         "NpcShop",
-        [] { return g_pNewUISystem != nullptr && g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_NPCSHOP); });
+        [] { return g_pNewUISystem != nullptr && UI::Windows::IsVisible(mu::ui::window::INTERFACE_NPCSHOP); });
 
 #ifdef _EDITOR
     // Initialize MU Editor with the live SDL GPU window.

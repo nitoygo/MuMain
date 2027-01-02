@@ -11,6 +11,7 @@
 #include "UI/Inventory/InventoryContents.h"
 #include "Engine/Object/ZzzInventory.h"
 #include "UI/Inventory/InventoryCtrl.h"
+#include "UI/Chat/ChatMessages.h"
 #include "UI/Core/WindowSystem.h"
 #include "Data/GameData/ItemData/ItemModelSlots.h"
 
@@ -156,10 +157,10 @@ bool COMGEM::CheckInv()
         switch (GetError())
         {
         case COMERROR_NOTALLOWED:
-            g_pSystemLogBox->AddText(I18N::Game::ItemsForCombinationSystemIsLacking, mu::ui::window::TYPE_ERROR_MESSAGE);
+            UI::Chat::PostSystem(I18N::Game::ItemsForCombinationSystemIsLacking, mu::ui::window::TYPE_ERROR_MESSAGE);
             break;
         case DEERROR_NOTALLOWED:
-            g_pSystemLogBox->AddText(I18N::Game::CanTBeDismantled, mu::ui::window::TYPE_ERROR_MESSAGE);
+            UI::Chat::PostSystem(I18N::Game::CanTBeDismantled, mu::ui::window::TYPE_ERROR_MESSAGE);
             break;
         }
         GetBack();

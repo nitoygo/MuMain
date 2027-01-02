@@ -17,7 +17,7 @@
 #include "GameLogic/Monsters/MonsterSetupApply.h"
 #include "GameLogic/NPCs/NpcTalk.h"
 #include "I18N/All.h"
-#include "UI/Dialogs/GenericConfirmDialog.h"
+#include "UI/Dialogs/ConfirmRequest.h"
 #include "World/GameMaps/MonsterSpawnWorld.h"
 
 #include <algorithm>
@@ -31,7 +31,7 @@ namespace
 {
 using GameLogic::Npcs::Talk;
 using GameLogic::Npcs::TalkWorld;
-using Dialog = mu::ui::window::GenericDialogConfig;
+using Dialog = UI::Dialogs::ConfirmRequest;
 
 constexpr int NpcKey = 77;
 constexpr unsigned long RefugeZen = 3000000;
@@ -251,16 +251,16 @@ TEST_CASE("NPC talk: Crywolf's altars and its Werewolf Guardsman [monsters][talk
     recorder.log.clear();
     recorder.gold = RefugeZen;
     recorder.questStates = {{QUEST_3RD_CHANGE_UP_1, QUEST_ING}, {QUEST_3RD_CHANGE_UP_3, QUEST_END}};
-    recorder.dialog->onPrimary();
+    recorder.dialog->onAccept();
     CHECK(recorder.log.empty());
     recorder.questStates = {{QUEST_3RD_CHANGE_UP_2, QUEST_ING}};
     recorder.gold = RefugeZen - 1;
-    recorder.dialog->onPrimary();
+    recorder.dialog->onAccept();
     CHECK(recorder.log == std::vector<std::wstring>{std::wstring(L"error ") + I18N::Game::YouAreShortOfZen});
     recorder.log.clear();
     recorder.questStates = {{QUEST_3RD_CHANGE_UP_2, QUEST_END}};
     recorder.gold = RefugeZen;
-    recorder.dialog->onPrimary();
+    recorder.dialog->onAccept();
     CHECK(recorder.log == std::vector<std::wstring>{L"enter refuge"});
 }
 
@@ -279,10 +279,10 @@ TEST_CASE("NPC talk: the Gatekeeper talks and shows his dialog [monsters][talk]"
 
     recorder.log.clear();
     recorder.questStates = {{QUEST_3RD_CHANGE_UP_3, QUEST_END}, {QUEST_3RD_CHANGE_UP_2, QUEST_ING}};
-    recorder.dialog->onPrimary();
+    recorder.dialog->onAccept();
     CHECK(recorder.log.empty());
     recorder.questStates = {{QUEST_3RD_CHANGE_UP_3, QUEST_ING}};
-    recorder.dialog->onPrimary();
+    recorder.dialog->onAccept();
     CHECK(recorder.log == std::vector<std::wstring>{L"enter barracks"});
 }
 

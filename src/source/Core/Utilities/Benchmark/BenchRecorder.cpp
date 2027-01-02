@@ -11,8 +11,7 @@
 #include "Core/Utilities/FrameProfiler.h"
 #include "Core/Utilities/Log/ErrorReport.h"
 #include "Render/Textures/ZzzOpenglUtil.h"
-#include "UI/Chat/MessageType.h"
-#include "UI/Core/WindowSystem.h"
+#include "UI/Chat/ChatMessages.h"
 
 #include <ctime>
 #include <filesystem>
@@ -388,7 +387,7 @@ void Recorder::Finish(RunStatus status)
 void Recorder::Say(const std::string& text)
 {
     const std::wstring line(text.begin(), text.end());
-    g_pSystemLogBox->AddText(line.c_str(), mu::ui::window::TYPE_SYSTEM_MESSAGE);
+    UI::Chat::PostSystem(line.c_str(), mu::ui::window::TYPE_SYSTEM_MESSAGE);
 }
 
 std::string Recorder::StatusText() const

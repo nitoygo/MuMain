@@ -7001,12 +7001,12 @@ void ReceiveMixExtended(std::span<const BYTE> ReceiveBuffer)
     }
     break;
     case 4:
-        mu::ui::window::CreateOkMessageBox(I18N::Game::MustBeOverLevel10ToCombineTheInvitationToDevilSquare);
+        UI::Dialogs::ShowOk(I18N::Game::MustBeOverLevel10ToCombineTheInvitationToDevilSquare);
         UI::Mix::SetFinished();
         break;
 
     case 9:
-        mu::ui::window::CreateOkMessageBox(I18N::Game::MustBeOverLevel15ToCombineACloakOfInvisibility);
+        UI::Dialogs::ShowOk(I18N::Game::MustBeOverLevel15ToCombineACloakOfInvisibility);
         UI::Mix::SetFinished();
         break;
 
@@ -8592,14 +8592,14 @@ void ReceiveServerCommand(const BYTE* ReceiveBuffer)
     }
     break;
     case 1:
-        mu::ui::window::CreateOkMessageBox(Network::ServerMessages::GetEventNpcLine(Data->Cmd2));
+        UI::Dialogs::ShowOk(Network::ServerMessages::GetEventNpcLine(Data->Cmd2));
         break;
 
     case 3:
-        mu::ui::window::CreateOkMessageBox(Network::ServerMessages::GetGoldenArcherLine(Data->Cmd2));
+        UI::Dialogs::ShowOk(Network::ServerMessages::GetGoldenArcherLine(Data->Cmd2));
         break;
     case 4:
-        mu::ui::window::CreateOkMessageBox(Network::ServerMessages::GetRenaLine(Data->Cmd2));
+        UI::Dialogs::ShowOk(Network::ServerMessages::GetRenaLine(Data->Cmd2));
         break;
     case 5:
     {
@@ -8611,10 +8611,10 @@ void ReceiveServerCommand(const BYTE* ReceiveBuffer)
     break;
 
     case 6:
-        mu::ui::window::CreateOkMessageBox(I18N::Game::DissolveOrLeaveYourGuild);
+        UI::Dialogs::ShowOk(I18N::Game::DissolveOrLeaveYourGuild);
         break;
     case 13:
-        mu::ui::window::CreateOkMessageBox(I18N::Game::YouCanNowStandAloneWithoutMySupport);
+        UI::Dialogs::ShowOk(I18N::Game::YouCanNowStandAloneWithoutMySupport);
         break;
     case 14:
     {
@@ -8631,15 +8631,15 @@ void ReceiveServerCommand(const BYTE* ReceiveBuffer)
         }
 
         case 1:
-            mu::ui::window::CreateOkMessageBox(I18N::Game::ThisIsNotAEventPrize);
+            UI::Dialogs::ShowOk(I18N::Game::ThisIsNotAEventPrize);
             break;
 
         case 2:
-            mu::ui::window::CreateOkMessageBox(I18N::Game::ItemHasAlreadyGiven);
+            UI::Dialogs::ShowOk(I18N::Game::ItemHasAlreadyGiven);
             break;
 
         case 3:
-            mu::ui::window::CreateOkMessageBox(I18N::Game::FailedToGetAnItemPleaseTryAgain);
+            UI::Dialogs::ShowOk(I18N::Game::FailedToGetAnItemPleaseTryAgain);
             break;
 
         case 4:
@@ -8647,7 +8647,7 @@ void ReceiveServerCommand(const BYTE* ReceiveBuffer)
             break;
 
         case 5:
-            mu::ui::window::CreateOkMessageBox(I18N::Game::FailedToGetAnItemPleaseTryAgain);
+            UI::Dialogs::ShowOk(I18N::Game::FailedToGetAnItemPleaseTryAgain);
             break;
         }
     }
@@ -8657,7 +8657,7 @@ void ReceiveServerCommand(const BYTE* ReceiveBuffer)
         switch (Data->Cmd2)
         {
         case 0:
-            mu::ui::window::CreateOkMessageBox(I18N::Game::ItemHasAlreadyGiven);
+            UI::Dialogs::ShowOk(I18N::Game::ItemHasAlreadyGiven);
             break;
         case 1:
         {
@@ -8669,7 +8669,7 @@ void ReceiveServerCommand(const BYTE* ReceiveBuffer)
             break;
         }
         case 2:
-            mu::ui::window::CreateOkMessageBox(I18N::Game::FailedToGetAnItemPleaseTryAgain);
+            UI::Dialogs::ShowOk(I18N::Game::FailedToGetAnItemPleaseTryAgain);
             break;
         }
     }
@@ -8697,10 +8697,10 @@ void ReceiveServerCommand(const BYTE* ReceiveBuffer)
             break;
         }
         case 2:
-            mu::ui::window::CreateOkMessageBox(I18N::Game::YouCanClickOnlyOnce);
+            UI::Dialogs::ShowOk(I18N::Game::YouCanClickOnlyOnce);
             break;
         case 3:
-            mu::ui::window::CreateOkMessageBox(I18N::Game::FailedToGetAnItemPleaseTryAgain);
+            UI::Dialogs::ShowOk(I18N::Game::FailedToGetAnItemPleaseTryAgain);
             break;
         }
     }
@@ -8715,33 +8715,33 @@ void ReceiveServerCommand(const BYTE* ReceiveBuffer)
         break;
     }
     case 47:
-        mu::ui::window::CreateOkMessageBox(I18N::Game::ThankYouFinallyYouGotItBack);
+        UI::Dialogs::ShowOk(I18N::Game::ThankYouFinallyYouGotItBack);
         break;
     case 48:
-        mu::ui::window::CreateOkMessageBox(I18N::Game::YouAreBackSafely);
+        UI::Dialogs::ShowOk(I18N::Game::YouAreBackSafely);
         break;
     case 49:
-        mu::ui::window::CreateOkMessageBox(I18N::Game::ThankYouForYourHelp);
+        UI::Dialogs::ShowOk(I18N::Game::ThankYouForYourHelp);
         break;
     case 55:
     {
         wchar_t strText[128];
         mu_swprintf(strText, I18N::Game::KillersAreRestrictedToEnterS, I18N::Game::DevilSquare);
-        mu::ui::window::CreateOkMessageBox(strText);
+        UI::Dialogs::ShowOk(strText);
     }
     break;
     case 56:
     {
         wchar_t strText[128];
         mu_swprintf(strText, I18N::Game::KillersAreRestrictedToEnterS, I18N::Game::BloodCastle);
-        mu::ui::window::CreateOkMessageBox(strText);
+        UI::Dialogs::ShowOk(strText);
     }
     break;
     case 57:
     {
         wchar_t strText[128];
         mu_swprintf(strText, I18N::Game::KillersAreRestrictedToEnterS, I18N::Game::ChaosCastle);
-        mu::ui::window::CreateOkMessageBox(strText);
+        UI::Dialogs::ShowOk(strText);
     }
     break;
     case 58:
@@ -8889,30 +8889,30 @@ void ReceiveMoveToDevilSquareResult(const BYTE* ReceiveBuffer)
     case 0:
         break;
     case 1:
-        mu::ui::window::CreateOkMessageBox(I18N::Game::BringTheDevilSInvitationToEnter);
+        UI::Dialogs::ShowOk(I18N::Game::BringTheDevilSInvitationToEnter);
         break;
 
     case 2:
-        mu::ui::window::CreateOkMessageBox(I18N::Game::YouVeComeTooLateToEnterTheDevilSquare);
+        UI::Dialogs::ShowOk(I18N::Game::YouVeComeTooLateToEnterTheDevilSquare);
         break;
 
     case 3:
-        mu::ui::window::CreateOkMessageBox(I18N::Game::YouReUnderestimatingYourselfChooseAnotherSquare);
+        UI::Dialogs::ShowOk(I18N::Game::YouReUnderestimatingYourselfChooseAnotherSquare);
         break;
 
     case 4:
-        mu::ui::window::CreateOkMessageBox(I18N::Game::IfYouWishToStayAliveChooseAnotherSquare);
+        UI::Dialogs::ShowOk(I18N::Game::IfYouWishToStayAliveChooseAnotherSquare);
         break;
 
     case 5:
-        mu::ui::window::CreateOkMessageBox(I18N::Game::DevilSquareIsFull);
+        UI::Dialogs::ShowOk(I18N::Game::DevilSquareIsFull);
         break;
 
     case 6:
     {
         wchar_t strText[128];
         mu_swprintf(strText, I18N::Game::KillersAreRestrictedToEnterS, I18N::Game::DevilSquare);
-        mu::ui::window::CreateOkMessageBox(strText);
+        UI::Dialogs::ShowOk(strText);
     }
     break;
     }
@@ -8923,13 +8923,13 @@ void ReceiveDevilSquareOpenTime(const BYTE* ReceiveBuffer)
     auto Data = (LPPHEADER_DEFAULT)ReceiveBuffer;
     if (0 == Data->Value)
     {
-        mu::ui::window::CreateOkMessageBox(I18N::Game::YouCanEnterDevilSquareNow);
+        UI::Dialogs::ShowOk(I18N::Game::YouCanEnterDevilSquareNow);
     }
     else
     {
         wchar_t strText[128];
         mu_swprintf(strText, I18N::Game::DevilSquareWillOpenInDMinutes, (int)Data->Value);
-        mu::ui::window::CreateOkMessageBox(strText);
+        UI::Dialogs::ShowOk(strText);
     }
 }
 
@@ -8976,23 +8976,23 @@ void ReceiveMoveToEventMatchResult(const BYTE* ReceiveBuffer)
     case 0:
         break;
     case 1:
-        mu::ui::window::CreateOkMessageBox(I18N::Game::TheLevelOfTheCloakOfInvisibilityIsIncorrect);
+        UI::Dialogs::ShowOk(I18N::Game::TheLevelOfTheCloakOfInvisibilityIsIncorrect);
         break;
 
     case 2:
     {
         wchar_t strText[128];
         mu_swprintf(strText, I18N::Game::TheTimeToEnterSHasPassed, I18N::Game::BloodCastle);
-        mu::ui::window::CreateOkMessageBox(strText);
+        UI::Dialogs::ShowOk(strText);
     }
     break;
 
     case 3:
-        mu::ui::window::CreateOkMessageBox(I18N::Game::YouReUnderestimatingYourselfChooseAnotherSquare);
+        UI::Dialogs::ShowOk(I18N::Game::YouReUnderestimatingYourselfChooseAnotherSquare);
         break;
 
     case 4:
-        mu::ui::window::CreateOkMessageBox(I18N::Game::IfYouWishToStayAliveChooseAnotherSquare);
+        UI::Dialogs::ShowOk(I18N::Game::IfYouWishToStayAliveChooseAnotherSquare);
         break;
 
     case 5:
@@ -9000,7 +9000,7 @@ void ReceiveMoveToEventMatchResult(const BYTE* ReceiveBuffer)
         wchar_t strText[128];
         mu_swprintf(strText, I18N::Game::TheMaximumCapacityOfSHasBeenReachedTheMaxNumberAllowedIsD,
                     I18N::Game::BloodCastle, MAX_BLOOD_CASTLE_MEN);
-        mu::ui::window::CreateOkMessageBox(strText);
+        UI::Dialogs::ShowOk(strText);
     }
     break;
 
@@ -9008,21 +9008,21 @@ void ReceiveMoveToEventMatchResult(const BYTE* ReceiveBuffer)
     {
         wchar_t strText[128];
         mu_swprintf(strText, I18N::Game::YouAreNotAllowedToEnterMoreThanDTimesInOneDay, 6);
-        mu::ui::window::CreateOkMessageBox(strText);
+        UI::Dialogs::ShowOk(strText);
     }
     break;
     case 7:
     {
         wchar_t strText[128];
         mu_swprintf(strText, I18N::Game::KillersAreRestrictedToEnterS, I18N::Game::BloodCastle);
-        mu::ui::window::CreateOkMessageBox(strText);
+        UI::Dialogs::ShowOk(strText);
     }
     break;
     case 8:
     {
         wchar_t strText[128];
         mu_swprintf(strText, I18N::Game::TheTimeToEnterSHasPassed, I18N::Game::ChaosCastle);
-        mu::ui::window::CreateOkMessageBox(strText);
+        UI::Dialogs::ShowOk(strText);
     }
     break;
 
@@ -9031,7 +9031,7 @@ void ReceiveMoveToEventMatchResult(const BYTE* ReceiveBuffer)
         wchar_t strText[128];
         mu_swprintf(strText, I18N::Game::TheMaximumCapacityOfSHasBeenReachedTheMaxNumberAllowedIsD,
                     I18N::Game::ChaosCastle, MAX_CHAOS_CASTLE_MEN);
-        mu::ui::window::CreateOkMessageBox(strText);
+        UI::Dialogs::ShowOk(strText);
     }
     break;
     }
@@ -9044,13 +9044,13 @@ void ReceiveEventZoneOpenTime(const BYTE* ReceiveBuffer)
     {
         if (0 == Data->KeyH)
         {
-            mu::ui::window::CreateOkMessageBox(I18N::Game::YouCanEnterDevilSquareNow);
+            UI::Dialogs::ShowOk(I18N::Game::YouCanEnterDevilSquareNow);
         }
         else
         {
             wchar_t strText[128];
             mu_swprintf(strText, I18N::Game::DevilSquareWillOpenInDMinutes, (int)Data->KeyH);
-            mu::ui::window::CreateOkMessageBox(strText);
+            UI::Dialogs::ShowOk(strText);
         }
     }
     else if (Data->Value == 2)
@@ -9064,7 +9064,7 @@ void ReceiveEventZoneOpenTime(const BYTE* ReceiveBuffer)
         {
             mu_swprintf(strText, I18N::Game::AfterDMinutesYouMayEnterS, (int)Data->KeyH, I18N::Game::BloodCastle);
         }
-        mu::ui::window::CreateOkMessageBox(strText);
+        UI::Dialogs::ShowOk(strText);
     }
     else if (Data->Value == 4)
     {
@@ -9137,7 +9137,7 @@ void ReceiveEventZoneOpenTime(const BYTE* ReceiveBuffer)
         {
             mu_swprintf(strText, I18N::Game::AfterDMinutesYouMayEnterS, (int)Data->KeyH, I18N::Game::IllusionTemple);
         }
-        mu::ui::window::CreateOkMessageBox(strText);
+        UI::Dialogs::ShowOk(strText);
     }
 }
 
@@ -9151,23 +9151,23 @@ void ReceiveMoveToEventMatchResult2(const BYTE* ReceiveBuffer)
     case 0:
         break;
     case 1:
-        mu::ui::window::CreateOkMessageBox(I18N::Game::TheLevelOfTheCloakOfInvisibilityIsIncorrect);
+        UI::Dialogs::ShowOk(I18N::Game::TheLevelOfTheCloakOfInvisibilityIsIncorrect);
         break;
 
     case 2:
     {
         wchar_t strText[128];
         mu_swprintf(strText, I18N::Game::TheTimeToEnterSHasPassed, I18N::Game::ChaosCastle);
-        mu::ui::window::CreateOkMessageBox(strText);
+        UI::Dialogs::ShowOk(strText);
     }
     break;
 
     case 3:
-        mu::ui::window::CreateOkMessageBox(I18N::Game::YouReUnderestimatingYourselfChooseAnotherSquare);
+        UI::Dialogs::ShowOk(I18N::Game::YouReUnderestimatingYourselfChooseAnotherSquare);
         break;
 
     case 4:
-        mu::ui::window::CreateOkMessageBox(I18N::Game::IfYouWishToStayAliveChooseAnotherSquare);
+        UI::Dialogs::ShowOk(I18N::Game::IfYouWishToStayAliveChooseAnotherSquare);
         break;
 
     case 5:
@@ -9175,7 +9175,7 @@ void ReceiveMoveToEventMatchResult2(const BYTE* ReceiveBuffer)
         wchar_t strText[128];
         mu_swprintf(strText, I18N::Game::TheMaximumCapacityOfSHasBeenReachedTheMaxNumberAllowedIsD,
                     I18N::Game::ChaosCastle, MAX_CHAOS_CASTLE_MEN);
-        mu::ui::window::CreateOkMessageBox(strText);
+        UI::Dialogs::ShowOk(strText);
     }
     break;
 
@@ -9183,19 +9183,19 @@ void ReceiveMoveToEventMatchResult2(const BYTE* ReceiveBuffer)
     {
         wchar_t strText[128];
         mu_swprintf(strText, I18N::Game::YouAreNotAllowedToEnterMoreThanDTimesInOneDay, 6);
-        mu::ui::window::CreateOkMessageBox(strText);
+        UI::Dialogs::ShowOk(strText);
     }
     break;
 
     case 7:
-        mu::ui::window::CreateOkMessageBox(I18N::Game::YouAreShortOfZen);
+        UI::Dialogs::ShowOk(I18N::Game::YouAreShortOfZen);
         break;
 
     case 8:
     {
         wchar_t strText[128];
         mu_swprintf(strText, I18N::Game::KillersAreRestrictedToEnterS, I18N::Game::ChaosCastle);
-        mu::ui::window::CreateOkMessageBox(strText);
+        UI::Dialogs::ShowOk(strText);
     }
     break;
     }
@@ -10484,7 +10484,7 @@ void ReceiveServerImmigration(const BYTE* ReceiveBuffer)
         break;
     }
     case 1:
-        mu::ui::window::CreateOkMessageBox(L"ReceiveServerImmigration");
+        UI::Dialogs::ShowOk(L"ReceiveServerImmigration");
         break;
     }
 }
@@ -10496,23 +10496,23 @@ void ReceiveScratchResult(const BYTE* ReceiveBuffer)
     switch (Data->m_byIsRegistered)
     {
     case 0:
-        mu::ui::window::CreateOkMessageBox(I18N::Game::YouHaveSuccessfullyRegistered);
+        UI::Dialogs::ShowOk(I18N::Game::YouHaveSuccessfullyRegistered);
         break;
     case 1:
-        mu::ui::window::CreateOkMessageBox(I18N::Game::ThisSerialNumberHasAlreadyBeenRegistered);
+        UI::Dialogs::ShowOk(I18N::Game::ThisSerialNumberHasAlreadyBeenRegistered);
         break;
     case 2:
-        mu::ui::window::CreateOkMessageBox(I18N::Game::YouHaveExceededTheMaxRegistrationNumber);
+        UI::Dialogs::ShowOk(I18N::Game::YouHaveExceededTheMaxRegistrationNumber);
         break;
     case 3:
-        mu::ui::window::CreateOkMessageBox(I18N::Game::WrongSerialNumber);
+        UI::Dialogs::ShowOk(I18N::Game::WrongSerialNumber);
         break;
     case 4:
-        mu::ui::window::CreateOkMessageBox(I18N::Game::UnknownError);
+        UI::Dialogs::ShowOk(I18N::Game::UnknownError);
         break;
 
     case 5:
-        mu::ui::window::CreateOkMessageBox(I18N::Game::YouHaveAlreadyRegistered);
+        UI::Dialogs::ShowOk(I18N::Game::YouHaveAlreadyRegistered);
         break;
     }
 
@@ -10982,7 +10982,7 @@ void ShowFruitStatMessage(const wchar_t* format, const FruitStat& stat, WORD poi
 {
     wchar_t text[MAX_GLOBAL_TEXT_STRING];
     mu_swprintf(text, format, *stat.Name, point);
-    mu::ui::window::CreateOkMessageBox(text);
+    UI::Dialogs::ShowOk(text);
 }
 } // namespace
 
@@ -11006,11 +11006,11 @@ void ReceiveUseStateItem(const BYTE* ReceiveBuffer)
         break;
 
     case 0x01:
-        mu::ui::window::CreateOkMessageBox(I18N::Game::StatCreationFailedFromFruitCombination);
+        UI::Dialogs::ShowOk(I18N::Game::StatCreationFailedFromFruitCombination);
         break;
 
     case 0x02:
-        mu::ui::window::CreateOkMessageBox(I18N::Game::FruitStatCannotIncrease);
+        UI::Dialogs::ShowOk(I18N::Game::FruitStatCannotIncrease);
         break;
     case 0x03:
         if (stat.Value != nullptr)
@@ -11023,11 +11023,11 @@ void ReceiveUseStateItem(const BYTE* ReceiveBuffer)
         break;
 
     case 0x04:
-        mu::ui::window::CreateOkMessageBox(I18N::Game::FruitDecreaseIsFailed);
+        UI::Dialogs::ShowOk(I18N::Game::FruitDecreaseIsFailed);
         break;
 
     case 0x05:
-        mu::ui::window::CreateOkMessageBox(I18N::Game::FruitStatCannotDecrease);
+        UI::Dialogs::ShowOk(I18N::Game::FruitStatCannotDecrease);
         break;
     case 0x06:
         if (stat.Value != nullptr)
@@ -11038,27 +11038,27 @@ void ReceiveUseStateItem(const BYTE* ReceiveBuffer)
         }
         break;
     case 0x07:
-        mu::ui::window::CreateOkMessageBox(I18N::Game::FruitDecreaseIsFailed);
+        UI::Dialogs::ShowOk(I18N::Game::FruitDecreaseIsFailed);
         break;
     case 0x08:
-        mu::ui::window::CreateOkMessageBox(I18N::Game::FruitStatCannotDecrease);
+        UI::Dialogs::ShowOk(I18N::Game::FruitStatCannotDecrease);
         break;
     case 0x10:
     {
-        mu::ui::window::CreateOkMessageBox(I18N::Game::ToDecreaseTheFruitWeaponsArmorsAndOthersMustBeRemoved);
+        UI::Dialogs::ShowOk(I18N::Game::ToDecreaseTheFruitWeaponsArmorsAndOthersMustBeRemoved);
     }
     break;
 
     case 0x21:
-        mu::ui::window::CreateOkMessageBox(I18N::Game::ImpossibleSinceTheUsableFruitPointsAreAtMaximum);
+        UI::Dialogs::ShowOk(I18N::Game::ImpossibleSinceTheUsableFruitPointsAreAtMaximum);
         break;
 
     case 0x25:
-        mu::ui::window::CreateOkMessageBox(I18N::Game::ImpossibleSinceTheUsableFruitPointsAreAtMaximum);
+        UI::Dialogs::ShowOk(I18N::Game::ImpossibleSinceTheUsableFruitPointsAreAtMaximum);
         break;
 
     case 0x26:
-        mu::ui::window::CreateOkMessageBox(I18N::Game::CannotBeDecreasedUnderTheDefaultStatValue);
+        UI::Dialogs::ShowOk(I18N::Game::CannotBeDecreasedUnderTheDefaultStatValue);
         break;
     }
 
@@ -13030,17 +13030,17 @@ bool ReceiveIGS_BuyItem(const BYTE* pReceiveBuffer)
     {
     case static_cast<BYTE>(-2):
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::PurchaseFailed, I18N::Game::DatabaseAccessFailed);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::PurchaseFailed, I18N::Game::DatabaseAccessFailed);
     }
     break;
     case static_cast<BYTE>(-1):
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::PurchaseFailed, I18N::Game::ADatabaseErrorHasOccurred);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::PurchaseFailed, I18N::Game::ADatabaseErrorHasOccurred);
     }
     break;
     case 0:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::PurchaseCompleted, I18N::Game::YourPurchaseHasBeenMade);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::PurchaseCompleted, I18N::Game::YourPurchaseHasBeenMade);
 
         SocketClient->ToGameServer()->SendCashShopPointInfoRequest();
 
@@ -13050,54 +13050,54 @@ bool ReceiveIGS_BuyItem(const BYTE* pReceiveBuffer)
     break;
     case 1:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::PurchaseFailed, I18N::Game::YouDoNotHaveEnoughWCoinOrPoints);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::PurchaseFailed, I18N::Game::YouDoNotHaveEnoughWCoinOrPoints);
     }
     break;
     case 2:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::PurchaseFailed, I18N::Game::YouDoNotHaveEnoughSpaceInStorage);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::PurchaseFailed, I18N::Game::YouDoNotHaveEnoughSpaceInStorage);
     }
     break;
     case 3:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::PurchaseFailed, I18N::Game::ThisItemHasSoldOut);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::PurchaseFailed, I18N::Game::ThisItemHasSoldOut);
     }
     break;
     case 4:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::PurchaseFailed, I18N::Game::ThisItemIsNotCurrentlyAvailable);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::PurchaseFailed, I18N::Game::ThisItemIsNotCurrentlyAvailable);
     }
     break;
     case 5:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::PurchaseFailed, I18N::Game::ThisItemIsNoLongerAvailable);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::PurchaseFailed, I18N::Game::ThisItemIsNoLongerAvailable);
     }
     break;
     case 6:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::PurchaseFailed, I18N::Game::ThisItemCannotBeBought);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::PurchaseFailed, I18N::Game::ThisItemCannotBeBought);
     }
     break;
     case 7:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::PurchaseFailed, I18N::Game::EventItemsCannotBeBought);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::PurchaseFailed, I18N::Game::EventItemsCannotBeBought);
     }
     break;
     case 8:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::PurchaseFailed,
-                            I18N::Game::YouVeExceededTheMaximumNumberOfTimesYouCanPurchaseEventItems);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::PurchaseFailed,
+                                     I18N::Game::YouVeExceededTheMaximumNumberOfTimesYouCanPurchaseEventItems);
     }
     break;
     case 9:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::PurchaseFailed,
-                            I18N::Game::YouHaveSelectedAnIncorrectWCoinTypePleaseSelectAgain);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::PurchaseFailed,
+                                     I18N::Game::YouHaveSelectedAnIncorrectWCoinTypePleaseSelectAgain);
     }
     break;
     default:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::Error2, I18N::Game::UnknownError);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::Error2, I18N::Game::UnknownError);
     }
     break;
     }
@@ -13119,80 +13119,81 @@ bool ReceiveIGS_SendItemGift(const BYTE* pReceiveBuffer)
     {
     case static_cast<BYTE>(-2):
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::GiftDeliveryFailed, I18N::Game::DatabaseAccessFailed);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::GiftDeliveryFailed, I18N::Game::DatabaseAccessFailed);
     }
     break;
     case static_cast<BYTE>(-1):
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::GiftDeliveryFailed, I18N::Game::ADatabaseErrorHasOccurred);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::GiftDeliveryFailed, I18N::Game::ADatabaseErrorHasOccurred);
     }
     break;
     case 0:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::GiftDelivered, I18N::Game::YourGiftHasBeenDelivered);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::GiftDelivered, I18N::Game::YourGiftHasBeenDelivered);
 
         SocketClient->ToGameServer()->SendCashShopPointInfoRequest();
     }
     break;
     case 1:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::GiftDeliveryFailed, I18N::Game::YouDoNotHaveEnoughCash);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::GiftDeliveryFailed, I18N::Game::YouDoNotHaveEnoughCash);
     }
     break;
     case 2:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::GiftDeliveryFailed, I18N::Game::TheRecipientSStorageIsFull);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::GiftDeliveryFailed, I18N::Game::TheRecipientSStorageIsFull);
     }
     break;
     case 3:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::GiftDeliveryFailed, I18N::Game::CannotFindTheRecipient);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::GiftDeliveryFailed, I18N::Game::CannotFindTheRecipient);
     }
     break;
     case 4:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::GiftDeliveryFailed, I18N::Game::ThisItemHasSoldOut);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::GiftDeliveryFailed, I18N::Game::ThisItemHasSoldOut);
     }
     break;
     case 5:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::GiftDeliveryFailed, I18N::Game::ThisItemIsNoLongerAvailable);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::GiftDeliveryFailed, I18N::Game::ThisItemIsNoLongerAvailable);
     }
     break;
     case 6:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::Error2, I18N::Game::ThisItemIsNoLongerAvailable);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::Error2, I18N::Game::ThisItemIsNoLongerAvailable);
     }
     break;
     case 7:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::GiftDeliveryFailed, I18N::Game::ThisItemCannotBeSentAsAGift);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::GiftDeliveryFailed, I18N::Game::ThisItemCannotBeSentAsAGift);
     }
     break;
     case 8:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::GiftDeliveryFailed, I18N::Game::ThisEventItemCannotBeSentAsAGift);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::GiftDeliveryFailed, I18N::Game::ThisEventItemCannotBeSentAsAGift);
     }
     break;
     case 9:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::GiftDeliveryFailed, I18N::Game::YouVeExceededTheNumberOfEventItemGiftsAllowed);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::GiftDeliveryFailed,
+                                     I18N::Game::YouVeExceededTheNumberOfEventItemGiftsAllowed);
     }
     break;
     case 10:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::GiftDeliveryFailed,
-                            I18N::Game::YouHaveSelectedAnIncorrectWCoinTypePleaseSelectAgain);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::GiftDeliveryFailed,
+                                     I18N::Game::YouHaveSelectedAnIncorrectWCoinTypePleaseSelectAgain);
     }
     break;
     case 20:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::GiftDeliveryFailed, I18N::Game::IDDoesNotExist);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::GiftDeliveryFailed, I18N::Game::IDDoesNotExist);
     }
     break;
     default:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::Error2, I18N::Game::UnknownError);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::Error2, I18N::Game::UnknownError);
     }
     break;
     }
@@ -13292,61 +13293,64 @@ bool ReceiveIGS_UseStorageItem(const BYTE* pReceiveBuffer)
     {
     case static_cast<BYTE>(-2):
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::FailedToUse, I18N::Game::ADatabaseAccessErrorHasOccurred);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::FailedToUse, I18N::Game::ADatabaseAccessErrorHasOccurred);
     }
     break;
     case static_cast<BYTE>(-1):
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::FailedToUse, I18N::Game::ThereHasBeenAnError);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::FailedToUse, I18N::Game::ThereHasBeenAnError);
     }
     break;
     case 0:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::ItemUsed, I18N::Game::TheItemHasBeenUsed);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::ItemUsed, I18N::Game::TheItemHasBeenUsed);
 
         UI::Shop::RefreshCashShopStorage();
     }
     break;
     case 1:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::FailedToUse, I18N::Game::UseStorageDoesNotExist);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::FailedToUse, I18N::Game::UseStorageDoesNotExist);
     }
     break;
     case 2:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::FailedToUse, I18N::Game::YouCanReceiveThisItemOnlyFromAPCCafe);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::FailedToUse, I18N::Game::YouCanReceiveThisItemOnlyFromAPCCafe);
     }
     break;
     case 3:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::FailedToUse, I18N::Game::AnActiveColorPlanExistsInTheSelectedPeriod);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::FailedToUse, I18N::Game::AnActiveColorPlanExistsInTheSelectedPeriod);
     }
     break;
     case 4:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::FailedToUse, I18N::Game::AnActivePersonalFixedPlanExistsInTheSelectedPeriod);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::FailedToUse,
+                                     I18N::Game::AnActivePersonalFixedPlanExistsInTheSelectedPeriod);
     }
     break;
     case 21:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::FailedToUse, I18N::Game::NotEnoughSpacePleaseCheckFreeSpaceInYourInventory);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::FailedToUse,
+                                     I18N::Game::NotEnoughSpacePleaseCheckFreeSpaceInYourInventory);
     }
     break;
     case 22:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::FailedToUse, I18N::Game::CannotUseTheSelectedItem);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::FailedToUse, I18N::Game::CannotUseTheSelectedItem);
     }
     break;
 #ifdef LEM_FIX_SERVERMSG_SEALITEM
     case 24:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::FailedToUse, I18N::Game::ThisItemCannotBeUsedAlongWithAnItemThatSAlreadyInUse);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::FailedToUse,
+                                     I18N::Game::ThisItemCannotBeUsedAlongWithAnItemThatSAlreadyInUse);
     }
     break;
 #endif // LEM_FIX_SERVERMSG_SEALITEM
     default:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::Error2, I18N::Game::UnknownError);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::Error2, I18N::Game::UnknownError);
     }
     break;
     }

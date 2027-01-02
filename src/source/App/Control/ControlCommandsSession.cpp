@@ -10,6 +10,7 @@
 #include "Network/Server/WSclient.h"
 #include "Scenes/CharacterScene.h"
 #include "Scenes/SceneCore.h"
+#include "UI/Core/WindowAccess.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/Windows/LoginWin.h"
 #include "UI/Windows/MsgWin.h"
@@ -503,7 +504,7 @@ public:
             // (NewUICustomMessageBox.cpp:2397-2409): save what the session
             // changed, refuse while the chaos machine is open — it eats the
             // items in it — and stop the helper before leaving.
-            if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MIXINVENTORY))
+            if (UI::Windows::IsVisible(mu::ui::window::INTERFACE_MIXINVENTORY))
             {
                 response = App::Control::EncodeError(EncodedId(), ErrorCode::NotAllowed,
                                                      "close the chaos machine window first", ProgressObject());
@@ -650,7 +651,7 @@ std::string Quit(const Request& request, std::unique_ptr<Act>&)
     // save what the session changed, refuse while the chaos machine holds
     // items, stop the helper, and tell the server — so the account is free
     // at once instead of after its timeout.
-    if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MIXINVENTORY))
+    if (UI::Windows::IsVisible(mu::ui::window::INTERFACE_MIXINVENTORY))
     {
         return EncodeError(request.EncodedId(), ErrorCode::NotAllowed, "close the chaos machine window first");
     }

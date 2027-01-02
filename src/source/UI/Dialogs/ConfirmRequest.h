@@ -35,9 +35,19 @@ struct ConfirmRequest
 };
 
 void ShowConfirm(ConfirmRequest request);
+// A notice with only an OK button, optionally with a bold title row above its text.
+void ShowOk(std::wstring_view text);
+void ShowOkWithTitle(std::wstring_view title, std::wstring_view text);
 // Answers the dialog tagged `tag` as its accept or cancel button does; false when there is none.
 bool AnswerConfirm(std::string_view tag, bool accept);
 
+// The result boxes at the end of an event match; each reads the result its event system holds.
+void ShowDevilSquareRanking();
+void ShowBloodCastleResult();
+void ShowChaosCastleResult();
+
+// A confirm or notice dialog is shown.
+bool IsConfirmOpen();
 bool IsMessageBoxOpen();
 // A window that a duel request must not interrupt is open.
 bool IsDuelRequestBlocked();
