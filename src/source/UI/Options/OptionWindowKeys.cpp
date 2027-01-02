@@ -276,12 +276,12 @@ bool mu::ui::window::COptionWindow::UpdateKeyCapture()
     // Only keys of the waiting column count: a controller button for the Controller column, held with the pad's
     // modifier; a keyboard key for the others, held with the keyboard's.
     const int column = m_iCapturingKeyColumn;
-    const int heldMods =
-        Core::Input::HeldModifiers() & (column == Core::Input::PadColumn ? Core::Input::ModPad : ~Core::Input::ModPad);
+    const auto heldMods = static_cast<std::uint8_t>(
+        Core::Input::HeldModifiers() & (column == Core::Input::PadColumn ? Core::Input::ModPad : ~Core::Input::ModPad));
     std::optional<Core::Input::KeyChord> chord;
     for (const int key : modifierAction ? Core::Input::ModifierKeys() : Core::Input::BindableKeys())
     {
-        const Core::Input::KeyChord pressed{key, modifierAction ? 0 : heldMods};
+        const Core::Input::KeyChord pressed{key, modifierAction ? std::uint8_t{0} : heldMods};
         if (mu::ui::window::IsPress(key) && Core::Input::FitsColumn(column, pressed))
             chord = pressed;
     }
