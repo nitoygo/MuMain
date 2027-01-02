@@ -584,6 +584,9 @@ extern BMD* ModelsDump;
 // made unique in the model with the first free "_2", "_3", ... in mesh order. tools/BmdToGlb writes the same names.
 std::vector<std::string> DefaultPartNames(std::span<const std::string> textures);
 extern float BoneTransform[MAX_BONES][3][4];
+// Zeroes BoneTransform as the program starts it, with no slot taken for identity yet: the next model's Animation fills
+// the whole tail past its bones.
+void ResetBoneTransform();
 extern vec3_t VertexTransform[MAX_MESH][MAX_VERTICES];
 extern vec3_t NormalTransform[MAX_MESH][MAX_VERTICES];
 extern vec3_t LightTransform[MAX_MESH][MAX_VERTICES];

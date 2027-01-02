@@ -4142,6 +4142,14 @@ void BeginObjectDraws()
     s_drawnLods.clear();
 }
 
+void ForgetObjectDraws()
+{
+    s_sentAfterCharacter.clear();
+    s_drawnPoses.clear();
+    s_drawnLods.clear();
+    s_lastFrameLods.clear();
+}
+
 void SendAfterCharacter(const OBJECT* o)
 {
     s_sentAfterCharacter.insert(Random::DrawKey(o));

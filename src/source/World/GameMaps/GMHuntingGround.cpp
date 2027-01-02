@@ -480,6 +480,8 @@ bool M31HuntingGround::UpdateHuntingGroundMonsterEffects(CHARACTER* pCharacter, 
 
             vec3_t Angle;
             Vector(-55.f, sinf(WorldTime * 0.03f) * 45.f, pObject->Angle[2], Angle);
+            // The poison drops from the bone this frame picks; on a frame that picks none there is no place to drop it
+            // from (the original created it at the unset Position, where a stone that never moves stays).
             if (rand_fps_check(2))
             {
                 if (Random::Rand() % 2 == 0)
@@ -488,8 +490,8 @@ bool M31HuntingGround::UpdateHuntingGroundMonsterEffects(CHARACTER* pCharacter, 
                     BoneManager::GetBonePosition(pObject, L"Monster84_PoisonLeft", Position);
                 CreateParticle(BITMAP_SMOKE, Position, pObject->Angle, Light, 11,
                                (float)(Random::Rand() % 32 + 50) * 0.025f);
+                CreateEffect(MODEL_BIG_STONE_PART2, Position, Angle, Light, 3);
             }
-            CreateEffectFpsChecked(MODEL_BIG_STONE_PART2, Position, Angle, Light, 3);
         }
         if (pObject->CurrentAction == MONSTER01_ATTACK2 && pObject->AnimationFrame >= 3.5f &&
             pObject->AnimationFrame <= 4.2f)

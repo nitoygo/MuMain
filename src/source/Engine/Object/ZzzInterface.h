@@ -121,6 +121,10 @@ void LetHeroStop(CHARACTER* c = NULL, BOOL bSetMovementFalse = FALSE);
 void SendCharacterMove(unsigned short Key, float Angle, unsigned char PathNum, unsigned char* PathX, unsigned char* PathY, unsigned char TargetX, unsigned char TargetY);
 void Attack(CHARACTER* c);
 void SendRequestMagic(int Type, int Key);
+// The targeted skill requests' throttle as the client starts it: the next request of any skill goes out.
+void ResetTargetedSkillThrottle();
+// The serial the next area skill request counts from, as the client starts it: its first request is serial 1.
+void ResetSkillSerialNumber();
 void SendRequestMagicContinue(int Type, int x, int y, int Angle, BYTE Dest, BYTE Tpos, WORD TKey, BYTE* pSkillSerial);
 BYTE GetDestValue(int xPos, int yPos, int xDst, int yDst);
 

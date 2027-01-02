@@ -114,6 +114,9 @@ extern FrameTimingState g_frameTiming;
 //=============================================================================
 
 void UpdateSceneState();
+// Between the frame's updates and its draws: the draws record into a new frame (the attachments the update planned,
+// the objects and sprites drawn, the draws' random values). The effect recorder starts its frames' draws with it too.
+void BeginFrameDraws();
 // Loads and scene setup for the coming frame, before it begins: a load inside a frame loses what the frame drew
 // before it.
 void PrepareSceneBeforeFrame();

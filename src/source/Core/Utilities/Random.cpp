@@ -150,6 +150,11 @@ void NextDrawFrame()
     ++s_drawFrame;
 }
 
+void SeedDrawFrame(std::uint64_t frame)
+{
+    s_drawFrame = frame;
+}
+
 namespace
 {
 // The copies drawn as other objects on this thread, innermost last.

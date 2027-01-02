@@ -559,6 +559,14 @@ static void UpdateActiveScene()
     }
 }
 
+void BeginFrameDraws()
+{
+    Engine::Object::Attachments::BeginFrame();
+    BeginObjectDraws();
+    BeginSpriteDraws();
+    Random::NextDrawFrame();
+}
+
 /**
  * @brief Updates scene state, handles input, and manages screenshot capture.
  */
@@ -1284,10 +1292,7 @@ void MainScene(HDC hDC)
     UpdateCoreSystems();
     SetWorldClearColor();
     // Every update of the frame has run, previews included: the draws record into the next frame.
-    Engine::Object::Attachments::BeginFrame();
-    BeginObjectDraws();
-    BeginSpriteDraws();
-    Random::NextDrawFrame();
+    BeginFrameDraws();
 
     bool Success = false;
 
