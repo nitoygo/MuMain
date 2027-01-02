@@ -8357,7 +8357,8 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
     }break;
     case MODEL_STINGER_BOW:
     {
-        vec3_t vZX03, vZx04;
+        // Never placed by the code: the feathers start at the world origin.
+        vec3_t vZX03{}, vZx04{};
         int iNumCreateFeather = Random::Rand() % 3;
 
         Vector(0.2f, 0.25f, 0.3f, Light);
