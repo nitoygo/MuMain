@@ -10,7 +10,7 @@
 #include "UI/Dialogs/MessageBox.h"
 #include "UI/Dialogs/CommonMessageBox.h"
 #include "Engine/Object/ZzzInventory.h"
-#include "InGameShopSystem.h"
+#include "GameShop/InGameShopSystem.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
 #include "UI/Inventory/ItemCameraTarget.h"
 #include "UI/RmlBridge/RmlThemedView.h"

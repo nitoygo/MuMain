@@ -100,7 +100,7 @@
 #include "UI/Inventory/StorageUpdates.h"
 #include "UI/Inventory/MixUpdates.h"
 #include "UI/Inventory/ShopUpdates.h"
-#include "Guild/GuildUpdates.h"
+#include "UI/Guild/GuildUpdates.h"
 #include "UI/HUD/HudUpdates.h"
 #include "UI/Core/WindowCommon.h" // ShowTrainerMenuDialog/ShowSeedMasterMenuDialog/etc.
 #include "GameLogic/Events/w_CursedTemple.h"

@@ -15,7 +15,7 @@
 #include "UI/Dialogs/GenericConfirmDialog.h"
 #include "UI/Core/WindowCommon.h"
 #include "UI/Core/SceneUICoordinator.h"
-#include "Character/CharMakeWin.h"
+#include "UI/Windows/CharMakeWin.h"
 
 #include <RmlUi/Core.h>
 #include <RmlUi/Core/ComputedValues.h>

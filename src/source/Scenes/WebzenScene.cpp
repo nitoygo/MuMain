@@ -15,7 +15,7 @@
 #include "Render/Textures/ZzzTexture.h"
 #include "Engine/Object/ZzzInterface.h"
 #include "Engine/Object/ZzzOpenData.h"
-#include "Scenes/TitleSceneUI.h"
+#include "UI/Windows/TitleSceneUI.h"
 #include "UI/Core/WindowSystem.h"
 
 #include <SDL3/SDL_timer.h>

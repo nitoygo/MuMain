@@ -12,7 +12,7 @@
 #include "UI/Dialogs/CustomMessageBox.h"
 #include "Audio/DSPlaySound.h"
 
-#include "Guild/GuildInfoWindow.h"
+#include "UI/Guild/GuildInfoWindow.h"
 #include "UI/Inventory/MyInventory.h"
 #include "GameLogic/Items/CSItemOption.h"
 #include "World/MapInfra/MapManager.h"

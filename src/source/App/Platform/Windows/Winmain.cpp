@@ -114,7 +114,7 @@
 #include "Core/Utilities/Log/TargetLogSinks.h"
 #include "UI/Core/SceneUICoordinator.h"
 #include "UI/Placement/WindowPlacement.h"
-#include "Character/CharMakeWin.h"
+#include "UI/Windows/CharMakeWin.h"
 #include "UI/Windows/CreditWin.h"
 #include "UI/Windows/SysMenuWin.h"
 #include "UI/Windows/LoginWin.h"

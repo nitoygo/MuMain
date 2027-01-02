@@ -6,7 +6,7 @@
 #include "CharInfoBalloon.h"
 #include "Render/Textures/ZzzOpenglUtil.h"
 #include "Engine/Object/ZzzInterface.h"
-#include "CharacterManager.h"
+#include "Character/CharacterManager.h"
 #include "I18N/All.h"
 
 #include <algorithm>

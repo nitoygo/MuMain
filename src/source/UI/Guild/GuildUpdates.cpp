@@ -1,9 +1,9 @@
 #include "stdafx.h"
 
-#include "Guild/GuildUpdates.h"
+#include "UI/Guild/GuildUpdates.h"
 
 #include "Engine/Object/ZzzInventory.h"
-#include "Guild/GuildInfoWindow.h"
+#include "UI/Guild/GuildInfoWindow.h"
 #include "UI/Core/WindowSystem.h"
 
 #include <array>

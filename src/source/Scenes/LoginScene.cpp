@@ -33,7 +33,7 @@
 #include "UI/Core/WindowSystem.h"
 #include "UI/Dialogs/CommonMessageBox.h"
 #include "UI/Scaling/UITransform.h"
-#include "LoginSceneOverlay.h"
+#include "UI/Windows/LoginSceneOverlay.h"
 #include "Render/Text/CUIRenderText.h"
 #include "Scenes/SceneLightingSetup.h"
 #include "Scenes/ScenePostProcessing.h"

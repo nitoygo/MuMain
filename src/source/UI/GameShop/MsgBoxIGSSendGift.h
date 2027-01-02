@@ -3,7 +3,7 @@
 #ifdef KJH_ADD_INGAMESHOP_UI_SYSTEM
 #include "UI/Dialogs/MessageBox.h"
 #include "UI/Dialogs/CommonMessageBox.h"
-#include "GameShop/IgsDialogModel.h"
+#include "UI/GameShop/IgsDialogModel.h"
 #include "UI/RmlBridge/RmlThemedView.h"
 #include "UI/RmlBridge/RmlNativeTextSize.h"
 

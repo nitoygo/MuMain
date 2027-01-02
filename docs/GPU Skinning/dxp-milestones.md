@@ -52,7 +52,7 @@ cameras. Downstream retains one validation marker in each active path:
 
 - `Scenes/SceneCommon.cpp`;
 - `UI/Core/Window3DRenderMng.cpp`;
-- `GameShop/InGameShop.cpp`;
+- `UI/GameShop/InGameShop.cpp`;
 - `UI/Events/GoldBowmanLena.cpp`;
 - `UI/Events/RegistrationLuckyCoin.cpp`;
 - `UI/Social/SocialWindowManager.cpp`.

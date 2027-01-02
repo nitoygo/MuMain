@@ -7,7 +7,7 @@
 #include "Core/Input/Input.h"
 #include "UI/Core/SceneUICoordinator.h"
 #include "UI/Windows/SysMenuWin.h"
-#include "Character/CharMakeWin.h"
+#include "UI/Windows/CharMakeWin.h"
 #include "Render/Models/ZzzBMD.h"
 #include "Engine/Object/ZzzInfomation.h"
 #include "Engine/Object/ZzzObject.h"

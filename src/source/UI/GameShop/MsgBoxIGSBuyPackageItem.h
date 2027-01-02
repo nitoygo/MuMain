@@ -7,7 +7,7 @@
 
 #include "UI/Dialogs/MessageBox.h"
 #include "UI/Dialogs/CommonMessageBox.h"
-#include "GameShop/IgsDialogModel.h"
+#include "UI/GameShop/IgsDialogModel.h"
 #include "GameShop/ShopListManager/ShopPackage.h"
 #include "UI/Inventory/ItemCameraTarget.h"
 #include "UI/RmlBridge/RmlThemedView.h"

@@ -224,7 +224,7 @@ entire RmlUi context.
 
 World overlays calculate projected positions in C++ and draw labels through the shared
 world-label layer. Follow
-[`CCharInfoBalloonMng`](../../src/source/Character/CharInfoBalloonMng.h) for projected labels and
+[`CCharInfoBalloonMng`](../../src/source/UI/Windows/CharInfoBalloonMng.h) for projected labels and
 [`WorldLabelLayer`](../../src/source/UI/Character/WorldLabelLayer.h) for recorded overlay drawing.
 Native hit-test or bookkeeping companions follow the drawn RmlUi geometry; retaining one is not
 permission to move presentation back into C++.

@@ -49,7 +49,7 @@ FrameTimingState g_frameTiming;
 #include "CharacterScene.h"
 #include "MainScene.h"
 #include "LoadingScene.h"
-#include "LoginSceneOverlay.h"
+#include "UI/Windows/LoginSceneOverlay.h"
 #include "ScreenshotCaptureState.h"
 #include "Audio/DSPlaySound.h"
 #include "Core/Utilities/BuildInfo.h"

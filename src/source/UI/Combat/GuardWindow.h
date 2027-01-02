@@ -11,7 +11,7 @@
 #include "UI/RmlBridge/RmlThemedView.h"
 #include "UI/Dialogs/MessageBox.h"
 #include "UI/Inventory/MyInventory.h"
-#include "Guild/GuildInfoWindow.h"
+#include "UI/Guild/GuildInfoWindow.h"
 #include "UI/HUD/ChatLogWindow.h"
 #include "UI/Inventory/InventoryCtrl.h"
 

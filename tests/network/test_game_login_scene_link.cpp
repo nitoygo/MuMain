@@ -11,7 +11,7 @@
 
 #include "doctest.h"
 
-#include "Character/CharMakeWin.h"
+#include "UI/Windows/CharMakeWin.h"
 #include "Core/Globals/_enum.h"
 #include "Core/Input/Input.h"
 #include "Core/Platform/IPlatformAudio.h"

@@ -5,7 +5,7 @@
 
 #ifdef KJH_ADD_INGAMESHOP_UI_SYSTEM
 #include "UI/Dialogs/CommonMessageBox.h"
-#include "GameShop/IgsDialogModel.h"
+#include "UI/GameShop/IgsDialogModel.h"
 #include "GameShop/ShopListManager/ShopPackage.h"
 
 using namespace SEASON3B;

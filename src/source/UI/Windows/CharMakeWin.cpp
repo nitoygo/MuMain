@@ -21,8 +21,8 @@
 #include "Core/Globals/_enum.h"
 
 #include "App/Platform/Windows/Local.h"
-#include "CharacterManager.h"
-#include "ClassStep.h"
+#include "Character/CharacterManager.h"
+#include "Character/ClassStep.h"
 
 #include <algorithm>
 #include <array>

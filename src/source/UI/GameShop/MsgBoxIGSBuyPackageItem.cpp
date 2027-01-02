@@ -16,7 +16,7 @@
 #include "Core/Utilities/UsefulDef.h"
 #include "Audio/DSPlaySound.h"
 #include "UI/Core/WindowSystem.h"
-#include "InGameShopSystem.h"
+#include "GameShop/InGameShopSystem.h"
 #include "MsgBoxIGSBuyConfirm.h"
 #include "MsgBoxIGSSendGift.h"
 

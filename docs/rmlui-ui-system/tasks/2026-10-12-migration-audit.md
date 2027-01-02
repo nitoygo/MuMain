@@ -66,7 +66,7 @@ messages open; visibility, text, and confirmation behavior must remain intact.
 Repeat after a display-scale change.
 
 **Code:** [SceneUICoordinator.cpp](../../../src/source/UI/Core/SceneUICoordinator.cpp),
-[CharMakeWin.cpp](../../../src/source/Character/CharMakeWin.cpp),
+[CharMakeWin.cpp](../../../src/source/UI/Windows/CharMakeWin.cpp),
 [MsgWin.cpp](../../../src/source/UI/Windows/MsgWin.cpp),
 [Winmain.cpp](../../../src/source/App/Platform/Windows/Winmain.cpp).
 

@@ -6,9 +6,9 @@
 
 #include "UI/Core/WindowObject.h"
 #include "UI/Dialogs/MessageBox.h"
-#include "Guild/GuildInfoRmlModel.h"
+#include "UI/Guild/GuildInfoRmlModel.h"
 #include "GuildMakeWindow.h"
-#include "GuildConstants.h"
+#include "Guild/GuildConstants.h"
 #include "UI/RmlBridge/RmlThemedView.h"
 
 #include <string>

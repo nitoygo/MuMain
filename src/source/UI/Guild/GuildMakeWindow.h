@@ -6,7 +6,7 @@
 
 #include "UI/Core/WindowObject.h"
 #include "UI/Social/SocialWindowBase.h" // UISTATES
-#include "Guild/GuildMakeRmlModel.h"
+#include "UI/Guild/GuildMakeRmlModel.h"
 #include "UI/Dialogs/MessageBox.h"
 #include "UI/RmlBridge/RmlThemedView.h"
 
