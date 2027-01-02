@@ -25,6 +25,8 @@ constexpr const char* CategoryKey = "category";
 constexpr const char* ContextKey = "context";
 constexpr const char* KindKey = "kind";
 constexpr const char* KeysKey = "keys";
+// The Controller column's default: one gamepad button ("PadA"), with the right trigger held ("PadRT+PadX").
+constexpr const char* PadKey = "pad";
 constexpr const char* FeatureKey = "feature";
 
 void AddFatal(std::vector<ItemDataIssue>& issues, const std::string& source, const std::string& field,
@@ -81,13 +83,13 @@ bool ReadAction(const OrderedJson& json, const std::string& field, const std::st
         AddFatal(issues, source, field, "must be an object");
         return false;
     }
-    Items::Json::WarnAboutUnknownKeys(json, {IdKey, CategoryKey, ContextKey, KindKey, KeysKey, FeatureKey}, field + ".",
-                                      [&](const std::string& warningField, const std::string& message)
-                                      {
-                                          issues.push_back({ItemDataIssueSeverity::Warning, source,
-                                                            ItemDataIssue::NoItem, ItemDataIssue::NoItem, warningField,
-                                                            message});
-                                      });
+    Items::Json::WarnAboutUnknownKeys(
+        json, {IdKey, CategoryKey, ContextKey, KindKey, KeysKey, PadKey, FeatureKey}, field + ".",
+        [&](const std::string& warningField, const std::string& message)
+        {
+            issues.push_back({ItemDataIssueSeverity::Warning, source, ItemDataIssue::NoItem, ItemDataIssue::NoItem,
+                              warningField, message});
+        });
 
     const auto text = [&](const char* key) -> std::optional<std::string>
     {
@@ -150,10 +152,10 @@ bool ReadAction(const OrderedJson& json, const std::string& field, const std::st
     const auto keys = json.find(KeysKey);
     if (keys != json.end())
     {
-        if (!keys->is_array() || keys->size() > info.defaults.size())
+        if (!keys->is_array() || keys->size() > static_cast<std::size_t>(Core::Input::KeyboardColumns))
         {
             AddFatal(issues, source, field + "." + KeysKey,
-                     "must be a list of at most " + std::to_string(info.defaults.size()) + " keys");
+                     "must be a list of at most " + std::to_string(Core::Input::KeyboardColumns) + " keys");
             return false;
         }
         std::size_t column = 0;
@@ -169,6 +171,23 @@ bool ReadAction(const OrderedJson& json, const std::string& field, const std::st
             }
             info.defaults[column++] = *chord;
         }
+    }
+
+    if (const std::optional<std::string> pad = text(PadKey))
+    {
+        const std::optional<Core::Input::KeyChord> chord = Core::Input::ParseChord(Widened(*pad));
+        if (!chord || !Core::Input::FitsColumn(Core::Input::PadColumn, *chord))
+        {
+            AddFatal(issues, source, field + "." + PadKey, "must be a gamepad button");
+            valid = false;
+        }
+        else
+            info.defaults[Core::Input::PadColumn] = *chord;
+    }
+    else if (json.contains(PadKey))
+    {
+        AddFatal(issues, source, field + "." + PadKey, "must be a gamepad button");
+        valid = false;
     }
     return valid;
 }

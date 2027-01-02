@@ -9206,6 +9206,9 @@ Vollbild stellt den Monitor auf die gewählte Auflösung um.</value>
   <data name="Key binding secondary" xml:space="preserve">
     <value>Sekundär</value>
   </data>
+  <data name="Key binding controller" xml:space="preserve">
+    <value>Controller</value>
+  </data>
   <data name="Key binding press" xml:space="preserve">
     <value>Taste drücken...</value>
   </data>
@@ -9394,6 +9397,9 @@ Vollbild stellt den Monitor auf die gewählte Auflösung um.</value>
   </data>
   <data name="Key action chat scroll down" xml:space="preserve">
     <value>Chat: nach unten blättern</value>
+  </data>
+  <data name="Key action chat" xml:space="preserve">
+    <value>Chat: öffnen</value>
   </data>
   <data name="Key action chat macro 1" xml:space="preserve">
     <value>Chat-Makro 1 (halten)</value>

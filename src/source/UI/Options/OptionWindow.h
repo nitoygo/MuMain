@@ -285,16 +285,18 @@ namespace mu::ui::window
 
         // The Controls tab (OptionWindowKeys.cpp): one row per Core::Input::KeyAction.
         static constexpr int ControlsTab = 5;
-        // One row of the Controls tab: a category's heading (action -1) or an action with its two keys.
+        // One row of the Controls tab: a category's heading (action -1) or an action with its two keys and
+        // its controller button.
         struct KeyRowModel
         {
             int action = -1;
             Rml::String label;
             Rml::String primary;
             Rml::String secondary;
+            Rml::String pad;
             // "Removed from: ..." on the row that just took a key from other actions, else empty.
             Rml::String note;
-            int capturing = -1; // the column (0 Primary, 1 Secondary) waiting for a key
+            int capturing = -1; // the column (0 Primary, 1 Secondary, 2 Controller) waiting for a key
             bool custom = false;
 
             bool operator==(const KeyRowModel&) const = default;
@@ -327,6 +329,7 @@ namespace mu::ui::window
             Rml::String keyActionColumnLabel;
             Rml::String keyPrimaryLabel;
             Rml::String keySecondaryLabel;
+            Rml::String keyPadLabel;
             Rml::String keyDefaultLabel;
             Rml::String keysResetAllLabel;
             std::vector<KeyRowModel> keyRows;

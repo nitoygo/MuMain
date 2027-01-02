@@ -1,6 +1,7 @@
 #include "doctest.h"
 
 #include "Core/Input/KeyBindingTable.h"
+#include "Core/Input/PadKeys.h"
 
 #include <optional>
 #include <set>
@@ -306,4 +307,53 @@ TEST_CASE("A key bound to one action leaves another that had it, even one whose 
     KeyBindingTable table(catalog);
     CHECK(table.Bind(KeyAction::Party, 0, Chord('Y')) == std::vector<ActionId>{KeyAction::Quest});
     CHECK_FALSE(table.HasKey(KeyAction::Quest));
+}
+
+TEST_CASE("The Controller column takes gamepad buttons, with RT held as a second set, and the keyboard's none")
+{
+    using namespace Core::Input;
+    const KeyChord padX = Chord(PadX);
+    const KeyChord secondX = Chord(PadX, ModPad);
+
+    CHECK(FitsColumn(PadColumn, padX));
+    CHECK(FitsColumn(PadColumn, secondX));
+    CHECK_FALSE(FitsColumn(PadColumn, Chord('X')));
+    CHECK_FALSE(FitsColumn(PadColumn, Chord(PadX, ModShift)));
+    CHECK_FALSE(FitsColumn(0, padX));
+    CHECK_FALSE(FitsColumn(1, Chord('X', ModPad)));
+
+    CHECK(FormatChord(secondX) == L"PadRT+PadX");
+    CHECK(ParseChord(L"padrt+padx") == secondX);
+    CHECK(PadKeyLabel(PadX) == L"X");
+    CHECK(PadKeyLabel(PadUp) == L"D-Up");
+    CHECK(PadKeyLabel('X').empty());
+    // A config line of keyboard keys holds no button.
+    CHECK_FALSE(ParseKeys(L"PadA"));
+
+    KeyActionCatalog catalog = MakeCatalog();
+    catalog.actions[static_cast<std::size_t>(KeyAction::SkillSlot1)].defaults[PadColumn] = padX;
+    catalog.actions[static_cast<std::size_t>(KeyAction::SkillSlot6)].defaults[PadColumn] = secondX;
+    REQUIRE(CheckCatalog(catalog).empty());
+    // A default in the wrong column is caught.
+    KeyActionCatalog wrong = catalog;
+    wrong.actions[static_cast<std::size_t>(KeyAction::Party)].defaults[0] = Chord(PadB);
+    CHECK_FALSE(CheckCatalog(wrong).empty());
+
+    KeyBindingTable table(catalog);
+    // RT+X and X are two chords: both stay.
+    CHECK(table.Uses(KeyAction::SkillSlot1, padX));
+    CHECK(table.Uses(KeyAction::SkillSlot6, secondX));
+    CHECK(table.Conflicts(KeyAction::SkillSlot1).empty());
+
+    // A button in a keyboard column, or a key in the Controller column, changes nothing.
+    table.Bind(KeyAction::Party, 0, Chord(PadB));
+    table.Bind(KeyAction::Party, PadColumn, Chord('B'));
+    CHECK(table.IsDefault(KeyAction::Party));
+
+    // Taking X for another action moves it there; the keyboard keys and their default state stay.
+    CHECK(table.Bind(KeyAction::Party, PadColumn, padX) == std::vector<ActionId>{KeyAction::SkillSlot1});
+    CHECK(table.Keys(KeyAction::SkillSlot1)[0] == Chord('1'));
+    CHECK(table.KeyboardIsDefault(KeyAction::SkillSlot1));
+    CHECK_FALSE(table.PadIsDefault(KeyAction::SkillSlot1));
+    CHECK(table.PadIsDefault(KeyAction::Inventory));
 }

@@ -1,5 +1,7 @@
 #include "Core/Input/KeyBindingTable.h"
 
+#include "Core/Input/PadKeys.h"
+
 #include <algorithm>
 #include <cwctype>
 
@@ -60,7 +62,7 @@ constexpr std::array<std::string_view, KeyActionCount> s_Ids{
     "SkillSlot9", "SkillSlot10", "AssignHotkey", "PetCommand1", "PetCommand2", "PetCommand3", "PetCommand4",
     "ForceAttack", "StandAndAttack", "GuildSkill", "ItemNames",
     "WalkForward", "WalkBack", "WalkLeft", "WalkRight",
-    "ChatMessagesOnly", "ChatWhisperLock", "ChatResize", "ChatFrame", "ChatScrollUp", "ChatScrollDown",
+    "ChatMessagesOnly", "ChatWhisperLock", "ChatResize", "ChatFrame", "ChatScrollUp", "ChatScrollDown", "Chat",
     "ChatMacro1", "ChatMacro2", "ChatMacro3", "ChatMacro4", "ChatMacro5", "ChatMacro6", "ChatMacro7", "ChatMacro8",
     "ChatMacro9", "ChatMacro10",
     "CameraNextMode", "CameraResetView", "CameraZoomLock", "FreeCameraForward", "FreeCameraBack", "FreeCameraLeft",
@@ -113,14 +115,31 @@ constexpr std::array<NamedKey, 31> s_NamedKeys{{
 }};
 // clang-format on
 
-// Ctrl, Shift, Alt: the order a chord writes them in.
-constexpr std::array<NamedKey, 3> s_Modifiers{{
+// Ctrl, Shift, Alt and a gamepad's right trigger: the order a chord writes them in.
+constexpr std::array<NamedKey, 4> s_Modifiers{{
     {KeyCtrl, L"Ctrl", {}},
     {KeyShift, L"Shift", {}},
     {KeyAlt, L"Alt", {}},
+    {PadRT, L"PadRT", L"RT"},
 }};
-constexpr std::array<std::uint8_t, 3> s_ModifierBits{ModCtrl, ModShift, ModAlt};
-constexpr std::array<int, 3> s_ModifierKeys{KeyCtrl, KeyShift, KeyAlt};
+constexpr std::array<std::uint8_t, 4> s_ModifierBits{ModCtrl, ModShift, ModAlt, ModPad};
+constexpr std::array<int, 4> s_ModifierKeys{KeyCtrl, KeyShift, KeyAlt, PadRT};
+
+// A gamepad's buttons past the right trigger (a modifier above), in the order BindableKeys() lists them; the symbol
+// is the short label the pad prints.
+// clang-format off
+constexpr std::array<NamedKey, 23> s_PadKeys{{
+    {PadA, L"PadA", L"A"}, {PadB, L"PadB", L"B"}, {PadX, L"PadX", L"X"}, {PadY, L"PadY", L"Y"},
+    {PadLB, L"PadLB", L"LB"}, {PadRB, L"PadRB", L"RB"}, {PadLT, L"PadLT", L"LT"},
+    {PadUp, L"PadUp", L"D-Up"}, {PadDown, L"PadDown", L"D-Down"}, {PadLeft, L"PadLeft", L"D-Left"},
+    {PadRight, L"PadRight", L"D-Right"}, {PadMenu, L"PadMenu", L"Menu"}, {PadView, L"PadView", L"View"},
+    {PadL3, L"PadL3", L"LS"}, {PadR3, L"PadR3", L"RS"},
+    {PadLSUp, L"PadLSUp", L"LS Up"}, {PadLSDown, L"PadLSDown", L"LS Down"},
+    {PadLSRight, L"PadLSRight", L"LS Right"}, {PadLSLeft, L"PadLSLeft", L"LS Left"},
+    {PadRSUp, L"PadRSUp", L"RS Up"}, {PadRSDown, L"PadRSDown", L"RS Down"},
+    {PadRSRight, L"PadRSRight", L"RS Right"}, {PadRSLeft, L"PadRSLeft", L"RS Left"},
+}};
+// clang-format on
 
 constexpr std::array<std::wstring_view, 12> s_FunctionKeyNames{L"F1", L"F2", L"F3", L"F4",  L"F5",  L"F6",
                                                                L"F7", L"F8", L"F9", L"F10", L"F11", L"F12"};
@@ -145,6 +164,8 @@ std::vector<int> MakeBindableKeys()
     for (int key = KeyNumpad0; key < KeyNumpad0 + static_cast<int>(s_NumpadKeyNames.size()); ++key)
         keys.push_back(key);
     for (const NamedKey& named : s_NamedKeys)
+        keys.push_back(named.key);
+    for (const NamedKey& named : s_PadKeys)
         keys.push_back(named.key);
     return keys;
 }
@@ -257,10 +278,11 @@ std::vector<std::string> CheckCatalog(KeyActionCatalog& catalog)
             problems.push_back(ActionText(info) + " has an unknown category \"" + info.category + "\"");
         if (info.context < 0 || info.context >= static_cast<int>(catalog.contexts.size()))
             problems.push_back(ActionText(info) + " has an unknown context");
-        for (const KeyChord& chord : info.defaults)
+        for (std::size_t column = 0; column < info.defaults.size(); ++column)
         {
-            if (chord.IsSet() && !FitsKind(info.kind, chord))
-                problems.push_back(ActionText(info) + " has a default key its kind cannot take");
+            const KeyChord& chord = info.defaults[column];
+            if (chord.IsSet() && (!FitsKind(info.kind, chord) || !FitsColumn(static_cast<int>(column), chord)))
+                problems.push_back(ActionText(info) + " has a default key its kind or column cannot take");
         }
     }
     for (int i = 0; i < KeyActionCount; ++i)
@@ -331,12 +353,27 @@ std::wstring_view KeyName(int virtualKey)
         if (named.key == virtualKey)
             return named.name;
     }
+    for (const NamedKey& named : s_PadKeys)
+    {
+        if (named.key == virtualKey)
+            return named.name;
+    }
     for (const NamedKey& named : s_Modifiers)
     {
         if (named.key == virtualKey)
             return named.name;
     }
     return {};
+}
+
+std::wstring_view PadKeyLabel(int virtualKey)
+{
+    for (const NamedKey& named : s_PadKeys)
+    {
+        if (named.key == virtualKey)
+            return named.symbol;
+    }
+    return virtualKey == PadRT ? s_Modifiers.back().symbol : std::wstring_view{};
 }
 
 std::wstring_view KeySymbol(int virtualKey)
@@ -427,18 +464,20 @@ std::optional<ActionKeys> ParseKeys(std::wstring_view text)
     if (text.empty())
         return keys;
 
-    // A column per comma-separated part; an empty part is an empty column.
+    // A column per comma-separated part; an empty part is an empty column. The Controller column has a line of its
+    // own (ParseChord()).
     std::size_t column = 0;
     while (true)
     {
         const std::size_t comma = text.find(L',');
-        if (column == keys.size())
+        if (column == static_cast<std::size_t>(KeyboardColumns))
             return std::nullopt;
         const std::wstring_view part = Trimmed(text.substr(0, comma));
         if (!part.empty())
         {
             const std::optional<KeyChord> chord = ParseChord(part);
-            if (!chord || std::find(keys.begin(), keys.end(), *chord) != keys.end())
+            if (!chord || !FitsColumn(static_cast<int>(column), *chord) ||
+                std::find(keys.begin(), keys.end(), *chord) != keys.end())
                 return std::nullopt;
             keys[column] = *chord;
         }
@@ -454,6 +493,15 @@ bool FitsKind(KeyKind kind, const KeyChord& chord)
     if (kind == KeyKind::Modifier)
         return IsModifierKey(chord.key) && chord.mods == ModNone;
     return IsBindableKey(chord.key);
+}
+
+bool FitsColumn(int column, const KeyChord& chord)
+{
+    if (!chord.IsSet())
+        return true;
+    if (column == PadColumn)
+        return IsPadKey(chord.key) && (chord.mods & ~ModPad) == 0;
+    return !IsPadKey(chord.key) && (chord.mods & ModPad) == 0;
 }
 
 KeyBindingTable::KeyBindingTable(const KeyActionCatalog& catalog) : m_catalog(&catalog), m_keys(catalog.Size())
@@ -482,6 +530,18 @@ bool KeyBindingTable::IsDefault(ActionId action) const
     return Keys(action) == m_catalog->Info(action).defaults;
 }
 
+bool KeyBindingTable::KeyboardIsDefault(ActionId action) const
+{
+    const ActionKeys& keys = Keys(action);
+    const ActionKeys& defaults = m_catalog->Info(action).defaults;
+    return std::equal(keys.begin(), keys.begin() + KeyboardColumns, defaults.begin());
+}
+
+bool KeyBindingTable::PadIsDefault(ActionId action) const
+{
+    return Keys(action)[PadColumn] == m_catalog->Info(action).defaults[PadColumn];
+}
+
 bool KeyBindingTable::HasKey(ActionId action) const
 {
     const ActionKeys& keys = Keys(action);
@@ -499,7 +559,7 @@ std::vector<ActionId> KeyBindingTable::Bind(ActionId action, int column, const K
         keys[static_cast<std::size_t>(column)] = {};
         return losers;
     }
-    if (!FitsKind(m_catalog->Info(action).kind, chord))
+    if (!FitsKind(m_catalog->Info(action).kind, chord) || !FitsColumn(column, chord))
         return losers;
 
     for (const KeyActionInfo& info : m_catalog->actions)
@@ -514,7 +574,7 @@ std::vector<ActionId> KeyBindingTable::Bind(ActionId action, int column, const K
             losers.push_back(info.action);
         }
     }
-    // The chord moves to this column when the action had it in the other one.
+    // The chord moves to this column when the action had it in another one.
     for (KeyChord& own : keys)
     {
         if (own == chord)

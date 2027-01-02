@@ -9678,6 +9678,9 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="Key binding secondary" xml:space="preserve">
     <value>Secondary</value>
   </data>
+  <data name="Key binding controller" xml:space="preserve">
+    <value>Controller</value>
+  </data>
   <data name="Key binding press" xml:space="preserve">
     <value>Press a key...</value>
   </data>
@@ -9866,6 +9869,9 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   </data>
   <data name="Key action chat scroll down" xml:space="preserve">
     <value>Chat: scroll down</value>
+  </data>
+  <data name="Key action chat" xml:space="preserve">
+    <value>Chat: open</value>
   </data>
   <data name="Key action chat macro 1" xml:space="preserve">
     <value>Chat macro 1 (hold)</value>

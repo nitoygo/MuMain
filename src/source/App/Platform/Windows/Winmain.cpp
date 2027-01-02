@@ -2,6 +2,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 #include "stdafx.h"
 #include "Core/Utilities/Random.h"
+#include "Core/Input/Gamepad.h"
 #include "Core/Input/KeyState.h"
 #include "Core/Utilities/FrameProfiler.h"
 #include "Core/Utilities/TeardownStack.h"
@@ -1644,6 +1645,8 @@ bool HandleClientEvent(SDL_Event& event)
     case SDL_EVENT_MOUSE_BUTTON_DOWN:
     case SDL_EVENT_MOUSE_BUTTON_UP:
     {
+        if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN)
+            Core::Input::Gamepad::NoteOtherInput();
         bool propagates = true;
         RouteActionInput(event, false, propagates);
         break;
@@ -1674,16 +1677,28 @@ bool HandleClientEvent(SDL_Event& event)
         break;
 #endif
     case SDL_EVENT_WINDOW_FOCUS_LOST:
+        // SDL sends a pad's events only to the focused window: what it held would stay held.
+        Core::Input::Gamepad::Reset();
         HandleFocusChange(false);
         break;
     case SDL_EVENT_TEXT_INPUT:
     case SDL_EVENT_KEY_UP:
     case SDL_EVENT_KEY_DOWN:
     {
+        // A key ends playing with the pad (Core::Input::Gamepad::InUse()).
+        if (event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat)
+            Core::Input::Gamepad::NoteOtherInput();
         bool propagates = true;
         RouteActionInput(event, false, propagates);
         break;
     }
+    case SDL_EVENT_GAMEPAD_ADDED:
+    case SDL_EVENT_GAMEPAD_REMOVED:
+    case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
+    case SDL_EVENT_GAMEPAD_BUTTON_UP:
+    case SDL_EVENT_GAMEPAD_AXIS_MOTION:
+        Core::Input::Gamepad::HandleEvent(event);
+        break;
     case SDL_EVENT_TEXT_EDITING:
         // IsTextInputActive() is driven by RmlUiSystemInterface::ActivateKeyboard/
         // DeactivateKeyboard, which WidgetTextInput's own Focus/Blur handling calls.
@@ -2329,6 +2344,8 @@ bool StartClient(char* szCmdLine)
     SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "x11,wayland");
 #endif
 
+    // Gamepads: their events reach Core::Input::Gamepad; without the subsystem there are none.
+    SDL_InitSubSystem(SDL_INIT_GAMEPAD);
     // SDL owns the window; SDL_gpu owns the rendering device.
     bool videoReady = SDL_InitSubSystem(SDL_INIT_VIDEO);
 #if defined(_EDITOR) && defined(__linux__)

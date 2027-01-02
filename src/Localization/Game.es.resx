@@ -9087,6 +9087,9 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
   <data name="Key binding secondary" xml:space="preserve">
     <value>Secundaria</value>
   </data>
+  <data name="Key binding controller" xml:space="preserve">
+    <value>Mando</value>
+  </data>
   <data name="Key binding press" xml:space="preserve">
     <value>Pulsa una tecla...</value>
   </data>
@@ -9287,6 +9290,9 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
   </data>
   <data name="Key action chat scroll down" xml:space="preserve">
     <value>Chat: desplazar abajo</value>
+  </data>
+  <data name="Key action chat" xml:space="preserve">
+    <value>Chat: abrir</value>
   </data>
   <data name="Key action chat macro 1" xml:space="preserve">
     <value>Macro de chat 1 (mantener)</value>
