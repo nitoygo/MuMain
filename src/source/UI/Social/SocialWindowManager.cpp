@@ -1156,8 +1156,8 @@ void CLetterList::AddLetter(DWORD dwLetterID, const wchar_t* pszID, const wchar_
     static LETTERLIST_TEXT text;
     wcsncpy(text.m_szID, pszID, MAX_USERNAME_SIZE);
     text.m_szID[MAX_USERNAME_SIZE] = '\0';
-    wcsncpy(text.m_szText, pszText, 32);
-    text.m_szText[32] = '\0';
+    wcsncpy(text.m_szText, pszText, MAX_LETTER_TITLE_LENGTH);
+    text.m_szText[MAX_LETTER_TITLE_LENGTH] = '\0';
     wcsncpy(text.m_szDate, pszDate, 16);
     wcsncpy(text.m_szTime, pszTime, 16);
     text.m_bIsRead = bIsRead;

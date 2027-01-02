@@ -10191,8 +10191,8 @@ void ReceiveLetter(const BYTE* ReceiveBuffer)
     szName[MAX_USERNAME_SIZE] = '\0';
 
     wchar_t szSubject[MAX_TEXT_LENGTH + 1] = {};
-    CMultiLanguage::ConvertFromUtf8(szSubject, Data->Subject, MAX_USERNAME_SIZE);
-    szSubject[MAX_USERNAME_SIZE] = '\0';
+    CMultiLanguage::ConvertFromUtf8(szSubject, Data->Subject, MAX_LETTER_TITLE_LENGTH);
+    szSubject[MAX_LETTER_TITLE_LENGTH] = '\0';
 
     const UI::Social::LetterSummary letter{ Data->Index, szName, szSubject, szDate, szTime };
     switch (Data->Read)
