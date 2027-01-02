@@ -19,6 +19,8 @@ struct PartyListCardEntry
     bool showLeave = false;
     float healthLength = 0.f; // reference px of the health bar's texture shown
     int index = 0;            // position in Party[]
+    Rml::String note;         // a layer's line under the card (PartyCardNoteLayers), empty: none
+    float noteTextPx = 0.f;   // its size, shrunk to the card like the name
 };
 
 struct PartyListRmlModel

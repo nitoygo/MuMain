@@ -11,6 +11,8 @@ constexpr int HealthSteps = 10;
 // RenderText()'s box for the name: narrower on the leader's card, which carries the flag.
 constexpr int LeaderNameBoxWidth = 48;
 constexpr int MemberNameBoxWidth = 58;
+// The box of a layer's line under the card.
+constexpr int NoteBoxWidth = 69;
 
 // The health bar's width for a member's health step (0..10, a step above 10 is a full bar).
 float HealthBarLength(int stepHP);

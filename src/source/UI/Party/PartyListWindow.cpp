@@ -14,6 +14,7 @@
 
 #include "Core/Utilities/StringUtils.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
+#include "UI/Party/PartyCardNoteLayers.h"
 #include "UI/Party/PartyListLayout.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
 #include "UI/RmlBridge/RmlPointer.h"
@@ -205,6 +206,8 @@ void CPartyListWindow::BindRmlModel(Rml::DataModelConstructor& c, PartyListRmlMo
     card.RegisterMember("show_leave", &PartyListCardEntry::showLeave);
     card.RegisterMember("health_length", &PartyListCardEntry::healthLength);
     card.RegisterMember("index", &PartyListCardEntry::index);
+    card.RegisterMember("note", &PartyListCardEntry::note);
+    card.RegisterMember("note_text_px", &PartyListCardEntry::noteTextPx);
     c.RegisterArray<std::vector<PartyListCardEntry>>();
     c.Bind("cards", &model.cards);
 
@@ -274,6 +277,14 @@ void CPartyListWindow::SyncCards()
         const float nameWidth = static_cast<float>(g_pRenderText->MeasureText(member.Name, lstrlen(member.Name)).cx);
         card.nameTextPx = UI::RmlBridge::NativeTextPxInBox(UI::Scaling::FontRole::Normal, nameWidth, nameBox);
 
+        if (const wchar_t* note = FindLayerCardNote(member))
+        {
+            const float noteWidth = static_cast<float>(g_pRenderText->MeasureText(note, lstrlen(note)).cx);
+            card.note = StringUtils::WideToNarrow(note);
+            card.noteTextPx = UI::RmlBridge::NativeTextPxInBox(UI::Scaling::FontRole::Normal, noteWidth,
+                                                               static_cast<float>(NoteBoxWidth));
+        }
+
         cards.push_back(std::move(card));
     }
 
@@ -285,7 +296,8 @@ void CPartyListWindow::SyncCards()
                                          return a.name == b.name && a.nameTextPx == b.nameTextPx &&
                                                 a.absent == b.absent && a.defenseBuff == b.defenseBuff &&
                                                 a.selected == b.selected && a.showLeave == b.showLeave &&
-                                                a.healthLength == b.healthLength;
+                                                a.healthLength == b.healthLength && a.note == b.note &&
+                                                a.noteTextPx == b.noteTextPx;
                                      });
     if (!changed)
         return;

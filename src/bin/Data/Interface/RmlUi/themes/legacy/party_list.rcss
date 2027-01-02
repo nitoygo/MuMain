@@ -82,3 +82,8 @@
 }
 /* A card takes the pointer: its hover is the skill target, and a click on it never walks. */
 .card { pointer-events: auto; }
+
+/* A layer's line under the card (PartyCardNoteLayers). */
+.card.noted { height: 33px; }
+.card-note { display: block; position: absolute; left: 2px; top: 22px; width: 74px; height: 11px; background-color: rgba(0, 0, 0, 230); }
+.card-note-text { display: block; position: absolute; left: 2px; top: 1px; white-space: nowrap; color: #ffd27f; }

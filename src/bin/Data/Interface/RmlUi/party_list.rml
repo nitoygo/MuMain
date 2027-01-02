@@ -14,7 +14,7 @@
 	     to their box like the original's (name_text_px). -->
 	<div id="panel" data-model="party_list">
 		<div class="card" data-for="card : cards" data-class-leader="card.leader" data-class-absent="card.absent"
-		     data-class-defense="card.defense_buff" data-class-selected="card.selected"
+		     data-class-defense="card.defense_buff" data-class-selected="card.selected" data-class-noted="card.note != ''"
 		     data-event-mouseover="party_hover(card.index)" data-event-mouseout="party_unhover">
 			<div class="card-fill"></div>
 			<div class="card-tint"></div>
@@ -24,6 +24,7 @@
 			<span class="sharp-text card-name" data-style-font-size="card.name_text_px + 'px'">{{card.name}}</span>
 			<div class="card-health" data-style-width="card.health_length + 'px'"></div>
 			<div class="card-leave" data-if="card.show_leave" data-event-click="party_leave(card.index)"></div>
+			<div class="card-note" data-if="card.note != ''"><span class="sharp-text card-note-text" data-style-font-size="card.note_text_px + 'px'">{{card.note}}</span></div>
 		</div>
 	</div>
 </body>
