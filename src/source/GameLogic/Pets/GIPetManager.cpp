@@ -35,6 +35,7 @@
 #include "UI/Tooltip/LegacyTextListTooltip.h"
 #include "UI/Scaling/UITransform.h"
 #include "UI/Core/WindowCommon.h"
+#include "GameLogic/Inventory/InventoryAccess.h"
 #include "Render/Text/CUIRenderText.h"
 
 extern  bool    SkillEnable;
@@ -450,40 +451,42 @@ static std::uint8_t g_tabBar = 0;
 
             StorageType iInvenType = StorageType::Inventory;
             int iItemIndex = 0;
+            using GameLogic::Inventory::ItemWindow;
+            const GameLogic::Inventory::InventoryAccess* inventory = GameLogic::Inventory::Access();
 
-            if ((iItemIndex = g_pMyInventory->GetPointedItemIndex()) != -1)
+            if ((iItemIndex = inventory->PointedItemIndex(ItemWindow::Inventory)) != -1)
             {
                 iInvenType = StorageType::Inventory;
             }
-            else if ((iItemIndex = g_pMyShopInventory->GetPointedItemIndex()) != -1)
+            else if ((iItemIndex = inventory->PointedItemIndex(ItemWindow::MyShop)) != -1)
             {
                 iInvenType = StorageType::Inventory;
             }
-            else if ((iItemIndex = g_pStorageInventory->GetPointedItemIndex()) != -1)
+            else if ((iItemIndex = inventory->PointedItemIndex(ItemWindow::Storage)) != -1)
             {
                 iInvenType = StorageType::Vault;
             }
-            else if ((iItemIndex = g_pStorageInventoryExt->GetPointedItemIndex()) != -1)
+            else if ((iItemIndex = inventory->PointedItemIndex(ItemWindow::StorageExtension)) != -1)
             {
                 iInvenType = StorageType::Vault;
             }
-            else if ((iItemIndex = g_pTrade->GetPointedItemIndexMyInven()) != -1)
+            else if ((iItemIndex = inventory->PointedItemIndex(ItemWindow::TradeOwn)) != -1)
             {
                 iInvenType = StorageType::TradeOwn;
             }
-            else if ((iItemIndex = g_pTrade->GetPointedItemIndexYourInven()) != -1)
+            else if ((iItemIndex = inventory->PointedItemIndex(ItemWindow::TradeOther)) != -1)
             {
                 iInvenType = StorageType::TradeOther;
             }
-            else if ((iItemIndex = g_pMixInventory->GetPointedItemIndex()) != -1)
+            else if ((iItemIndex = inventory->PointedItemIndex(ItemWindow::Mix)) != -1)
             {
                 iInvenType = StorageType::Crafting;
             }
-            else if ((iItemIndex = g_pPurchaseShopInventory->GetPointedItemIndex()) != -1)
+            else if ((iItemIndex = inventory->PointedItemIndex(ItemWindow::PurchaseShop)) != -1)
             {
                 iInvenType = StorageType::PersonalShop;
             }
-            else if ((iItemIndex = g_pNPCShop->GetPointedItemIndex()) != -1)
+            else if ((iItemIndex = inventory->PointedItemIndex(ItemWindow::NpcShop)) != -1)
             {
                 iInvenType = StorageType::NpcShop;
             }
@@ -672,10 +675,11 @@ static std::uint8_t g_tabBar = 0;
         else if ((iInvenType == mu::ui::window::TOOLTIP_TYPE_MY_SHOP) || (iInvenType == mu::ui::window::TOOLTIP_TYPE_PURCHASE_SHOP))
         {
             GameLogic::PersonalShop::ItemPrice itemPrice;
-            const int indexInv = g_pMyShopInventory->GetInventoryCtrl()->GetIndexByItem(pItem);
+            const int indexInv = GameLogic::Inventory::Access()->PersonalShopIndexOf(pItem);
             wchar_t textBuffer[kTooltipBufferCapacity] {};
 
-            const bool hasPrice = GetPersonalItemPrice(indexInv, itemPrice, g_IsPurchaseShop);
+            const bool hasPrice =
+                GetPersonalItemPrice(indexInv, itemPrice, GameLogic::Inventory::Access()->OpenPersonalShopType());
             if (hasPrice && itemPrice.Kind != GameLogic::PersonalShop::PriceKind::Zen)
             {
                 // The server tells the player when the jewels or coins are not enough.
@@ -707,13 +711,14 @@ static std::uint8_t g_tabBar = 0;
                 appendEmptyLine();
 
                 const auto heroGold = CharacterMachine->Gold;
-                if ((static_cast<std::int64_t>(heroGold) < static_cast<std::int64_t>(price)) && (g_IsPurchaseShop == PSHOPWNDTYPE_PURCHASE))
+                if ((static_cast<std::int64_t>(heroGold) < static_cast<std::int64_t>(price)) &&
+                    (GameLogic::Inventory::Access()->OpenPersonalShopType() == PSHOPWNDTYPE_PURCHASE))
                 {
                     appendLine(TEXT_COLOR_RED, true, false, I18N::Game::YouAreShortOfZen);
                     appendEmptyLine();
                 }
             }
-            else if (g_IsPurchaseShop == PSHOPWNDTYPE_SALE)
+            else if (GameLogic::Inventory::Access()->OpenPersonalShopType() == PSHOPWNDTYPE_SALE)
             {
                 appendLine(TEXT_COLOR_RED, true, false, I18N::Game::RightClickForPriceSetting);
                 appendEmptyLine();

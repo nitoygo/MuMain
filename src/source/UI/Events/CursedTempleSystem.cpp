@@ -17,6 +17,8 @@
 #include "Engine/Object/ZzzInterface.h"
 #include "Engine/Object/ZzzInventory.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
+#include "GameLogic/Character/HeroState.h"
 
 #include "GameLogic/Items/CSItemOption.h"
 #include "GameLogic/Events/CSChaosCastle.h"
@@ -498,7 +500,7 @@ bool mu::ui::window::CCursedTempleSystem::CheckInventoryHolyItem(CHARACTER* c)
         }
     }
 
-    if (c == Hero)
+    if (GameLogic::HeroState::Is(c))
     {
         return g_pMyInventory->IsItem(ITEM_CURSED_CASTLE_WATER);
     }
@@ -591,7 +593,7 @@ bool mu::ui::window::CCursedTempleSystem::CheckTalkProgressNpc(DWORD npcindex, D
         return true;
     }
 
-    SocketClient->ToGameServer()->SendTalkToNpcRequest(npckey);
+    Network::GameServer::SendTalkToNpcRequest(npckey);
     return false;
 }
 
@@ -599,12 +601,14 @@ bool mu::ui::window::CCursedTempleSystem::CheckHeroSkillType(int operatortype)
 {
     if (operatortype == 0)
     {
-        if (Hero->m_CursedTempleCurSkill >= AT_SKILL_CURSED_TEMPLE_SUBLIMATION) return false;
+        if (GameLogic::HeroState::CursedTempleSkill() >= AT_SKILL_CURSED_TEMPLE_SUBLIMATION)
+            return false;
         else return true;
     }
     else
     {
-        if (Hero->m_CursedTempleCurSkill <= AT_SKILL_CURSED_TEMPLE_PRODECTION) return false;
+        if (GameLogic::HeroState::CursedTempleSkill() <= AT_SKILL_CURSED_TEMPLE_PRODECTION)
+            return false;
         else return true;
     }
 }
@@ -613,7 +617,7 @@ bool mu::ui::window::CCursedTempleSystem::CheckDragonRender()
 {
     if (IsVisible())
     {
-        return Hero->SafeZone ? false : true;
+        return GameLogic::HeroState::InSafeZone() ? false : true;
     }
     else
     {
@@ -623,7 +627,8 @@ bool mu::ui::window::CCursedTempleSystem::CheckDragonRender()
 
 bool mu::ui::window::CCursedTempleSystem::IsCursedTempleSkillKey(DWORD selectcharacterindex)
 {
-    if (Hero->m_CursedTempleCurSkillPacket) return false;
+    if (GameLogic::HeroState::IsCursedTempleSkillPending())
+        return false;
 
     return mu::ui::window::IsRepeat(VK_SHIFT);
 }
@@ -635,14 +640,14 @@ bool mu::ui::window::CCursedTempleSystem::UpdateMouseEvent()
     if (MouseWheel >= 1)
     {
         if (CheckHeroSkillType())
-            Hero->m_CursedTempleCurSkill += 1;
+            GameLogic::HeroState::SelectNextCursedTempleSkill();
         MouseWheel = 0;
         return false;
     }
     if (MouseWheel <= -1)
     {
         if (CheckHeroSkillType(1))
-            Hero->m_CursedTempleCurSkill -= 1;
+            GameLogic::HeroState::SelectPreviousCursedTempleSkill();
         MouseWheel = 0;
         return false;
     }
@@ -802,12 +807,12 @@ void mu::ui::window::CCursedTempleSystem::BindRmlModel(Rml::DataModelConstructor
     c.BindEventCallback("ct_skill_up_click", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
                         {
                             if (CheckHeroSkillType())
-                                Hero->m_CursedTempleCurSkill += 1;
+                                GameLogic::HeroState::SelectNextCursedTempleSkill();
                         });
     c.BindEventCallback("ct_skill_down_click", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
                         {
                             if (CheckHeroSkillType(1))
-                                Hero->m_CursedTempleCurSkill -= 1;
+                                GameLogic::HeroState::SelectPreviousCursedTempleSkill();
                         });
     c.Bind("tutorial_lines", &model.tutorialLines);
 }
@@ -821,7 +826,7 @@ void mu::ui::window::CCursedTempleSystem::BuildRmlUi()
 // points it needs and has, the skill up and down buttons, and the three hover tooltips.
 void mu::ui::window::CCursedTempleSystem::SyncSkill()
 {
-    const int CursedTempleCurSkillType = Hero->m_CursedTempleCurSkill;
+    const int CursedTempleCurSkillType = GameLogic::HeroState::CursedTempleSkill();
     const int MaxKillCount = g_SkillDatabase.Get(CursedTempleCurSkillType).KillCount;
 
     // The icon's own place is the theme's; which sheet and cell it shows is the current skill and
@@ -937,7 +942,7 @@ void mu::ui::window::CCursedTempleSystem::SyncMiniMap(std::vector<CursedTempleSp
         if (p->userIndex == 0xffff)
             continue;
 
-        if (p->userIndex != Hero->Key && p->userIndex != m_HolyItemPlayerIndex)
+        if (p->userIndex != GameLogic::HeroState::Key() && p->userIndex != m_HolyItemPlayerIndex)
         {
             const float pcX = MiniMapPos(p->x, p->y, m_Scale, AXIS_X);
             const float pcY = MiniMapPos(p->x, p->y, m_Scale, AXIS_Y);
@@ -948,7 +953,7 @@ void mu::ui::window::CCursedTempleSystem::SyncMiniMap(std::vector<CursedTempleSp
         }
     }
 
-    if (m_HolyItemPlayerIndex != 0xffff && m_HolyItemPlayerIndex != Hero->Key)
+    if (m_HolyItemPlayerIndex != 0xffff && m_HolyItemPlayerIndex != GameLogic::HeroState::Key())
     {
         const float holypcX = MiniMapPos(m_HolyItemPlayerPosX, m_HolyItemPlayerPosY, m_Scale, AXIS_X);
         const float holypcY = MiniMapPos(m_HolyItemPlayerPosX, m_HolyItemPlayerPosY, m_Scale, AXIS_Y);
@@ -956,8 +961,8 @@ void mu::ui::window::CCursedTempleSystem::SyncMiniMap(std::vector<CursedTempleSp
                   TexelRect(0.f, 0.f, 14.f, 14.f));
     }
 
-    const auto heroX = static_cast<float>(Hero->PositionX);
-    const auto heroY = static_cast<float>(Hero->PositionY);
+    const auto heroX = static_cast<float>(GameLogic::HeroState::PositionX());
+    const auto heroY = static_cast<float>(GameLogic::HeroState::PositionY());
     const float hero_x = MiniMapPos(heroX, heroY, m_Scale, AXIS_X);
     const float hero_y = MiniMapPos(heroX, heroY, m_Scale, AXIS_Y);
     AddSprite(sprites, {hero_x - 4, hero_y - 4, 11.f, 11.f}, "newui_ctminmap_Hero.tga",
@@ -1092,7 +1097,7 @@ bool mu::ui::window::CCursedTempleSystem::Render()
 
 void mu::ui::window::CCursedTempleSystem::SetCursedTempleSkill(CHARACTER* c, OBJECT* o, DWORD selectcharacterindex)
 {
-    if (Hero->m_CursedTempleCurSkillPacket)
+    if (GameLogic::HeroState::IsCursedTempleSkillPending())
     {
         MouseRButtonPush = false;
         return;
@@ -1131,7 +1136,7 @@ void mu::ui::window::CCursedTempleSystem::SetCursedTempleSkill(CHARACTER* c, OBJ
 
     if (checktile)
     {
-        CHARACTER* tc = Hero;
+        short targetKey = GameLogic::HeroState::Key();
 
         if (targetedSkill)
         {
@@ -1151,11 +1156,11 @@ void mu::ui::window::CCursedTempleSystem::SetCursedTempleSkill(CHARACTER* c, OBJ
                 }
             }
 
-            tc = &CharactersClient[selectcharacterindex];
+            targetKey = CharactersClient[selectcharacterindex].Key;
         }
-        SocketClient->ToGameServer()->SendIllusionTempleSkillRequest(CursedTempleCurSkillType,
-                                                                     static_cast<uint16_t>(tc->Key), Distance);
-        Hero->m_CursedTempleCurSkillPacket = true;
+        Network::GameServer::SendIllusionTempleSkillRequest(CursedTempleCurSkillType, static_cast<uint16_t>(targetKey),
+                                                            Distance);
+        GameLogic::HeroState::SetCursedTempleSkillPending(true);
         MouseRButtonPush = false;
 
         //에니메이션 설정
@@ -1197,18 +1202,20 @@ void mu::ui::window::CCursedTempleSystem::ResolveSkill(const UI::CursedTemple::S
 
     if (!result.succeeded)
     {
-        if (sc == Hero) Hero->m_CursedTempleCurSkillPacket = false;
+        if (GameLogic::HeroState::Is(sc))
+            GameLogic::HeroState::SetCursedTempleSkillPending(false);
         return;
     }
 
-    if (sc != Hero && magNumber != AT_SKILL_TELEPORT && magNumber != AT_SKILL_TELEPORT_ALLY && tco->Visible)
+    if (!GameLogic::HeroState::Is(sc) && magNumber != AT_SKILL_TELEPORT && magNumber != AT_SKILL_TELEPORT_ALLY &&
+        tco->Visible)
     {
         sco->Angle[2] = CreateAngle2D(sco->Position, tco->Position);
     }
 
-    if (sc == Hero)
+    if (GameLogic::HeroState::Is(sc))
     {
-        Hero->m_CursedTempleCurSkillPacket = false;
+        GameLogic::HeroState::SetCursedTempleSkillPending(false);
     }
 
     bool effectresult = false;
@@ -1220,7 +1227,8 @@ void mu::ui::window::CCursedTempleSystem::ResolveSkill(const UI::CursedTemple::S
         // _buffwani_
         g_CharacterRegisterBuff(tco, eBuff_CursedTempleProdection);
 
-        if (sc != Hero) SetAction(sco, PLAYER_ATTACK_REMOVAL);
+        if (!GameLogic::HeroState::Is(sc))
+            SetAction(sco, PLAYER_ATTACK_REMOVAL);
 
         effectresult = CreateCursedTempleSkillEffect(tc, AT_SKILL_CURSED_TEMPLE_PRODECTION, 0);
     }
@@ -1233,7 +1241,8 @@ void mu::ui::window::CCursedTempleSystem::ResolveSkill(const UI::CursedTemple::S
 
         g_CharacterRegisterBuff(tco, eDeBuff_CursedTempleRestraint);
 
-        if (sc != Hero) SetAction(sco, PLAYER_ATTACK_REMOVAL);
+        if (!GameLogic::HeroState::Is(sc))
+            SetAction(sco, PLAYER_ATTACK_REMOVAL);
 
         sc->AttackTime = 1;
         sc->TargetCharacter = targetobjindex;
@@ -1245,7 +1254,8 @@ void mu::ui::window::CCursedTempleSystem::ResolveSkill(const UI::CursedTemple::S
     break;
     case AT_SKILL_CURSED_TEMPLE_TELEPORT:
     {
-        if (sc != Hero) SetAction(sco, PLAYER_ATTACK_REMOVAL);
+        if (!GameLogic::HeroState::Is(sc))
+            SetAction(sco, PLAYER_ATTACK_REMOVAL);
     }
     break;
     case AT_SKILL_CURSED_TEMPLE_SUBLIMATION:
@@ -1253,7 +1263,8 @@ void mu::ui::window::CCursedTempleSystem::ResolveSkill(const UI::CursedTemple::S
         SetAction(tco, PLAYER_SHOCK);
         effectresult = CreateCursedTempleSkillEffect(tc, AT_SKILL_CURSED_TEMPLE_SUBLIMATION, 0);
 
-        if (sc != Hero) SetAction(sco, PLAYER_ATTACK_REMOVAL);
+        if (!GameLogic::HeroState::Is(sc))
+            SetAction(sco, PLAYER_ATTACK_REMOVAL);
         effectresult = CreateCursedTempleSkillEffect(sc, AT_SKILL_CURSED_TEMPLE_SUBLIMATION, 1);
     }
     break;

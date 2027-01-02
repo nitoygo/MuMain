@@ -35,6 +35,8 @@
 #include "GameLogic/Combat/CriticalDamageBonus.h"
 #include "GameLogic/Combat/CriticalDamageRate.h"
 #include "GameLogic/Skills/MasterSkillLevels.h"
+#include "Network/ServerCommands.h"
+#include "GameLogic/Character/HeroState.h"
 
 #include <RmlUi/Core/DataModelHandle.h>
 #include <RmlUi/Core/ElementDocument.h>
@@ -313,7 +315,7 @@ void mu::ui::window::CCharacterInfoWindow::OpenningProcess()
 {
     ResetEquipmentLevel();
 
-    const bool masterLevelEnabled = gCharacterManager.IsMasterLevel(Hero->Class) == true;
+    const bool masterLevelEnabled = GameLogic::HeroState::IsMasterLevel() == true;
     SyncField(m_RmlView.Binder(), &CharacterInfoRmlModel::masterLevelEnabled, "master_level_enabled",
               masterLevelEnabled);
 
@@ -329,7 +331,7 @@ void mu::ui::window::CCharacterInfoWindow::OpenningProcess()
         if (g_QuestMng.IsEPRequestRewardState(0x10009))
         {
             g_pMyQuestInfoWindow->UnselectQuestList();
-            SocketClient->ToGameServer()->SendQuestClientActionRequest(1, 9);
+            Network::GameServer::SendQuestClientActionRequest(1, 9);
             g_QuestMng.SetEPRequestRewardState(0x10009, false);
         }
     }
@@ -340,12 +342,12 @@ void mu::ui::window::CCharacterInfoWindow::RmlClickIncreaseStat(int stat)
     if (CharacterAttribute->LevelUpPoint <= 0)
         return;
 
-    const int iBaseClass = gCharacterManager.GetBaseClass(Hero->Class);
+    const int iBaseClass = GameLogic::HeroState::BaseClass();
     const int iCount = (iBaseClass == CLASS_DARK_LORD) ? 5 : 4;
     if (stat < 0 || stat >= iCount)
         return;
 
-    SocketClient->ToGameServer()->SendIncreaseCharacterStatPoint(static_cast<CharacterStatAttribute>(stat));
+    Network::GameServer::SendIncreaseCharacterStatPoint(static_cast<CharacterStatAttribute>(stat));
     PlayBuffer(SOUND_CLICK01);
 }
 
@@ -361,7 +363,7 @@ void mu::ui::window::CCharacterInfoWindow::RmlClickPet()
 
 void mu::ui::window::CCharacterInfoWindow::RmlClickMasterLevel()
 {
-    if (gCharacterManager.IsMasterLevel(Hero->Class))
+    if (GameLogic::HeroState::IsMasterLevel())
         g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_MASTER_LEVEL);
 }
 
@@ -419,16 +421,7 @@ void mu::ui::window::CCharacterInfoWindow::UnloadImages()
 
 void mu::ui::window::CCharacterInfoWindow::ResetEquipmentLevel()
 {
-    ITEM* pItem = CharacterMachine->Equipment;
-    Hero->Weapon[0].Level = pItem[EQUIPMENT_WEAPON_RIGHT].Level;
-    Hero->Weapon[1].Level = pItem[EQUIPMENT_WEAPON_LEFT].Level;
-    Hero->BodyPart[BODYPART_HELM].Level = pItem[EQUIPMENT_HELM].Level;
-    Hero->BodyPart[BODYPART_ARMOR].Level = pItem[EQUIPMENT_ARMOR].Level;
-    Hero->BodyPart[BODYPART_PANTS].Level = pItem[EQUIPMENT_PANTS].Level;
-    Hero->BodyPart[BODYPART_GLOVES].Level = pItem[EQUIPMENT_GLOVES].Level;
-    Hero->BodyPart[BODYPART_BOOTS].Level = pItem[EQUIPMENT_BOOTS].Level;
-
-    CheckFullSet(Hero);
+    GameLogic::HeroState::SyncEquipmentLevels();
 }
 
 void mu::ui::window::CCharacterInfoWindow::SyncRmlModel()
@@ -443,7 +436,7 @@ void mu::ui::window::CCharacterInfoWindow::SyncRmlModel()
 
     SyncField(m_RmlView.Binder(), &CharacterInfoRmlModel::canLevelUp, "can_level_up", CharacterAttribute->LevelUpPoint > 0);
     SyncField(m_RmlView.Binder(), &CharacterInfoRmlModel::showCharisma, "show_charisma",
-              gCharacterManager.GetBaseClass(Hero->Class) == CLASS_DARK_LORD);
+              GameLogic::HeroState::BaseClass() == CLASS_DARK_LORD);
 
     BuildSubjectTexts();
     BuildTableTexts();
@@ -478,7 +471,7 @@ void mu::ui::window::CCharacterInfoWindow::BuildCommandRow()
 {
     const int wCharisma = CharacterAttribute->Charisma + CharacterAttribute->AddCharisma;
     const char* charismaSource =
-        AttributeSource(g_isCharacterBuff((&Hero->Object), eBuff_SecretPotion5), CharacterAttribute->AddCharisma != 0);
+        AttributeSource(GameLogic::HeroState::HasBuff(eBuff_SecretPotion5), CharacterAttribute->AddCharisma != 0);
 
     wchar_t strCharisma[256];
     mu_swprintf(strCharisma, L"%d", wCharisma);
@@ -497,7 +490,7 @@ GameLogic::Character::DarkLordPet MakeHintPet(int itemType, int petType)
 {
     GameLogic::Character::DarkLordPet pet;
     pet.stats = GameLogic::Pets::GetItemPetStats(itemType);
-    const PET_INFO* equipped = Hero->GetEquipedPetInfo(petType);
+    const PET_INFO* equipped = GameLogic::HeroState::EquippedPetInfo(petType);
     pet.petLevel = equipped != nullptr && equipped->m_dwPetType != PET_TYPE_NONE ? equipped->m_wLevel : 0;
     pet.strength = CharacterAttribute->Strength + CharacterAttribute->AddStrength;
     return pet;
@@ -536,7 +529,8 @@ void mu::ui::window::CCharacterInfoWindow::BuildSubjectTexts()
 
     SyncField(m_RmlView.Binder(), &CharacterInfoRmlModel::nameText, "name_text",
               StringUtils::WideToNarrow(CharacterAttribute->Name));
-    SyncField(m_RmlView.Binder(), &CharacterInfoRmlModel::pkLevel, "pk_level", static_cast<int>(Hero->PK));
+    SyncField(m_RmlView.Binder(), &CharacterInfoRmlModel::pkLevel, "pk_level",
+              static_cast<int>(GameLogic::HeroState::PkLevel()));
 
     wchar_t strClassName[256];
     mu_swprintf(strClassName, L"(%ls)", gCharacterManager.GetCharacterClassText(CharacterAttribute->Class));
@@ -684,8 +678,8 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
 
     wStrength = CharacterAttribute->Strength + CharacterAttribute->AddStrength;
 
-    const char* strengthSource = AttributeSource(g_isCharacterBuff((&Hero->Object), eBuff_SecretPotion1),
-                                                 CharacterAttribute->AddStrength != 0);
+    const char* strengthSource =
+        AttributeSource(GameLogic::HeroState::HasBuff(eBuff_SecretPotion1), CharacterAttribute->AddStrength != 0);
 
     wchar_t strStrength[32];
     mu_swprintf(strStrength, L"%d", wStrength);
@@ -722,7 +716,7 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
     iAttackDamageMax += add_attack_dmg_max;
     iAttackDamageMin += add_attack_dmg_min;
 
-    if (g_isCharacterBuff((&Hero->Object), eBuff_AddAG))
+    if (GameLogic::HeroState::HasBuff(eBuff_AddAG))
     {
         int wDexterity = CharacterAttribute->Dexterity + CharacterAttribute->AddDexterity;
         iAttackRating += wDexterity;
@@ -739,7 +733,7 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
     // GreaterDamageBonus after the damage type's formula.
     const GameLogic::Buffs::ShownBuffBonuses buffBonuses = GameLogic::Buffs::GetHeroShownBuffBonuses();
 
-    if (g_isCharacterBuff((&Hero->Object), eBuff_Berserker))
+    if (GameLogic::HeroState::HasBuff(eBuff_Berserker))
     {
         // The server's bonuses times its mana multiplier, as OpenMU chains them (buffs design B21, B24); the hero's
         // own formula without them.
@@ -974,15 +968,15 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
 
     const char* attackDamageSource = bAttackDamage ? "boosted" : "base";
 
-    if (g_isCharacterBuff((&Hero->Object), eBuff_Hellowin2))
+    if (GameLogic::HeroState::HasBuff(eBuff_Hellowin2))
     {
         attackDamageSource = "buffed";
     }
-    if (g_isCharacterBuff((&Hero->Object), eBuff_EliteScroll3))
+    if (GameLogic::HeroState::HasBuff(eBuff_EliteScroll3))
     {
         attackDamageSource = "buffed";
     }
-    if (g_isCharacterBuff((&Hero->Object), eBuff_CherryBlossom_Petal))
+    if (GameLogic::HeroState::HasBuff(eBuff_CherryBlossom_Petal))
     {
         attackDamageSource = "buffed";
     }
@@ -1008,8 +1002,8 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
     }
     m_RmlView.MarkDirty("str_lines");
 
-    const char* dexteritySource = AttributeSource(g_isCharacterBuff((&Hero->Object), eBuff_SecretPotion2),
-                                                  CharacterAttribute->AddDexterity != 0);
+    const char* dexteritySource =
+        AttributeSource(GameLogic::HeroState::HasBuff(eBuff_SecretPotion2), CharacterAttribute->AddDexterity != 0);
 
     wchar_t strDexterity[32];
     int wDexterity = CharacterAttribute->Dexterity + CharacterAttribute->AddDexterity;
@@ -1019,7 +1013,7 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
     SyncField(m_RmlView.Binder(), &CharacterInfoRmlModel::agiValueSource, "agi_value_source", Rml::String(dexteritySource));
 
     bool bDexSuccess = true;
-    int iBaseClass = gCharacterManager.GetBaseClass(Hero->Class);
+    int iBaseClass = GameLogic::HeroState::BaseClass();
 
     for (int i = EQUIPMENT_HELM; i <= EQUIPMENT_BOOTS; ++i)
     {
@@ -1096,7 +1090,7 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
 
     int t_adjdef = CharacterAttribute->Defense + add_defense;
 
-    if (g_isCharacterBuff((&Hero->Object), eBuff_Berserker))
+    if (GameLogic::HeroState::HasBuff(eBuff_Berserker))
     {
         int nTemp = CharacterAttribute->Dexterity + CharacterAttribute->AddDexterity;
         float fTemp = (40 - int(CharacterAttribute->Energy / 60)) / 100.f;
@@ -1131,10 +1125,10 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
         iChangeRingAddDefense = (t_adjdef + maxdefense) / 10;
     }
 
-    if (Hero->Helper.Type == MODEL_PET_PANDA)
+    if (GameLogic::HeroState::Helper().Type == MODEL_PET_PANDA)
         iChangeRingAddDefense += 50;
 
-    if (Hero->Helper.Type == MODEL_PET_UNICORN)
+    if (GameLogic::HeroState::Helper().Type == MODEL_PET_UNICORN)
         iChangeRingAddDefense += 50;
 
     // Added after the ring's percentage and the full set's, which both read t_adjdef: in OpenMU neither scales the
@@ -1155,7 +1149,7 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
     {
         nAdd_FulBlocking += GameLogic::Buffs::CutToWhole(*sent);
     }
-    else if (GameLogic::Buffs::HasIncreaseBlock(&Hero->Object))
+    else if (GameLogic::Buffs::HasIncreaseBlock(&GameLogic::HeroState::Object()))
     {
         int _AddStat = static_cast<int>(10 + (float)(CharacterAttribute->Energy - 80) / 10);
         if (_AddStat > 100)
@@ -1209,15 +1203,15 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
     model.agiLines.clear();
 
     const char* defenseSource = "base";
-    if (g_isCharacterBuff((&Hero->Object), eBuff_Hellowin3))
+    if (GameLogic::HeroState::HasBuff(eBuff_Hellowin3))
     {
         defenseSource = "buffed";
     }
-    if (g_isCharacterBuff((&Hero->Object), eBuff_EliteScroll2))
+    if (GameLogic::HeroState::HasBuff(eBuff_EliteScroll2))
     {
         defenseSource = "buffed";
     }
-    if (GameLogic::Buffs::HasIncreaseBlock(&Hero->Object))
+    if (GameLogic::Buffs::HasIncreaseBlock(&GameLogic::HeroState::Object()))
     {
         defenseSource = "boosted";
     }
@@ -1229,11 +1223,11 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
     mu_swprintf(strBlocking, I18N::Game::AttackSpeedD, wAttackSpeed);
 
     const char* attackSpeedSource = "base";
-    if (g_isCharacterBuff((&Hero->Object), eBuff_Hellowin1))
+    if (GameLogic::HeroState::HasBuff(eBuff_Hellowin1))
     {
         attackSpeedSource = "buffed";
     }
-    if (g_isCharacterBuff((&Hero->Object), eBuff_EliteScroll1))
+    if (GameLogic::HeroState::HasBuff(eBuff_EliteScroll1))
     {
         attackSpeedSource = "buffed";
     }
@@ -1269,11 +1263,11 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
     // recompute the total first, so this one keeps its branches rather than folding into
     // AttributeSource()'s two conditions.
     const char* vitalitySource = "base";
-    if (g_isCharacterBuff((&Hero->Object), eBuff_SecretPotion3))
+    if (GameLogic::HeroState::HasBuff(eBuff_SecretPotion3))
     {
         vitalitySource = "potion";
     }
-    else if (GameLogic::Buffs::HasIncreaseHealth(&Hero->Object))
+    else if (GameLogic::Buffs::HasIncreaseHealth(&GameLogic::HeroState::Object()))
     {
         CharacterMachine->CalculateAll();
         wVitality = CharacterAttribute->Vitality + CharacterAttribute->AddVitality;
@@ -1290,7 +1284,7 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
               StringUtils::WideToNarrow(strVitality));
     SyncField(m_RmlView.Binder(), &CharacterInfoRmlModel::vitValueSource, "vit_value_source", Rml::String(vitalitySource));
 
-    if (gCharacterManager.IsMasterLevel(Hero->Class) == true)
+    if (GameLogic::HeroState::IsMasterLevel() == true)
     {
         mu_swprintf(strVitality, I18N::Game::HPDD, CharacterAttribute->Life, Master_Level_Data.wMaxLife);
     }
@@ -1300,15 +1294,15 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
     }
 
     const char* hpSource = "base";
-    if (g_isCharacterBuff((&Hero->Object), eBuff_Hellowin4))
+    if (GameLogic::HeroState::HasBuff(eBuff_Hellowin4))
     {
         hpSource = "buffed";
     }
-    if (g_isCharacterBuff((&Hero->Object), eBuff_EliteScroll5))
+    if (GameLogic::HeroState::HasBuff(eBuff_EliteScroll5))
     {
         hpSource = "buffed";
     }
-    if (g_isCharacterBuff((&Hero->Object), eBuff_CherryBlossom_RiceCake))
+    if (GameLogic::HeroState::HasBuff(eBuff_CherryBlossom_RiceCake))
     {
         hpSource = "buffed";
     }
@@ -1335,8 +1329,8 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
 
     int wEnergy = CharacterAttribute->Energy + CharacterAttribute->AddEnergy;
 
-    const char* energySource = AttributeSource(g_isCharacterBuff((&Hero->Object), eBuff_SecretPotion4),
-                                               CharacterAttribute->AddEnergy != 0);
+    const char* energySource =
+        AttributeSource(GameLogic::HeroState::HasBuff(eBuff_SecretPotion4), CharacterAttribute->AddEnergy != 0);
 
     wchar_t strEnergy[256];
     mu_swprintf(strEnergy, L"%d", wEnergy);
@@ -1346,7 +1340,7 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
 
     model.eneLines.clear();
 
-    if (gCharacterManager.IsMasterLevel(Hero->Class) == true)
+    if (GameLogic::HeroState::IsMasterLevel() == true)
     {
         mu_swprintf(strEnergy, I18N::Game::ManaDD, CharacterAttribute->Mana, Master_Level_Data.wMaxMana);
     }
@@ -1354,15 +1348,15 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
         mu_swprintf(strEnergy, I18N::Game::ManaDD, CharacterAttribute->Mana, CharacterAttribute->ManaMax);
 
     const char* manaSource = "base";
-    if (g_isCharacterBuff((&Hero->Object), eBuff_Hellowin5))
+    if (GameLogic::HeroState::HasBuff(eBuff_Hellowin5))
     {
         manaSource = "buffed";
     }
-    if (g_isCharacterBuff((&Hero->Object), eBuff_EliteScroll6))
+    if (GameLogic::HeroState::HasBuff(eBuff_EliteScroll6))
     {
         manaSource = "buffed";
     }
-    if (g_isCharacterBuff((&Hero->Object), eBuff_CherryBlossom_Liguor))
+    if (GameLogic::HeroState::HasBuff(eBuff_CherryBlossom_Liguor))
     {
         manaSource = "buffed";
     }
@@ -1373,7 +1367,8 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
         int iMagicDamageMin;
         int iMagicDamageMax;
 
-        gCharacterManager.GetMagicSkillDamage(CharacterAttribute->Skill[Hero->CurrentSkill], &iMagicDamageMin, &iMagicDamageMax);
+        gCharacterManager.GetMagicSkillDamage(CharacterAttribute->Skill[GameLogic::HeroState::CurrentSkill()],
+                                              &iMagicDamageMin, &iMagicDamageMax);
 
         int iMagicDamageMinInitial = iMagicDamageMin;
         int iMagicDamageMaxInitial = iMagicDamageMax;
@@ -1475,7 +1470,7 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
             }
         }
 
-        if (g_isCharacterBuff((&Hero->Object), eBuff_Berserker))
+        if (GameLogic::HeroState::HasBuff(eBuff_Berserker))
         {
             int nTemp = CharacterAttribute->Energy + CharacterAttribute->AddEnergy;
             // The server's multiplier: its mana multiplier plus Berserker Proficiency's part, as OpenMU adds them
@@ -1509,15 +1504,15 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
         }
 
         const char* magicDamageSource = "base";
-        if (g_isCharacterBuff((&Hero->Object), eBuff_Hellowin2))
+        if (GameLogic::HeroState::HasBuff(eBuff_Hellowin2))
         {
             magicDamageSource = "buffed";
         }
-        if (g_isCharacterBuff((&Hero->Object), eBuff_EliteScroll4))
+        if (GameLogic::HeroState::HasBuff(eBuff_EliteScroll4))
         {
             magicDamageSource = "buffed";
         }
-        if (g_isCharacterBuff((&Hero->Object), eBuff_CherryBlossom_Petal))
+        if (GameLogic::HeroState::HasBuff(eBuff_CherryBlossom_Petal))
         {
             magicDamageSource = "buffed";
         }
@@ -1529,9 +1524,10 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
         int iCurseDamageMin = 0;
         int iCurseDamageMax = 0;
 
-        gCharacterManager.GetCurseSkillDamage(CharacterAttribute->Skill[Hero->CurrentSkill], &iCurseDamageMin, &iCurseDamageMax);
+        gCharacterManager.GetCurseSkillDamage(CharacterAttribute->Skill[GameLogic::HeroState::CurrentSkill()],
+                                              &iCurseDamageMin, &iCurseDamageMax);
 
-        if (g_isCharacterBuff((&Hero->Object), eBuff_Berserker))
+        if (GameLogic::HeroState::HasBuff(eBuff_Berserker))
         {
             int nTemp = CharacterAttribute->Energy + CharacterAttribute->AddEnergy;
             // The server's multiplier: its mana multiplier plus Berserker Strengthener's part, as OpenMU adds them

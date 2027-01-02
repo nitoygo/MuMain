@@ -12,6 +12,8 @@
 #include "Engine/Object/ZzzInterface.h"
 #include "Engine/Object/ZzzInventory.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
+#include "GameLogic/Character/HeroState.h"
 
 #include "GameLogic/Items/CSItemOption.h"
 #include "GameLogic/Events/CSChaosCastle.h"
@@ -126,7 +128,7 @@ void mu::ui::window::CCursedTempleResult::ClosingProcess()
         UI::EventPreview::Stop();
         return;
     }
-    SocketClient->ToGameServer()->SendIllusionTempleRewardRequest();
+    Network::GameServer::SendIllusionTempleRewardRequest();
     ResetGameResultInfo();
 }
 
@@ -310,7 +312,7 @@ void mu::ui::window::CCursedTempleResult::SyncTexts()
             row.addedExp = StringUtils::WideToNarrow(Text);
             mu_swprintf(Text, L"%d", info.s_point);
             row.point = StringUtils::WideToNarrow(Text);
-            row.hero = wcscmp(info.s_characterId, Hero->ID) == 0;
+            row.hero = wcscmp(info.s_characterId, GameLogic::HeroState::Name()) == 0;
             rows.push_back(std::move(row));
         }
     };

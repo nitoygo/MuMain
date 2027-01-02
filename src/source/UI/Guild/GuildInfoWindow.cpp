@@ -16,6 +16,8 @@
 #include "GameLogic/Social/GuildSize.h"
 #include "Scenes/SceneCore.h" // g_iLengthAuthorityCode -- CGuildBreakPasswordMsgBoxLayout's own maxLength
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
+#include "GameLogic/Character/HeroState.h"
 
 #include "Character/CharacterManager.h"
 
@@ -70,8 +72,8 @@ void ShowGuildBreakPasswordDialog()
         const std::wstring strText = g_pGenericConfirmDialog->GetInputText();
         if (!strText.empty())
         {
-            SocketClient->ToGameServer()->SendGuildKickPlayerRequest(MU_C16(GuildList[DeleteIndex].Name),
-                                                                     MU_C16(strText.c_str()));
+            Network::GameServer::SendGuildKickPlayerRequest(MU_C16(GuildList[DeleteIndex].Name),
+                                                            MU_C16(strText.c_str()));
         }
         else
         {
@@ -141,7 +143,7 @@ void mu::ui::window::CGuildInfoWindow::OpenningProcess()
 {
     m_nCurrentTab = static_cast<int>(GuildConstants::GuildTab::MEMBERS);
 
-    SocketClient->ToGameServer()->SendGuildListRequest();
+    Network::GameServer::SendGuildListRequest();
 }
 
 void mu::ui::window::CGuildInfoWindow::ClosingProcess()
@@ -180,9 +182,10 @@ bool mu::ui::window::CGuildInfoWindow::Check_Btn(int button)
     {
         if (button == BUTTON_GUILD_OUT)
         {
-            if (Hero->GuildStatus == G_MASTER)
+            if (GameLogic::HeroState::GuildStatus() == G_MASTER)
             {
-                if (!wcscmp(GuildMark[Hero->GuildMarkIndex].GuildName, GuildMark[Hero->GuildMarkIndex].UnionName))
+                if (!wcscmp(GuildMark[GameLogic::HeroState::GuildMarkIndex()].GuildName,
+                            GuildMark[GameLogic::HeroState::GuildMarkIndex()].UnionName))
                 {
                     // First proof case for CGenericConfirmDialog (see UI/Dialogs/GenericConfirmDialog.h) --
                     // was CreateMessageBox(MSGBOX_LAYOUT_CLASS(CGuildOutPerson)), an OK-only informational box.
@@ -192,7 +195,7 @@ bool mu::ui::window::CGuildInfoWindow::Check_Btn(int button)
                 }
                 else
                 {
-                    DeleteIndex = GetGuildMemberIndex(Hero->ID);
+                    DeleteIndex = GetGuildMemberIndex(GameLogic::HeroState::Name());
                     mu::ui::window::GenericDialogConfig cfg;
                     cfg.showCancel = true;
                     cfg.lines = {
@@ -207,7 +210,7 @@ bool mu::ui::window::CGuildInfoWindow::Check_Btn(int button)
             }
             else
             {
-                DeleteIndex = GetGuildMemberIndex(Hero->ID);
+                DeleteIndex = GetGuildMemberIndex(GameLogic::HeroState::Name());
                 ShowGuildBreakPasswordDialog();
             }
         }
@@ -216,7 +219,7 @@ bool mu::ui::window::CGuildInfoWindow::Check_Btn(int button)
     {
         if (button == BUTTON_GET_OUT)
         {
-            if (Hero->GuildStatus == G_MASTER)
+            if (GameLogic::HeroState::GuildStatus() == G_MASTER)
             {
                 if (const MemberEntry* pText = SelectedMember())
                 {
@@ -243,7 +246,7 @@ bool mu::ui::window::CGuildInfoWindow::Check_Btn(int button)
         {
             if (const MemberEntry* pText = SelectedMember())
             {
-                if (Hero->GuildStatus == G_MASTER)
+                if (GameLogic::HeroState::GuildStatus() == G_MASTER)
                 {
                     if (pText->guildStatus != G_MASTER)
                     {
@@ -275,8 +278,8 @@ bool mu::ui::window::CGuildInfoWindow::Check_Btn(int button)
                         };
                         cfg.onPrimary = []
                         {
-                            SocketClient->ToGameServer()->SendGuildRoleAssignRequest(
-                                G_PERSON, MU_C16(GuildList[DeleteIndex].Name), 0x03);
+                            Network::GameServer::SendGuildRoleAssignRequest(G_PERSON,
+                                                                            MU_C16(GuildList[DeleteIndex].Name), 0x03);
                         };
                         mu::ui::window::g_pGenericConfirmDialog->Show(std::move(cfg));
                     }
@@ -288,11 +291,11 @@ bool mu::ui::window::CGuildInfoWindow::Check_Btn(int button)
     {
         if (button == BUTTON_UNION_CREATE)
         {
-            if (Hero->GuildStatus == G_MASTER)
+            if (GameLogic::HeroState::GuildStatus() == G_MASTER)
             {
                 if (const UnionEntry* pText = SelectedUnion())
                 {
-                    if (wcscmp(pText->name.c_str(), GuildMark[Hero->GuildMarkIndex].GuildName))
+                    if (wcscmp(pText->name.c_str(), GuildMark[GameLogic::HeroState::GuildMarkIndex()].GuildName))
                     {
                         wcscpy(DeleteID, pText->name.c_str());
                         wchar_t szAllianceText[256];
@@ -303,8 +306,7 @@ bool mu::ui::window::CGuildInfoWindow::Check_Btn(int button)
                             {szAllianceText, false},
                             {I18N::Game::WouldYouLikeToRelease, false},
                         };
-                        cfg.onPrimary = []
-                        { SocketClient->ToGameServer()->SendRemoveAllianceGuildRequest(MU_C16(DeleteID)); };
+                        cfg.onPrimary = [] { Network::GameServer::SendRemoveAllianceGuildRequest(MU_C16(DeleteID)); };
                         mu::ui::window::g_pGenericConfirmDialog->Show(std::move(cfg));
                     }
                 }
@@ -312,10 +314,10 @@ bool mu::ui::window::CGuildInfoWindow::Check_Btn(int button)
         }
         else if (button == BUTTON_UNION_OUT)
         {
-            if (Hero->GuildStatus == G_MASTER)
+            if (GameLogic::HeroState::GuildStatus() == G_MASTER)
             {
-                const bool isUnionMaster =
-                    wcscmp(GuildMark[Hero->GuildMarkIndex].GuildName, GuildMark[Hero->GuildMarkIndex].UnionName) == 0;
+                const bool isUnionMaster = wcscmp(GuildMark[GameLogic::HeroState::GuildMarkIndex()].GuildName,
+                                                  GuildMark[GameLogic::HeroState::GuildMarkIndex()].UnionName) == 0;
                 if (isUnionMaster)
                 {
                     mu::ui::window::GenericDialogConfig cfg;
@@ -324,8 +326,8 @@ bool mu::ui::window::CGuildInfoWindow::Check_Btn(int button)
                 }
                 else
                 {
-                    SocketClient->ToGameServer()->SendGuildRelationshipChangeRequest(
-                        GuildRelationshipType::Alliance, GuildRequestType::Leave, Hero->Key);
+                    Network::GameServer::SendGuildRelationshipChangeRequest(
+                        GuildRelationshipType::Alliance, GuildRequestType::Leave, GameLogic::HeroState::Key());
                 }
             }
         }
@@ -341,12 +343,12 @@ void mu::ui::window::CGuildInfoWindow::SelectTab(int tab)
     case static_cast<int>(GuildConstants::GuildTab::INFO):
         break;
     case static_cast<int>(GuildConstants::GuildTab::MEMBERS):
-        SocketClient->ToGameServer()->SendGuildListRequest();
+        Network::GameServer::SendGuildListRequest();
         break;
     case static_cast<int>(GuildConstants::GuildTab::UNION):
-        if (m_bRequestUnionList == false && GuildMark[Hero->GuildMarkIndex].UnionName[0] != 0)
+        if (m_bRequestUnionList == false && GuildMark[GameLogic::HeroState::GuildMarkIndex()].UnionName[0] != 0)
         {
-            SocketClient->ToGameServer()->SendRequestAllianceList();
+            Network::GameServer::SendRequestAllianceList();
             m_bRequestUnionList = true;
         }
         break;
@@ -526,7 +528,7 @@ void mu::ui::window::CGuildInfoWindow::SyncContent()
                                         : UI::RmlBridge::NativeTextPx(role);
         return {StringUtils::WideToNarrow(text), px};
     };
-    const bool noGuild = Hero->GuildStatus == G_NONE;
+    const bool noGuild = GameLogic::HeroState::GuildStatus() == G_NONE;
     std::vector<Rml::String> markCells;
     std::vector<GuildLine> allianceLines;
     GuildLine hintTitle, hintLine1, hintLine2, hintLine3;
@@ -551,7 +553,8 @@ void mu::ui::window::CGuildInfoWindow::SyncContent()
         // The original's Render_Text() and each tab's Render_*().
         const float tabWidth = static_cast<float>(GuildConstants::UILayout::TAB_WIDTH);
         title = line(I18N::Game::Guild, false, 190.f);
-        mu_swprintf(Text, L"%ls ( Score:%d )", GuildMark[Hero->GuildMarkIndex].GuildName, GuildTotalScore);
+        mu_swprintf(Text, L"%ls ( Score:%d )", GuildMark[GameLogic::HeroState::GuildMarkIndex()].GuildName,
+                    GuildTotalScore);
         guildName = line(Text, false, 120.f);
         tabInfo = line(I18N::Game::Guild, false, tabWidth);
         tabMembers = line(I18N::Game::Members, false, tabWidth);
@@ -559,17 +562,18 @@ void mu::ui::window::CGuildInfoWindow::SyncContent()
 
         if (m_nCurrentTab == static_cast<int>(GuildConstants::GuildTab::INFO))
         {
-            markCells = MarkCells(GuildMark[Hero->GuildMarkIndex].Mark);
-            guildOutButton = {
-                StringUtils::WideToNarrow(Hero->GuildStatus == G_MASTER ? I18N::Game::Disband : I18N::Game::Leave),
-                true};
+            markCells = MarkCells(GuildMark[GameLogic::HeroState::GuildMarkIndex()].Mark);
+            guildOutButton = {StringUtils::WideToNarrow(GameLogic::HeroState::GuildStatus() == G_MASTER
+                                                            ? I18N::Game::Disband
+                                                            : I18N::Game::Leave),
+                              true};
             noticeLabel = line(I18N::Game::GuildAnnouncement, false, 40.f);
 
             mu_swprintf(Text, L"%ls :", I18N::Game::GuildCreationDate);
             created = line(Text, false, 40.f);
             mu_swprintf(Text, I18N::Game::GuildScoreD, GuildTotalScore);
             score = line(Text, false, 80.f);
-            if (Hero->GuildStatus == G_MASTER)
+            if (GameLogic::HeroState::GuildStatus() == G_MASTER)
             {
                 const int maxMembers = GameLogic::Social::GetMaxGuildMembers(
                     gCharacterManager.GetBaseClass(CharacterAttribute->Class), CharacterAttribute->Level,
@@ -591,7 +595,7 @@ void mu::ui::window::CGuildInfoWindow::SyncContent()
             headerPosition = line(I18N::Game::Position, false, 40.f);
             headerServer = line(I18N::Game::Server, false, 40.f);
 
-            if (Hero->GuildStatus == G_MASTER)
+            if (GameLogic::HeroState::GuildStatus() == G_MASTER)
             {
                 getPositionButton = {StringUtils::WideToNarrow(I18N::Game::Position), true};
                 freePositionButton = {StringUtils::WideToNarrow(I18N::Game::Dissolve), true};
@@ -600,7 +604,7 @@ void mu::ui::window::CGuildInfoWindow::SyncContent()
         }
         else if (m_nCurrentTab == static_cast<int>(GuildConstants::GuildTab::UNION))
         {
-            unionShown = GuildMark[Hero->GuildMarkIndex].UnionName[0] != 0;
+            unionShown = GuildMark[GameLogic::HeroState::GuildMarkIndex()].UnionName[0] != 0;
             if (unionShown)
             {
                 headerUnionName = line(I18N::Game::NAME, false, 40.f);
@@ -901,10 +905,7 @@ void mu::ui::window::CGuildInfoWindow::ReceiveGuildRelationShip(GuildRelationshi
 {
     // The reply carries the requester's key as the server sent it; OpenMU keeps the request pending until it arrives.
     const auto reply = [relationshipType, requestType, requesterKey](BYTE result)
-    {
-        SocketClient->ToGameServer()->SendGuildRelationshipChangeResponse(relationshipType, requestType, result,
-                                                                          requesterKey);
-    };
+    { Network::GameServer::SendGuildRelationshipChangeResponse(relationshipType, requestType, result, requesterKey); };
     constexpr BYTE Declined = 0x00;
     constexpr BYTE Approved = 0x01;
 

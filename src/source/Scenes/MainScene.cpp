@@ -26,6 +26,7 @@
 #include "UI/Chat/ChatMessages.h"
 #include "UI/Core/WindowAccess.h"
 #include "UI/Core/WindowSystem.h"
+#include "Data/GameConfig/PlayOptions.h"
 #include "GameLogic/Social/PartyManager.h"
 #include "GameLogic/Events/Cinematic/CDirection.h"
 #include "GameLogic/Pets/w_PetProcess.h"
@@ -549,7 +550,7 @@ bool IsBodyShadowsDisabledDebug()
 }
 bool FullEffectsEnabled()
 {
-    return g_pOption == nullptr || g_pOption->GetRenderAllEffects();
+    return Data::Config::CurrentPlayOptions().renderAllEffects;
 }
 bool ModelShadowsEnabled()
 {

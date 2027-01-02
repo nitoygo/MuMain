@@ -1,0 +1,8 @@
+# check_ui_game_access.py: file<TAB>how many uses of the Hero global it may still have. Lower it, never raise it.
+src/source/UI/Chat/ChatInput.cpp	1
+src/source/UI/Combat/SiegeUpdates.cpp	1
+src/source/UI/Events/CatapultWindow.cpp	7
+src/source/UI/Events/CursedTempleSystem.cpp	1
+src/source/UI/GameShop/MsgBoxIGSUseItemConfirm.cpp	1
+src/source/UI/Inventory/InventoryCtrl.cpp	2
+src/source/UI/Inventory/MyInventory.cpp	44

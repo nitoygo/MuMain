@@ -220,6 +220,7 @@ namespace
 #include "GameLogic/Combat/DuelMgr.h"
 #include "GameLogic/Social/MonkSystem.h"
 #include "UI/Core/WindowSystem.h"
+#include "Data/GameConfig/PlayOptions.h"
 #include "Render/Lighting/LightMoodSetting.h"
 #include "Render/Effects/EffectDraw.h"
 #include "Render/Effects/SummonerCastEffects.h"
@@ -11096,7 +11097,7 @@ void UpdatePlayerEffects(CHARACTER* c, OBJECT* o, BMD* b)
             c->ExtendStateTime += REFERENCE_FRAME_STEP;
         }
 
-        if (fullset && g_pOption->GetRenderLevel() >= 2)
+        if (fullset && Data::Config::CurrentPlayOptions().renderLevel >= 2)
         {
             PartObjectColor(c->BodyPart[5].Type, o->Alpha, 0.5f, Light);
 
@@ -11289,7 +11290,7 @@ void UpdatePlayerEffects(CHARACTER* c, OBJECT* o, BMD* b)
                     VectorCopy(Light, o->Light);
                 }
 
-                if (EquipmentLevelSet == 15 && g_pOption->GetRenderLevel() >= 4)
+                if (EquipmentLevelSet == 15 && Data::Config::CurrentPlayOptions().renderLevel >= 4)
                 {
                     // left
                     const bool spawnTrails = rand_fps_check(1);

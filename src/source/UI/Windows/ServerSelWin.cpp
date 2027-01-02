@@ -5,6 +5,7 @@
 #include "UI/Core/SceneUICoordinator.h"
 #include "UI/Core/WindowSystem.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "Network/Server/ServerListManager.h"
 #include "Network/Reconnect/LoginSceneReconnect.h"
@@ -449,7 +450,7 @@ bool CServerSelWin::ConnectToServer(CServerInfo* pServerInfo)
     if (!LoginSceneReconnect::Instance().EnsureConnected(LoginServer::Connect, pickAgain))
         return true;
 
-    SocketClient->ToConnectServer()->SendConnectionInfoRequest(static_cast<uint16_t>(pServerInfo->m_iConnectIndex));
+    Network::ConnectServer::SendConnectionInfoRequest(static_cast<uint16_t>(pServerInfo->m_iConnectIndex));
     g_pSystemLogBox->AddText(I18N::Game::ConnectingToTheServer, mu::ui::window::TYPE_SYSTEM_MESSAGE);
     g_pSystemLogBox->AddText(I18N::Game::PleaseWait, mu::ui::window::TYPE_SYSTEM_MESSAGE);
 

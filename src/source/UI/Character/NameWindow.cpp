@@ -22,6 +22,7 @@
 #include "World/GameMaps/GMHellas.h"
 #include "World/GameMaps/GM_Kanturu_3rd.h"
 #include "Render/Text/CUIRenderText.h"
+#include "GameLogic/Character/HeroState.h"
 
 // DevEditor forward declarations (must be at global scope)
 #ifdef _EDITOR
@@ -189,7 +190,7 @@ void mu::ui::window::CNameWindow::RefreshNameTags()
             if (c->Object.Kind != KIND_MONSTER
 #ifdef ASG_ADD_GENS_SYSTEM
 #ifndef PBG_MOD_STRIFE_GENSMARKRENDER
-                && (!::IsStrifeMap(World) || Hero->m_byGensInfluence == c->m_byGensInfluence)
+                && (!::IsStrifeMap(World) || GameLogic::HeroState::GensInfluence() == c->m_byGensInfluence)
 #endif // PBG_MOD_STRIFE_GENSMARKRENDER
 #endif // ASG_ADD_GENS_SYSTEM
                 && IsShopTitleVisible(c) == false)

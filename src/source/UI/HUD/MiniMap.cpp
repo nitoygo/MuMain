@@ -5,6 +5,8 @@
 #include "Data/DataHandler/DataFileIO.h"
 #include "UI/Placement/WindowPlacement.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
+#include "GameLogic/Character/HeroState.h"
 
 #include "UI/HUD/MiniMap.h"
 #include "UI/Core/WindowSystem.h"
@@ -127,7 +129,7 @@ bool mu::ui::window::CMiniMap::Create(CManager* pNewUIMng)
 
 void mu::ui::window::CMiniMap::ClosingProcess()
 {
-    SocketClient->ToGameServer()->SendCloseNpcRequest();
+    Network::GameServer::SendCloseNpcRequest();
 }
 
 float mu::ui::window::CMiniMap::GetLayerDepth()
@@ -321,7 +323,7 @@ void mu::ui::window::CMiniMap::SyncRmlModel()
     if (!m_RmlView.Document())
         return;
 
-    const bool visible = IsVisible() && m_bSuccess && Hero != nullptr;
+    const bool visible = IsVisible() && m_bSuccess && GameLogic::HeroState::Exists();
     // Over the location bar, the logs and the buff strip, under the bottom HUD: the stacking table
     // (UI/RmlBridge/RmlStackingOrder.cpp) orders it as the original's layer depths did.
     UI::RmlBridge::SyncDocumentVisibilityInFront(m_RmlView.Document(), visible);
@@ -400,8 +402,8 @@ void mu::ui::window::CMiniMap::SyncMap()
 {
     const UI::MiniMap::Screen screen = CurrentScreen();
     const float length = UI::MiniMap::MapLength;
-    const float heroY = (static_cast<float>(Hero->PositionX) / 256.f) * length;
-    const float heroX = (static_cast<float>(Hero->PositionY) / 256.f) * length;
+    const float heroY = (static_cast<float>(GameLogic::HeroState::PositionX()) / 256.f) * length;
+    const float heroX = (static_cast<float>(GameLogic::HeroState::PositionY()) / 256.f) * length;
 
     // Relative to the document: themes/<theme>/mini_map.rml -> Data/<World>/mini_map.tga.
     Rml::String source;

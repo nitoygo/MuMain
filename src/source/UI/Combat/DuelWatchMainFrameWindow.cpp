@@ -7,6 +7,7 @@
 #include "GameLogic/Combat/DuelMgr.h"
 #include "I18N/All.h"
 #include "UI/Events/EventPreview.h"
+#include "Network/ServerCommands.h"
 
 #include "Core/Utilities/StringUtils.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
@@ -167,7 +168,7 @@ bool CDuelWatchMainFrameWindow::Update()
         }
         else if (IsVisible() && g_DuelMgr.GetCurrentChannel() >= 0)
         {
-            SocketClient->ToGameServer()->SendDuelChannelQuitRequest(static_cast<BYTE>(g_DuelMgr.GetCurrentChannel()));
+            Network::GameServer::SendDuelChannelQuitRequest(static_cast<BYTE>(g_DuelMgr.GetCurrentChannel()));
         }
     }
     return true;

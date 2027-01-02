@@ -57,6 +57,7 @@
 #include "World/MapInfra/w_MapHeaders.h"
 #include "GameLogic/Social/MonkSystem.h"
 #include "UI/Core/WindowSystem.h"
+#include "Data/GameConfig/PlayOptions.h"
 #include "Camera/CameraManager.h"
 #include "Camera/CameraProjection.h"
 #include "Render/Models/Gltf/SkinnedModel.h"
@@ -7088,8 +7089,8 @@ void RenderPartObjectEffect(const OBJECT* o, int Type, const vec3_t Light, float
     // The effects and styles change the look for this draw; the object keeps its own.
     DrawLook look = DrawLook::Of(*o);
     int Level = ItemLevel;
-    // Without the option window (headless, or before the UI exists) everything is drawn at the highest level.
-    const int renderLevel = g_pOption != nullptr ? g_pOption->GetRenderLevel() : 4;
+    // The option window's effect level; it starts at the highest, so headless runs draw everything.
+    const int renderLevel = Data::Config::CurrentPlayOptions().renderLevel;
     if (RenderType & RENDER_WAVE)
     {
         Level = 0;

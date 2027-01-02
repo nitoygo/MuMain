@@ -4,6 +4,7 @@
 #include "UI/Core/WindowSystem.h"
 #include "Audio/DSPlaySound.h"
 #include "I18N/All.h"
+#include "GameLogic/Character/HeroState.h"
 
 #include "Core/Utilities/StringUtils.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
@@ -140,8 +141,8 @@ bool mu::ui::window::CQuickCommandWindow::Update()
             CloseQuickCommand();
         }
 
-        float fPos_x = pCha->Object.Position[0] - Hero->Object.Position[0];
-        float fPos_y = pCha->Object.Position[1] - Hero->Object.Position[1];
+        float fPos_x = pCha->Object.Position[0] - GameLogic::HeroState::Position()[0];
+        float fPos_y = pCha->Object.Position[1] - GameLogic::HeroState::Position()[1];
         float fDistance = sqrtf((fPos_x * fPos_x) + (fPos_y * fPos_y));
 
         if (fDistance > 300.f)

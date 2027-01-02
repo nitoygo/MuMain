@@ -30,6 +30,7 @@
 #include "Core/Utilities/Log/muConsoleDebug.h"
 #include "UI/Core/WindowAccess.h"
 #include "UI/Core/WindowSystem.h"
+#include "UI/Options/OptionUpdates.h"
 #include "Audio/DSPlaySound.h"
 #include "App/Platform/Windows/Winmain.h"
 #include "SceneCommon.h"
@@ -527,11 +528,9 @@ bool NewRenderCharacterScene(HDC hDC)
     // CManager sweep uses (UpdateMouseEvent -> UpdateKeyEvent -> Update -> Render).
     if (UI::Windows::IsVisible(mu::ui::window::INTERFACE_OPTION))
     {
-        g_pOption->UpdateMouseEvent();
-        g_pOption->UpdateKeyEvent();
-        g_pOption->Update();
+        UI::Options::UpdateWindowOutsideGame();
         BeginBitmap();
-        g_pOption->Render();
+        UI::Options::RenderWindowOutsideGame();
         EndBitmap();
     }
 

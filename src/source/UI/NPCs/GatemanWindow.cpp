@@ -13,6 +13,7 @@
 #include "Engine/Object/ZzzInfomation.h"
 #include "Engine/Object/ZzzCharacter.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "Audio/DSPlaySound.h"
 #include "UI/NPCs/UIGateKeeper.h"
@@ -141,7 +142,7 @@ void CGatemanWindow::OpeningProcess()
 
 void CGatemanWindow::ClosingProcess()
 {
-    SocketClient->ToGameServer()->SendCloseNpcRequest();
+    Network::GameServer::SendCloseNpcRequest();
 }
 
 float CGatemanWindow::GetLayerDepth()

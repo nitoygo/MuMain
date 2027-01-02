@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "Network/ServerCommands.h"
 #include "UI/Social/FriendShell.h"
 
 #include "UI/Social/FriendWindow.h"
@@ -566,7 +567,7 @@ void FriendShell::ActivateFriend()
         if (!g_pWindowMgr->GetChatReject() && !g_pFriendMenu->IsRequestWindow(name.c_str()))
         {
             g_pFriendMenu->AddRequestWindow(name.c_str());
-            SocketClient->ToGameServer()->SendChatRoomCreateRequest(MU_C16(name.c_str()));
+            Network::GameServer::SendChatRoomCreateRequest(MU_C16(name.c_str()));
         }
     }
     else if (existing != static_cast<DWORD>(-1))
@@ -586,8 +587,8 @@ void FriendShell::DeleteFriend()
     if (name.empty()) return;
     wchar_t prompt[MAX_TEXT_LENGTH + 1]{};
     mu_swprintf(prompt, L"%ls %ls", I18N::Game::DoYouReallyWishToDeleteThisFriend, name.c_str());
-    g_pWindowMgr->Dialogs().ConfirmAction(prompt, m_Owner.GetUIID(), [name]
-    { SocketClient->ToGameServer()->SendFriendDelete(MU_C16(name.c_str())); });
+    g_pWindowMgr->Dialogs().ConfirmAction(prompt, m_Owner.GetUIID(),
+                                          [name] { Network::GameServer::SendFriendDelete(MU_C16(name.c_str())); });
 }
 
 void FriendShell::OpenLetter()
@@ -603,7 +604,7 @@ void FriendShell::OpenLetter()
     if (const auto* cached = g_pLetterList->GetLetterText(id))
         UI::Social::ShowLetter(*cached);
     else
-        SocketClient->ToGameServer()->SendLetterReadRequest(id);
+        Network::GameServer::SendLetterReadRequest(id);
 }
 
 void FriendShell::WriteLetter(bool reply, bool toFriend)
@@ -641,7 +642,8 @@ void FriendShell::DeleteLetters()
     g_pWindowMgr->Dialogs().ConfirmAction(I18N::Game::AreYouSureYouWantToDeleteTheLetter, m_Owner.GetUIID(), [ids]
     {
         for (DWORD id : ids)
-            if (g_pLetterList->GetLetter(id)) SocketClient->ToGameServer()->SendLetterDeleteRequest(id);
+            if (g_pLetterList->GetLetter(id))
+                Network::GameServer::SendLetterDeleteRequest(id);
     });
 }
 
@@ -677,16 +679,17 @@ void FriendShell::ToggleChat()
 {
     if (g_pWindowMgr->GetChatReject())
     {
-        SocketClient->ToGameServer()->SendSetFriendOnlineState(1);
+        Network::GameServer::SendSetFriendOnlineState(1);
         g_pWindowMgr->SetChatReject(FALSE);
         return;
     }
-    g_pWindowMgr->Dialogs().ConfirmAction(I18N::Game::IfYouRefuseChatAllChatWindowsWillClose, m_Owner.GetUIID(), []
-    {
-        SocketClient->ToGameServer()->SendSetFriendOnlineState(0);
-        g_pWindowMgr->SetChatReject(TRUE);
-        g_pFriendMenu->CloseAllChatWindow();
-    });
+    g_pWindowMgr->Dialogs().ConfirmAction(I18N::Game::IfYouRefuseChatAllChatWindowsWillClose, m_Owner.GetUIID(),
+                                          []
+                                          {
+                                              Network::GameServer::SendSetFriendOnlineState(0);
+                                              g_pWindowMgr->SetChatReject(TRUE);
+                                              g_pFriendMenu->CloseAllChatWindow();
+                                          });
 }
 
 void FriendShell::MoveSelection(int key)

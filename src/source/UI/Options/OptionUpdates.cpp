@@ -3,6 +3,7 @@
 #include "UI/Options/OptionUpdates.h"
 
 #include "Core/Input/KeyBindings.h"
+#include "Data/GameConfig/PlayOptions.h"
 #include "GameLogic/KeyConfiguration/ChatBoxConfiguration.h"
 #include "I18N/All.h"
 #include "UI/Chat/MessageType.h"
@@ -14,9 +15,10 @@ namespace UI::Options
 {
 void ApplySaved(bool autoAttack, bool whisperSound, bool slideHelp)
 {
-    g_pOption->SetAutoAttack(autoAttack);
-    g_pOption->SetWhisperSound(whisperSound);
-    g_pOption->SetSlideHelp(slideHelp);
+    Data::Config::PlayOptions& options = Data::Config::CurrentPlayOptions();
+    options.autoAttack = autoAttack;
+    options.whisperSound = whisperSound;
+    options.slideHelp = slideHelp;
 }
 
 bool ApplySavedChatBox(std::uint8_t chatBox)
@@ -37,16 +39,30 @@ bool ApplySavedChatBox(std::uint8_t chatBox)
 
 void ResetForNewCharacter()
 {
-    g_pOption->SetAutoAttack(true);
-    g_pOption->SetWhisperSound(false);
-    g_pOption->SetSlideHelp(true);
+    Data::Config::PlayOptions& options = Data::Config::CurrentPlayOptions();
+    const Data::Config::PlayOptions start;
+    options.autoAttack = start.autoAttack;
+    options.whisperSound = start.whisperSound;
+    options.slideHelp = start.slideHelp;
     g_pChatListBox->SetNumberOfShowingLines(mu::ui::window::CChatLogWindow::DefaultShowingLines);
     g_pChatListBox->SetBackAlpha(mu::ui::window::CChatLogWindow::DefaultBackAlpha);
 }
 
 bool IsWhisperSoundOn()
 {
-    return g_pOption->IsWhisperSound();
+    return Data::Config::CurrentPlayOptions().whisperSound;
+}
+
+void UpdateWindowOutsideGame()
+{
+    g_pOption->UpdateMouseEvent();
+    g_pOption->UpdateKeyEvent();
+    g_pOption->Update();
+}
+
+void RenderWindowOutsideGame()
+{
+    g_pOption->Render();
 }
 
 void ReportKeysMovedAtLoad()

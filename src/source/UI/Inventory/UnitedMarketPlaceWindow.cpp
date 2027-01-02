@@ -11,6 +11,7 @@
 #include "Engine/Object/ZzzInfomation.h"
 #include "Engine/Object/ZzzCharacter.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "Audio/DSPlaySound.h"
 #include "World/MapInfra/MapManager.h"
@@ -105,7 +106,7 @@ bool CUnitedMarketPlaceWindow::Update()
     if (warp && m_bIsEnterButtonLocked != TRUE)
     {
         LoadingWorld = 9999999;
-        SocketClient->ToGameServer()->SendEnterMarketPlaceRequest();
+        Network::GameServer::SendEnterMarketPlaceRequest();
         m_bIsEnterButtonLocked = true;
         return true;
     }
@@ -133,7 +134,7 @@ void CUnitedMarketPlaceWindow::OpeningProcess()
 
 void CUnitedMarketPlaceWindow::ClosingProcess()
 {
-    SocketClient->ToGameServer()->SendCloseNpcRequest();
+    Network::GameServer::SendCloseNpcRequest();
 }
 
 float CUnitedMarketPlaceWindow::GetLayerDepth()

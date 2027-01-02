@@ -29,6 +29,8 @@
 #include "GameLogic/Items/TradeRestrictions.h"
 #include "UI/Inventory/JewelDropRules.h"
 #include "UI/Core/WindowCommon.h"
+#include "Network/ServerCommands.h"
+#include "GameLogic/Character/HeroState.h"
 
 namespace mu::ui::window
 {
@@ -305,7 +307,7 @@ bool CInventoryActionController::HandleSellToNPC(CInventoryCtrl* targetControl) 
             int iSourceIndex = pPickedItem ? pPickedItem->GetSourceLinealPos() : -1;
             if (iSourceIndex >= MAX_EQUIPMENT_INDEX && iSourceIndex < MAX_MY_INVENTORY_EX_INDEX)
             {
-                SocketClient->ToGameServer()->SendSellItemToNpcRequest(iSourceIndex);
+                Network::GameServer::SendSellItemToNpcRequest(iSourceIndex);
                 g_pNPCShop->SetSellingItem(true);
             }
             else
@@ -321,7 +323,7 @@ bool CInventoryActionController::HandleSellToNPC(CInventoryCtrl* targetControl) 
         return true;
     }
 
-    SocketClient->ToGameServer()->SendSellItemToNpcRequest(sourceIndex);
+    Network::GameServer::SendSellItemToNpcRequest(sourceIndex);
     g_pNPCShop->SetSellingItem(true);
     return true;
 }
@@ -387,7 +389,7 @@ int CInventoryActionController::FindAlternateEquipSlot(int nOriginalSlot, ITEM* 
 {
     if (nOriginalSlot == EQUIPMENT_WEAPON_RIGHT)
     {
-        const auto baseClass = gCharacterManager.GetBaseClass(Hero->Class);
+        const auto baseClass = GameLogic::HeroState::BaseClass();
         if (baseClass == CLASS_KNIGHT || baseClass == CLASS_DARK || baseClass == CLASS_RAGEFIGHTER)
         {
             const ITEM_ATTRIBUTE* pItemAttr = &ItemAttribute[pItem->Type];
@@ -502,12 +504,12 @@ void ConfirmExpensiveItemDrop(int tx, int ty)
     };
     cfg.onPrimary = [tx, ty, sourceIndex]
     {
-        if (Hero->Dead != 0)
+        if (GameLogic::HeroState::IsDead())
         {
             CInventoryCtrl::BackupPickedItem();
             return;
         }
-        SocketClient->ToGameServer()->SendDropItemRequest(tx, ty, sourceIndex);
+        Network::GameServer::SendDropItemRequest(tx, ty, sourceIndex);
         SendDropItem = sourceIndex;
     };
     cfg.onCancel = [] { CInventoryCtrl::BackupPickedItem(); };
@@ -516,7 +518,7 @@ void ConfirmExpensiveItemDrop(int tx, int ty)
 
 bool CInventoryActionController::TryDropItem(CInventoryCtrl* targetControl, ITEM* pItem) const
 {
-    if (Hero->Dead != 0)
+    if (GameLogic::HeroState::IsDead())
     {
         return false;
     }
@@ -548,8 +550,8 @@ bool CInventoryActionController::TryDropItem(CInventoryCtrl* targetControl, ITEM
     targetControl->RemoveItem(pItem);
     pPickedItem->HidePickedItem();
 
-    const int tx = Hero->PositionX;
-    const int ty = Hero->PositionY;
+    const int tx = GameLogic::HeroState::PositionX();
+    const int ty = GameLogic::HeroState::PositionY();
     if (isHighValue)
     {
         ConfirmExpensiveItemDrop(tx, ty);
@@ -558,7 +560,7 @@ bool CInventoryActionController::TryDropItem(CInventoryCtrl* targetControl, ITEM
 
     const int sourceIndex = pPickedItem->GetSourceLinealPos();
 
-    SocketClient->ToGameServer()->SendDropItemRequest(tx, ty, sourceIndex);
+    Network::GameServer::SendDropItemRequest(tx, ty, sourceIndex);
     SendDropItem = sourceIndex;
 
     return true;
@@ -677,7 +679,7 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
         secretPotionbufflist.push_back(eBuff_SecretPotion4);
         secretPotionbufflist.push_back(eBuff_SecretPotion5);
 
-        if (g_isCharacterBufflist((&Hero->Object), secretPotionbufflist) == eBuffNone)
+        if (GameLogic::HeroState::FirstBuffOf(secretPotionbufflist) == eBuffNone)
         {
             SendRequestUse(iIndex, 0);
             return true;
@@ -688,7 +690,7 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
     }
 
     if ((pItem->Type >= ITEM_RESET_FRUIT_STRENGTH && pItem->Type <= ITEM_RESET_FRUIT_ENERGY) ||
-        (pItem->Type == ITEM_RESET_FRUIT_CONTROL && gCharacterManager.GetBaseClass(Hero->Class) == CLASS_DARK_LORD))
+        (pItem->Type == ITEM_RESET_FRUIT_CONTROL && GameLogic::HeroState::BaseClass() == CLASS_DARK_LORD))
     {
         int point[5] = {
             0,
@@ -705,7 +707,7 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
         };
 
         const int attributeType = pItem->Type - (ITEM_RESET_FRUIT_STRENGTH);
-        const int characterClass = gCharacterManager.GetBaseClass(Hero->Class);
+        const int characterClass = GameLogic::HeroState::BaseClass();
         point[attributeType] -= nStat[characterClass][attributeType];
 
         if (point[attributeType] < (pItem->Durability * 10))
@@ -745,7 +747,7 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
         return true;
     }
 
-    if (pItem->Type == ITEM_RESET_FRUIT_CONTROL && gCharacterManager.GetBaseClass(Hero->Class) != CLASS_DARK_LORD)
+    if (pItem->Type == ITEM_RESET_FRUIT_CONTROL && GameLogic::HeroState::BaseClass() != CLASS_DARK_LORD)
     {
         CreateOkMessageBox(I18N::Game::OnlyDarklordCanUseIt);
         return true;
@@ -761,13 +763,13 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
             return true;
         }
 
-        if (Hero->SafeZone == false)
+        if (GameLogic::HeroState::InSafeZone() == false)
         {
             CreateOkMessageBox(I18N::Game::YouCanOnlyUseThisInASafeZone);
             return true;
         }
 
-        SocketClient->ToGameServer()->SendMiniGameOpeningStateRequest(MiniGameType::ChaosCastle, pItem->Level);
+        Network::GameServer::SendMiniGameOpeningStateRequest(MiniGameType::ChaosCastle, pItem->Level);
         g_pMyInventory->SetStandbyItemKey(pItem->Key);
         return true;
     }
@@ -775,20 +777,20 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
     if (pItem->Type == ITEM_DEVIL_SQUARE_TICKET)
     {
         const BYTE byPossibleLevel = CaculateFreeTicketLevel(FREETICKET_TYPE_DEVILSQUARE);
-        SocketClient->ToGameServer()->SendMiniGameOpeningStateRequest(MiniGameType::DevilSquare, byPossibleLevel);
+        Network::GameServer::SendMiniGameOpeningStateRequest(MiniGameType::DevilSquare, byPossibleLevel);
         return true;
     }
 
     if (pItem->Type == ITEM_BLOOD_CASTLE_TICKET)
     {
         const BYTE byPossibleLevel = CaculateFreeTicketLevel(FREETICKET_TYPE_BLOODCASTLE);
-        SocketClient->ToGameServer()->SendMiniGameOpeningStateRequest(MiniGameType::BloodCastle, byPossibleLevel);
+        Network::GameServer::SendMiniGameOpeningStateRequest(MiniGameType::BloodCastle, byPossibleLevel);
         return true;
     }
 
     if (pItem->Type == ITEM_KALIMA_TICKET)
     {
-        if (Hero->SafeZone || gMapManager.InHellas())
+        if (GameLogic::HeroState::InSafeZone() || gMapManager.InHellas())
         {
             g_pSystemLogBox->AddText(I18N::Game::CanTBeUsedInTheSafeZone, TYPE_ERROR_MESSAGE);
             return true;
@@ -801,32 +803,32 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
     if (pItem->Type == ITEM_ILLUSION_TEMPLE_TICKET)
     {
         const BYTE byPossibleLevel = CaculateFreeTicketLevel(FREETICKET_TYPE_CURSEDTEMPLE);
-        SocketClient->ToGameServer()->SendMiniGameOpeningStateRequest(MiniGameType::CursedTemple, byPossibleLevel);
+        Network::GameServer::SendMiniGameOpeningStateRequest(MiniGameType::CursedTemple, byPossibleLevel);
         return true;
     }
 
     if (pItem->Type == ITEM_OPEN_ACCESS_TICKET_TO_CHAOS_CASTLE)
     {
-        if (Hero->SafeZone == false)
+        if (GameLogic::HeroState::InSafeZone() == false)
         {
             CreateOkMessageBox(I18N::Game::YouCanOnlyUseThisInASafeZone);
             return true;
         }
 
-        SocketClient->ToGameServer()->SendMiniGameOpeningStateRequest(MiniGameType::ChaosCastle, pItem->Level);
+        Network::GameServer::SendMiniGameOpeningStateRequest(MiniGameType::ChaosCastle, pItem->Level);
         g_pMyInventory->SetStandbyItemKey(pItem->Key);
         return true;
     }
 
     if (pItem->Type == ITEM_SCROLL_OF_BLOOD)
     {
-        SocketClient->ToGameServer()->SendMiniGameOpeningStateRequest(MiniGameType::CursedTemple, pItem->Level);
+        Network::GameServer::SendMiniGameOpeningStateRequest(MiniGameType::CursedTemple, pItem->Level);
         return true;
     }
 
     if (pItem->Type == ITEM_DEVILS_INVITATION)
     {
-        SocketClient->ToGameServer()->SendMiniGameOpeningStateRequest(MiniGameType::DevilSquare, pItem->Level);
+        Network::GameServer::SendMiniGameOpeningStateRequest(MiniGameType::DevilSquare, pItem->Level);
         return true;
     }
 
@@ -838,7 +840,7 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
         }
         else
         {
-            SocketClient->ToGameServer()->SendMiniGameOpeningStateRequest(MiniGameType::BloodCastle, pItem->Level - 1);
+            Network::GameServer::SendMiniGameOpeningStateRequest(MiniGameType::BloodCastle, pItem->Level - 1);
         }
 
         return true;
@@ -976,7 +978,7 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
             bUse = true;
             break;
         case 1:
-            if (Hero->GuildStatus != G_MASTER)
+            if (GameLogic::HeroState::GuildStatus() != G_MASTER)
                 bUse = true;
             break;
         }

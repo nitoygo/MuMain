@@ -103,6 +103,7 @@
 #include "UI/Guild/GuildUpdates.h"
 #include "UI/HUD/HudUpdates.h"
 #include "UI/Core/WindowCommon.h" // ShowTrainerMenuDialog/ShowSeedMasterMenuDialog/etc.
+#include "GameLogic/Inventory/InventoryAccess.h"
 #include "GameLogic/Events/w_CursedTemple.h"
 #include "GameLogic/Skills/SummonSystem.h"
 #include "GameLogic/Skills/SkillManager.h"
@@ -6536,12 +6537,12 @@ BOOL ReceiveEquipmentItemExtended(std::span<const BYTE> ReceiveBuffer)
         if (iSourceIndex >= MAX_MY_INVENTORY_EX_INDEX)
         {
             GameLogic::PersonalShop::ItemPrice price;
-            if (GetPersonalItemPrice(iSourceIndex, price, g_IsPurchaseShop))
+            if (GetPersonalItemPrice(iSourceIndex, price, GameLogic::Inventory::Access()->OpenPersonalShopType()))
             {
-                RemovePersonalItemPrice(iSourceIndex, g_IsPurchaseShop);
+                RemovePersonalItemPrice(iSourceIndex, GameLogic::Inventory::Access()->OpenPersonalShopType());
                 if (Data->Index >= MAX_MY_INVENTORY_EX_INDEX)
                 {
-                    AddPersonalItemPrice(Data->Index, price, g_IsPurchaseShop);
+                    AddPersonalItemPrice(Data->Index, price, GameLogic::Inventory::Access()->OpenPersonalShopType());
                 }
             }
         }
@@ -9593,7 +9594,7 @@ void ReceiveSetPriceResult(const BYTE* ReceiveBuffer)
 {
     auto Header = (LPPSHOPSETPRICE_RESULTINFO)ReceiveBuffer;
 
-    if (g_IsPurchaseShop != PSHOPWNDTYPE_SALE)
+    if (GameLogic::Inventory::Access()->OpenPersonalShopType() != PSHOPWNDTYPE_SALE)
     {
         return;
     }
@@ -9809,7 +9810,8 @@ void ReceiveRefreshItemList(std::span<const BYTE> ReceiveBuffer)
         AddShopTitle(key, Hero, shopName);
         UI::Shop::ReplaceOwnShopItems(items, shopName);
     }
-    else if (Header->byResult == Success && g_IsPurchaseShop == PSHOPWNDTYPE_PURCHASE)
+    else if (Header->byResult == Success &&
+             GameLogic::Inventory::Access()->OpenPersonalShopType() == PSHOPWNDTYPE_PURCHASE)
     {
         std::vector<UI::Shop::ShopItem> items;
 
@@ -9923,7 +9925,7 @@ void NotifySoldItem(const BYTE* ReceiveBuffer)
 
 void NotifyClosePersonalShop(const BYTE* ReceiveBuffer)
 {
-    if (g_IsPurchaseShop == PSHOPWNDTYPE_PURCHASE)
+    if (GameLogic::Inventory::Access()->OpenPersonalShopType() == PSHOPWNDTYPE_PURCHASE)
     {
         UI::Windows::Hide(mu::ui::window::INTERFACE_MYSHOP_INVENTORY);
         UI::Windows::Hide(mu::ui::window::INTERFACE_PURCHASESHOP_INVENTORY);

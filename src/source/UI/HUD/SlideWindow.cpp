@@ -4,6 +4,7 @@
 #include "UI/HUD/SlideWindow.h"
 #include "UI/Core/WindowManager.h"
 #include "UI/Core/WindowSystem.h"
+#include "Data/GameConfig/PlayOptions.h"
 #include "Core/Utilities/StringUtils.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
@@ -69,7 +70,8 @@ void mu::ui::window::CSlideWindow::SyncRmlModel()
         return;
 
     // Slide help off in the options hides both lanes, the server's notices too, and holds them where they are.
-    const UI::HUD::SlideDisplay d = g_pOption->IsSlideHelp() ? m_pSlideMgr->Display() : UI::HUD::SlideDisplay{};
+    const UI::HUD::SlideDisplay d =
+        Data::Config::CurrentPlayOptions().slideHelp ? m_pSlideMgr->Display() : UI::HUD::SlideDisplay{};
     auto& model = m_RmlView.GetModel();
 
     // The ticker runs in the screen's W/640 x H/480 stretch: its rows scale by the height, the scroll position by

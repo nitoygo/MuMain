@@ -1,6 +1,8 @@
 #include "stdafx.h"
+#include "GameLogic/Character/HeroState.h"
 #include "GameLogic/Commands/ChatCommandCatalog.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "UI/HUD/HotKey.h"
 #include "Core/Input/KeyBindings.h"
@@ -63,7 +65,7 @@ void mu::ui::window::CHotKey::Release()
 
 bool mu::ui::window::CHotKey::UpdateMouseEvent()
 {
-    if (g_isCharacterBuff((&Hero->Object), eBuff_DuelWatch))
+    if (GameLogic::HeroState::HasBuff(eBuff_DuelWatch))
     {
         return true;
     }
@@ -88,11 +90,12 @@ bool mu::ui::window::CHotKey::UpdateMouseEvent()
                 return false;
             }
 
-            if (::IsStrifeMap(gMapManager.WorldActive) && Hero->m_byGensInfluence != pCha->m_byGensInfluence)
+            if (::IsStrifeMap(gMapManager.WorldActive) &&
+                GameLogic::HeroState::GensInfluence() != pCha->m_byGensInfluence)
                 return false;
 
-            float fPos_x = pCha->Object.Position[0] - Hero->Object.Position[0];
-            float fPos_y = pCha->Object.Position[1] - Hero->Object.Position[1];
+            float fPos_x = pCha->Object.Position[0] - GameLogic::HeroState::Position()[0];
+            float fPos_y = pCha->Object.Position[1] - GameLogic::HeroState::Position()[1];
             float fDistance = sqrtf((fPos_x * fPos_x) + (fPos_y * fPos_y));
 
             if (fDistance < 300.f)
@@ -146,7 +149,7 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
         return false;
     }
 
-    if (g_isCharacterBuff((&Hero->Object), eBuff_DuelWatch))
+    if (GameLogic::HeroState::HasBuff(eBuff_DuelWatch))
     {
         if (Core::Input::IsActionPressed(Core::Input::KeyAction::MoveMap))
         {
@@ -238,7 +241,7 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
     else if (Core::Input::IsActionPressed(Core::Input::KeyAction::MasterSkillTree))
     {
         // The Fist Master (CLASS_TEMPLENIGHT) has its master tree too (the window and its data cover it).
-        if (gCharacterManager.IsMasterLevel(Hero->Class) == true)
+        if (GameLogic::HeroState::IsMasterLevel() == true)
         {
             g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_MASTER_LEVEL);
         }
@@ -326,7 +329,7 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
         {
             if (g_InGameShopSystem->GetIsRequestShopOpenning() == false)
             {
-                SocketClient->ToGameServer()->SendCashShopOpenState(0);
+                Network::GameServer::SendCashShopOpenState(0);
                 g_InGameShopSystem->SetIsRequestShopOpenning(true);
 #ifdef KJH_MOD_SHOP_SCRIPT_DOWNLOAD
                 g_pMainFrame->SetBtnState(MAINFRAME_BTN_PARTCHARGE, true);
@@ -335,7 +338,7 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
         }
         else
         {
-            SocketClient->ToGameServer()->SendCashShopOpenState(1);
+            Network::GameServer::SendCashShopOpenState(1);
             g_pNewUISystem->Hide(mu::ui::window::INTERFACE_INGAMESHOP);
         }
 
@@ -403,7 +406,7 @@ bool mu::ui::window::CHotKey::CanToggleWindowByButton()
 {
     // UpdateKeyEvent()'s gates, but a text field being edited doesn't stop a click.
     if (m_bStateGameOver || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MINI_MAP) ||
-        g_isCharacterBuff((&Hero->Object), eBuff_DuelWatch))
+        GameLogic::HeroState::HasBuff(eBuff_DuelWatch))
     {
         return false;
     }
@@ -520,16 +523,10 @@ bool mu::ui::window::CHotKey::AutoGetItem()
             if (pObj->Live && pObj->Visible)
             {
                 vec3_t vDir;
-                VectorSubtract(pObj->Position, Hero->Object.Position, vDir);
+                VectorSubtract(pObj->Position, GameLogic::HeroState::Position(), vDir);
                 if (VectorLength(vDir) < 300)
                 {
-                    Hero->MovementType = MOVEMENT_GET;
-                    ItemKey = i;
-                    g_bAutoGetItem = true;
-                    Action(Hero, pObj, true);
-                    Hero->MovementType = MOVEMENT_MOVE;
-                    g_bAutoGetItem = false;
-
+                    GameLogic::HeroState::PickUpInReach(i);
                     return true;
                 }
             }

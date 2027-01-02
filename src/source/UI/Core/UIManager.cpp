@@ -17,6 +17,7 @@
 #include "Audio/DSPlaySound.h"
 #include "UI/Dialogs/CustomMessageBox.h"
 #include "UI/NPCs/NPCShop.h"
+#include "Network/ServerCommands.h"
 
 extern int g_iKeyPadEnable;
 extern int g_iChatInputType;
@@ -216,7 +217,7 @@ bool CUIManager::Open(DWORD dwInterface, DWORD dwExtraData)
 
             if (g_iPShopWndType != PSHOPWNDTYPE_NONE) {
                 g_ErrorReport.Write(L"@ OpenPersonalShop : SendRequestInventory\n");
-                SocketClient->ToGameServer()->SendInventoryRequest();
+                Network::GameServer::SendInventoryRequest();
             }
 
             CreatePersonalItemTable();
@@ -235,7 +236,7 @@ bool CUIManager::Open(DWORD dwInterface, DWORD dwExtraData)
 
             if (g_iPShopWndType != PSHOPWNDTYPE_NONE) {
                 g_ErrorReport.Write(L"@ OpenPersonalShop : SendRequestInventory\n");
-                SocketClient->ToGameServer()->SendInventoryRequest();
+                Network::GameServer::SendInventoryRequest();
             }
             CreatePersonalItemTable();
 

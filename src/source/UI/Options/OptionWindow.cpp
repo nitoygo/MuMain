@@ -9,6 +9,7 @@
 #include "Data/DataHandler/ItemData/ItemDataHandler.h"
 #include "Data/GameConfig/GameConfig.h"
 #include "Data/GameConfig/GameConfigConstants.h"
+#include "Data/GameConfig/PlayOptions.h"
 #include "Render/Look/GraphicsQuality.h"
 #include "Render/Look/LookPresetSetting.h"
 #include "Render/Look/LookProfileSetting.h"
@@ -151,6 +152,12 @@ bool UI::Options::ResolutionChoosable(WindowMode mode)
 
 namespace
 {
+// The session's play options the window shows and changes.
+Data::Config::PlayOptions& Play()
+{
+    return Data::Config::CurrentPlayOptions();
+}
+
 // The index of the entry of an ascending, non-empty percentage ladder nearest to `percent`; ties
 // resolve to the lower entry.
 int FindClosestPercentIndex(const std::vector<int>& choices, int percent)
@@ -371,13 +378,7 @@ mu::ui::window::COptionWindow::COptionWindow()
 {
     m_pNewUIMng = NULL;
 
-    m_bAutoAttack = true;
-    m_bWhisperSound = false;
-    m_bSlideHelp = true;
-    m_iVolumeLevel = GameConfig::GetInstance().GetSoundVolume();
     m_iMusicLevel = GameConfig::GetInstance().GetMusicVolume();
-    m_iRenderLevel = 4;
-    m_bRenderAllEffects = true;
     m_iResolutionIndex = 0;
     m_windowMode = GameConfig::GetInstance().GetWindowMode();
     m_iLanguageIndex = FindCurrentLanguageIndex();
@@ -987,7 +988,7 @@ void mu::ui::window::COptionWindow::SyncImpliedEffectRows(OptionRmlModel& model)
             m_RmlView.MarkDirty(name);
         }
     };
-    const bool noBodyShadows = !m_bRenderAllEffects;
+    const bool noBodyShadows = !Play().renderAllEffects;
     const bool noWingShadow = noBodyShadows || m_bDisableBodyShadows;
     syncFlag(model.skillEffectModelsLocked, "skill_effect_models_locked", m_bDisableEffects);
     syncFlag(model.boidsLocked, "boids_locked", m_bDisableEffects);
@@ -1076,7 +1077,7 @@ void mu::ui::window::COptionWindow::RmlDropdownOptionClick(int dropdownId, int o
 
 void mu::ui::window::COptionWindow::RmlToggleAutoAttack()
 {
-    m_bAutoAttack = !m_bAutoAttack;
+    Play().autoAttack = !Play().autoAttack;
     // The server keeps it with the key configuration: saved as it changes, so a crash or a disconnect
     // doesn't lose it.
     SaveOptionsIfInGame();
@@ -1084,7 +1085,7 @@ void mu::ui::window::COptionWindow::RmlToggleAutoAttack()
 
 void mu::ui::window::COptionWindow::RmlToggleWhisperSound()
 {
-    m_bWhisperSound = !m_bWhisperSound;
+    Play().whisperSound = !Play().whisperSound;
     // The server keeps it with the key configuration: saved as it changes, so a crash or a disconnect
     // doesn't lose it.
     SaveOptionsIfInGame();
@@ -1092,7 +1093,7 @@ void mu::ui::window::COptionWindow::RmlToggleWhisperSound()
 
 void mu::ui::window::COptionWindow::RmlToggleSlideHelp()
 {
-    m_bSlideHelp = !m_bSlideHelp;
+    Play().slideHelp = !Play().slideHelp;
     // The server keeps it with the key configuration: saved as it changes, so a crash or a disconnect
     // doesn't lose it.
     SaveOptionsIfInGame();
@@ -1100,12 +1101,12 @@ void mu::ui::window::COptionWindow::RmlToggleSlideHelp()
 
 void mu::ui::window::COptionWindow::RmlToggleRenderAllEffects()
 {
-    m_bRenderAllEffects = !m_bRenderAllEffects;
+    Play().renderAllEffects = !Play().renderAllEffects;
 }
 
 void mu::ui::window::COptionWindow::RmlSoundVolumeChanged(int value)
 {
-    m_iVolumeLevel = std::clamp(value, 0, 10);
+    GameConfig::GetInstance().SetSoundVolume(std::clamp(value, 0, 10));
     OnSoundVolumeChanged();
 }
 
@@ -1118,7 +1119,7 @@ void mu::ui::window::COptionWindow::RmlMusicVolumeChanged(int value)
 void mu::ui::window::COptionWindow::RmlRenderLevelChanged(int value)
 {
     // Five cells, levels 0..4; the game reads level 4 as everything on.
-    m_iRenderLevel = std::clamp(value, 0, 4);
+    Play().renderLevel = std::clamp(value, 0, Data::Config::MaxRenderLevel);
 }
 
 void mu::ui::window::COptionWindow::RmlGaugeEvent(Rml::Event& event, int gauge)
@@ -1133,7 +1134,8 @@ void mu::ui::window::COptionWindow::RmlGaugeEvent(Rml::Event& event, int gauge)
     switch (gauge)
     {
     case 0:
-        if (const auto next = UI::RmlBridge::ApplyLevelGaugeEvent(event, m_iVolumeLevel, 10, volumeFromPointer))
+        if (const auto next = UI::RmlBridge::ApplyLevelGaugeEvent(event, GameConfig::GetInstance().GetSoundVolume(), 10,
+                                                                  volumeFromPointer))
             RmlSoundVolumeChanged(*next);
         break;
     case 1:
@@ -1141,7 +1143,8 @@ void mu::ui::window::COptionWindow::RmlGaugeEvent(Rml::Event& event, int gauge)
             RmlMusicVolumeChanged(*next);
         break;
     case 2:
-        if (const auto next = UI::RmlBridge::ApplyLevelGaugeEvent(event, m_iRenderLevel, 4, renderFromPointer))
+        if (const auto next = UI::RmlBridge::ApplyLevelGaugeEvent(event, Play().renderLevel,
+                                                                  Data::Config::MaxRenderLevel, renderFromPointer))
             RmlRenderLevelChanged(*next);
         break;
     default:
@@ -1307,7 +1310,7 @@ void mu::ui::window::COptionWindow::RmlToggleDisableBoids()
 
 void mu::ui::window::COptionWindow::RmlToggleDisableWingShadow()
 {
-    if (!m_bRenderAllEffects || m_bDisableBodyShadows)
+    if (!Play().renderAllEffects || m_bDisableBodyShadows)
         return; // no body shadow is drawn, the wing's included
     m_bDisableWingShadow = !m_bDisableWingShadow;
     SetDisableWingShadow(m_bDisableWingShadow);
@@ -1317,7 +1320,7 @@ void mu::ui::window::COptionWindow::RmlToggleDisableWingShadow()
 
 void mu::ui::window::COptionWindow::RmlToggleDisableBodyShadows()
 {
-    if (!m_bRenderAllEffects)
+    if (!Play().renderAllEffects)
         return; // without full effects no body shadow is drawn
     m_bDisableBodyShadows = !m_bDisableBodyShadows;
     SetDisableBodyShadows(m_bDisableBodyShadows);
@@ -1771,9 +1774,9 @@ void mu::ui::window::COptionWindow::RmlClickClose()
 
 void mu::ui::window::COptionWindow::OnSoundVolumeChanged()
 {
-    m_SoundOnOff = (m_iVolumeLevel > 0) ? 1 : 0;
-    SetEffectVolumeLevel(m_iVolumeLevel);
-    GameConfig::GetInstance().SetSoundVolume(m_iVolumeLevel);
+    const int volume = GameConfig::GetInstance().GetSoundVolume();
+    m_SoundOnOff = (volume > 0) ? 1 : 0;
+    SetEffectVolumeLevel(volume);
     GameConfig::GetInstance().Save();
 }
 
@@ -1787,66 +1790,6 @@ void mu::ui::window::COptionWindow::OnMusicVolumeChanged()
 
     GameConfig::GetInstance().SetMusicVolume(m_iMusicLevel);
     GameConfig::GetInstance().Save();
-}
-
-void mu::ui::window::COptionWindow::SetAutoAttack(bool bAuto)
-{
-    m_bAutoAttack = bAuto;
-}
-
-bool mu::ui::window::COptionWindow::IsAutoAttack()
-{
-    return m_bAutoAttack;
-}
-
-void mu::ui::window::COptionWindow::SetWhisperSound(bool bSound)
-{
-    m_bWhisperSound = bSound;
-}
-
-bool mu::ui::window::COptionWindow::IsWhisperSound()
-{
-    return m_bWhisperSound;
-}
-
-void mu::ui::window::COptionWindow::SetSlideHelp(bool bHelp)
-{
-    m_bSlideHelp = bHelp;
-}
-
-bool mu::ui::window::COptionWindow::IsSlideHelp()
-{
-    return m_bSlideHelp;
-}
-
-void mu::ui::window::COptionWindow::SetVolumeLevel(int iVolume)
-{
-    m_iVolumeLevel = iVolume;
-}
-
-int mu::ui::window::COptionWindow::GetVolumeLevel()
-{
-    return m_iVolumeLevel;
-}
-
-void mu::ui::window::COptionWindow::SetRenderLevel(int iRender)
-{
-    m_iRenderLevel = iRender;
-}
-
-int mu::ui::window::COptionWindow::GetRenderLevel()
-{
-    return m_iRenderLevel;
-}
-
-void mu::ui::window::COptionWindow::SetRenderAllEffects(bool bRenderAllEffects)
-{
-    m_bRenderAllEffects = bRenderAllEffects;
-}
-
-bool mu::ui::window::COptionWindow::GetRenderAllEffects()
-{
-    return m_bRenderAllEffects;
 }
 
 int mu::ui::window::COptionWindow::FindCurrentResolutionIndex()
@@ -2301,18 +2244,40 @@ void mu::ui::window::COptionWindow::SyncRmlModel()
     // positioned/root_x/root_y stay at their model defaults (false/0/0, see OptionRmlModel's own
     // comment): window_shell's `.center-both` CSS places the window, a drag moves it.
 
-    if (model.autoAttack != m_bAutoAttack) { model.autoAttack = m_bAutoAttack; m_RmlView.MarkDirty("auto_attack"); }
-    if (model.whisperSound != m_bWhisperSound) { model.whisperSound = m_bWhisperSound; m_RmlView.MarkDirty("whisper_sound"); }
-    if (model.slideHelp != m_bSlideHelp) { model.slideHelp = m_bSlideHelp; m_RmlView.MarkDirty("slide_help"); }
-    if (model.renderAllEffects != m_bRenderAllEffects)
+    const Data::Config::PlayOptions& play = Play();
+    if (model.autoAttack != play.autoAttack)
     {
-        model.renderAllEffects = m_bRenderAllEffects;
+        model.autoAttack = play.autoAttack;
+        m_RmlView.MarkDirty("auto_attack");
+    }
+    if (model.whisperSound != play.whisperSound)
+    {
+        model.whisperSound = play.whisperSound;
+        m_RmlView.MarkDirty("whisper_sound");
+    }
+    if (model.slideHelp != play.slideHelp)
+    {
+        model.slideHelp = play.slideHelp;
+        m_RmlView.MarkDirty("slide_help");
+    }
+    if (model.renderAllEffects != play.renderAllEffects)
+    {
+        model.renderAllEffects = play.renderAllEffects;
         m_RmlView.MarkDirty("render_all_effects");
     }
 
-    if (model.soundVolume != m_iVolumeLevel) { model.soundVolume = m_iVolumeLevel; m_RmlView.MarkDirty("sound_volume"); }
+    const int soundVolume = GameConfig::GetInstance().GetSoundVolume();
+    if (model.soundVolume != soundVolume)
+    {
+        model.soundVolume = soundVolume;
+        m_RmlView.MarkDirty("sound_volume");
+    }
     if (model.musicVolume != m_iMusicLevel) { model.musicVolume = m_iMusicLevel; m_RmlView.MarkDirty("music_volume"); }
-    if (model.renderLevel != m_iRenderLevel) { model.renderLevel = m_iRenderLevel; m_RmlView.MarkDirty("render_level"); }
+    if (model.renderLevel != play.renderLevel)
+    {
+        model.renderLevel = play.renderLevel;
+        m_RmlView.MarkDirty("render_level");
+    }
 
     std::vector<Rml::String> newResolutionLabels;
     newResolutionLabels.reserve(m_resolutionLabels.size());

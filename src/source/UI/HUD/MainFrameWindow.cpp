@@ -1,7 +1,9 @@
 
 #include "stdafx.h"
 #include <algorithm>
+#include "GameLogic/Character/HeroState.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "UI/HUD/MainFrameWindow.h"	// self
 #include "UI/Options/OptionWindow.h"
@@ -500,7 +502,7 @@ bool mu::ui::window::CMainFrameWindow::Update()
             {
                 if (g_InGameShopSystem->GetIsRequestShopOpenning() == false)
                 {
-                    SocketClient->ToGameServer()->SendCashShopOpenState(0);
+                    Network::GameServer::SendCashShopOpenState(0);
                     g_InGameShopSystem->SetIsRequestShopOpenning(true);
 #ifdef KJH_MOD_SHOP_SCRIPT_DOWNLOAD
                     SetBtnState(MAINFRAME_BTN_PARTCHARGE, true);
@@ -509,7 +511,7 @@ bool mu::ui::window::CMainFrameWindow::Update()
             }
             else
             {
-                SocketClient->ToGameServer()->SendCashShopOpenState(1);
+                Network::GameServer::SendCashShopOpenState(1);
                 g_pNewUISystem->Hide(mu::ui::window::INTERFACE_INGAMESHOP);
             }
         }
@@ -561,7 +563,7 @@ void mu::ui::window::CMainFrameWindow::SyncRmlModel()
 
     // HP/MP -- legacy RenderLifeMana(). fLife/fMana there are the EMPTY fraction; store filled.
     DWORD wLifeMax, wLife, wManaMax, wMana;
-    if (gCharacterManager.IsMasterLevel(Hero->Class) == true)
+    if (GameLogic::HeroState::IsMasterLevel() == true)
     {
         wLifeMax = Master_Level_Data.wMaxLife;
         wLife = std::min<int>(std::max<int>(0, CharacterAttribute->Life), wLifeMax);
@@ -580,7 +582,7 @@ void mu::ui::window::CMainFrameWindow::SyncRmlModel()
 
     syncFloat(&MainFrameRmlModel::hpFraction, "hp_fraction", wLifeMax > 0 ? wLife / (float)wLifeMax : 0.f);
     syncFloat(&MainFrameRmlModel::mpFraction, "mp_fraction", wManaMax > 0 ? wMana / (float)wManaMax : 0.f);
-    syncBool(&MainFrameRmlModel::poisoned, "poisoned", g_isCharacterBuff((&Hero->Object), eDeBuff_Poison));
+    syncBool(&MainFrameRmlModel::poisoned, "poisoned", GameLogic::HeroState::HasBuff(eDeBuff_Poison));
 
     // "X / Y" (current/max), not just "X" -- shared model field, both themes.
     wchar_t szNum[32] = {};
@@ -601,7 +603,7 @@ void mu::ui::window::CMainFrameWindow::SyncRmlModel()
 
     // AG (stamina/skill-mana) -- legacy RenderGuageAG().
     DWORD dwMaxSkillMana, dwSkillMana;
-    if (gCharacterManager.IsMasterLevel(Hero->Class) == true)
+    if (GameLogic::HeroState::IsMasterLevel() == true)
     {
         dwMaxSkillMana = std::max<int>(1, Master_Level_Data.wMaxBP);
         dwSkillMana = std::min<int>(dwMaxSkillMana, CharacterAttribute->SkillMana);
@@ -621,7 +623,7 @@ void mu::ui::window::CMainFrameWindow::SyncRmlModel()
 
     // SD (shield) -- legacy RenderGuageSD().
     DWORD wMaxShield, wShield;
-    if (gCharacterManager.IsMasterLevel(Hero->Class) == true)
+    if (GameLogic::HeroState::IsMasterLevel() == true)
     {
         wMaxShield = std::max<int>(1, Master_Level_Data.wMaxShield);
         wShield = std::min<int>(wMaxShield, CharacterAttribute->Shield);
@@ -728,10 +730,11 @@ void mu::ui::window::CMainFrameWindow::SyncRmlModel()
              g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_GUILDINFO));
     syncBool(&MainFrameRmlModel::commandOpen, "command_open",
              g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_COMMAND));
-    if (Hero != nullptr && (Hero->PositionX != m_iCoordHeroX || Hero->PositionY != m_iCoordHeroY))
+    if (GameLogic::HeroState::Exists() &&
+        (GameLogic::HeroState::PositionX() != m_iCoordHeroX || GameLogic::HeroState::PositionY() != m_iCoordHeroY))
     {
-        m_iCoordHeroX = Hero->PositionX;
-        m_iCoordHeroY = Hero->PositionY;
+        m_iCoordHeroX = GameLogic::HeroState::PositionX();
+        m_iCoordHeroY = GameLogic::HeroState::PositionY();
         syncText(&MainFrameRmlModel::coordX, "coord_x", std::to_string(m_iCoordHeroX));
         syncText(&MainFrameRmlModel::coordY, "coord_y", std::to_string(m_iCoordHeroY));
     }
@@ -800,8 +803,9 @@ void mu::ui::window::CMainFrameWindow::SyncRmlModel()
     syncText(&MainFrameRmlModel::skillSlot4Icon, "skill_slot_4_icon", g_pSkillList->GetHotKeySlotIconDecorator(4));
     syncText(&MainFrameRmlModel::currentSkillIcon, "current_skill_icon", g_pSkillList->GetCurrentSkillIconDecorator());
     syncText(&MainFrameRmlModel::currentSkillHotkey, "current_skill_hotkey",
-             CharacterAttribute->SkillNumber > 0 ? hotkeyText(g_pSkillList->GetSkillHotKeyNumber(Hero->CurrentSkill))
-                                                 : Rml::String());
+             CharacterAttribute->SkillNumber > 0
+                 ? hotkeyText(g_pSkillList->GetSkillHotKeyNumber(GameLogic::HeroState::CurrentSkill()))
+                 : Rml::String());
 
     // Skill list cooldown fractions.
     syncFloat(&MainFrameRmlModel::skillSlot0Cooldown, "skill_slot_0_cooldown", g_pSkillList->GetHotKeySlotCooldownFraction(0));

@@ -11,6 +11,7 @@
 #include "UI/Placement/WindowPlacement.h"
 #include "UI/Social/SocialWorkspace.h"
 #include "UI/Inventory/CursorItemLayer.h"
+#include "UI/Inventory/WindowInventoryAccess.h"
 
 // Defined in Winmain.cpp; only ever declared at file scope (see MainScene.cpp).
 extern int LoadingWorld;
@@ -228,6 +229,8 @@ bool CSystem::LoadMainSceneInterface()
         return false;
 
     m_pNewMyInventory = new CMyInventory;
+    // The game asks the item windows through GameLogic::Inventory for as long as the inventory window exists.
+    GameLogic::Inventory::SetAccess(&UI::Inventory::WindowInventoryAccess());
     if (false == m_pNewMyInventory->Create(m_pNewUIMng))
         return false;
 
@@ -663,6 +666,7 @@ void CSystem::UnloadMainSceneInterface()
     SAFE_DELETE(m_pNewGateSwitchWindow);
     SAFE_DELETE(m_pNewNPCShop);
     SAFE_DELETE(m_pNewPetInfoWindow);
+    GameLogic::Inventory::SetAccess(nullptr);
     SAFE_DELETE(m_pNewMyInventory);
     SAFE_DELETE(m_pNewFriendWindow);
     SAFE_DELETE(m_pNewChatInputBox);

@@ -8,6 +8,7 @@
 #include "Audio/DSPlaySound.h"
 #include "I18N/All.h"
 #include "UI/Core/WindowGeometry.h"
+#include "Network/ServerCommands.h"
 
 #include "Core/Utilities/StringUtils.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
@@ -140,7 +141,7 @@ bool mu::ui::window::CCatapultWindow::Update()
         }
         else if (fire && !m_bFireLocked && m_iAreaIndex > -1)
         {
-            SocketClient->ToGameServer()->SendFireCatapultRequest(m_iNpcKey, m_iAreaIndex + 1);
+            Network::GameServer::SendFireCatapultRequest(m_iNpcKey, m_iAreaIndex + 1);
             g_pNewUISystem->Hide(mu::ui::window::INTERFACE_CATAPULT);
         }
     }
@@ -172,7 +173,7 @@ void mu::ui::window::CCatapultWindow::OpenningProcess()
 
 void mu::ui::window::CCatapultWindow::ClosingProcess()
 {
-    SocketClient->ToGameServer()->SendCloseNpcRequest();
+    Network::GameServer::SendCloseNpcRequest();
 }
 
 void mu::ui::window::CCatapultWindow::Init(int iKey, int iType)

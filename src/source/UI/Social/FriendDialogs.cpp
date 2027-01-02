@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "Network/ServerCommands.h"
 #include "UI/Social/FriendDialogs.h"
 
 #include "UI/Social/FriendWindow.h"
@@ -95,14 +96,8 @@ void FriendDialogs::FriendRequest(const wchar_t* text, const wchar_t* name)
 {
     auto config = Question(text);
     const std::wstring friendName(name);
-    config.onPrimary = [friendName]
-    {
-        SocketClient->ToGameServer()->SendFriendAddResponse(1, MU_C16(friendName.c_str()));
-    };
-    config.onCancel = [friendName]
-    {
-        SocketClient->ToGameServer()->SendFriendAddResponse(0, MU_C16(friendName.c_str()));
-    };
+    config.onPrimary = [friendName] { Network::GameServer::SendFriendAddResponse(1, MU_C16(friendName.c_str())); };
+    config.onCancel = [friendName] { Network::GameServer::SendFriendAddResponse(0, MU_C16(friendName.c_str())); };
     Show(std::move(config));
 }
 

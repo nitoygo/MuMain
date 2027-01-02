@@ -5,6 +5,7 @@
 #include "UI/Core/WindowCommon.h"
 #include "UI/Core/WindowSystem.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 // Owns send validation, the player's portrait, and the close check. LetterWriteView owns its RmlUi document.
 
@@ -146,9 +147,8 @@ void CUILetterWriteWindow::Send()
     const BYTE data1 = static_cast<BYTE>(((zoom << 6) & 0xC0) | (angle & 0x3F));
     const BYTE data2 = static_cast<BYTE>(m_Photo.GetCurrentAction() - AT_ATTACK1);
     const WORD length = static_cast<WORD>(std::min<size_t>(MAX_LETTERTEXT_LENGTH, body.size()));
-    SocketClient->ToGameServer()->SendLetterSendRequest(GetUIID(), MU_C16(mailto.c_str()),
-                                                       MU_C16(subject.c_str()), data1, data2, length,
-                                                       MU_C16(body.c_str()));
+    Network::GameServer::SendLetterSendRequest(GetUIID(), MU_C16(mailto.c_str()), MU_C16(subject.c_str()), data1, data2,
+                                               length, MU_C16(body.c_str()));
 }
 
 void CUILetterWriteWindow::RequestClose()

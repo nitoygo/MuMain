@@ -9,6 +9,7 @@
 #include "UI/HUD/Skills/MasterSkillTreeLayout.h"
 #include "UI/Dialogs/GenericConfirmDialog.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "Audio/DSPlaySound.h"
 #include "UI/Dialogs/CommonMessageBox.h"
@@ -881,7 +882,7 @@ bool mu::ui::window::CMasterLevel::CheckAttributeArea(const _MASTER_SKILLTREE_DA
     };
     cfg.onPrimary = []
     {
-        SocketClient->ToGameServer()->SendAddMasterSkillPoint(g_pMasterLevelInterface->GetCurSkillID());
+        Network::GameServer::SendAddMasterSkillPoint(g_pMasterLevelInterface->GetCurSkillID());
         MouseLButton = false;
         MouseLButtonPop = false;
         MouseLButtonPush = false;

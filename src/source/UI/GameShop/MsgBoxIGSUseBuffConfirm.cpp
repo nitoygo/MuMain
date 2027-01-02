@@ -4,7 +4,7 @@
 #ifdef KJH_ADD_INGAMESHOP_UI_SYSTEM
 #include "MsgBoxIGSUseBuffConfirm.h"
 
-#include "Network/Server/WSclient.h" // SocketClient
+#include "Network/ServerCommands.h"
 #include "UI/Dialogs/GenericConfirmDialog.h"
 
 void ShowIGSUseBuffConfirmDialog(int iStorageSeq, int iStorageItemSeq, WORD wItemCode, wchar_t szItemType,
@@ -21,9 +21,8 @@ void ShowIGSUseBuffConfirmDialog(int iStorageSeq, int iStorageItemSeq, WORD wIte
     cfg.lines = {{szDescription, false}};
     cfg.onPrimary = [iStorageSeq, iStorageItemSeq, wItemCode, szItemType]
     {
-        SocketClient->ToGameServer()->SendCashShopStorageItemConsumeRequest(iStorageSeq, iStorageItemSeq, wItemCode,
-                                                                            szItemType);
-        SocketClient->ToGameServer()->SendCashShopPointInfoRequest();
+        Network::GameServer::SendCashShopStorageItemConsumeRequest(iStorageSeq, iStorageItemSeq, wItemCode, szItemType);
+        Network::GameServer::SendCashShopPointInfoRequest();
     };
     g_pGenericConfirmDialog->Show(std::move(cfg));
 }

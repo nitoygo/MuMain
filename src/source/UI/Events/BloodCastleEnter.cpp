@@ -1,6 +1,8 @@
 ﻿
 #include "stdafx.h"
+#include "GameLogic/Character/HeroState.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "UI/Events/BloodCastleEnter.h"
 #include "UI/Core/WindowSystem.h"
@@ -150,7 +152,7 @@ bool CEnterBloodCastle::Update()
     }
     if (pressed >= 0 && pressed == m_iNumActiveBtn)
     {
-        SocketClient->ToGameServer()->SendBloodCastleEnterRequest(m_iNumActiveBtn + 1, 0xFF);
+        Network::GameServer::SendBloodCastleEnterRequest(m_iNumActiveBtn + 1, 0xFF);
         g_pNewUISystem->Hide(mu::ui::window::INTERFACE_BLOODCASTLE);
     }
 
@@ -171,11 +173,11 @@ float CEnterBloodCastle::GetLayerDepth()
 
 void CEnterBloodCastle::OpenningProcess()
 {
-    SocketClient->ToGameServer()->SendCloseNpcRequest();
+    Network::GameServer::SendCloseNpcRequest();
 
     int iLimitLVIndex = 0;
-    if (gCharacterManager.GetBaseClass(Hero->Class) == CLASS_DARK || gCharacterManager.GetBaseClass(Hero->Class) == CLASS_DARK_LORD
-        || gCharacterManager.GetBaseClass(Hero->Class) == CLASS_RAGEFIGHTER)
+    if (GameLogic::HeroState::BaseClass() == CLASS_DARK || GameLogic::HeroState::BaseClass() == CLASS_DARK_LORD ||
+        GameLogic::HeroState::BaseClass() == CLASS_RAGEFIGHTER)
     {
         iLimitLVIndex = 1;
     }
@@ -201,7 +203,7 @@ void CEnterBloodCastle::OpenningProcess()
 
 void CEnterBloodCastle::ClosingProcess()
 {
-    SocketClient->ToGameServer()->SendCloseNpcRequest();
+    Network::GameServer::SendCloseNpcRequest();
 }
 
 void CEnterBloodCastle::SetViewContent(const std::vector<EventEntryView::Button>& buttons)

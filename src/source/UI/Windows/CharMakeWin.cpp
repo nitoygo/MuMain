@@ -19,6 +19,7 @@
 #include "Scenes/SceneCore.h"
 #include "I18N/All.h"
 #include "Core/Globals/_enum.h"
+#include "Network/ServerCommands.h"
 
 #include "App/Platform/Windows/Local.h"
 #include "Character/CharacterManager.h"
@@ -470,7 +471,7 @@ void CCharMakeWin::RequestCreateCharacter()
     {
         const auto classByte = static_cast<CharacterClassNumber>((CharacterView.Class << 2) + CharacterView.Skin);
         CurrentProtocolState = REQUEST_CREATE_CHARACTER;
-        SocketClient->ToGameServer()->SendCreateCharacter(MU_C16(InputText[0]), classByte);
+        Network::GameServer::SendCreateCharacter(MU_C16(InputText[0]), classByte);
         // SendRequestCreateCharacter(InputText[0], CharacterView.Class, CharacterView.Skin);
         Show(false);
         rUIMng.PopUpMsgWin(MESSAGE_WAIT);

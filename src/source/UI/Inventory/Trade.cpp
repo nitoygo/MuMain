@@ -1,6 +1,8 @@
 ﻿
 #include "stdafx.h"
+#include "GameLogic/Character/HeroState.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "UI/Inventory/Trade.h"
 #include "GameLogic/Items/TradeChangeWarning.h"
@@ -270,7 +272,7 @@ bool CTrade::UpdateMouseEvent()
             CInventoryCtrl::GetPickedItem()->GetOwnerInventory() == m_pMyInvenCtrl && m_bMyConfirm)
         {
             m_bMyConfirm = false;
-            SocketClient->ToGameServer()->SendTradeButtonStateChange(TradeButtonState::Unchecked);
+            Network::GameServer::SendTradeButtonStateChange(TradeButtonState::Unchecked);
         }
 
         return false;
@@ -498,7 +500,7 @@ void CTrade::SyncRmlModel()
     syncText(&TradeRmlModel::myGoldTier, "my_gold_tier",
              UI::RmlBridge::GoldTierKey(GameLogic::Items::ClassifyGoldAmount(m_nMyTradeGold)));
 
-    syncWide(&TradeRmlModel::myIdText, "my_id_text", Hero->ID);
+    syncWide(&TradeRmlModel::myIdText, "my_id_text", GameLogic::HeroState::Name());
 
     syncBool(&TradeRmlModel::yourConfirmChecked, "your_confirm_checked", m_bYourConfirm);
     syncBool(&TradeRmlModel::myConfirmChecked, "my_confirm_checked", m_bMyConfirm);
@@ -605,7 +607,7 @@ void CTrade::SendRequestItemToTrade(const UI::Items::Placement::HeldItemMove& mo
 void CTrade::UncheckMyConfirm()
 {
     m_bMyConfirm = false;
-    SocketClient->ToGameServer()->SendTradeButtonStateChange(TradeButtonState::Unchecked);
+    Network::GameServer::SendTradeButtonStateChange(TradeButtonState::Unchecked);
 }
 
 bool CTrade::ProcessMyInvenItemAutoMove(CInventoryCtrl* sourceCtrl)
@@ -650,14 +652,14 @@ void CTrade::SendRequestMyGoldInput(int nInputGold)
         if (m_bMyConfirm)
         {
             m_bMyConfirm = false;
-            SocketClient->ToGameServer()->SendTradeButtonStateChange(TradeButtonState::Unchecked);
+            Network::GameServer::SendTradeButtonStateChange(TradeButtonState::Unchecked);
         }
 
         if (m_nMyTradeGold > 0)
             m_nMyTradeWait = MyTradeWaitAfterChange;
 
         m_nTempMyTradeGold = nInputGold;
-        SocketClient->ToGameServer()->SendSetTradeMoney(nInputGold);
+        Network::GameServer::SendSetTradeMoney(nInputGold);
     }
     else
     {
@@ -675,7 +677,7 @@ void CTrade::CancelTrade()
 {
     // The window may hide right after this, before the server's answer: remember the offers now.
     RememberOffersOfFailedTrade();
-    SocketClient->ToGameServer()->SendTradeCancel();
+    Network::GameServer::SendTradeCancel();
 }
 
 void CTrade::RememberOffersOfFailedTrade()
@@ -699,7 +701,8 @@ void CTrade::AlertTrade()
     m_bMyConfirm = !m_bMyConfirm;
 
     m_bForgetBackUpOnClose = true;
-    SocketClient->ToGameServer()->SendTradeButtonStateChange(m_bMyConfirm ? TradeButtonState::Checked : TradeButtonState::Unchecked);
+    Network::GameServer::SendTradeButtonStateChange(m_bMyConfirm ? TradeButtonState::Checked
+                                                                 : TradeButtonState::Unchecked);
 }
 
 void CTrade::GetYourID(wchar_t* pszYourID)
@@ -711,7 +714,7 @@ bool CTrade::ProcessToReceiveTradeRequest(const wchar_t* pszYourID)
 {
     if (g_pNewUISystem->IsImpossibleTradeInterface())
     {
-        SocketClient->ToGameServer()->SendTradeRequestResponse(false);
+        Network::GameServer::SendTradeRequestResponse(false);
         return false;
     }
 
@@ -723,8 +726,8 @@ bool CTrade::ProcessToReceiveTradeRequest(const wchar_t* pszYourID)
         {pszYourID, false},
         {I18N::Game::WouldLikeToTradeWithYou, false},
     };
-    cfg.onPrimary = [] { SocketClient->ToGameServer()->SendTradeRequestResponse(true); };
-    cfg.onCancel = [] { SocketClient->ToGameServer()->SendTradeRequestResponse(false); };
+    cfg.onPrimary = [] { Network::GameServer::SendTradeRequestResponse(true); };
+    cfg.onCancel = [] { Network::GameServer::SendTradeRequestResponse(false); };
     mu::ui::window::g_pGenericConfirmDialog->Show(std::move(cfg));
 
     mu::ui::window::CInventoryCtrl::BackupPickedItem();

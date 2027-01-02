@@ -78,19 +78,6 @@ namespace mu::ui::window
         void OpenningProcess();
         void ClosingProcess();
 
-        void SetAutoAttack(bool bAuto);
-        bool IsAutoAttack();
-        void SetWhisperSound(bool bSound);
-        bool IsWhisperSound();
-        void SetSlideHelp(bool bHelp);
-        bool IsSlideHelp();
-        void SetVolumeLevel(int iVolume);
-        int GetVolumeLevel();
-        void SetRenderLevel(int iRender);
-        int GetRenderLevel();
-        void SetRenderAllEffects(bool bRenderAllEffects);
-        bool GetRenderAllEffects();
-
     private:
         // The custom dropdowns, by the number option_window.rml (both themes) passes to
         // option_toggle_dropdown(N) and option_dropdown_option_click(N, ...) and compares
@@ -596,14 +583,9 @@ namespace mu::ui::window
     private:
         CManager* m_pNewUIMng;
 
-
-        bool m_bAutoAttack;
-        bool m_bWhisperSound;
-        bool m_bSlideHelp;
-        int m_iVolumeLevel;     // Sound volume (0=off, 10=max)
+        // Auto attack, whisper sound, slide help and the effect level and switch are Data::Config::PlayOptions, the
+        // sound volume is GameConfig's: the game reads them without the window.
         int m_iMusicLevel;      // Music volume (0=off, 10=max)
-        int m_iRenderLevel;
-        bool m_bRenderAllEffects;
         int m_iResolutionIndex;
         WindowMode m_windowMode;
         int m_iLanguageIndex;

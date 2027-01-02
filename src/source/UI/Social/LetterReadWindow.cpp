@@ -5,6 +5,7 @@
 #include "UI/Core/WindowSystem.h"
 #include "Render/Text/TextWrap.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "UI/Social/SocialUpdates.h"
 extern int g_iLetterReadNextPos_x, g_iLetterReadNextPos_y;
@@ -65,7 +66,7 @@ BOOL CUILetterReadWindow::HandleMessage()
 {
     if (m_WorkMessage.m_iMessage == UI_MESSAGE_YNRETURN && m_WorkMessage.m_iParam2 == 1)
     {
-        SocketClient->ToGameServer()->SendLetterDeleteRequest(m_LetterHead.m_dwLetterID);
+        Network::GameServer::SendLetterDeleteRequest(m_LetterHead.m_dwLetterID);
         g_pWindowMgr->SendUIMessage(UI_MESSAGE_CLOSE, GetUIID(), 0);
     }
     return TRUE;
@@ -124,7 +125,7 @@ void CUILetterReadWindow::StepLetter(int direction)
     if (const auto* cached = g_pLetterList->GetLetterText(target))
         UI::Social::ShowLetter(*cached);
     else
-        SocketClient->ToGameServer()->SendLetterReadRequest(target);
+        Network::GameServer::SendLetterReadRequest(target);
 }
 
 bool CUILetterReadWindow::SyncSemanticView(bool shown)

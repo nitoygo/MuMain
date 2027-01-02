@@ -9,6 +9,8 @@
 #include "UI/Dialogs/CommonMessageBox.h"
 #include "Audio/DSPlaySound.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
+#include "GameLogic/Character/HeroState.h"
 
 #include "Engine/Object/ZzzInterface.h"
 #include "Engine/Object/ZzzInventory.h"
@@ -140,7 +142,7 @@ void CGuildMakeWindow::ClosingProcess()
     ChangeWindowState(GUILDMAKE_INFO);
     ChangeEditBox(UISTATE_HIDE);
 
-    SocketClient->ToGameServer()->SendGuildMasterAnswer(false);
+    Network::GameServer::SendGuildMasterAnswer(false);
 }
 
 void CGuildMakeWindow::ChangeWindowState(const GUILDMAKE_STATE state)
@@ -189,7 +191,7 @@ void CGuildMakeWindow::UpdateGMInfo(GUILDMAKE_BUTTON button)
 {
     if (button == GUILDMAKEBUTTON_MAKE)
     {
-        SocketClient->ToGameServer()->SendGuildMasterAnswer(true);
+        Network::GameServer::SendGuildMasterAnswer(true);
         ChangeWindowState(GUILDMAKE_MARK);
         ChangeEditBox(UISTATE_NORMAL);
     }
@@ -269,7 +271,7 @@ void CGuildMakeWindow::UpdateGMResultInfo(GUILDMAKE_BUTTON button)
                 Mark[i / 2] += GuildMark[MARK_EDIT].Mark[i];
         }
 
-        SocketClient->ToGameServer()->SendGuildCreateRequest(MU_C16(GuildMark[MARK_EDIT].GuildName), Mark, sizeof Mark);
+        Network::GameServer::SendGuildCreateRequest(MU_C16(GuildMark[MARK_EDIT].GuildName), Mark, sizeof Mark);
         g_pNewUISystem->Hide(mu::ui::window::INTERFACE_NPCGUILDMASTER);
     }
 }
@@ -324,7 +326,7 @@ bool CGuildMakeWindow::UpdateMouseEvent()
     // The hero faces the camera while the player draws the mark.
     if (m_GuildMakeState == GUILDMAKE_MARK)
     {
-        Hero->Object.Angle[2] = 90.f + 22.5f;
+        GameLogic::HeroState::SetFacing(90.f + 22.5f);
     }
 
     // The buttons, the mark grid, the palette and the corner close are RmlUi's (see Update()).

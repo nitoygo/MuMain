@@ -5,6 +5,7 @@
 #include "stdafx.h"
 #include "UI/Quests/QuestProgressByEtc.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "Audio/DSPlaySound.h"
 #include "UI/Core/WindowSystem.h"
@@ -212,7 +213,7 @@ bool CQuestProgressByEtc::ProcessClosing()
     g_QuestMng.DelQuestIndexByEtcList(m_dwCurQuestIndex);
     m_dwCurQuestIndex = 0;
     m_pSelectedRewardItem = nullptr;
-    SocketClient->ToGameServer()->SendCloseNpcRequest();
+    Network::GameServer::SendCloseNpcRequest();
     ::PlayBuffer(SOUND_CLICK01);
     return true;
 }
@@ -311,8 +312,8 @@ void CQuestProgressByEtc::RmlClickSelectAnswer(int nAnswerIndex)
 
     const auto questNumber = static_cast<uint16_t>(LOWORD(m_dwCurQuestIndex));
     const auto questGroup = static_cast<uint16_t>(HIWORD(m_dwCurQuestIndex));
-    SocketClient->ToGameServer()->SendQuestProceedRequest(questNumber, questGroup,
-        static_cast<QuestProceedAction>(nAnswerIndex + 1));
+    Network::GameServer::SendQuestProceedRequest(questNumber, questGroup,
+                                                 static_cast<QuestProceedAction>(nAnswerIndex + 1));
     ::PlayBuffer(SOUND_CLICK01);
     m_bCanClick = false;
 }
@@ -336,7 +337,7 @@ void CQuestProgressByEtc::RmlClickComplete()
 
     const auto questNumber = static_cast<uint16_t>(LOWORD(m_dwCurQuestIndex));
     const auto questGroup = static_cast<uint16_t>(HIWORD(m_dwCurQuestIndex));
-    SocketClient->ToGameServer()->SendQuestCompletionRequest(questNumber, questGroup);
+    Network::GameServer::SendQuestCompletionRequest(questNumber, questGroup);
     ::PlayBuffer(SOUND_CLICK01);
     m_bCanClick = false;
 }

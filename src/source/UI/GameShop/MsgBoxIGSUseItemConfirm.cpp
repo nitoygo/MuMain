@@ -9,7 +9,7 @@
 #include "MsgBoxIGSUseItemConfirm.h"
 
 #include "MsgBoxIGSUseBuffConfirm.h"
-#include "Network/Server/WSclient.h" // SocketClient
+#include "Network/ServerCommands.h"
 #include "UI/Dialogs/GenericConfirmDialog.h"
 
 void ShowIGSUseItemConfirmDialog(int iStorageSeq, int iStorageItemSeq, WORD wItemCode, wchar_t szItemType,
@@ -44,9 +44,9 @@ void ShowIGSUseItemConfirmDialog(int iStorageSeq, int iStorageItemSeq, WORD wIte
         }
         else
         {
-            SocketClient->ToGameServer()->SendCashShopStorageItemConsumeRequest(iStorageSeq, iStorageItemSeq, wItemCode,
-                                                                                szItemType);
-            SocketClient->ToGameServer()->SendCashShopPointInfoRequest();
+            Network::GameServer::SendCashShopStorageItemConsumeRequest(iStorageSeq, iStorageItemSeq, wItemCode,
+                                                                       szItemType);
+            Network::GameServer::SendCashShopPointInfoRequest();
         }
     };
     g_pGenericConfirmDialog->Show(std::move(cfg));

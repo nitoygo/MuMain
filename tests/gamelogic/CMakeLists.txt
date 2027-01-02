@@ -318,9 +318,37 @@ mu_add_test(
         MuClient
 )
 
+# What the windows read about the hero and change on it (GameLogic/Character/HeroState.h).
+mu_add_test(
+    NAME test_hero_state
+    SOURCES
+        test_hero_state.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
+    LINK_LIBS
+        MuClient
+)
+
 mu_add_test(
     NAME test_interaction
     SOURCES
         test_interaction.cpp
         ${CMAKE_SOURCE_DIR}/src/source/GameLogic/Interaction/Interaction.cpp
+)
+
+mu_add_test(
+    NAME test_inventory_access
+    SOURCES
+        test_inventory_access.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
+    LINK_LIBS
+        MuClient
+)
+
+mu_add_test(
+    NAME test_play_options
+    SOURCES
+        test_play_options.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
+    LINK_LIBS
+        MuClient
 )

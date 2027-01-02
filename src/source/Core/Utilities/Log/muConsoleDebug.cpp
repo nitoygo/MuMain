@@ -38,6 +38,7 @@
 #include "UI/Chat/ChatMessages.h"
 #include "UI/Core/WindowAccess.h"
 #include "UI/Core/WindowSystem.h"
+#include "Data/GameConfig/PlayOptions.h"
 #include "UI/Dialogs/ConfirmRequest.h"
 #include "UI/Dialogs/GenericConfirmDialog.h"
 #include "UI/HUD/ChatLogWindow.h"
@@ -599,14 +600,13 @@ ConsoleCommandResult CmuConsoleDebug::CheckCommand(const std::wstring& strComman
         // overdraw/volume contributes to the GPU-stall (Present) cost or the HUD blink -- owner
         // observed the blink timing tracking nearby enemies' skill casts (beam knights/Tantalos).
         // SetDisableEffects() covers RenderEffectShadows/RenderBoids/RenderEffects/RenderBlurs
-        // (includes g_SkillEffects' 3D effect objects). g_pOption->SetRenderAllEffects(false) is the
+        // (includes g_SkillEffects' 3D effect objects). The option window's all-effects switch is the
         // pre-existing, more comprehensive switch already checked by RenderSprites/RenderParticles
         // (which CreateSprite/CreateParticle -- called directly by SkillCast.cpp and pet-action
         // code -- feed) plus ZzzEffectPoint/ZzzEffectFireLeave/GOBoid. Together these cover
         // effectively every effect-rendering path in the tree.
         SetDisableEffects(true);
-        if (g_pOption)
-            g_pOption->SetRenderAllEffects(false);
+        Data::Config::CurrentPlayOptions().renderAllEffects = false;
         return Handled();
     }
     else if (strCommand.compare(L"$effects reload") == 0)
@@ -622,8 +622,7 @@ ConsoleCommandResult CmuConsoleDebug::CheckCommand(const std::wstring& strComman
     else if (strCommand.compare(L"$effects on") == 0)
     {
         SetDisableEffects(false);
-        if (g_pOption)
-            g_pOption->SetRenderAllEffects(true);
+        Data::Config::CurrentPlayOptions().renderAllEffects = true;
         return Handled();
     }
     // Finer-grained bisection of the effect-rendering GPU cost `$effects off`
@@ -694,7 +693,7 @@ ConsoleCommandResult CmuConsoleDebug::CheckCommand(const std::wstring& strComman
         return Handled();
     }
     // RenderJoints() (beam/tail-trail effects -- Wing of Ruin's growing tail
-    // light, Beam Knight's lightning beam) was never gated by g_pOption->GetRenderAllEffects() at
+    // light, Beam Knight's lightning beam) was never gated by the option window's all-effects switch at
     // all, so $effects off never covered it. Isolates it directly.
     else if (strCommand.compare(L"$effects joints off") == 0)
     {

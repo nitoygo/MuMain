@@ -105,8 +105,9 @@ add_test(NAME quit_and_errors_through_core_platform
 add_test(NAME quit_paths_check_fixtures
     COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/test_check_quit_paths.py")
 
-# Code outside UI/ reaches the UI through its facade functions (UI::Chat, UI::Dialogs, UI::Windows), so another UI
-# can implement them.
+# Code outside UI/ reaches the UI through its facade functions (UI::Chat, UI::Dialogs, UI::Windows) and reads the state
+# the windows hold through core interfaces (GameLogic::Inventory, Data::Config::PlayOptions), so another UI can
+# implement them.
 add_test(NAME core_reaches_ui_through_facades
     COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/check_core_ui_calls.py" "${MU_REPO_ROOT}")
 add_test(NAME core_ui_calls_check_fixtures
@@ -355,6 +356,13 @@ add_test(
         "-DMU_CONSOLE_SOURCE=${MU_SOURCE}/Core/Utilities/Log/muConsoleDebug.cpp"
         -P "${MU_TESTS}/ui/test_display_settings_contract.cmake"
 )
+# UI code reaches the game through narrow interfaces (Network/ServerCommands.h for the servers,
+# GameLogic/Character/HeroState.h for the hero), so it could be built on its own against them; the baseline holds the
+# uses of the Hero global still to move, and only goes down.
+add_test(NAME ui_reaches_game_through_interfaces
+    COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/check_ui_game_access.py" "${MU_REPO_ROOT}")
+add_test(NAME ui_game_access_check_fixtures
+    COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/test_check_ui_game_access.py")
 
 get_property(mu_static_tests DIRECTORY PROPERTY TESTS)
 set_tests_properties(${mu_static_tests} PROPERTIES LABELS static)

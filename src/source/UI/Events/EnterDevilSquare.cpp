@@ -1,6 +1,8 @@
 ﻿
 #include "stdafx.h"
+#include "GameLogic/Character/HeroState.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "UI/Events/EnterDevilSquare.h"
 #include "UI/Core/WindowSystem.h"
@@ -108,7 +110,7 @@ bool CEnterDevilSquare::Update()
     }
     if (pressed >= 0 && pressed == m_iNumActiveBtn)
     {
-        SocketClient->ToGameServer()->SendDevilSquareEnterRequest(m_iNumActiveBtn, 0xFF);
+        Network::GameServer::SendDevilSquareEnterRequest(m_iNumActiveBtn, 0xFF);
         g_pNewUISystem->Hide(mu::ui::window::INTERFACE_DEVILSQUARE);
     }
 
@@ -164,11 +166,11 @@ int CEnterDevilSquare::CheckLimitLV(int iIndex)
 
 void CEnterDevilSquare::OpenningProcess()
 {
-    SocketClient->ToGameServer()->SendCloseNpcRequest();
+    Network::GameServer::SendCloseNpcRequest();
 
     int iLimitLVIndex = 0;
-    if (gCharacterManager.GetBaseClass(Hero->Class) == CLASS_DARK || gCharacterManager.GetBaseClass(Hero->Class) == CLASS_DARK_LORD
-        || gCharacterManager.GetBaseClass(Hero->Class) == CLASS_RAGEFIGHTER)
+    if (GameLogic::HeroState::BaseClass() == CLASS_DARK || GameLogic::HeroState::BaseClass() == CLASS_DARK_LORD ||
+        GameLogic::HeroState::BaseClass() == CLASS_RAGEFIGHTER)
     {
         iLimitLVIndex = 1;
     }
@@ -194,7 +196,7 @@ void CEnterDevilSquare::OpenningProcess()
 
 void CEnterDevilSquare::ClosingProcess()
 {
-    SocketClient->ToGameServer()->SendCloseNpcRequest();
+    Network::GameServer::SendCloseNpcRequest();
 }
 
 

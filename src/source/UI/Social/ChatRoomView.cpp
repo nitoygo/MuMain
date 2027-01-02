@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "GameLogic/Character/HeroState.h"
 #include "UI/Social/ChatRoomView.h"
 
 #include "UI/Social/SocialWindowManager.h"
@@ -249,7 +250,7 @@ void ChatRoomView::RefreshInviteList()
     std::deque<GUILDLIST_TEXT> entries;
     g_pFriendList->UpdateFriendList(entries, nullptr);
     m.invitePals.clear();
-    const auto self = Text(Hero->ID);
+    const auto self = Text(GameLogic::HeroState::Name());
     for (const auto& entry : entries)
     {
         // Offline friends and anyone already in the room cannot be invited.

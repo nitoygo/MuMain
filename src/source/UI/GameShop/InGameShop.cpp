@@ -1,6 +1,8 @@
 
 #include "stdafx.h"
+#include "GameLogic/Character/HeroState.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #ifdef PBG_ADD_INGAMESHOP_UI_ITEMSHOP
 #include "App/Platform/Windows/iexplorer.h"
@@ -221,7 +223,7 @@ void CInGameShop::BindRmlModel(Rml::DataModelConstructor& c, InGameShopRmlModel&
                                 [this]
                                 {
                                     if (SendsRequests())
-                                        SocketClient->ToGameServer()->SendCashShopPointInfoRequest();
+                                        Network::GameServer::SendCashShopPointInfoRequest();
                                 });
                         });
     c.BindEventCallback("igs_use", [this, queue](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
@@ -257,7 +259,7 @@ void CInGameShop::SyncRmlModel()
     auto& binder = m_RmlView.Binder();
     UI::RmlBridge::SyncNativeTextSize(binder);
 
-    SyncField(binder, &InGameShopRmlModel::characterName, "character_name", Narrow(Hero->ID));
+    SyncField(binder, &InGameShopRmlModel::characterName, "character_name", Narrow(GameLogic::HeroState::Name()));
 
     // RenderTexts(): "My W Coin :" and the rest, each with its balance.
     std::vector<WalletEntry> wallet;
@@ -420,7 +422,7 @@ void CInGameShop::SelectStorageBox(int index)
     m_iSelectedStorageItemIndex = 0;
     m_bRequestCurrentPage = true;
     if (SendsRequests())
-        SocketClient->ToGameServer()->SendCashShopStorageListRequest(1, GetCurrentStorageCode());
+        Network::GameServer::SendCashShopStorageListRequest(1, GetCurrentStorageCode());
 }
 
 void CInGameShop::BuyPackage(int index)
@@ -474,7 +476,7 @@ void CInGameShop::Close()
     if (!g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_INGAMESHOP))
         return;
     if (SendsRequests())
-        SocketClient->ToGameServer()->SendCashShopOpenState(1);
+        Network::GameServer::SendCashShopOpenState(1);
     g_pNewUISystem->Hide(mu::ui::window::INTERFACE_INGAMESHOP);
 }
 
@@ -530,11 +532,12 @@ bool CInGameShop::UpdateKeyEvent()
 bool CInGameShop::IsInGameShopOpen()
 {
     g_ConsoleDebug->Write(MCD_NORMAL, L"InGameShopStatue.Txt CallStack - CInGameShop::IsInGameShopOpen()");
-    if (Hero->Movement)
+    if (GameLogic::HeroState::IsMoving())
         return false;
 
-    if (!(Hero->SafeZone) && !(WD_0LORENCIA == gMapManager.WorldActive && WD_3NORIA == gMapManager.WorldActive &&
-                               WD_2DEVIAS == gMapManager.WorldActive && WD_51HOME_6TH_CHAR == gMapManager.WorldActive))
+    if (!(GameLogic::HeroState::InSafeZone()) &&
+        !(WD_0LORENCIA == gMapManager.WorldActive && WD_3NORIA == gMapManager.WorldActive &&
+          WD_2DEVIAS == gMapManager.WorldActive && WD_51HOME_6TH_CHAR == gMapManager.WorldActive))
     {
         CreateOkMessageBoxWithTitle(I18N::Game::Error, I18N::Game::YouCanOnlyOpenMUItemShopInATownOrSafeZone);
         g_ConsoleDebug->Write(MCD_NORMAL, L"InGameShopStatue.Txt Return - false <%ls>",
@@ -834,7 +837,7 @@ void CInGameShop::StoragePrevPage()
         char szCode = GetCurrentStorageCode();
         m_iSelectedStorageItemIndex = 0;
         m_bRequestCurrentPage = true;
-        SocketClient->ToGameServer()->SendCashShopStorageListRequest(m_iStorageCurrentPage - 1, szCode);
+        Network::GameServer::SendCashShopStorageListRequest(m_iStorageCurrentPage - 1, szCode);
     }
 }
 
@@ -845,7 +848,7 @@ void CInGameShop::StorageNextPage()
         char szCode = GetCurrentStorageCode();
         m_iSelectedStorageItemIndex = 0;
         m_bRequestCurrentPage = true;
-        SocketClient->ToGameServer()->SendCashShopStorageListRequest(m_iStorageCurrentPage + 1, szCode);
+        Network::GameServer::SendCashShopStorageListRequest(m_iStorageCurrentPage + 1, szCode);
     }
 }
 
@@ -859,22 +862,22 @@ void CInGameShop::UpdateStorageItemList()
     if ((m_iStorageCurrentPageItemCnt == 1) && (m_iStorageTotalPage > 1))
     {
         m_iSelectedStorageItemIndex = 1;
-        SocketClient->ToGameServer()->SendCashShopStorageListRequest(m_iStorageCurrentPage - 1, szCode);
+        Network::GameServer::SendCashShopStorageListRequest(m_iStorageCurrentPage - 1, szCode);
     }
     else if (iSelectLineIndex == 1)
     {
         m_iSelectedStorageItemIndex = iSelectLineIndex;
-        SocketClient->ToGameServer()->SendCashShopStorageListRequest(m_iStorageCurrentPage, szCode);
+        Network::GameServer::SendCashShopStorageListRequest(m_iStorageCurrentPage, szCode);
     }
     else if (m_iStorageCurrentPageItemCnt < IGS_STORAGE_TOTAL_ITEM_PER_PAGE)
     {
         m_iSelectedStorageItemIndex = (iSelectLineIndex - 1);
-        SocketClient->ToGameServer()->SendCashShopStorageListRequest(m_iStorageCurrentPage, szCode);
+        Network::GameServer::SendCashShopStorageListRequest(m_iStorageCurrentPage, szCode);
     }
     else
     {
         m_iSelectedStorageItemIndex = iSelectLineIndex;
-        SocketClient->ToGameServer()->SendCashShopStorageListRequest(m_iStorageCurrentPage, szCode);
+        Network::GameServer::SendCashShopStorageListRequest(m_iStorageCurrentPage, szCode);
     }
 }
 

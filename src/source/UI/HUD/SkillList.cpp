@@ -2,6 +2,7 @@
 #include "UI/HUD/SkillList.h"
 #include "Core/Input/KeyBindings.h"
 #include "GameLogic/Items/ItemCategories.h"
+#include "GameLogic/Character/HeroState.h"
 #include <algorithm>
 #include <array>
 #include "I18N/All.h"
@@ -51,6 +52,7 @@
 #include "Engine/Object/ZzzOpenData.h"
 #include "Data/GameData/SkillData/SkillDatabase.h"
 #include "UI/Core/UiExtension.h"
+#include "Data/GameConfig/PlayOptions.h"
 
 mu::ui::window::CSkillList::CSkillList()
 {
@@ -199,7 +201,7 @@ bool mu::ui::window::CSkillList::UpdateKeyEvent()
     {
         if (Core::Input::IsActionPressed(PetCommands[i]))
         {
-            Hero->CurrentSkill = AT_PET_COMMAND_DEFAULT + static_cast<int>(i);
+            GameLogic::HeroState::SetCurrentSkill(AT_PET_COMMAND_DEFAULT + static_cast<int>(i));
             return false;
         }
     }
@@ -276,7 +278,7 @@ void mu::ui::window::CSkillList::UseHotKey(int iHotKey)
     {
         if (m_iHotKeySkillType[iHotKey] >= AT_PET_COMMAND_DEFAULT && m_iHotKeySkillType[iHotKey] < AT_PET_COMMAND_END)
         {
-            if (Hero->m_pPet == NULL)
+            if (!GameLogic::HeroState::HasPet())
             {
                 return;
             }
@@ -289,17 +291,14 @@ void mu::ui::window::CSkillList::UseHotKey(int iHotKey)
             return;
         }
 
-        m_wHeroPriorSkill = CharacterAttribute->Skill[Hero->CurrentSkill];
+        m_wHeroPriorSkill = CharacterAttribute->Skill[GameLogic::HeroState::CurrentSkill()];
 
-        Hero->CurrentSkill = m_iHotKeySkillType[iHotKey];
+        GameLogic::HeroState::SetCurrentSkill(m_iHotKeySkillType[iHotKey]);
 
-        auto bySkill = CharacterAttribute->Skill[Hero->CurrentSkill];
+        auto bySkill = CharacterAttribute->Skill[GameLogic::HeroState::CurrentSkill()];
 
-        if (
-            g_pOption->IsAutoAttack() == true
-            && gMapManager.WorldActive != WD_6STADIUM
-            && gMapManager.InChaosCastle() == false
-            && (bySkill == AT_SKILL_TELEPORT || bySkill == AT_SKILL_TELEPORT_ALLY))
+        if (Data::Config::CurrentPlayOptions().autoAttack == true && gMapManager.WorldActive != WD_6STADIUM &&
+            gMapManager.InChaosCastle() == false && (bySkill == AT_SKILL_TELEPORT || bySkill == AT_SKILL_TELEPORT_ALLY))
         {
             SelectedCharacter = -1;
             Attacking = -1;
@@ -309,9 +308,9 @@ void mu::ui::window::CSkillList::UseHotKey(int iHotKey)
 
 bool mu::ui::window::CSkillList::Update()
 {
-    if (IsArrayIn(Hero->CurrentSkill) == true)
+    if (IsArrayIn(GameLogic::HeroState::CurrentSkill()) == true)
     {
-        if (IsArrayUp(Hero->CurrentSkill) == true)
+        if (IsArrayUp(GameLogic::HeroState::CurrentSkill()) == true)
         {
             m_bHotKeySkillListUp = true;
         }
@@ -321,16 +320,17 @@ bool mu::ui::window::CSkillList::Update()
         }
     }
     // The hotkey set button shows the other set until the current skill changes; held down, it opens the skill list.
-    if (const auto shown = m_HotkeySetFlip.ShownSet(Hero->CurrentSkill))
+    if (const auto shown = m_HotkeySetFlip.ShownSet(GameLogic::HeroState::CurrentSkill()))
         m_bHotKeySkillListUp = *shown;
     if (!m_bSkillList && m_HotkeySetFlip.HeldToOpenList(GetTickCount64()))
         OnCurrentSkillClick();
 
-    if (Hero->m_pPet == NULL)
+    if (!GameLogic::HeroState::HasPet())
     {
-        if (Hero->CurrentSkill >= AT_PET_COMMAND_DEFAULT && Hero->CurrentSkill < AT_PET_COMMAND_END)
+        if (GameLogic::HeroState::CurrentSkill() >= AT_PET_COMMAND_DEFAULT &&
+            GameLogic::HeroState::CurrentSkill() < AT_PET_COMMAND_END)
         {
-            Hero->CurrentSkill = 0;
+            GameLogic::HeroState::SetCurrentSkill(0);
         }
     }
 
@@ -368,11 +368,11 @@ bool mu::ui::window::CSkillList::IsHotKeySlotCurrentSkill(int iSlotIndex)
 
     if (m_iHotKeySkillType[iIndex] >= AT_PET_COMMAND_DEFAULT && m_iHotKeySkillType[iIndex] < AT_PET_COMMAND_END)
     {
-        if (Hero->m_pPet == NULL)
+        if (!GameLogic::HeroState::HasPet())
             return false;
     }
 
-    return Hero->CurrentSkill == m_iHotKeySkillType[iIndex];
+    return GameLogic::HeroState::CurrentSkill() == m_iHotKeySkillType[iIndex];
 }
 
 int mu::ui::window::CSkillList::GetHotKeySlotNumber(int iSlotIndex)
@@ -395,7 +395,7 @@ int mu::ui::window::CSkillList::GetHotKeySlotNumber(int iSlotIndex)
 
     if (m_iHotKeySkillType[iIndex] >= AT_PET_COMMAND_DEFAULT && m_iHotKeySkillType[iIndex] < AT_PET_COMMAND_END)
     {
-        if (Hero->m_pPet == NULL)
+        if (!GameLogic::HeroState::HasPet())
             return -1;
     }
 
@@ -450,11 +450,11 @@ bool IsHudSkillUsable(ActionSkillType bySkillType)
     {
         bCantSkill = true;
     }
-    if (g_isCharacterBuff((&Hero->Object), eBuff_AddSkill) && bySkillUseType == SKILL_USE_TYPE_BRAND)
+    if (GameLogic::HeroState::HasBuff(eBuff_AddSkill) && bySkillUseType == SKILL_USE_TYPE_BRAND)
     {
         bCantSkill = true;
     }
-    auto isSittingOnPet = GameLogic::Items::IsHornMountModel(Hero->Helper.Type);
+    auto isSittingOnPet = GameLogic::Items::IsHornMountModel(GameLogic::HeroState::Helper().Type);
     if (bySkillType == AT_SKILL_IMPALE && !isSittingOnPet)
     {
         bCantSkill = true;
@@ -499,7 +499,7 @@ bool IsHudSkillUsable(ActionSkillType bySkillType)
     {
         BYTE byDarkHorseLife = 0;
         byDarkHorseLife = CharacterMachine->Equipment[EQUIPMENT_HELPER].Durability;
-        if (byDarkHorseLife == 0 || Hero->Helper.Type != MODEL_DARK_HORSE_ITEM)
+        if (byDarkHorseLife == 0 || GameLogic::HeroState::Helper().Type != MODEL_DARK_HORSE_ITEM)
         {
             bCantSkill = true;
         }
@@ -522,8 +522,8 @@ bool IsHudSkillUsable(ActionSkillType bySkillType)
         (bySkillType == AT_SKILL_EXPANSION_OF_WIZARDRY) || (bySkillType == AT_SKILL_EXPANSION_OF_WIZARDRY_STR) ||
         (bySkillType == AT_SKILL_EXPANSION_OF_WIZARDRY_MASTERY))
     {
-        if ((g_isCharacterBuff((&Hero->Object), eBuff_InfinityArrow)) ||
-            (g_isCharacterBuff((&Hero->Object), eBuff_SwellOfMagicPower)))
+        if ((GameLogic::HeroState::HasBuff(eBuff_InfinityArrow)) ||
+            (GameLogic::HeroState::HasBuff(eBuff_SwellOfMagicPower)))
         {
             bCantSkill = true;
         }
@@ -603,7 +603,7 @@ bool IsHudSkillUsable(ActionSkillType bySkillType)
     {
         bCantSkill = true;
     }
-    if (g_CMonkSystem.IsRideNotUseSkill(bySkillType, Hero->Helper.Type))
+    if (g_CMonkSystem.IsRideNotUseSkill(bySkillType, GameLogic::HeroState::Helper().Type))
     {
         bCantSkill = true;
     }
@@ -612,7 +612,7 @@ bool IsHudSkillUsable(ActionSkillType bySkillType)
     ITEM* pRightRing = &CharacterMachine->Equipment[EQUIPMENT_RING_RIGHT];
 
     if (g_CMonkSystem.IsChangeringNotUseSkill(pLeftRing->Type, pRightRing->Type, pLeftRing->Level, pRightRing->Level) &&
-        (gCharacterManager.GetBaseClass(Hero->Class) == CLASS_RAGEFIGHTER))
+        (GameLogic::HeroState::BaseClass() == CLASS_RAGEFIGHTER))
     {
         bCantSkill = true;
     }
@@ -664,7 +664,8 @@ Rml::String mu::ui::window::CSkillList::GetHotKeySlotIconDecorator(int iSlotInde
 
 Rml::String mu::ui::window::CSkillList::GetCurrentSkillIconDecorator()
 {
-    return CharacterAttribute->SkillNumber > 0 ? GetSkillIconDecorator(Hero->CurrentSkill) : Rml::String("none");
+    return CharacterAttribute->SkillNumber > 0 ? GetSkillIconDecorator(GameLogic::HeroState::CurrentSkill())
+                                               : Rml::String("none");
 }
 
 int mu::ui::window::CSkillList::GetSkillHotKeyNumber(int iIndex)
@@ -753,14 +754,14 @@ void mu::ui::window::CSkillList::RebuildGridSnapshot()
         SkillCellEntry entry;
         entry.skillIndex = i;
         entry.isPet = false;
-        entry.isCurrent = (i == Hero->CurrentSkill);
+        entry.isCurrent = (i == GameLogic::HeroState::CurrentSkill());
         entry.cooldownFraction = ComputeSkillCooldownFraction(i);
         entry.icon = GetSkillIconDecorator(i);
         entry.hotkey = HotKeyText(GetSkillHotKeyNumber(i));
         m_GridSnapshot.push_back(entry);
     }
 
-    if (Hero->m_pPet != NULL)
+    if (GameLogic::HeroState::HasPet())
     {
         // The four commands are always all four, so the theme puts each on its own cell; only the
         // zig-zag grid above needs a computed position.
@@ -769,7 +770,7 @@ void mu::ui::window::CSkillList::RebuildGridSnapshot()
             SkillCellEntry entry;
             entry.skillIndex = i;
             entry.isPet = true;
-            entry.isCurrent = (i == Hero->CurrentSkill);
+            entry.isCurrent = (i == GameLogic::HeroState::CurrentSkill());
             entry.cooldownFraction = ComputeSkillCooldownFraction(i);
             entry.icon = GetSkillIconDecorator(i);
             entry.hotkey = HotKeyText(GetSkillHotKeyNumber(i));
@@ -816,7 +817,7 @@ float mu::ui::window::CSkillList::GetHotKeySlotCooldownFraction(int iSlotIndex)
 
     if (m_iHotKeySkillType[iIndex] >= AT_PET_COMMAND_DEFAULT && m_iHotKeySkillType[iIndex] < AT_PET_COMMAND_END)
     {
-        if (Hero->m_pPet == NULL)
+        if (!GameLogic::HeroState::HasPet())
             return 0.f;
     }
 
@@ -825,7 +826,7 @@ float mu::ui::window::CSkillList::GetHotKeySlotCooldownFraction(int iSlotIndex)
 
 float mu::ui::window::CSkillList::GetCurrentSkillCooldownFraction()
 {
-    return ComputeSkillCooldownFraction(Hero->CurrentSkill);
+    return ComputeSkillCooldownFraction(GameLogic::HeroState::CurrentSkill());
 }
 
 // Click/hover entry points bound from main_frame.rml's data-event-click/mouseover/mouseout (CMainFrameWindow::BuildRmlUi()).
@@ -853,8 +854,8 @@ void mu::ui::window::CSkillList::OnHotkeySlotClick(int iSlotIndex)
     if (g_SkillDatabase.Get(bySkillType).SkillUseType == SKILL_USE_TYPE_MASTERLEVEL)
         return;
 
-    m_wHeroPriorSkill = CharacterAttribute->Skill[Hero->CurrentSkill];
-    Hero->CurrentSkill = m_iHotKeySkillType[iIndex];
+    m_wHeroPriorSkill = CharacterAttribute->Skill[GameLogic::HeroState::CurrentSkill()];
+    GameLogic::HeroState::SetCurrentSkill(m_iHotKeySkillType[iIndex]);
     PlayBuffer(SOUND_CLICK01);
 }
 
@@ -897,7 +898,7 @@ void mu::ui::window::CSkillList::OnCurrentSkillHover(float iconLeft, float iconT
 {
     if (m_bSkillList && !PointerHasSecondaryButton())
         return;
-    QueueTooltip(Hero->CurrentSkill, iconLeft - kCurrentSkillBoxInsetX + kSlotTooltipOffsetX,
+    QueueTooltip(GameLogic::HeroState::CurrentSkill(), iconLeft - kCurrentSkillBoxInsetX + kSlotTooltipOffsetX,
                  iconTop - kCurrentSkillBoxInsetY - kTooltipGapAbove);
 }
 
@@ -907,8 +908,8 @@ void mu::ui::window::CSkillList::OnGridCellClick(int iSkillIndex)
     if (!m_HotkeyAssign.TakeClick())
         return;
     m_HotkeyAssign.Disarm();
-    m_wHeroPriorSkill = CharacterAttribute->Skill[Hero->CurrentSkill];
-    Hero->CurrentSkill = iSkillIndex;
+    m_wHeroPriorSkill = CharacterAttribute->Skill[GameLogic::HeroState::CurrentSkill()];
+    GameLogic::HeroState::SetCurrentSkill(iSkillIndex);
     m_bSkillList = false;
     PlayBuffer(SOUND_CLICK01);
 }
@@ -926,8 +927,8 @@ void mu::ui::window::CSkillList::OnPetCellClick(int iSkillIndex)
     if (!m_HotkeyAssign.TakeClick())
         return;
     m_HotkeyAssign.Disarm();
-    m_wHeroPriorSkill = CharacterAttribute->Skill[Hero->CurrentSkill];
-    Hero->CurrentSkill = iSkillIndex;
+    m_wHeroPriorSkill = CharacterAttribute->Skill[GameLogic::HeroState::CurrentSkill()];
+    GameLogic::HeroState::SetCurrentSkill(iSkillIndex);
     m_bSkillList = false;
     PlayBuffer(SOUND_CLICK01);
 }
@@ -972,8 +973,9 @@ void mu::ui::window::CSkillList::OnHotkeyAssignClick(int iHotKey)
 
 void mu::ui::window::CSkillList::OnHotkeySetFlipEvent(std::string_view phase)
 {
-    const bool ready = Hero != nullptr;
-    m_HotkeySetFlip.OnEvent(phase, GetTickCount64(), ready ? std::optional<int>(Hero->CurrentSkill) : std::nullopt,
+    const bool ready = GameLogic::HeroState::Exists();
+    m_HotkeySetFlip.OnEvent(phase, GetTickCount64(),
+                            ready ? std::optional<int>(GameLogic::HeroState::CurrentSkill()) : std::nullopt,
                             m_bHotKeySkillListUp);
 }
 

@@ -5,6 +5,8 @@
 #include "stdafx.h"
 #include "UI/NPCs/NPCDialogue.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
+#include "GameLogic/Character/HeroState.h"
 
 #include "Core/Platform/CrtDbg.h"
 #include "Audio/DSPlaySound.h"
@@ -217,7 +219,7 @@ bool CNPCDialogue::ProcessClosing()
     m_dwCurDlgIndex = 0;
     m_dwContributePoint = 0;
     m_bQuestListMode = false;
-    SocketClient->ToGameServer()->SendCloseNpcRequest();
+    Network::GameServer::SendCloseNpcRequest();
     ::PlayBuffer(SOUND_CLICK01);
     return true;
 }
@@ -486,7 +488,7 @@ void CNPCDialogue::ProcessSelTextResult()
             const DWORD dwSelectedQuest = m_adwQuestIndex[m_nSelSelText - 1];
             const auto questNumber = static_cast<uint16_t>(LOWORD(dwSelectedQuest));
             const auto questGroup = static_cast<uint16_t>(HIWORD(dwSelectedQuest));
-            SocketClient->ToGameServer()->SendQuestSelectRequest(questNumber, questGroup, (BYTE)m_nSelSelText);
+            Network::GameServer::SendQuestSelectRequest(questNumber, questGroup, (BYTE)m_nSelSelText);
         }
     }
     else
@@ -501,27 +503,27 @@ void CNPCDialogue::ProcessSelTextResult()
             switch (nAnswerResult)
             {
             case 901:
-                SocketClient->ToGameServer()->SendAvailableQuestsRequest();
+                Network::GameServer::SendAvailableQuestsRequest();
                 break;
 
             case 902:
-                SocketClient->ToGameServer()->SendNpcBuffRequest();
+                Network::GameServer::SendNpcBuffRequest();
                 g_pNewUISystem->Hide(mu::ui::window::INTERFACE_NPC_DIALOGUE);
                 break;
             case 903:
-                SocketClient->ToGameServer()->SendGensJoinRequest(GensType::Duprian);
+                Network::GameServer::SendGensJoinRequest(GensType::Duprian);
                 break;
             case 904:
-                SocketClient->ToGameServer()->SendGensJoinRequest(GensType::Vanert);
+                Network::GameServer::SendGensJoinRequest(GensType::Vanert);
                 break;
             case 905:
-                SocketClient->ToGameServer()->SendGensLeaveRequest();
+                Network::GameServer::SendGensLeaveRequest();
                 break;
             case 906:
-                SocketClient->ToGameServer()->SendGensRewardRequest(GensType::Duprian);
+                Network::GameServer::SendGensRewardRequest(GensType::Duprian);
                 break;
             case 907:
-                SocketClient->ToGameServer()->SendGensRewardRequest(GensType::Vanert);
+                Network::GameServer::SendGensRewardRequest(GensType::Vanert);
                 break;
 
             default:
@@ -546,7 +548,7 @@ void CNPCDialogue::ProcessGensJoiningReceive(UI::Npc::GensJoinResult result, BYT
     switch (result)
     {
     case GensJoinResult::Joined:
-        Hero->m_byGensInfluence = byInfluence;
+        GameLogic::HeroState::SetGensInfluence(byInfluence);
         SetContents(5);
         break;
     case GensJoinResult::AlreadyMember:
@@ -579,7 +581,7 @@ void CNPCDialogue::ProcessGensSecessionReceive(UI::Npc::GensLeaveResult result)
     switch (result)
     {
     case GensLeaveResult::Left:
-        Hero->m_byGensInfluence = 0;
+        GameLogic::HeroState::SetGensInfluence(0);
         SetContents(16);
         break;
     case GensLeaveResult::NotMember:
@@ -765,8 +767,8 @@ void CNPCDialogue::SyncRmlModel()
     m_RmlView.MarkDirty("ans_next_enabled");
 
     // Same gate RenderContributePoint() used natively.
-    const bool showContribute = (543 == g_QuestMng.GetNPCIndex() && 1 == Hero->m_byGensInfluence)
-        || (544 == g_QuestMng.GetNPCIndex() && 2 == Hero->m_byGensInfluence);
+    const bool showContribute = (543 == g_QuestMng.GetNPCIndex() && 1 == GameLogic::HeroState::GensInfluence()) ||
+                                (544 == g_QuestMng.GetNPCIndex() && 2 == GameLogic::HeroState::GensInfluence());
     model.showContribute = showContribute;
     m_RmlView.MarkDirty("show_contribute");
 

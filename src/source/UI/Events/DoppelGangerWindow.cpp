@@ -14,6 +14,7 @@
 #include "I18N/All.h"
 #include "UI/RmlBridge/RmlTheme.h"
 #include "UI/Core/WindowCommon.h"
+#include "Network/ServerCommands.h"
 
 #include "Audio/DSPlaySound.h"
 #include "Render/Text/CUIRenderText.h"
@@ -91,7 +92,7 @@ bool CDoppelGangerWindow::Update()
         return true;
     if (pressed == 0)
     {
-        SocketClient->ToGameServer()->SendDoppelgangerEnterRequest(0xFF);
+        Network::GameServer::SendDoppelgangerEnterRequest(0xFF);
     }
     else if (pressed == 1)
     {
@@ -163,7 +164,7 @@ void CDoppelGangerWindow::OpeningProcess()
 
 void CDoppelGangerWindow::ClosingProcess()
 {
-    SocketClient->ToGameServer()->SendCloseNpcRequest();
+    Network::GameServer::SendCloseNpcRequest();
 }
 
 float CDoppelGangerWindow::GetLayerDepth()

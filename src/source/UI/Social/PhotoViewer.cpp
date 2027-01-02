@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "GameLogic/Character/HeroState.h"
 #include "UI/Social/PhotoViewer.h"
 
 #include "UI/Social/SocialWindowManager.h"
@@ -359,7 +360,8 @@ void CUIPhotoViewer::Init(int iInitType)
 
     m_PhotoChar.Initialize();
 
-    CreateCharacterPointer(&m_PhotoChar, MODEL_PLAYER, (Hero->PositionX), (Hero->PositionY), 0);
+    CreateCharacterPointer(&m_PhotoChar, MODEL_PLAYER, (GameLogic::HeroState::PositionX()),
+                           (GameLogic::HeroState::PositionY()), 0);
 
     // 이동
     Vector(-300, -300, -300, m_PhotoChar.Object.Position);
@@ -410,9 +412,9 @@ void CUIPhotoViewer::CopyPlayer()
 {
     if (m_bIsInitialized == FALSE) return;
 
-    if (m_PhotoChar.Class != Hero->Class)
+    if (m_PhotoChar.Class != GameLogic::HeroState::Class())
     {
-        m_PhotoChar.Class = Hero->Class;
+        m_PhotoChar.Class = GameLogic::HeroState::Class();
         SetChangeClass(&m_PhotoChar);
     }
 
@@ -423,11 +425,11 @@ void CUIPhotoViewer::CopyPlayer()
     BOOL bChangeWeapon = FALSE;
     BOOL bChangeWing = FALSE;
     BOOL bChangeHelper = FALSE;
-    if (Hero->Change == FALSE)
+    if (!GameLogic::HeroState::IsTransformed())
     {
         for (i = 0; i < MAX_BODYPART; ++i)
         {
-            if (CompareItemEqual(&m_PhotoChar.BodyPart[i], &Hero->BodyPart[i]) == FALSE)
+            if (CompareItemEqual(&m_PhotoChar.BodyPart[i], &GameLogic::HeroState::BodyPart(i)) == FALSE)
             {
                 bChangeArmor = TRUE;
                 break;
@@ -435,29 +437,35 @@ void CUIPhotoViewer::CopyPlayer()
         }
         for (i = 0; i < 2; ++i)
         {
-            if (CompareItemEqual(&m_PhotoChar.Weapon[i], &Hero->Weapon[i]) == FALSE)
+            if (CompareItemEqual(&m_PhotoChar.Weapon[i], &GameLogic::HeroState::Weapon(i)) == FALSE)
             {
                 bChangeWeapon = TRUE;
                 break;
             }
         }
-        if (CompareItemEqual(&m_PhotoChar.Wing, &Hero->Wing) == FALSE)
+        if (CompareItemEqual(&m_PhotoChar.Wing, &GameLogic::HeroState::Wing()) == FALSE)
             bChangeWing = TRUE;
-        if (CompareItemEqual(&m_PhotoChar.Helper, &Hero->Helper) == FALSE)
+        if (CompareItemEqual(&m_PhotoChar.Helper, &GameLogic::HeroState::Helper()) == FALSE)
             bChangeHelper = TRUE;
     }
     else	// 변신 상태
     {
         if (CompareItemEqual(&m_PhotoChar.BodyPart[BODYPART_HELM], &CharacterMachine->Equipment[EQUIPMENT_HELM],
-            static_cast<int>(MODEL_BODY_HELM) + Hero->SkinIndex) == FALSE) bChangeArmor = TRUE;
+                             static_cast<int>(MODEL_BODY_HELM) + GameLogic::HeroState::SkinIndex()) == FALSE)
+            bChangeArmor = TRUE;
         else if (CompareItemEqual(&m_PhotoChar.BodyPart[BODYPART_ARMOR], &CharacterMachine->Equipment[EQUIPMENT_ARMOR],
-            static_cast<int>(MODEL_BODY_ARMOR) + Hero->SkinIndex) == FALSE) bChangeArmor = TRUE;
+                                  static_cast<int>(MODEL_BODY_ARMOR) + GameLogic::HeroState::SkinIndex()) == FALSE)
+            bChangeArmor = TRUE;
         else if (CompareItemEqual(&m_PhotoChar.BodyPart[BODYPART_PANTS], &CharacterMachine->Equipment[EQUIPMENT_PANTS],
-            static_cast<int>(MODEL_BODY_PANTS) + Hero->SkinIndex) == FALSE) bChangeArmor = TRUE;
-        else if (CompareItemEqual(&m_PhotoChar.BodyPart[BODYPART_GLOVES], &CharacterMachine->Equipment[EQUIPMENT_GLOVES],
-            static_cast<int>(MODEL_BODY_GLOVES) + Hero->SkinIndex) == FALSE) bChangeArmor = TRUE;
+                                  static_cast<int>(MODEL_BODY_PANTS) + GameLogic::HeroState::SkinIndex()) == FALSE)
+            bChangeArmor = TRUE;
+        else if (CompareItemEqual(&m_PhotoChar.BodyPart[BODYPART_GLOVES],
+                                  &CharacterMachine->Equipment[EQUIPMENT_GLOVES],
+                                  static_cast<int>(MODEL_BODY_GLOVES) + GameLogic::HeroState::SkinIndex()) == FALSE)
+            bChangeArmor = TRUE;
         else if (CompareItemEqual(&m_PhotoChar.BodyPart[BODYPART_BOOTS], &CharacterMachine->Equipment[EQUIPMENT_BOOTS],
-            static_cast<int>(MODEL_BODY_BOOTS) + Hero->SkinIndex) == FALSE) bChangeArmor = TRUE;
+                                  static_cast<int>(MODEL_BODY_BOOTS) + GameLogic::HeroState::SkinIndex()) == FALSE)
+            bChangeArmor = TRUE;
 
         for (i = 0; i < 2; ++i)
         {
@@ -476,12 +484,12 @@ void CUIPhotoViewer::CopyPlayer()
     if (bChangeArmor == FALSE && bChangeWeapon == FALSE && bChangeWing == FALSE && bChangeHelper == FALSE)
         return;
 
-    if (Hero->Change == FALSE)
+    if (!GameLogic::HeroState::IsTransformed())
     {
         if (bChangeArmor == TRUE)
         {
             DeleteCloth(&m_PhotoChar, NULL, NULL);
-            memcpy(&m_PhotoChar.BodyPart, &Hero->BodyPart, sizeof(PART_t) * MAX_BODYPART);
+            memcpy(&m_PhotoChar.BodyPart, &GameLogic::HeroState::BodyPart(0), sizeof(PART_t) * MAX_BODYPART);
             for (i = 0; i < MAX_BODYPART; ++i)
             {
                 m_PhotoChar.BodyPart[i].m_pCloth[0] = NULL;
@@ -491,16 +499,16 @@ void CUIPhotoViewer::CopyPlayer()
         }
         if (bChangeWeapon == TRUE)
         {
-            memcpy(&m_PhotoChar.Weapon, &Hero->Weapon, sizeof(PART_t) * 2);
+            memcpy(&m_PhotoChar.Weapon, &GameLogic::HeroState::Weapon(0), sizeof(PART_t) * 2);
         }
         if (bChangeWing == TRUE)
         {
-            memcpy(&m_PhotoChar.Wing, &Hero->Wing, sizeof(PART_t));
+            memcpy(&m_PhotoChar.Wing, &GameLogic::HeroState::Wing(), sizeof(PART_t));
             DeleteCloth(NULL, &m_PhotoChar.Object, NULL);
         }
         if (bChangeHelper == TRUE)
         {
-            memcpy(&m_PhotoChar.Helper, &Hero->Helper, sizeof(PART_t));
+            memcpy(&m_PhotoChar.Helper, &GameLogic::HeroState::Helper(), sizeof(PART_t));
         }
     }
     else	// 변신 상태
@@ -509,17 +517,18 @@ void CUIPhotoViewer::CopyPlayer()
         {
             DeleteCloth(&m_PhotoChar, NULL, NULL);
 
-            m_PhotoChar.BodyPart[BODYPART_HEAD].Type = static_cast<int>(MODEL_BODY_HELM) + Hero->SkinIndex;
+            m_PhotoChar.BodyPart[BODYPART_HEAD].Type =
+                static_cast<int>(MODEL_BODY_HELM) + GameLogic::HeroState::SkinIndex();
             SetItemToPhoto(&m_PhotoChar.BodyPart[BODYPART_HELM], &CharacterMachine->Equipment[EQUIPMENT_HELM],
-                static_cast<int>(MODEL_BODY_HELM) + Hero->SkinIndex);
+                           static_cast<int>(MODEL_BODY_HELM) + GameLogic::HeroState::SkinIndex());
             SetItemToPhoto(&m_PhotoChar.BodyPart[BODYPART_ARMOR], &CharacterMachine->Equipment[EQUIPMENT_ARMOR],
-                static_cast<int>(MODEL_BODY_ARMOR) + Hero->SkinIndex);
+                           static_cast<int>(MODEL_BODY_ARMOR) + GameLogic::HeroState::SkinIndex());
             SetItemToPhoto(&m_PhotoChar.BodyPart[BODYPART_PANTS], &CharacterMachine->Equipment[EQUIPMENT_PANTS],
-                static_cast<int>(MODEL_BODY_PANTS) + Hero->SkinIndex);
+                           static_cast<int>(MODEL_BODY_PANTS) + GameLogic::HeroState::SkinIndex());
             SetItemToPhoto(&m_PhotoChar.BodyPart[BODYPART_GLOVES], &CharacterMachine->Equipment[EQUIPMENT_GLOVES],
-                static_cast<int>(MODEL_BODY_GLOVES) + Hero->SkinIndex);
+                           static_cast<int>(MODEL_BODY_GLOVES) + GameLogic::HeroState::SkinIndex());
             SetItemToPhoto(&m_PhotoChar.BodyPart[BODYPART_BOOTS], &CharacterMachine->Equipment[EQUIPMENT_BOOTS],
-                static_cast<int>(MODEL_BODY_BOOTS) + Hero->SkinIndex);
+                           static_cast<int>(MODEL_BODY_BOOTS) + GameLogic::HeroState::SkinIndex());
 
             for (i = 0; i < MAX_BODYPART; ++i)
             {
@@ -606,7 +615,7 @@ void CUIPhotoViewer::SetEquipmentPacket(BYTE* pbyEquip)
 
     ReadEquipmentExtended(0, 0, pbyEquip, &m_PhotoChar, &m_PhotoHelper);
 
-    m_fPhotoHelperScale = m_PhotoHelper.Scale * 0.7f / Hero->Object.Scale;
+    m_fPhotoHelperScale = m_PhotoHelper.Scale * 0.7f / GameLogic::HeroState::Scale();
 
     if (m_PhotoChar.Wing.Type != -1 && m_iSettingAnimation > AT_HEALING1)
         m_PhotoChar.SafeZone = true;
@@ -670,7 +679,7 @@ void CUIPhotoViewer::DoAction(BOOL bMessageOnly)
         CopyPlayer();
     }
 
-    m_PhotoChar.EtcPart = Hero->EtcPart;
+    m_PhotoChar.EtcPart = GameLogic::HeroState::EtcPart();
 
     if (m_bCanControl)
     {

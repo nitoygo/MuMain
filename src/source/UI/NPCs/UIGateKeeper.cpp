@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "Network/ServerCommands.h"
 #include "UIGateKeeper.h"
 
 #include "Network/Server/WSclient.h"
@@ -22,13 +23,13 @@ CUIGateKeeper::~CUIGateKeeper() {}
 
 void CUIGateKeeper::SendPublicSetting()
 {
-    SocketClient->ToGameServer()->SendCastleSiegeHuntingZoneEntranceSetting(m_bPublic ^ true);
+    Network::GameServer::SendCastleSiegeHuntingZoneEntranceSetting(m_bPublic ^ true);
 }
 
 void CUIGateKeeper::SendEnteranceFee()
 {
-    SocketClient->ToGameServer()->SendCastleSiegeTaxChangeRequest(CastleSiegeTaxType::HuntingZoneEntranceFee,
-                                                                  m_iViewEntranceFee);
+    Network::GameServer::SendCastleSiegeTaxChangeRequest(CastleSiegeTaxType::HuntingZoneEntranceFee,
+                                                         m_iViewEntranceFee);
 }
 
 void CUIGateKeeper::EnteranceFeeUp()
@@ -51,5 +52,5 @@ void CUIGateKeeper::EnteranceFeeDown()
 
 void CUIGateKeeper::SendEnter()
 {
-    SocketClient->ToGameServer()->SendCastleSiegeHuntingZoneEnterRequest(m_iViewEntranceFee);
+    Network::GameServer::SendCastleSiegeHuntingZoneEnterRequest(m_iViewEntranceFee);
 }

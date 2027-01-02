@@ -13,6 +13,7 @@
 #include "GameLogic/Items/PersonalShopTitleImp.h"
 #include "I18N/All.h"
 #include "GameLogic/Items/ShopRestrictions.h"
+#include "Network/ServerCommands.h"
 
 // RmlUi migration -- see this class's header comment.
 #include "Render/RmlUi/RmlUiRuntime.h"
@@ -37,13 +38,13 @@ void SendItemPrice(int itemSlot, const GameLogic::PersonalShop::ItemPrice& price
 {
     if (price.Kind == GameLogic::PersonalShop::PriceKind::Zen)
     {
-        SocketClient->ToGameServer()->SendPlayerShopSetItemPrice(itemSlot, price.Amount);
+        Network::GameServer::SendPlayerShopSetItemPrice(itemSlot, price.Amount);
         return;
     }
 
     const auto encoded = GameLogic::PersonalShop::EncodeExtendedPrice(price);
-    SocketClient->ToGameServer()->SendPlayerShopSetItemPriceExtended(encoded.MoneyPrice, encoded.PriceItemType,
-                                                                     encoded.RequiredItemAmount, itemSlot);
+    Network::GameServer::SendPlayerShopSetItemPriceExtended(encoded.MoneyPrice, encoded.PriceItemType,
+                                                            encoded.RequiredItemAmount, itemSlot);
 }
 
 // Sends the price of the item which is moved into or within the own shop, or whose price is
@@ -53,7 +54,7 @@ void ApplyPersonalShopItemPrice(const GameLogic::PersonalShop::ItemPrice& price,
 {
     if (g_pMyShopInventory->IsEnablePersonalShop() == true)
     {
-        SocketClient->ToGameServer()->SendPlayerShopClose();
+        Network::GameServer::SendPlayerShopClose();
     }
 
     CPickedItem* pPickedItem = CInventoryCtrl::GetPickedItem();
@@ -352,7 +353,7 @@ void mu::ui::window::CMyShopInventory::BindRmlModel(Rml::DataModelConstructor& c
                         wchar_t confirmedTitle[MAX_SHOPTITLE]{};
                         GetTitle(confirmedTitle);
                         wcscpy(g_szPersonalShopTitle, confirmedTitle);
-                        SocketClient->ToGameServer()->SendPlayerShopOpen(MU_C16(confirmedTitle));
+                        Network::GameServer::SendPlayerShopOpen(MU_C16(confirmedTitle));
 
                         g_pNewUISystem->Hide(mu::ui::window::INTERFACE_MYSHOP_INVENTORY);
                         g_pNewUISystem->Hide(mu::ui::window::INTERFACE_INVENTORY);
@@ -362,7 +363,7 @@ void mu::ui::window::CMyShopInventory::BindRmlModel(Rml::DataModelConstructor& c
                 else
                 {
                     wcscpy(g_szPersonalShopTitle, shopTitle);
-                    SocketClient->ToGameServer()->SendPlayerShopOpen(MU_C16(shopTitle));
+                    Network::GameServer::SendPlayerShopOpen(MU_C16(shopTitle));
 
                     g_pNewUISystem->Hide(mu::ui::window::INTERFACE_MYSHOP_INVENTORY);
                     g_pNewUISystem->Hide(mu::ui::window::INTERFACE_INVENTORY);
@@ -379,7 +380,7 @@ void mu::ui::window::CMyShopInventory::BindRmlModel(Rml::DataModelConstructor& c
                         {
                             if (!m_EnablePersonalShop) // locked until the shop is open
                                 return;
-                            SocketClient->ToGameServer()->SendPlayerShopClose();
+                            Network::GameServer::SendPlayerShopClose();
 
                             g_pNewUISystem->Hide(mu::ui::window::INTERFACE_MYSHOP_INVENTORY);
                             g_pNewUISystem->Hide(mu::ui::window::INTERFACE_INVENTORY);

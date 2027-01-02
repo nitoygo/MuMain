@@ -2,6 +2,7 @@
 #include "stdafx.h"
 #include "UI/HUD/MuHelperBar.h"
 #include "I18N/All.h"
+#include "GameLogic/Character/HeroState.h"
 
 #include "Audio/DSPlaySound.h"
 #include "UI/Core/WindowSystem.h"
@@ -127,10 +128,10 @@ bool CMuHelperBar::Update()
         PlayBuffer(SOUND_CLICK01);
     }
 
-    if ((IsVisible() == true) && (Hero != NULL))
+    if ((IsVisible() == true) && (GameLogic::HeroState::Exists()))
     {
-        m_CurHeroPosition.x = (Hero->PositionX);
-        m_CurHeroPosition.y = (Hero->PositionY);
+        m_CurHeroPosition.x = (GameLogic::HeroState::PositionX());
+        m_CurHeroPosition.y = (GameLogic::HeroState::PositionY());
     }
 
     SyncRmlModel();

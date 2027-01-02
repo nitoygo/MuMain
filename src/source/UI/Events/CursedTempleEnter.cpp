@@ -1,6 +1,8 @@
 ﻿
 #include "stdafx.h"
+#include "GameLogic/Character/HeroState.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "UI/Events/CursedTempleEnter.h"
 #include "UI/Dialogs/CommonMessageBox.h"
@@ -94,7 +96,7 @@ void mu::ui::window::CCursedTempleEnter::Destroy()
 
 bool mu::ui::window::CCursedTempleEnter::CheckEnterLevel(int& enterlevel)
 {
-    if (gCharacterManager.IsMasterLevel(Hero->Class) == true)
+    if (GameLogic::HeroState::IsMasterLevel() == true)
     {
         enterlevel = 6;
         return true;
@@ -193,7 +195,7 @@ bool mu::ui::window::CCursedTempleEnter::Update()
         int EnterLevel = -1;
         if (CheckEnterLevel(EnterLevel))
         {
-            SocketClient->ToGameServer()->SendIllusionTempleEnterRequest(static_cast<BYTE>(EnterLevel), 0xFF);
+            Network::GameServer::SendIllusionTempleEnterRequest(static_cast<BYTE>(EnterLevel), 0xFF);
         }
         else
         {
@@ -211,7 +213,7 @@ void mu::ui::window::CCursedTempleEnter::ClosingProcess()
 {
     // The NPC opened a dialog on the server; until it hears the dialog closed, it refuses the use of every item
     // (potions included) and other NPCs.
-    SocketClient->ToGameServer()->SendCloseNpcRequest();
+    Network::GameServer::SendCloseNpcRequest();
 }
 
 bool mu::ui::window::CCursedTempleEnter::Render()

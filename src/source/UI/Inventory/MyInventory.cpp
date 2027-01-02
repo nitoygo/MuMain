@@ -8,6 +8,8 @@
 #include "UI/Core/WindowCommon.h"
 #include "Render/Items/ScopedItemDrawScale.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
+#include "GameLogic/Character/HeroState.h"
 extern bool SelectFlag;
 #ifdef _EDITOR
 #include "UI/Console/MuEditorConsoleUI.h"
@@ -293,7 +295,7 @@ bool CMyInventory::EquipItem(int iIndex, std::span<const BYTE> pbyItemPacket)
 
     if (pTempItem->Type == ITEM_DARK_HORSE_ITEM)
     {
-        SocketClient->ToGameServer()->SendPetInfoRequest(PetType::DarkHorse, StorageType::Inventory, iIndex);
+        Network::GameServer::SendPetInfoRequest(PetType::DarkHorse, StorageType::Inventory, iIndex);
     }
 
     if (pTempItem->Type == ITEM_DARK_RAVEN_ITEM)
@@ -303,7 +305,7 @@ bool CMyInventory::EquipItem(int iIndex, std::span<const BYTE> pbyItemPacket)
         {
             CreatePetDarkSpirit(Hero);
         }
-        SocketClient->ToGameServer()->SendPetInfoRequest(PetType::DarkRaven, StorageType::Inventory, iIndex);
+        Network::GameServer::SendPetInfoRequest(PetType::DarkRaven, StorageType::Inventory, iIndex);
     }
 
     pTempItem->lineal_pos = iIndex;
@@ -776,13 +778,13 @@ bool CMyInventory::UpdateMouseEvent()
             {
                 if (Hero->Dead == 0)
                 {
-                    SocketClient->ToGameServer()->SendDropItemRequest(tx, ty, iSourceIndex);
+                    Network::GameServer::SendDropItemRequest(tx, ty, iSourceIndex);
                     SendDropItem = iSourceIndex;
                 }
             }
             else if (isFromEquipment)
             {
-                SocketClient->ToGameServer()->SendDropItemRequest(tx, ty, iSourceIndex);
+                Network::GameServer::SendDropItemRequest(tx, ty, iSourceIndex);
                 SendDropItem = iSourceIndex;
             }
             MouseUpdateTime = 0;
@@ -1184,7 +1186,7 @@ void CMyInventory::OpenningProcess()
     {
         if (g_QuestMng.IsEPRequestRewardState(0x1000F))
         {
-            SocketClient->ToGameServer()->SendQuestClientActionRequest(1, 0x0F);
+            Network::GameServer::SendQuestClientActionRequest(1, 0x0F);
             g_QuestMng.SetEPRequestRewardState(0x1000F, false);
         }
     }
@@ -1331,7 +1333,7 @@ void CMyInventory::CreateEquippingEffect(ITEM* pItem)
         if (pItem->Type == ITEM_WIZARDS_RING && pItem->Level == 3 && hasEffect)
         {
             DeleteParts(Hero);
-            Hero->EtcPart = PARTS_LION;
+            GameLogic::HeroState::SetEtcPart(PARTS_LION);
         }
     }
     if (GameLogic::Items::IsClothWing(pItem))
@@ -1367,7 +1369,7 @@ void CMyInventory::CreatePetOrMount(ITEM* pItem)
                          pHeroObject);
         break;
     case ITEM_HORN_OF_FENRIR:
-        Hero->Helper.ExcellentFlags = pItem->ExcellentFlags;
+        GameLogic::HeroState::SetHelperExcellentFlags(pItem->ExcellentFlags);
         if (pItem->ExcellentFlags == 0x01)
         {
             CreateMount(MODEL_FENRIR_BLACK, pHeroObject->Position, pHeroObject);
@@ -1438,7 +1440,7 @@ void CMyInventory::DeleteEquippingEffect()
         DeleteParts(Hero);
         if (Hero->EtcPart > 3)
         {
-            Hero->EtcPart = 0;
+            GameLogic::HeroState::SetEtcPart(0);
         }
     }
 

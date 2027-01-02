@@ -42,6 +42,7 @@
 #include "World/MapInfra/MapManager.h"
 #include "GameLogic/Events/Event.h"
 #include "UI/Core/WindowSystem.h"
+#include "GameLogic/Inventory/InventoryAccess.h"
 #include "GameLogic/Events/w_CursedTemple.h"
 #include "GameLogic/Social/PartyManager.h"
 #include "UI/Dialogs/CommonMessageBox.h"
@@ -174,7 +175,7 @@ bool SkillWarrior(CHARACTER* c, const ITEM* p)
         gSkillManager.GetSkillInformation(Skill, 1, NULL, &iMana, NULL, &iSkillMana);
         if (CharacterAttribute->Mana < iMana)
         {
-            int Index = g_pMyInventory->FindManaItemIndex();
+            int Index = GameLogic::Inventory::Access()->FindManaItemIndex();
 
             if (Index != -1)
             {
@@ -208,7 +209,7 @@ bool SkillWarrior(CHARACTER* c, const ITEM* p)
             gSkillManager.GetSkillInformation(Skill, 1, NULL, &iMana, NULL);
             if (CharacterAttribute->Mana < iMana)
             {
-                int Index = g_pMyInventory->FindManaItemIndex();
+                int Index = GameLogic::Inventory::Access()->FindManaItemIndex();
 
                 if (Index != -1)
                 {
@@ -263,7 +264,7 @@ bool SkillWarrior(CHARACTER* c, const ITEM* p)
         gSkillManager.GetSkillInformation(Skill, 1, nullptr, &iMana, nullptr);
         if (CharacterAttribute->Mana < iMana)
         {
-            int Index = g_pMyInventory->FindManaItemIndex();
+            int Index = GameLogic::Inventory::Access()->FindManaItemIndex();
 
             if (Index != -1)
             {
@@ -966,7 +967,7 @@ void AttackRagefighter(CHARACTER* pCha, int nSkill, float fDistance)
 
     if (CharacterAttribute->Mana < iMana)
     {
-        int Index = g_pMyInventory->FindManaItemIndex();
+        int Index = GameLogic::Inventory::Access()->FindManaItemIndex();
 
         if (Index != -1)
             SendRequestUse(Index, 0);
@@ -1165,7 +1166,7 @@ bool SkillElf(CHARACTER* c, const ITEM* p)
 
             if (CharacterAttribute->Mana <= iMana)
             {
-                int Index = g_pMyInventory->FindManaItemIndex();
+                int Index = GameLogic::Inventory::Access()->FindManaItemIndex();
 
                 if (Index != -1)
                 {

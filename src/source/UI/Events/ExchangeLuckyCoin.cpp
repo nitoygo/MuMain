@@ -2,6 +2,7 @@
 #include "stdafx.h"
 #include "UI/Events/ExchangeLuckyCoin.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "Audio/DSPlaySound.h"
 #include "UI/Core/WindowSystem.h"
@@ -80,7 +81,7 @@ bool CExchangeLuckyCoin::Update()
     if (pressed >= 0 && pressed < MAX_EXCHANGE_BTN)
     {
         LockExchangeBtn();
-        SocketClient->ToGameServer()->SendLuckyCoinExchangeRequest(static_cast<BYTE>(10 * (pressed + 1)));
+        Network::GameServer::SendLuckyCoinExchangeRequest(static_cast<BYTE>(10 * (pressed + 1)));
     }
     else if (pressed == MAX_EXCHANGE_BTN)
     {
@@ -142,7 +143,7 @@ void CExchangeLuckyCoin::ClosingProcess()
 {
     PlayBuffer(SOUND_CLICK01);
     g_pMyInventory->GetInventoryCtrl()->UnlockInventory();
-    SocketClient->ToGameServer()->SendCraftingDialogCloseRequest();
+    Network::GameServer::SendCraftingDialogCloseRequest();
 }
 
 void CExchangeLuckyCoin::LockExchangeBtn()

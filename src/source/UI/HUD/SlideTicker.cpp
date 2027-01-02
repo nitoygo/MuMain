@@ -10,6 +10,7 @@
 #include "UI/Core/WindowCommon.h"
 #include "UI/Options/OptionWindow.h"
 #include "UI/Core/WindowSystem.h"
+#include "Data/GameConfig/PlayOptions.h"
 
 // Defined in UIWindows.cpp; declared per translation unit across the UI, with no header.
 void SetLineColor(int iType, float fAlphaRate = 1.0f);
@@ -75,7 +76,7 @@ int g_iNoticeInverse = 0;
 
 void SlideLane::Render(BOOL bForceFadeOut)
 {
-    if (g_pOption->IsSlideHelp() == false)
+    if (Data::Config::CurrentPlayOptions().slideHelp == false)
     {
         return;
     }
@@ -465,7 +466,7 @@ void SlideTicker::CreateSlideText()
 {
     if (SceneFlag != MAIN_SCENE)
         return;
-    if (g_pOption->IsSlideHelp() == false)
+    if (Data::Config::CurrentPlayOptions().slideHelp == false)
     {
         return;
     }

@@ -20,6 +20,7 @@
 #include "Network/Reconnect/ReconnectManager.h"
 #include "Scenes/SceneCore.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "Audio/DSPlaySound.h"
 #include "UI/Core/WindowSystem.h"
@@ -591,7 +592,7 @@ void CLoginWin::SubmitCredentials(const wchar_t* pszUsername, const wchar_t* psz
     LogInID[MAX_USERNAME_SIZE] = L'\0';
     CurrentProtocolState = REQUEST_LOG_IN;
 
-    SocketClient->ToGameServer()->SendLogin(pszUsername, pszPassword, Version, Serial);
+    Network::GameServer::SendLogin(pszUsername, pszPassword, Version, Serial);
 
     // Keep the credentials in memory so auto-reconnect can re-login
     // without prompting after an in-game disconnect.

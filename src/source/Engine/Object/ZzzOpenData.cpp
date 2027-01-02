@@ -22,6 +22,7 @@
 #include "Scenes/SceneCore.h"
 #include "Engine/Object/PlayerBodyModels.h"
 #include "Data/GameConfig/GameConfig.h"
+#include "Data/GameConfig/PlayOptions.h"
 #include "Engine/AI/ZzzAI.h"
 #include "Engine/Object/ZzzInventory.h"
 #include "Audio/DSPlaySound.h"
@@ -1619,7 +1620,8 @@ void SaveOptions()
         std::copy(bytes.begin(), bytes.end(), options + i * Hotkeys::BytesPerHotkey);
     }
 
-    if (g_pOption->IsAutoAttack())
+    const Data::Config::PlayOptions& play = Data::Config::CurrentPlayOptions();
+    if (play.autoAttack)
     {
         options[20] |= AUTOATTACK_ON;
     }
@@ -1628,7 +1630,7 @@ void SaveOptions()
         options[20] |= AUTOATTACK_OFF;
     }
 
-    if (g_pOption->IsWhisperSound())
+    if (play.whisperSound)
     {
         options[20] |= WHISPER_SOUND_ON;
     }
@@ -1637,7 +1639,7 @@ void SaveOptions()
         options[20] |= WHISPER_SOUND_OFF;
     }
 
-    if (g_pOption->IsSlideHelp() == false)
+    if (play.slideHelp == false)
     {
         options[20] |= SLIDE_HELP_OFF;
     }

@@ -4,6 +4,8 @@
 #include "UI/HUD/ChatInputBox.h"
 #include "Core/Input/SyntheticInput.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
+#include "GameLogic/Character/HeroState.h"
 
 #include "Audio/DSPlaySound.h"
 #include "UI/HUD/ChatLogWindow.h"
@@ -402,8 +404,9 @@ bool mu::ui::window::CChatInputBox::UpdateKeyEvent()
 
                     if (m_bWhisperSend && wcslen(szChatText) && wcslen(szWhisperID) > 0)
                     {
-                        SocketClient->ToGameServer()->SendWhisperMessage(MU_C16(szWhisperID), MU_C16(wstrText.c_str()));
-                        g_pChatListBox->AddText(Hero->ID, szChatText, mu::ui::window::TYPE_WHISPER_MESSAGE);
+                        Network::GameServer::SendWhisperMessage(MU_C16(szWhisperID), MU_C16(wstrText.c_str()));
+                        g_pChatListBox->AddText(GameLogic::HeroState::Name(), szChatText,
+                                                mu::ui::window::TYPE_WHISPER_MESSAGE);
                         AddWhsprIDHistory(szWhisperID);
                     }
                     else if (wcsncmp(szChatText, I18N::Game::Warp, wcslen(I18N::Game::Warp)) == 0)
@@ -418,7 +421,8 @@ bool mu::ui::window::CChatInputBox::UpdateKeyEvent()
                             SaveOptionsIfInGame();
                         }
 
-                        SocketClient->ToGameServer()->SendWarpCommandRequest(g_pMoveCommandWindow->GetMoveCommandKey(), iMapIndex);
+                        Network::GameServer::SendWarpCommandRequest(g_pMoveCommandWindow->GetMoveCommandKey(),
+                                                                    iMapIndex);
                     }
                     else
                     {
@@ -427,7 +431,8 @@ bool mu::ui::window::CChatInputBox::UpdateKeyEvent()
                             UI::Chat::CheckChatText(szChatText);
                         }
 
-                        SocketClient->ToGameServer()->SendPublicChatMessage(MU_C16(Hero->ID), MU_C16(wstrText.c_str()));
+                        Network::GameServer::SendPublicChatMessage(MU_C16(GameLogic::HeroState::Name()),
+                                                                   MU_C16(wstrText.c_str()));
                         AddChatHistory(wstrText);
                     }
                 }
@@ -752,8 +757,8 @@ void mu::ui::window::CChatInputBox::UpdateWhisperTargetFromRightClick()
         return;
     }
 
-    auto const blockedByGensRivalry = ::IsStrifeMap(gMapManager.WorldActive)
-        && Hero->m_byGensInfluence != character->m_byGensInfluence;
+    auto const blockedByGensRivalry =
+        ::IsStrifeMap(gMapManager.WorldActive) && GameLogic::HeroState::GensInfluence() != character->m_byGensInfluence;
     if (blockedByGensRivalry)
     {
         return;

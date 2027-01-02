@@ -1,6 +1,7 @@
 
 #include "stdafx.h"
 #include "Data/GameData/SkillData/SkillDatabase.h"
+#include "GameLogic/Character/HeroState.h"
 
 using namespace SEASON3B;
 using namespace mu::ui::window;
@@ -136,22 +137,22 @@ bool mu::ui::window::CSiegeWarBase::InitBattleSkill()
 {
     ReleaseBattleSkill();
 
-    if (!(Hero->EtcPart == PARTS_ATTACK_TEAM_MARK
-        || Hero->EtcPart == PARTS_ATTACK_TEAM_MARK2
-        || Hero->EtcPart == PARTS_ATTACK_TEAM_MARK3
-        || Hero->EtcPart == PARTS_DEFENSE_TEAM_MARK)
-        || Hero->GuildStatus == G_PERSON)
+    if (!(GameLogic::HeroState::EtcPart() == PARTS_ATTACK_TEAM_MARK ||
+          GameLogic::HeroState::EtcPart() == PARTS_ATTACK_TEAM_MARK2 ||
+          GameLogic::HeroState::EtcPart() == PARTS_ATTACK_TEAM_MARK3 ||
+          GameLogic::HeroState::EtcPart() == PARTS_DEFENSE_TEAM_MARK) ||
+        GameLogic::HeroState::GuildStatus() == G_PERSON)
     {
         return false;
     }
 
-    switch (Hero->GuildStatus)
+    switch (GameLogic::HeroState::GuildStatus())
     {
     case G_MASTER:
     {
         m_listBattleSkill.push_back(AT_SKILL_INVISIBLE);
         m_listBattleSkill.push_back(AT_SKILL_REMOVAL_INVISIBLE);
-        if (gCharacterManager.GetBaseClass(Hero->Class) == CLASS_DARK_LORD)
+        if (GameLogic::HeroState::BaseClass() == CLASS_DARK_LORD)
         {
             m_listBattleSkill.push_back(AT_SKILL_REMOVAL_BUFF);
         }
@@ -174,7 +175,7 @@ bool mu::ui::window::CSiegeWarBase::InitBattleSkill()
 
     m_iterCurBattleSkill = m_listBattleSkill.begin();
 
-    Hero->GuildSkill = (*m_iterCurBattleSkill);
+    GameLogic::HeroState::SetGuildSkill(*m_iterCurBattleSkill);
 
     return true;
 }
@@ -193,7 +194,7 @@ void mu::ui::window::CSiegeWarBase::SetSkillScrollUp()
 
     m_iterCurBattleSkill--;
 
-    Hero->GuildSkill = (*m_iterCurBattleSkill);
+    GameLogic::HeroState::SetGuildSkill(*m_iterCurBattleSkill);
 }
 
 void mu::ui::window::CSiegeWarBase::SetSkillScrollDn()
@@ -204,7 +205,7 @@ void mu::ui::window::CSiegeWarBase::SetSkillScrollDn()
         return;
     }
 
-    Hero->GuildSkill = (*m_iterCurBattleSkill);
+    GameLogic::HeroState::SetGuildSkill(*m_iterCurBattleSkill);
 }
 
 bool mu::ui::window::CSiegeWarBase::UpdateMouseEvent()
@@ -296,21 +297,19 @@ void mu::ui::window::CSiegeWarBase::UpdateBuffState()
 {
     DWORD m_dwBuffState = -1;
 
-    OBJECT* o = &Hero->Object;
-
-    if (g_isCharacterBuff(o, eBuff_CastleRegimentAttack1))
+    if (GameLogic::HeroState::HasBuff(eBuff_CastleRegimentAttack1))
     {
         m_dwBuffState = eBuff_CastleRegimentAttack1;
     }
-    else if (g_isCharacterBuff(o, eBuff_CastleRegimentAttack2))
+    else if (GameLogic::HeroState::HasBuff(eBuff_CastleRegimentAttack2))
     {
         m_dwBuffState = eBuff_CastleRegimentAttack2;
     }
-    else if (g_isCharacterBuff(o, eBuff_CastleRegimentAttack3))
+    else if (GameLogic::HeroState::HasBuff(eBuff_CastleRegimentAttack3))
     {
         m_dwBuffState = eBuff_CastleRegimentAttack3;
     }
-    else if (g_isCharacterBuff(o, eBuff_CastleRegimentDefense))
+    else if (GameLogic::HeroState::HasBuff(eBuff_CastleRegimentDefense))
     {
         m_dwBuffState = eBuff_CastleRegimentDefense;
     }
@@ -318,8 +317,8 @@ void mu::ui::window::CSiegeWarBase::UpdateBuffState()
 
 void mu::ui::window::CSiegeWarBase::UpdateHeroPos()
 {
-    m_HeroPosInWorld.x = (Hero->PositionX) / m_iMiniMapScale;
-    m_HeroPosInWorld.y = (256 - (Hero->PositionY)) / m_iMiniMapScale;
+    m_HeroPosInWorld.x = (GameLogic::HeroState::PositionX()) / m_iMiniMapScale;
+    m_HeroPosInWorld.y = (256 - (GameLogic::HeroState::PositionY())) / m_iMiniMapScale;
 
     m_MiniMapScaleOffset.x = std::max<int>((m_HeroPosInWorld.x - (64 * m_iMiniMapScale)), 0);
     m_MiniMapScaleOffset.y = std::min<int>(std::max<int>((m_HeroPosInWorld.y - (64 * m_iMiniMapScale)), 0), 128);
@@ -374,18 +373,18 @@ void mu::ui::window::CSiegeWarBase::FillSkill(SiegeWarfareRmlModel& model)
     if (!model.skillVisible)
         return;
 
-    const int killsNeeded = g_SkillDatabase.Get(Hero->GuildSkill).KillCount;
+    const int killsNeeded = g_SkillDatabase.Get(GameLogic::HeroState::GuildSkill()).KillCount;
     const int selectedSkill = *m_iterCurBattleSkill;
     model.skillRect = std::to_string(((selectedSkill - 57) % 8) * 20) + " " +
                       std::to_string(((selectedSkill - 57) / 8) * 28) + " 20 28";
-    model.skillAffordable = Hero->GuildMasterKillCount >= killsNeeded;
+    model.skillAffordable = GameLogic::HeroState::GuildMasterKillCount() >= killsNeeded;
     model.killsNeeded = std::to_string(killsNeeded);
-    model.kills = std::to_string(Hero->GuildMasterKillCount);
+    model.kills = std::to_string(GameLogic::HeroState::GuildMasterKillCount());
 
     if (m_bRenderToolTip == true)
     {
         UI::Skills::Tooltip::Model tooltipModel;
-        if (UI::Skills::Tooltip::BuildModelForSlot(FindHotKey(Hero->GuildSkill), tooltipModel))
+        if (UI::Skills::Tooltip::BuildModelForSlot(FindHotKey(GameLogic::HeroState::GuildSkill()), tooltipModel))
         {
             UI::RmlBridge::Tooltip::Config config;
             config.lines = UI::Skills::Tooltip::ToRmlBridgeLines(tooltipModel);

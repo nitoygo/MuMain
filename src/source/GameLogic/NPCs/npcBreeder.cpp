@@ -16,6 +16,7 @@
 #include "GameLogic/NPCs/npcBreeder.h"
 #include "GameLogic/Pets/GIPetManager.h"
 #include "UI/Core/WindowSystem.h"
+#include "GameLogic/Inventory/InventoryAccess.h"
 
 extern  int SrcInventoryIndex;
 
@@ -25,7 +26,7 @@ namespace npcBreeder
     {
         ITEM* ip;
 
-        g_pMyInventory->SetRepairEnableLevel(false);
+        GameLogic::Inventory::Access()->SetSelfRepairAvailable(false);
 
         switch (type)
         {

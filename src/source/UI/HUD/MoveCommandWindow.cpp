@@ -11,6 +11,7 @@
 #include "Character/CharacterManager.h"
 #include "Audio/DSPlaySound.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "Render/RmlUi/RmlUiRuntime.h"
 #include "UI/RmlBridge/RmlTheme.h"
@@ -203,7 +204,7 @@ void mu::ui::window::CMoveCommandWindow::RmlClickWarp(int row)
     // first, before any warp.
     SaveOptionsIfInGame();
 
-    SocketClient->ToGameServer()->SendWarpCommandRequest(GetMoveCommandKey(), (*li)->_ReqInfo.index);
+    Network::GameServer::SendWarpCommandRequest(GetMoveCommandKey(), (*li)->_ReqInfo.index);
 
     g_pNewUISystem->Hide(mu::ui::window::INTERFACE_MOVEMAP);
 }

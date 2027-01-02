@@ -5,6 +5,7 @@
 #include "UI/Dialogs/CommonMessageBox.h"
 #include "UI/Inventory/MyInventory.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "GameLogic/Items/MixMgr.h"
 #include "Camera/CameraProjection.h"
@@ -83,7 +84,7 @@ void CGoldBowmanLena::ClosingProcess()
 {
     g_bEventChipDialogEnable = 0;
     g_shEventChipCount = 0;
-    SocketClient->ToGameServer()->SendEventChipExitDialog();
+    Network::GameServer::SendEventChipExitDialog();
 }
 
 bool CGoldBowmanLena::UpdateMouseEvent()
@@ -134,7 +135,7 @@ bool CGoldBowmanLena::Update()
             int index = g_pMyInventory->GetInventoryCtrl()->FindItemIndex(ITEM_RENA, 0);
             if (index != -1)
             {
-                SocketClient->ToGameServer()->SendEventChipRegistrationRequest(0, index);
+                Network::GameServer::SendEventChipRegistrationRequest(0, index);
             }
         }
     }

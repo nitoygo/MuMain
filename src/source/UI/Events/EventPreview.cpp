@@ -1,5 +1,6 @@
 #include "stdafx.h"
 
+#include "GameLogic/Character/HeroState.h"
 #include "UI/Events/EventPreview.h"
 
 #include "Engine/Object/ZzzCharacter.h"
@@ -128,10 +129,10 @@ void SeedChaosCastle()
 void SeedTemple()
 {
     g_pCursedTempleWindow->ResetCursedTempleSystemInfo();
-    const auto x = static_cast<std::uint8_t>(Hero->PositionX);
-    const auto y = static_cast<std::uint8_t>(Hero->PositionY);
+    const auto x = static_cast<std::uint8_t>(GameLogic::HeroState::PositionX());
+    const auto y = static_cast<std::uint8_t>(GameLogic::HeroState::PositionY());
     const std::array party = {
-        UI::CursedTemple::PartyPosition{static_cast<std::uint16_t>(Hero->Key), 0, x, y},
+        UI::CursedTemple::PartyPosition{static_cast<std::uint16_t>(GameLogic::HeroState::Key()), 0, x, y},
         UI::CursedTemple::PartyPosition{0x7001, 0, static_cast<std::uint8_t>(x + 8), static_cast<std::uint8_t>(y - 6)},
         UI::CursedTemple::PartyPosition{0x7002, 0, static_cast<std::uint8_t>(x - 10), static_cast<std::uint8_t>(y + 4)},
     };
@@ -153,7 +154,8 @@ void SeedTempleResult()
     g_pCursedTempleResultWindow->ResetGameResultInfo();
     g_pCursedTempleResultWindow->SetMyTeam(SEASON3A::eTeam_Allied);
     const std::array players = {
-        UI::CursedTemple::PlayerResult{Hero->ID, 0, SEASON3A::eTeam_Allied, Hero->Class, 152340},
+        UI::CursedTemple::PlayerResult{GameLogic::HeroState::Name(), 0, SEASON3A::eTeam_Allied,
+                                       GameLogic::HeroState::Class(), 152340},
         UI::CursedTemple::PlayerResult{L"Valkyrie", 0, SEASON3A::eTeam_Allied, CLASS_ELF, 98120},
         UI::CursedTemple::PlayerResult{L"Ironclad", 0, SEASON3A::eTeam_Allied, CLASS_KNIGHT, 87455},
         UI::CursedTemple::PlayerResult{L"Hexweaver", 0, SEASON3A::eTeam_Illusion, CLASS_SUMMONER, 64210},
@@ -248,8 +250,8 @@ void SeedSiege()
     // Placed against the crop the map shows at zoom 1 (CSiegeWarBase's 128 squares around the
     // hero): some well inside, some on its edges, and some just outside, which only zoom 2 (the
     // whole field) shows.
-    const int left = std::max(Hero->PositionX - 64, 0);
-    const int bottom = 256 - std::min(std::max(256 - Hero->PositionY - 64, 0), 128) - 128;
+    const int left = std::max(GameLogic::HeroState::PositionX() - 64, 0);
+    const int bottom = 256 - std::min(std::max(256 - GameLogic::HeroState::PositionY() - 64, 0), 128) - 128;
     const int right = left + 127;
     const int top = bottom + 127;
     const int centreX = left + 64;

@@ -10,6 +10,7 @@
 #include "Engine/Object/ZzzCharacter.h"
 #include "Network/Server/WSclient.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "GameLogic/Items/PersonalShopTitleImp.h"
 
@@ -223,7 +224,7 @@ bool mu::ui::window::CPurchaseShopInventory::PurchaseShopInventoryProcess()
                     int sourceIndex = g_pPurchaseShopInventory->GetItemInventoryIndex(pItem);
                     if (sourceIndex >= 0)
                     {
-                        SocketClient->ToGameServer()->SendPlayerShopItemBuyRequest(pCha->Key, MU_C16(pCha->ID), sourceIndex);
+                        Network::GameServer::SendPlayerShopItemBuyRequest(pCha->Key, MU_C16(pCha->ID), sourceIndex);
                     }
                 }
             };

@@ -2,6 +2,7 @@
 #include "stdafx.h"
 #include "UI/Events/GateSwitchWindow.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "Audio/DSPlaySound.h"
 #include "UI/Core/WindowSystem.h"
@@ -116,7 +117,7 @@ void CGateSwitchWindow::OpeningProcess()
 
 void CGateSwitchWindow::ClosingProcess()
 {
-    SocketClient->ToGameServer()->SendCloseNpcRequest();
+    Network::GameServer::SendCloseNpcRequest();
 }
 
 float CGateSwitchWindow::GetLayerDepth()
