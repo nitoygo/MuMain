@@ -34,17 +34,17 @@
 
 namespace
 {
-    CSprite* s_asprTitle = nullptr;
+CSprite* s_asprTitle = nullptr;
 
-    // Replaces CGaugeBar (the last consumer of that class -- see this file's own comment at
-    // CreateSceneUI()'s gauge setup) -- free statics, not members, since TitleSceneUI has no
-    // owning class. s_pGaugeFill is cached once so RenderSceneUI() can call SetValue()/SetMax()
-    // directly -- no data-model binding needed, RmlUi's own <progress> element already owns that
-    // state.
-    Rml::ElementProgress* s_pGaugeFill = nullptr;
-    UI::RmlBridge::ThemedView<> s_view{{{"Data/Interface/RmlUi/title_scene.rml"}},
-                                       {.beforeUnload = [] { s_pGaugeFill = nullptr; }}};
-}
+// Replaces CGaugeBar (the last consumer of that class -- see this file's own comment at
+// CreateSceneUI()'s gauge setup) -- free statics, not members, since TitleSceneUI has no
+// owning class. s_pGaugeFill is cached once so RenderSceneUI() can call SetValue()/SetMax()
+// directly -- no data-model binding needed, RmlUi's own <progress> element already owns that
+// state.
+Rml::ElementProgress* s_pGaugeFill = nullptr;
+UI::RmlBridge::ThemedView<> s_view{{{"Data/Interface/RmlUi/title_scene.rml"}},
+                                   {.beforeUnload = [] { s_pGaugeFill = nullptr; }}};
+} // namespace
 
 void TitleSceneUI::CreateSceneUI()
 {

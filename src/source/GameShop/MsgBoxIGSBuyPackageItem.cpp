@@ -55,7 +55,9 @@ void CMsgBoxIGSBuyPackageItem::Initialize(CShopPackage* pPackage)
 {
     int iProductSeq;
     int iValue = 0;
-    wchar_t szText[MAX_TEXT_LENGTH] = { '\0', };
+    wchar_t szText[MAX_TEXT_LENGTH] = {
+        '\0',
+    };
 
     m_iPackageSeq = pPackage->PackageProductSeq;
     m_iDisplaySeq = pPackage->ProductDisplaySeq;
@@ -71,7 +73,8 @@ void CMsgBoxIGSBuyPackageItem::Initialize(CShopPackage* pPackage)
     pPackage->SetProductSeqFirst();
     pPackage->GetProductSeqNext(iProductSeq);
 
-    g_InGameShopSystem->GetProductInfoFromProductSeq(iProductSeq, CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_USE_LIMIT_PERIOD, iValue, szText);
+    g_InGameShopSystem->GetProductInfoFromProductSeq(
+        iProductSeq, CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_USE_LIMIT_PERIOD, iValue, szText);
 
     if (iValue > 0)
     {
@@ -87,7 +90,8 @@ void CMsgBoxIGSBuyPackageItem::Initialize(CShopPackage* pPackage)
     ZeroMemory(m_szDescription, sizeof(wchar_t) * UIMAX_TEXT_LINE * MAX_TEXT_LENGTH);
 
     g_pRenderText->SetFont(g_hFont);
-    int nLine = ::DivideStringByPixel(&m_szDescription[0][0], UIMAX_TEXT_LINE, MAX_TEXT_LENGTH, pPackage->Description, IGS_LISTBOX_WIDTH, false, '#');
+    int nLine = ::DivideStringByPixel(&m_szDescription[0][0], UIMAX_TEXT_LINE, MAX_TEXT_LENGTH, pPackage->Description,
+                                      IGS_LISTBOX_WIDTH, false, '#');
 
     for (int i = 0; i < nLine; ++i)
     {
@@ -131,7 +135,8 @@ void CMsgBoxIGSBuyPackageItem::RenderItem()
     if (m_wItemCode == 65535)
         return;
 
-    Rml::Element* itemBox = m_RmlView.Document() != nullptr ? m_RmlView.Document()->GetElementById("igs_item_box") : nullptr;
+    Rml::Element* itemBox =
+        m_RmlView.Document() != nullptr ? m_RmlView.Document()->GetElementById("igs_item_box") : nullptr;
     Rml::Vector2f offset;
     Rml::Vector2f size;
     if (itemBox != nullptr && UI::RmlBridge::DrawnBox(*itemBox, Rml::BoxArea::Border, offset, size))
@@ -148,7 +153,9 @@ void CMsgBoxIGSBuyPackageItem::SetAddCallbackFunc()
 CALLBACK_RESULT CMsgBoxIGSBuyPackageItem::BuyBtnDown(class CMessageBoxBase* pOwner, const leaf::xstreambuf& xParam)
 {
     auto* pOwnMsgBox = dynamic_cast<CMsgBoxIGSBuyPackageItem*>(pOwner);
-    ShowIGSBuyConfirmDialog(pOwnMsgBox->m_iPackageSeq, pOwnMsgBox->m_iDisplaySeq, 0, pOwnMsgBox->m_wItemCode, pOwnMsgBox->m_iCashType, pOwnMsgBox->m_szPackageName, pOwnMsgBox->m_szPrice, pOwnMsgBox->m_szPeriod);
+    ShowIGSBuyConfirmDialog(pOwnMsgBox->m_iPackageSeq, pOwnMsgBox->m_iDisplaySeq, 0, pOwnMsgBox->m_wItemCode,
+                            pOwnMsgBox->m_iCashType, pOwnMsgBox->m_szPackageName, pOwnMsgBox->m_szPrice,
+                            pOwnMsgBox->m_szPeriod);
 
     PlayBuffer(SOUND_CLICK01);
     g_MessageBox->SendEvent(pOwner, MSGBOX_EVENT_DESTROY);
@@ -163,7 +170,9 @@ CALLBACK_RESULT CMsgBoxIGSBuyPackageItem::PresentBtnDown(class CMessageBoxBase* 
     CMsgBoxIGSSendGift* pMsgBox = NULL;
     CreateMessageBox(MSGBOX_LAYOUT_CLASS(CMsgBoxIGSSendGiftLayout), &pMsgBox);
 
-    pMsgBox->Initialize(pOwnMsgBox->m_iPackageSeq, pOwnMsgBox->m_iDisplaySeq, 0, pOwnMsgBox->m_wItemCode, pOwnMsgBox->m_iCashType, pOwnMsgBox->m_szPackageName, pOwnMsgBox->m_szPrice, pOwnMsgBox->m_szPeriod);
+    pMsgBox->Initialize(pOwnMsgBox->m_iPackageSeq, pOwnMsgBox->m_iDisplaySeq, 0, pOwnMsgBox->m_wItemCode,
+                        pOwnMsgBox->m_iCashType, pOwnMsgBox->m_szPackageName, pOwnMsgBox->m_szPrice,
+                        pOwnMsgBox->m_szPeriod);
 
     PlayBuffer(SOUND_CLICK01);
     g_MessageBox->SendEvent(pOwner, MSGBOX_EVENT_DESTROY);
@@ -216,11 +225,14 @@ void CMsgBoxIGSBuyPackageItem::SyncRmlModel()
 
     std::vector<Rml::String> debugLines;
 #ifdef FOR_WORK
-    wchar_t szText[256] = { '\0', };
+    wchar_t szText[256] = {
+        '\0',
+    };
     if (m_wItemCode == 65535)
         mu_swprintf(szText, L"Package item information is not available.");
     else
-        mu_swprintf(szText, L"ItemCode : %d (%d, %d)", m_wItemCode, m_wItemCode / MAX_ITEM_INDEX, m_wItemCode % MAX_ITEM_INDEX);
+        mu_swprintf(szText, L"ItemCode : %d (%d, %d)", m_wItemCode, m_wItemCode / MAX_ITEM_INDEX,
+                    m_wItemCode % MAX_ITEM_INDEX);
     debugLines.push_back(StringUtils::WideToNarrow(szText));
     mu_swprintf(szText, L"Package Seq : %d", m_iPackageSeq);
     debugLines.push_back(StringUtils::WideToNarrow(szText));

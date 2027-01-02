@@ -43,113 +43,112 @@
 
 namespace
 {
-    constexpr std::size_t kMinCharacterNameLength = 4;
+constexpr std::size_t kMinCharacterNameLength = 4;
 
-    // A class's name, indexed by CLASS_*.
-    const wchar_t* const* const kJobNames[] = {
-        &I18N::Game::DarkWizard, &I18N::Game::DarkKnight, &I18N::Game::Elf,        &I18N::Game::MagicGladiator,
-        &I18N::Game::DarkLord,   &I18N::Game::Summoner,   &I18N::Game::RageFighter};
+// A class's name, indexed by CLASS_*.
+const wchar_t* const* const kJobNames[] = {&I18N::Game::DarkWizard,     &I18N::Game::DarkKnight, &I18N::Game::Elf,
+                                           &I18N::Game::MagicGladiator, &I18N::Game::DarkLord,   &I18N::Game::Summoner,
+                                           &I18N::Game::RageFighter};
 
-    // A class's description, indexed by CLASS_*.
-    const wchar_t* const* const kJobDescriptions[] = {
-        &I18N::Game::KingdomOfWizardsDescendantOfArka,      &I18N::Game::KingdomOfKnightsDescendantOfLorencia,
-        &I18N::Game::KingdomOfElvesDescendantsOfNoria,      &I18N::Game::ComplexCharacterThatHasACharacteristics,
-        &I18N::Game::CharismaticCharacterThatCanCommandThe, &I18N::Game::StrongMentalityAndExcellentInsightCreates,
-        &I18N::Game::LegitimateBearersOfTheKarutanRoyal};
-    static_assert(std::size(kJobNames) == MAX_CLASS, "one name per creatable class");
-    static_assert(std::size(kJobDescriptions) == MAX_CLASS, "one description per creatable class");
+// A class's description, indexed by CLASS_*.
+const wchar_t* const* const kJobDescriptions[] = {
+    &I18N::Game::KingdomOfWizardsDescendantOfArka,      &I18N::Game::KingdomOfKnightsDescendantOfLorencia,
+    &I18N::Game::KingdomOfElvesDescendantsOfNoria,      &I18N::Game::ComplexCharacterThatHasACharacteristics,
+    &I18N::Game::CharismaticCharacterThatCanCommandThe, &I18N::Game::StrongMentalityAndExcellentInsightCreates,
+    &I18N::Game::LegitimateBearersOfTheKarutanRoyal};
+static_assert(std::size(kJobNames) == MAX_CLASS, "one name per creatable class");
+static_assert(std::size(kJobDescriptions) == MAX_CLASS, "one description per creatable class");
 
-    // A class's name (its job button and, while selected, the description title) in the current
-    // language; `classType` is one of the MAX_CLASS creatable classes.
-    const wchar_t* GetJobName(CLASS_TYPE classType)
-    {
-        return *kJobNames[classType];
-    }
-
-    // A creatable class's description in the current language.
-    const wchar_t* GetJobDescription(CLASS_TYPE classType)
-    {
-        return *kJobDescriptions[classType];
-    }
-
-    constexpr int kStatLineSpacing = 17;
-    constexpr int kStatYOffset = 10;
-    constexpr int kStatValueOffset = 54;
-    constexpr int kStatTextOffsetX = 22;
-    constexpr int kDarkLordStatHeight = 96;
-    constexpr int kDefaultStatHeight = 80;
-    constexpr const wchar_t* kDarkLordLeadershipStatValue = L"25";
-
-    // Indexed by CLASS_*; each theme's char_make.rcss places the button matching [job=<key>].
-    constexpr const char* kJobKeys[MAX_CLASS] = {
-        "wizard", "knight", "elf", "dark", "dark-lord", "summoner", "rage-fighter"
-    };
-    // The dialog's size at the original's scale (char_make.rcss).
-    constexpr int kPanelWidth = 454;
-    constexpr int kPanelHeight = 406;
-    // A themed document with this class is laid out in rem, one rem per original pixel, and grows
-    // with the dialog's scale; a theme without it (classic) sizes itself.
-    constexpr const char* kSceneDialogScaleClass = "scene-dialog-scale";
-    constexpr int kDescSpriteOffsetY = 355;
-    constexpr int kStatSpriteOffsetY = 24;
-    constexpr int kDescriptionTextOffsetX = 10;
-    constexpr int kDescriptionTextOffsetY = 12;
-    constexpr int kDescriptionLineSpacing = 19;
-
-    struct ClassStats
-    {
-        std::array<const wchar_t*, 4> values;
-    };
-
-    constexpr std::array<ClassStats, MAX_CLASS> kClassStatTable{ {
-        ClassStats{ { L"18", L"18", L"15", L"30" } }, // Knight
-        ClassStats{ { L"28", L"20", L"25", L"10" } }, // Wizard
-        ClassStats{ { L"22", L"25", L"20", L"15" } }, // Elf
-        ClassStats{ { L"26", L"26", L"26", L"26" } }, // Magic Gladiator
-        ClassStats{ { L"26", L"20", L"20", L"15" } }, // Dark Lord
-        ClassStats{ { L"21", L"21", L"18", L"23" } }, // Summoner
-        ClassStats{ { L"32", L"27", L"25", L"20" } }, // Rage Fighter
-    } };
-
-    struct ClassRenderParameters
-    {
-        bool overrideAngle;
-        float angleX;
-        float angleY;
-        float angleZ;
-        float scale;
-        float positionOffsetX;
-        float positionOffsetZ;
-    };
-
-    constexpr ClassRenderParameters GetRenderParameters(CLASS_TYPE classType)
-    {
-        switch (classType)
-        {
-        case CLASS_KNIGHT:
-            return { true, 0.0f, 0.0f, -12.0f, 6.05f, 0.0f, 0.0f };
-        case CLASS_WIZARD:
-            return { true, 0.0f, 0.0f, -40.0f, 5.9f, 0.0f, 0.0f };
-        case CLASS_ELF:
-            return { true, 8.0f, 0.0f, 5.0f, 9.1f, 4.8f, 0.0f };
-        case CLASS_DARK:
-            return { true, 8.0f, 0.0f, -13.0f, 6.0f, 0.0f, 1.8f };
-        case CLASS_DARK_LORD:
-            return { true, 8.0f, 0.0f, -18.0f, 6.0f, 0.0f, 0.0f };
-        case CLASS_SUMMONER:
-            return { true, 2.0f, 0.0f, 2.0f, 9.1f, 4.8f, 4.0f };
-        case CLASS_RAGEFIGHTER:
-            return { false, 0.0f, 0.0f, 0.0f, 6.0f, 9.8f, -7.5f };
-        default:
-            return { false, 0.0f, 0.0f, 0.0f, 6.0f, 0.0f, 0.0f };
-        }
-    }
-
-    // Character-name length cap, the same limit the native CUITextInputBox was configured with
-    // (textLimit = 10). Set on the <input> from ApplyNameLimit() rather than written into each
-    // theme's .rml, and reused when copying into the legacy InputText[0] buffer.
-    constexpr int kCharNameMaxLength = 10;
+// A class's name (its job button and, while selected, the description title) in the current
+// language; `classType` is one of the MAX_CLASS creatable classes.
+const wchar_t* GetJobName(CLASS_TYPE classType)
+{
+    return *kJobNames[classType];
 }
+
+// A creatable class's description in the current language.
+const wchar_t* GetJobDescription(CLASS_TYPE classType)
+{
+    return *kJobDescriptions[classType];
+}
+
+constexpr int kStatLineSpacing = 17;
+constexpr int kStatYOffset = 10;
+constexpr int kStatValueOffset = 54;
+constexpr int kStatTextOffsetX = 22;
+constexpr int kDarkLordStatHeight = 96;
+constexpr int kDefaultStatHeight = 80;
+constexpr const wchar_t* kDarkLordLeadershipStatValue = L"25";
+
+// Indexed by CLASS_*; each theme's char_make.rcss places the button matching [job=<key>].
+constexpr const char* kJobKeys[MAX_CLASS] = {"wizard",    "knight",   "elf",         "dark",
+                                             "dark-lord", "summoner", "rage-fighter"};
+// The dialog's size at the original's scale (char_make.rcss).
+constexpr int kPanelWidth = 454;
+constexpr int kPanelHeight = 406;
+// A themed document with this class is laid out in rem, one rem per original pixel, and grows
+// with the dialog's scale; a theme without it (classic) sizes itself.
+constexpr const char* kSceneDialogScaleClass = "scene-dialog-scale";
+constexpr int kDescSpriteOffsetY = 355;
+constexpr int kStatSpriteOffsetY = 24;
+constexpr int kDescriptionTextOffsetX = 10;
+constexpr int kDescriptionTextOffsetY = 12;
+constexpr int kDescriptionLineSpacing = 19;
+
+struct ClassStats
+{
+    std::array<const wchar_t*, 4> values;
+};
+
+constexpr std::array<ClassStats, MAX_CLASS> kClassStatTable{{
+    ClassStats{{L"18", L"18", L"15", L"30"}}, // Knight
+    ClassStats{{L"28", L"20", L"25", L"10"}}, // Wizard
+    ClassStats{{L"22", L"25", L"20", L"15"}}, // Elf
+    ClassStats{{L"26", L"26", L"26", L"26"}}, // Magic Gladiator
+    ClassStats{{L"26", L"20", L"20", L"15"}}, // Dark Lord
+    ClassStats{{L"21", L"21", L"18", L"23"}}, // Summoner
+    ClassStats{{L"32", L"27", L"25", L"20"}}, // Rage Fighter
+}};
+
+struct ClassRenderParameters
+{
+    bool overrideAngle;
+    float angleX;
+    float angleY;
+    float angleZ;
+    float scale;
+    float positionOffsetX;
+    float positionOffsetZ;
+};
+
+constexpr ClassRenderParameters GetRenderParameters(CLASS_TYPE classType)
+{
+    switch (classType)
+    {
+    case CLASS_KNIGHT:
+        return {true, 0.0f, 0.0f, -12.0f, 6.05f, 0.0f, 0.0f};
+    case CLASS_WIZARD:
+        return {true, 0.0f, 0.0f, -40.0f, 5.9f, 0.0f, 0.0f};
+    case CLASS_ELF:
+        return {true, 8.0f, 0.0f, 5.0f, 9.1f, 4.8f, 0.0f};
+    case CLASS_DARK:
+        return {true, 8.0f, 0.0f, -13.0f, 6.0f, 0.0f, 1.8f};
+    case CLASS_DARK_LORD:
+        return {true, 8.0f, 0.0f, -18.0f, 6.0f, 0.0f, 0.0f};
+    case CLASS_SUMMONER:
+        return {true, 2.0f, 0.0f, 2.0f, 9.1f, 4.8f, 4.0f};
+    case CLASS_RAGEFIGHTER:
+        return {false, 0.0f, 0.0f, 0.0f, 6.0f, 9.8f, -7.5f};
+    default:
+        return {false, 0.0f, 0.0f, 0.0f, 6.0f, 0.0f, 0.0f};
+    }
+}
+
+// Character-name length cap, the same limit the native CUITextInputBox was configured with
+// (textLimit = 10). Set on the <input> from ApplyNameLimit() rather than written into each
+// theme's .rml, and reused when copying into the legacy InputText[0] buffer.
+constexpr int kCharNameMaxLength = 10;
+} // namespace
 
 void MoveCharacterCamera(vec3_t Origin, vec3_t Position, vec3_t Angle);
 
@@ -180,8 +179,7 @@ void CCharMakeWin::Create()
         m_asprBack[spriteIndex].SetColor(0, 0, 0);
     }
 
-    std::fill(&m_aszJobDesc[0][0],
-        &m_aszJobDesc[0][0] + (CMW_DESC_LINE_MAX * CMW_DESC_ROW_MAX), L'\0');
+    std::fill(&m_aszJobDesc[0][0], &m_aszJobDesc[0][0] + (CMW_DESC_LINE_MAX * CMW_DESC_ROW_MAX), L'\0');
     m_nDescLine = 0;
     m_LastDescription = nullptr;
 
@@ -239,15 +237,15 @@ void CCharMakeWin::BindRmlModel(Rml::DataModelConstructor& c, CharMakeRmlModel& 
     c.Bind("attributes_label", &model.attributesLabel);
 
     c.BindEventCallback("charmake_select_job",
-        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
-        {
-            if (arguments.size() == 1)
-                RmlClickJob(arguments[0].Get<int>(-1));
-        });
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
+                        {
+                            if (arguments.size() == 1)
+                                RmlClickJob(arguments[0].Get<int>(-1));
+                        });
     c.BindEventCallback("charmake_ok_click",
-        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlClickOk(); });
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlClickOk(); });
     c.BindEventCallback("charmake_cancel_click",
-        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlClickCancel(); });
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlClickCancel(); });
 }
 
 void CCharMakeWin::OnRmlReloaded()
@@ -261,7 +259,8 @@ void CCharMakeWin::OnRmlReloaded()
 // with. Set from here rather than written into each theme's .rml so it can't drift per theme.
 void CCharMakeWin::ApplyNameLimit()
 {
-    if (!m_RmlView.Document()) return;
+    if (!m_RmlView.Document())
+        return;
 
     if (Rml::Element* field = m_RmlView.Document()->GetElementById("char_name"))
         field->SetAttribute("maxlength", kCharNameMaxLength);
@@ -356,8 +355,13 @@ void CCharMakeWin::Show(bool bShow)
 
     if (m_RmlView.Document())
     {
-        if (bShow) { SyncRmlModel(); m_RmlView.Document()->Show(); }
-        else       m_RmlView.Document()->Hide();
+        if (bShow)
+        {
+            SyncRmlModel();
+            m_RmlView.Document()->Show();
+        }
+        else
+            m_RmlView.Document()->Hide();
     }
 }
 
@@ -372,9 +376,9 @@ void CCharMakeWin::UpdateDisplay()
         if (!g_CharCardEnable.bCharacterEnable[i])
             m_aJobState[i + CLASS_DARK].enabled = false;
     }
-#else //PBG_ADD_CHARACTERCARD
+#else  // PBG_ADD_CHARACTERCARD
     m_aJobState[CLASS_SUMMONER].enabled = true;
-#endif //PBG_ADD_CHARACTERCARD
+#endif // PBG_ADD_CHARACTERCARD
 
     const bool isDarkLord = (m_nSelJob == CLASS_DARK_LORD);
     m_asprBack[CMW_SPR_STAT].SetSize(0, isDarkLord ? kDarkLordStatHeight : kDefaultStatHeight, Y);
@@ -467,7 +471,7 @@ void CCharMakeWin::RequestCreateCharacter()
         const auto classByte = static_cast<CharacterClassNumber>((CharacterView.Class << 2) + CharacterView.Skin);
         CurrentProtocolState = REQUEST_CREATE_CHARACTER;
         SocketClient->ToGameServer()->SendCreateCharacter(MU_C16(InputText[0]), classByte);
-        //SendRequestCreateCharacter(InputText[0], CharacterView.Class, CharacterView.Skin);
+        // SendRequestCreateCharacter(InputText[0], CharacterView.Class, CharacterView.Skin);
         Show(false);
         rUIMng.PopUpMsgWin(MESSAGE_WAIT);
     }
@@ -488,7 +492,8 @@ bool CCharMakeWin::Render()
 
 void CCharMakeWin::SyncRmlModel()
 {
-    if (!m_RmlView.Document()) return;
+    if (!m_RmlView.Document())
+        return;
 
     SyncJobButtons();
     SyncDescription();

@@ -12,7 +12,10 @@
 #include "UI/Core/WindowObject.h"
 #include "UI/RmlBridge/RmlThemedView.h"
 
-namespace Rml { class ElementDocument; }
+namespace Rml
+{
+class ElementDocument;
+}
 
 // RmlUi migration: unlike every other window ported so far, this isn't a CWin at all -- it's a
 // small, independently-driven overlay rendering up to 5 floating name/guild/level tags, one per
@@ -81,7 +84,6 @@ public:
     }
 
 private:
-
     struct BalloonEntry
     {
         bool hidden = true;
@@ -98,8 +100,9 @@ private:
     };
     void BindRmlModel(Rml::DataModelConstructor& c, BalloonListModel& model);
     UI::RmlBridge::ThemedView<BalloonListModel> m_RmlView{"char_info_balloons",
-        [this](Rml::DataModelConstructor& c, BalloonListModel& model) { BindRmlModel(c, model); },
-        {{"Data/Interface/RmlUi/char_info_balloon.rml"}}};
+                                                          [this](Rml::DataModelConstructor& c, BalloonListModel& model)
+                                                          { BindRmlModel(c, model); },
+                                                          {{"Data/Interface/RmlUi/char_info_balloon.rml"}}};
 
     void SyncRmlModel();
 };

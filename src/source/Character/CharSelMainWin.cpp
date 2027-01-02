@@ -36,57 +36,44 @@ extern unsigned int WindowWidth, WindowHeight;
 
 namespace
 {
-    constexpr int kCharacterSlotCount = 5;
-    constexpr int kWindowAlpha = 143;
+constexpr int kCharacterSlotCount = 5;
+constexpr int kWindowAlpha = 143;
 
-    template <typename Predicate>
-    bool AnyCharacter(Predicate&& predicate)
-    {
-        return std::any_of(
-            CharactersClient,
-            CharactersClient + kCharacterSlotCount,
-            std::forward<Predicate>(predicate));
-    }
-
-    bool HasAccountBlockedCharacter()
-    {
-        return AnyCharacter([](const CHARACTER& character)
-        {
-            return character.Object.Live != 0
-                && (character.CtlCode & CTLCODE_10ACCOUNT_BLOCKITEM);
-        });
-    }
-
-    bool HasEmptyCharacterSlot()
-    {
-        return AnyCharacter([](const CHARACTER& character)
-        {
-            return character.Object.Live == 0;
-        });
-    }
-
-    bool HasLiveCharacter()
-    {
-        return AnyCharacter([](const CHARACTER& character)
-        {
-            return character.Object.Live != 0;
-        });
-    }
-
-    CHARACTER* GetSelectedCharacter()
-    {
-        if (SelectedHero < 0 || SelectedHero >= kCharacterSlotCount)
-            return nullptr;
-        return &CharactersClient[SelectedHero];
-    }
-
-    // The three windows a modal open over CHARACTER_SCENE can be -- see this window's own header
-    // comment for why this window's own Update() must check this.
-    bool IsCharacterSceneModalOpen()
-    {
-        return g_CharMakeWin.IsVisible() || g_MsgWin.IsVisible() || g_SysMenuWin.IsVisible();
-    }
+template <typename Predicate> bool AnyCharacter(Predicate&& predicate)
+{
+    return std::any_of(CharactersClient, CharactersClient + kCharacterSlotCount, std::forward<Predicate>(predicate));
 }
+
+bool HasAccountBlockedCharacter()
+{
+    return AnyCharacter([](const CHARACTER& character)
+                        { return character.Object.Live != 0 && (character.CtlCode & CTLCODE_10ACCOUNT_BLOCKITEM); });
+}
+
+bool HasEmptyCharacterSlot()
+{
+    return AnyCharacter([](const CHARACTER& character) { return character.Object.Live == 0; });
+}
+
+bool HasLiveCharacter()
+{
+    return AnyCharacter([](const CHARACTER& character) { return character.Object.Live != 0; });
+}
+
+CHARACTER* GetSelectedCharacter()
+{
+    if (SelectedHero < 0 || SelectedHero >= kCharacterSlotCount)
+        return nullptr;
+    return &CharactersClient[SelectedHero];
+}
+
+// The three windows a modal open over CHARACTER_SCENE can be -- see this window's own header
+// comment for why this window's own Update() must check this.
+bool IsCharacterSceneModalOpen()
+{
+    return g_CharMakeWin.IsVisible() || g_MsgWin.IsVisible() || g_SysMenuWin.IsVisible();
+}
+} // namespace
 
 CCharSelMainWin g_CharSelMainWin;
 
@@ -105,9 +92,7 @@ UI::CharacterSelection::Layout ThemedLayout()
 }
 } // namespace
 
-CCharSelMainWin::CCharSelMainWin()
-{
-}
+CCharSelMainWin::CCharSelMainWin() {}
 
 CCharSelMainWin::~CCharSelMainWin()
 {
@@ -126,12 +111,9 @@ void CCharSelMainWin::Create()
     // layout dimensions and the ratio need the authoritative real window size, not just the ratio.
     const auto layout = ThemedLayout();
 
-    m_asprBack[CSMW_SPR_DECO].Create(
-        UI::CharacterSelection::NativeDecorationWidth,
-        UI::CharacterSelection::NativeDecorationHeight,
-        BITMAP_LOG_IN + 2);
-    m_asprBack[CSMW_SPR_INFO].Create(
-        layout.information.width, UI::CharacterSelection::NativeInformationHeight);
+    m_asprBack[CSMW_SPR_DECO].Create(UI::CharacterSelection::NativeDecorationWidth,
+                                     UI::CharacterSelection::NativeDecorationHeight, BITMAP_LOG_IN + 2);
+    m_asprBack[CSMW_SPR_INFO].Create(layout.information.width, UI::CharacterSelection::NativeInformationHeight);
     m_asprBack[CSMW_SPR_INFO].SetColor(0, 0, 0);
     m_asprBack[CSMW_SPR_INFO].SetAlpha(kWindowAlpha);
 
@@ -165,13 +147,13 @@ void CCharSelMainWin::BindRmlModel(Rml::DataModelConstructor& c, CharSelMainRmlM
     c.Bind("account_block_line2", &model.accountBlockLine2);
 
     c.BindEventCallback("charsel_create_click",
-        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlClickCreate(); });
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlClickCreate(); });
     c.BindEventCallback("charsel_menu_click",
-        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlClickMenu(); });
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlClickMenu(); });
     c.BindEventCallback("charsel_connect_click",
-        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlClickConnect(); });
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlClickConnect(); });
     c.BindEventCallback("charsel_delete_click",
-        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlClickDelete(); });
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlClickDelete(); });
 }
 
 void CCharSelMainWin::PlayButtonClick(const char* id)
@@ -259,8 +241,13 @@ void CCharSelMainWin::Show(bool bShow)
 
     if (m_RmlView.Document())
     {
-        if (bShow) { SyncRmlModel(); m_RmlView.Document()->Show(); }
-        else       m_RmlView.Document()->Hide();
+        if (bShow)
+        {
+            SyncRmlModel();
+            m_RmlView.Document()->Show();
+        }
+        else
+            m_RmlView.Document()->Hide();
     }
 }
 
@@ -339,7 +326,8 @@ bool CCharSelMainWin::Render()
 
 void CCharSelMainWin::SyncRmlModel()
 {
-    if (!m_RmlView.Document()) return;
+    if (!m_RmlView.Document())
+        return;
 
     auto syncBool = [this](bool CharSelMainRmlModel::* field, const char* boundName, bool value)
     {
@@ -373,7 +361,8 @@ void CCharSelMainWin::SyncRmlLabels()
     syncLabel(&CharSelMainRmlModel::connectLabel, "connect_label", I18N::Game::Connect);
     syncLabel(&CharSelMainRmlModel::deleteLabel, "delete_label", I18N::Game::Delete);
     syncLabel(&CharSelMainRmlModel::accountBlockLine1, "account_block_line1", I18N::Game::ThisAccountIsItemBlocked);
-    syncLabel(&CharSelMainRmlModel::accountBlockLine2, "account_block_line2", I18N::Game::PleaseCheckOnHttpMuonlineWebzenComSite);
+    syncLabel(&CharSelMainRmlModel::accountBlockLine2, "account_block_line2",
+              I18N::Game::PleaseCheckOnHttpMuonlineWebzenComSite);
 }
 
 void CCharSelMainWin::DeleteCharacter()

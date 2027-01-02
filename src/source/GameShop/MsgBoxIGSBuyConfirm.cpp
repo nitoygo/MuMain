@@ -8,9 +8,8 @@
 #include "Network/Server/WSclient.h" // SocketClient
 #include "UI/Dialogs/GenericConfirmDialog.h"
 
-void ShowIGSBuyConfirmDialog(int iPackageSeq, int iDisplaySeq, int iPriceSeq, WORD wItemCode,
-                             int iCashType, const wchar_t* pszName, const wchar_t* pszPrice,
-                             const wchar_t* pszPeriod)
+void ShowIGSBuyConfirmDialog(int iPackageSeq, int iDisplaySeq, int iPriceSeq, WORD wItemCode, int iCashType,
+                             const wchar_t* pszName, const wchar_t* pszPrice, const wchar_t* pszPeriod)
 {
     using namespace mu::ui::window;
 
@@ -25,16 +24,16 @@ void ShowIGSBuyConfirmDialog(int iPackageSeq, int iDisplaySeq, int iPriceSeq, WO
     cfg.showCancel = true;
     cfg.title = I18N::Game::PurchaseConfirmation;
     cfg.lines = {
-        { I18N::Game::DoYouWishToBuyTheFollowingItemS, false },
-        { szItemName, true },
-        { szItemPrice, true },
-        { szItemPeriod, true },
-        { I18N::Game::BoughtItemsUsedOrTakenOutOfStorageCannotBeReturned, false },
+        {I18N::Game::DoYouWishToBuyTheFollowingItemS, false},
+        {szItemName, true},
+        {szItemPrice, true},
+        {szItemPeriod, true},
+        {I18N::Game::BoughtItemsUsedOrTakenOutOfStorageCannotBeReturned, false},
     };
     cfg.onPrimary = [iPackageSeq, iDisplaySeq, iPriceSeq, wItemCode, iCashType]
     {
-        SocketClient->ToGameServer()->SendCashShopItemBuyRequest(iPackageSeq, iDisplaySeq, iPriceSeq,
-                                                                  wItemCode, iCashType, 0);
+        SocketClient->ToGameServer()->SendCashShopItemBuyRequest(iPackageSeq, iDisplaySeq, iPriceSeq, wItemCode,
+                                                                 iCashType, 0);
     };
     g_pGenericConfirmDialog->Show(std::move(cfg));
 }

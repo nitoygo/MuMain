@@ -55,7 +55,10 @@ public:
     bool Create(CManager* pNewUIMng);
 
     bool Render() override;
-    Rml::ElementDocument* GetPlacedDocument() const override { return m_RmlView.Document(); }
+    Rml::ElementDocument* GetPlacedDocument() const override
+    {
+        return m_RmlView.Document();
+    }
     bool Update() override;
     bool UpdateMouseEvent() override;
     bool UpdateKeyEvent() override;
@@ -104,7 +107,6 @@ private:
     bool SendsRequests() const;
 
     CManager* m_pNewUIMng;
-
 
     int m_SelectedZone = 0;
     int m_SelectedCategory = 0;
@@ -187,7 +189,8 @@ private:
         Rml::String scriptVersion, bannerVersion;
     };
     void BindRmlModel(Rml::DataModelConstructor& c, InGameShopRmlModel& model);
-    UI::RmlBridge::ThemedView<InGameShopRmlModel> m_RmlView{"in_game_shop",
+    UI::RmlBridge::ThemedView<InGameShopRmlModel> m_RmlView{
+        "in_game_shop",
         [this](Rml::DataModelConstructor& c, InGameShopRmlModel& model) { BindRmlModel(c, model); },
         {{"Data/Interface/RmlUi/in_game_shop.rml"}}};
     bool m_StorageRowsDirty = true;

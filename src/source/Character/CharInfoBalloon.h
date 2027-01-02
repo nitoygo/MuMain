@@ -54,9 +54,18 @@ public:
     // Read-only accessors for CCharInfoBalloonMng::SyncRmlModel() -- the cached text/status fields
     // SetInfo() computes, unchanged in shape from before, just no longer consumed by a direct
     // g_pRenderText call inside this class.
-    const wchar_t* GetName() const { return m_szName; }
-    const wchar_t* GetGuildText() const { return m_szGuild; }
-    const wchar_t* GetClassText() const { return m_szClass; }
+    const wchar_t* GetName() const
+    {
+        return m_szName;
+    }
+    const wchar_t* GetGuildText() const
+    {
+        return m_szGuild;
+    }
+    const wchar_t* GetClassText() const
+    {
+        return m_szClass;
+    }
     BalloonNameStatus GetNameStatus() const
     {
         return m_eNameStatus;

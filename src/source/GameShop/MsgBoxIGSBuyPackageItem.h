@@ -72,7 +72,8 @@ private:
         std::vector<Rml::String> debugLines;
     };
     void BindRmlModel(Rml::DataModelConstructor& c, BuyPackageRmlModel& model);
-    UI::RmlBridge::ThemedView<BuyPackageRmlModel> m_RmlView{"igs_buy_package",
+    UI::RmlBridge::ThemedView<BuyPackageRmlModel> m_RmlView{
+        "igs_buy_package",
         [this](Rml::DataModelConstructor& c, BuyPackageRmlModel& model) { BindRmlModel(c, model); },
         {{"Data/Interface/RmlUi/igs_buy_package.rml"}}};
     int m_PressedButton = -1;

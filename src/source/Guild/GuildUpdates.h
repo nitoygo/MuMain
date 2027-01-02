@@ -24,4 +24,4 @@ int AllianceGuildCount();
 void ClearAllianceGuilds();
 // `mark` is the guild's 8x8 emblem, one colour index per cell.
 void AddAllianceGuild(std::span<const std::uint8_t, 64> mark, std::wstring_view name, int memberCount);
-}
+} // namespace UI::Guild

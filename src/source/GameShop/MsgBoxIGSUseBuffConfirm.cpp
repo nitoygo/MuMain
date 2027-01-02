@@ -7,9 +7,8 @@
 #include "Network/Server/WSclient.h" // SocketClient
 #include "UI/Dialogs/GenericConfirmDialog.h"
 
-void ShowIGSUseBuffConfirmDialog(int iStorageSeq, int iStorageItemSeq, WORD wItemCode,
-                                  wchar_t szItemType, const wchar_t* pszItemName,
-                                  const wchar_t* pszBuffName)
+void ShowIGSUseBuffConfirmDialog(int iStorageSeq, int iStorageItemSeq, WORD wItemCode, wchar_t szItemType,
+                                 const wchar_t* pszItemName, const wchar_t* pszBuffName)
 {
     using namespace mu::ui::window;
 
@@ -19,10 +18,11 @@ void ShowIGSUseBuffConfirmDialog(int iStorageSeq, int iStorageItemSeq, WORD wIte
     GenericDialogConfig cfg;
     cfg.showCancel = true;
     cfg.title = I18N::Game::BuffItemUseConfirmation;
-    cfg.lines = { { szDescription, false } };
+    cfg.lines = {{szDescription, false}};
     cfg.onPrimary = [iStorageSeq, iStorageItemSeq, wItemCode, szItemType]
     {
-        SocketClient->ToGameServer()->SendCashShopStorageItemConsumeRequest(iStorageSeq, iStorageItemSeq, wItemCode, szItemType);
+        SocketClient->ToGameServer()->SendCashShopStorageItemConsumeRequest(iStorageSeq, iStorageItemSeq, wItemCode,
+                                                                            szItemType);
         SocketClient->ToGameServer()->SendCashShopPointInfoRequest();
     };
     g_pGenericConfirmDialog->Show(std::move(cfg));

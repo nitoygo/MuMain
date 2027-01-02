@@ -8,7 +8,6 @@
 #include "GameShop/IgsDialogModel.h"
 #include "GameShop/ShopListManager/ShopPackage.h"
 
-
 using namespace SEASON3B;
 using namespace mu::ui::window;
 
@@ -77,7 +76,8 @@ private:
         std::vector<Rml::String> debugLines;
     };
     void BindRmlModel(Rml::DataModelConstructor& c, BuySelectRmlModel& model);
-    UI::RmlBridge::ThemedView<BuySelectRmlModel> m_RmlView{"igs_buy_select",
+    UI::RmlBridge::ThemedView<BuySelectRmlModel> m_RmlView{
+        "igs_buy_select",
         [this](Rml::DataModelConstructor& c, BuySelectRmlModel& model) { BindRmlModel(c, model); },
         {{"Data/Interface/RmlUi/igs_buy_select.rml"}}};
     int m_PressedButton = -1;

@@ -55,8 +55,8 @@ void BindModel(Rml::DataModelConstructor& c, LoginSceneRmlModel& model)
     c.Bind("version", &model.version);
 }
 
-UI::RmlBridge::ThemedView<LoginSceneRmlModel> s_view{"login_scene", BindModel,
-                                                     {{"Data/Interface/RmlUi/login_scene.rml"}}};
+UI::RmlBridge::ThemedView<LoginSceneRmlModel> s_view{
+    "login_scene", BindModel, {{"Data/Interface/RmlUi/login_scene.rml"}}};
 std::wstring s_copyrightSource;
 std::wstring s_rightsSource;
 std::wstring s_versionSource;

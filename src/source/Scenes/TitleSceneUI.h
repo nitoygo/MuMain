@@ -10,8 +10,8 @@
 // class -- there's no shared state anyone else needs to reach.
 namespace TitleSceneUI
 {
-    void CreateSceneUI();
-    void ReleaseSceneUI();
-    // Draws the title and its progress into the frame that is open.
-    void RenderSceneUI(HDC hDC, DWORD dwNow, DWORD dwTotal);
-}
+void CreateSceneUI();
+void ReleaseSceneUI();
+// Draws the title and its progress into the frame that is open.
+void RenderSceneUI(HDC hDC, DWORD dwNow, DWORD dwTotal);
+} // namespace TitleSceneUI

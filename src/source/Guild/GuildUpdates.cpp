@@ -58,4 +58,4 @@ void AddAllianceGuild(std::span<const std::uint8_t, 64> mark, std::wstring_view 
     std::wstring guildName(name);
     g_pGuildInfoWindow->AddUnionList(cells.data(), guildName.data(), memberCount);
 }
-}
+} // namespace UI::Guild

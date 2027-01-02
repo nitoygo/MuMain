@@ -44,7 +44,7 @@ struct GuildUnionRow
 {
     Rml::String name;
     Rml::String memberCount;
-    float countTextPx = 0.f; // ends at its box's right edge, shrunk to 60 units
+    float countTextPx = 0.f;            // ends at its box's right edge, shrunk to 60 units
     std::vector<Rml::String> markCells; // 64 CSS colours, row by row
     bool selected = false;
 

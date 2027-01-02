@@ -41,8 +41,8 @@ public:
         return m_RmlView.Document() != nullptr ? m_RmlView.Document()->GetElementById("panel") : nullptr;
     }
 
-    void Initialize(int iPackageSeq, int iDisplaySeq, int iPriceSeq, DWORD wItemCode, int iCashType, const wchar_t* pszName,
-                    const wchar_t* pszPrice, const wchar_t* pszPeriod);
+    void Initialize(int iPackageSeq, int iDisplaySeq, int iPriceSeq, DWORD wItemCode, int iCashType,
+                    const wchar_t* pszName, const wchar_t* pszPrice, const wchar_t* pszPeriod);
 
     static CALLBACK_RESULT OKButtonDown(class CMessageBoxBase* pOwner, const leaf::xstreambuf& xParam);
     static CALLBACK_RESULT CancelButtonDown(class CMessageBoxBase* pOwner, const leaf::xstreambuf& xParam);
@@ -50,9 +50,7 @@ public:
 private:
     void SetAddCallbackFunc();
 
-
     void ChangeInputBoxFocus();
-
 
     void InitInputBox();
 
@@ -71,8 +69,9 @@ private:
     };
     void BindRmlModel(Rml::DataModelConstructor& c, SendGiftRmlModel& model);
     UI::RmlBridge::ThemedView<SendGiftRmlModel> m_RmlView{"igs_send_gift",
-        [this](Rml::DataModelConstructor& c, SendGiftRmlModel& model) { BindRmlModel(c, model); },
-        {{"Data/Interface/RmlUi/igs_send_gift.rml"}}};
+                                                          [this](Rml::DataModelConstructor& c, SendGiftRmlModel& model)
+                                                          { BindRmlModel(c, model); },
+                                                          {{"Data/Interface/RmlUi/igs_send_gift.rml"}}};
 
     void SyncRmlModel();
     bool FieldHasFocus(const char* id) const;

@@ -9,9 +9,8 @@
 #include "MsgBoxIGSUseItemConfirm.h"
 #include "UI/Dialogs/GenericConfirmDialog.h"
 
-void ShowIGSStorageItemInfoDialog(int iStorageSeq, int iStorageItemSeq, WORD wItemCode,
-                                   char szItemType, const wchar_t* pszName, const wchar_t* pszNum,
-                                   const wchar_t* pszPeriod)
+void ShowIGSStorageItemInfoDialog(int iStorageSeq, int iStorageItemSeq, WORD wItemCode, char szItemType,
+                                  const wchar_t* pszName, const wchar_t* pszNum, const wchar_t* pszPeriod)
 {
     using namespace mu::ui::window;
 
@@ -29,12 +28,10 @@ void ShowIGSStorageItemInfoDialog(int iStorageSeq, int iStorageItemSeq, WORD wIt
     GenericDialogConfig cfg;
     cfg.showCancel = true;
     cfg.title = I18N::Game::ItemInfoWindow;
-    cfg.lines = { { pszName, true }, { szNum, false }, { szPeriod, false } };
+    cfg.lines = {{pszName, true}, {szNum, false}, {szPeriod, false}};
     cfg.item3D = item;
     cfg.onPrimary = [iStorageSeq, iStorageItemSeq, wItemCode, szItemType, name = std::wstring(pszName)]
-    {
-        ShowIGSUseItemConfirmDialog(iStorageSeq, iStorageItemSeq, wItemCode, szItemType, name.c_str());
-    };
+    { ShowIGSUseItemConfirmDialog(iStorageSeq, iStorageItemSeq, wItemCode, szItemType, name.c_str()); };
     g_pGenericConfirmDialog->Show(std::move(cfg));
 }
 

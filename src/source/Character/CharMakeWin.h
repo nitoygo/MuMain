@@ -22,7 +22,10 @@
 #define CMW_DESC_LINE_MAX 2
 #define CMW_DESC_ROW_MAX 75
 
-namespace Rml { class ElementDocument; }
+namespace Rml
+{
+class ElementDocument;
+}
 
 // The character-creation dialog. Its live 3D preview is drawn into a render target the document
 // shows as #preview (UI::RmlBridge::RenderTarget), so it stands at the dialog's own depth: the
@@ -60,7 +63,7 @@ public:
 
     void Create();
     void Release(); // was CWin::PreRelease() (an override hook CWin::Release() called
-                     // automatically) -- called explicitly now, same as CCreditWin's own Release().
+                    // automatically) -- called explicitly now, same as CCreditWin's own Release().
     void SetPosition(int nXCoord, int nYCoord);
     // Sizes the dialog for the window (UI::Scaling::SceneDialogScale() when the document asks for it,
     // the original's 454x406 otherwise) and centres it in the window.
@@ -77,8 +80,14 @@ public:
     // RmlUiRuntime::ProcessSdlEvent(), called from Winmain's SDL event pump, always before
     // CSceneUICoordinator::Update() runs the same frame.
     void RmlClickJob(int nClassIndex);
-    void RmlClickOk() { SubmitCreateCharacter(); }
-    void RmlClickCancel() { CloseDialog(); }
+    void RmlClickOk()
+    {
+        SubmitCreateCharacter();
+    }
+    void RmlClickCancel()
+    {
+        CloseDialog();
+    }
 
     // mu::ui::window::IObject
     bool Render() override;
@@ -157,7 +166,8 @@ private:
         Rml::String charName;
     };
     void BindRmlModel(Rml::DataModelConstructor& c, CharMakeRmlModel& model);
-    UI::RmlBridge::ThemedView<CharMakeRmlModel> m_RmlView{"char_make",
+    UI::RmlBridge::ThemedView<CharMakeRmlModel> m_RmlView{
+        "char_make",
         [this](Rml::DataModelConstructor& c, CharMakeRmlModel& model) { BindRmlModel(c, model); },
         {{"Data/Interface/RmlUi/char_make.rml"}},
         {.afterBuild = [this] { ApplyNameLimit(); }, .afterReload = [this] { OnRmlReloaded(); }}};
@@ -168,8 +178,8 @@ private:
     const wchar_t* m_LastDescription = nullptr;
 
     // Last, so it is destroyed first and its drawer never runs against a half-destroyed window.
-    UI::RmlBridge::RenderTarget m_PreviewTarget{
-        [this](std::uint32_t width, std::uint32_t height) { RenderPreviewInto(width, height); }};
+    UI::RmlBridge::RenderTarget m_PreviewTarget{[this](std::uint32_t width, std::uint32_t height)
+                                                { RenderPreviewInto(width, height); }};
 
     void SelectJob(int classIndex);
     void SubmitCreateCharacter();

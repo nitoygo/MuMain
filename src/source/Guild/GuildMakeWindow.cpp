@@ -30,50 +30,50 @@
 
 #include <iterator>
 
-extern MARK_t		GuildMark[MAX_MARKS];
-extern int			SelectMarkColor;
+extern MARK_t GuildMark[MAX_MARKS];
+extern int SelectMarkColor;
 
 namespace
 {
-    BOOL IsGuildName(const wchar_t* szName)
-    {
-        if (wcslen(szName) >= 4)
-            return TRUE;
-        else
-            return FALSE;
-    }
-
-    BOOL IsGuildMark()
-    {
-        BOOL bDraw = FALSE;
-
-        for (int i = 0; i < 64; i++)
-        {
-            if (GuildMark[MARK_EDIT].Mark[i] != 0)
-                return TRUE;
-        }
-
+BOOL IsGuildName(const wchar_t* szName)
+{
+    if (wcslen(szName) >= 4)
+        return TRUE;
+    else
         return FALSE;
+}
+
+BOOL IsGuildMark()
+{
+    BOOL bDraw = FALSE;
+
+    for (int i = 0; i < 64; i++)
+    {
+        if (GuildMark[MARK_EDIT].Mark[i] != 0)
+            return TRUE;
     }
 
-    // An editor cell shows the colour the mark draws (Guild::MarkPalette, the mark texture's own
-    // byte order), as the original did by drawing the cells from that texture. Index 0 is the black
-    // cell with a grey cross.
-    mu::ui::window::GuildMakeCellEntry EditorCell(int index)
-    {
-        if (index <= 0 || index >= Guild::MarkPalette::ColorCount)
-            return {"#000000ff", true};
-        return {Guild::MarkPalette::CellColor(index), false};
-    }
+    return FALSE;
+}
 
-    // RenderText() shrinks a text wider than its box to fit it: the size it drew `text` at.
-    float TextPxInBox(const wchar_t* text, float boxWidth)
-    {
-        g_pRenderText->SetFont(g_hFont);
-        const int width = g_pRenderText->MeasureText(text, static_cast<int>(wcslen(text))).cx;
-        return UI::RmlBridge::NativeTextPxInBox(UI::Scaling::FontRole::Normal, static_cast<float>(width), boxWidth);
-    }
-};
+// An editor cell shows the colour the mark draws (Guild::MarkPalette, the mark texture's own
+// byte order), as the original did by drawing the cells from that texture. Index 0 is the black
+// cell with a grey cross.
+mu::ui::window::GuildMakeCellEntry EditorCell(int index)
+{
+    if (index <= 0 || index >= Guild::MarkPalette::ColorCount)
+        return {"#000000ff", true};
+    return {Guild::MarkPalette::CellColor(index), false};
+}
+
+// RenderText() shrinks a text wider than its box to fit it: the size it drew `text` at.
+float TextPxInBox(const wchar_t* text, float boxWidth)
+{
+    g_pRenderText->SetFont(g_hFont);
+    const int width = g_pRenderText->MeasureText(text, static_cast<int>(wcslen(text))).cx;
+    return UI::RmlBridge::NativeTextPxInBox(UI::Scaling::FontRole::Normal, static_cast<float>(width), boxWidth);
+}
+}; // namespace
 
 using namespace SEASON3B;
 using namespace mu::ui::window;
@@ -381,31 +381,31 @@ void CGuildMakeWindow::BindRmlModel(Rml::DataModelConstructor& c, GuildMakeRmlMo
     // A cell paints with the selected colour under the left button and clears under the right,
     // on the press and then on every cell the pointer enters while the button stays down.
     c.BindEventCallback("guild_mark_paint",
-        [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& arguments)
-        {
-            if (arguments.size() != 1 || m_GuildMakeState != GUILDMAKE_MARK)
-                return;
-            const int cell = arguments[0].Get<int>(-1);
-            if (cell < 0 || cell >= 64)
-                return;
-            const bool press = event.GetId() == Rml::EventId::Mousedown;
-            const int button = press ? event.GetParameter<int>("button", -1) : -1;
-            if (button == 0 || (!press && Core::Input::IsKeyDown(VK_LBUTTON)))
-                GuildMark[MARK_EDIT].Mark[cell] = static_cast<BYTE>(SelectMarkColor);
-            else if (button == 1 || (!press && Core::Input::IsKeyDown(VK_RBUTTON)))
-                GuildMark[MARK_EDIT].Mark[cell] = 0;
-        });
+                        [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& arguments)
+                        {
+                            if (arguments.size() != 1 || m_GuildMakeState != GUILDMAKE_MARK)
+                                return;
+                            const int cell = arguments[0].Get<int>(-1);
+                            if (cell < 0 || cell >= 64)
+                                return;
+                            const bool press = event.GetId() == Rml::EventId::Mousedown;
+                            const int button = press ? event.GetParameter<int>("button", -1) : -1;
+                            if (button == 0 || (!press && Core::Input::IsKeyDown(VK_LBUTTON)))
+                                GuildMark[MARK_EDIT].Mark[cell] = static_cast<BYTE>(SelectMarkColor);
+                            else if (button == 1 || (!press && Core::Input::IsKeyDown(VK_RBUTTON)))
+                                GuildMark[MARK_EDIT].Mark[cell] = 0;
+                        });
     c.BindEventCallback("guild_mark_color",
-        [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& arguments)
-        {
-            if (arguments.size() != 1 || event.GetParameter<int>("button", -1) != 0)
-                return;
-            const int color = arguments[0].Get<int>(-1);
-            if (color < 0 || color >= 16)
-                return;
-            SelectMarkColor = color;
-            PlayBuffer(SOUND_CLICK01);
-        });
+                        [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& arguments)
+                        {
+                            if (arguments.size() != 1 || event.GetParameter<int>("button", -1) != 0)
+                                return;
+                            const int color = arguments[0].Get<int>(-1);
+                            if (color < 0 || color >= 16)
+                                return;
+                            SelectMarkColor = color;
+                            PlayBuffer(SOUND_CLICK01);
+                        });
     c.BindEventCallback("guild_make_button",
                         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
                         {
@@ -454,7 +454,8 @@ void CGuildMakeWindow::SyncRmlModel()
 void CGuildMakeWindow::SyncContent()
 {
     SyncField(m_RmlView.Binder(), &GuildMakeRmlModel::page, "page", static_cast<int>(m_GuildMakeState));
-    SyncField(m_RmlView.Binder(), &GuildMakeRmlModel::titleText, "title_text", StringUtils::WideToNarrow(I18N::Game::Guild));
+    SyncField(m_RmlView.Binder(), &GuildMakeRmlModel::titleText, "title_text",
+              StringUtils::WideToNarrow(I18N::Game::Guild));
     SyncField(m_RmlView.Binder(), &GuildMakeRmlModel::titlePx, "title_px", TextPxInBox(I18N::Game::Guild, 190.f));
     SyncField(m_RmlView.Binder(), &GuildMakeRmlModel::infoText, "info_text",
               StringUtils::WideToNarrow(I18N::Game::DoYouWishToBeTheGuildMaster));
@@ -462,9 +463,12 @@ void CGuildMakeWindow::SyncContent()
               TextPxInBox(I18N::Game::DoYouWishToBeTheGuildMaster, 190.f));
     SyncField(m_RmlView.Binder(), &GuildMakeRmlModel::makeText, "make_text",
               StringUtils::WideToNarrow(I18N::Game::CreateGuild));
-    SyncField(m_RmlView.Binder(), &GuildMakeRmlModel::backText, "back_text", StringUtils::WideToNarrow(I18N::Game::Back));
-    SyncField(m_RmlView.Binder(), &GuildMakeRmlModel::nextText, "next_text", StringUtils::WideToNarrow(I18N::Game::Next));
-    SyncField(m_RmlView.Binder(), &GuildMakeRmlModel::nameText, "name_text", StringUtils::WideToNarrow(I18N::Game::NAME));
+    SyncField(m_RmlView.Binder(), &GuildMakeRmlModel::backText, "back_text",
+              StringUtils::WideToNarrow(I18N::Game::Back));
+    SyncField(m_RmlView.Binder(), &GuildMakeRmlModel::nextText, "next_text",
+              StringUtils::WideToNarrow(I18N::Game::Next));
+    SyncField(m_RmlView.Binder(), &GuildMakeRmlModel::nameText, "name_text",
+              StringUtils::WideToNarrow(I18N::Game::NAME));
     SyncField(m_RmlView.Binder(), &GuildMakeRmlModel::paletteHint1, "palette_hint_1",
               StringUtils::WideToNarrow(I18N::Game::AfterSelectingAColorWith));
     SyncField(m_RmlView.Binder(), &GuildMakeRmlModel::paletteHint2, "palette_hint_2",

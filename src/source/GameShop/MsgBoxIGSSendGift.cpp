@@ -66,7 +66,8 @@ void CMsgBoxIGSSendGift::InitInputBox()
     }
 }
 
-void CMsgBoxIGSSendGift::Initialize(int iPackageSeq, int iDisplaySeq, int iPriceSeq, DWORD wItemCode, int iCashType, const wchar_t* pszName, const wchar_t* pszPrice, const wchar_t* pszPeriod)
+void CMsgBoxIGSSendGift::Initialize(int iPackageSeq, int iDisplaySeq, int iPriceSeq, DWORD wItemCode, int iCashType,
+                                    const wchar_t* pszName, const wchar_t* pszPrice, const wchar_t* pszPeriod)
 {
     m_iPackageSeq = iPackageSeq;
     m_iDisplaySeq = iDisplaySeq;
@@ -78,7 +79,9 @@ void CMsgBoxIGSSendGift::Initialize(int iPackageSeq, int iDisplaySeq, int iPrice
     mu_swprintf(m_szPrice, I18N::Game::PriceS, pszPrice);
     mu_swprintf(m_szPeriod, I18N::Game::DurationS, pszPeriod);
 
-    m_iNumNoticeLine = ::DivideStringByPixel(&m_szNotice[0][0], NUM_LINE_CMB, MAX_TEXT_LENGTH, I18N::Game::GiftedItemsCannotBeReturnedDeliverTheGiftS, IGS_TEXT_NOTICE_WIDTH);
+    m_iNumNoticeLine =
+        ::DivideStringByPixel(&m_szNotice[0][0], NUM_LINE_CMB, MAX_TEXT_LENGTH,
+                              I18N::Game::GiftedItemsCannotBeReturnedDeliverTheGiftS, IGS_TEXT_NOTICE_WIDTH);
 }
 
 void CMsgBoxIGSSendGift::Release()
@@ -138,7 +141,10 @@ CALLBACK_RESULT CMsgBoxIGSSendGift::OKButtonDown(class CMessageBoxBase* pOwner, 
     }
     else
     {
-        ShowIGSSendGiftConfirmDialog(pOwnMsgBox->m_iPackageSeq, pOwnMsgBox->m_iDisplaySeq, pOwnMsgBox->m_iPriceSeq, pOwnMsgBox->m_wItemCode, pOwnMsgBox->m_iCashType, pOwnMsgBox->m_szID, pOwnMsgBox->m_szMessage, pOwnMsgBox->m_szName, pOwnMsgBox->m_szPrice, pOwnMsgBox->m_szPeriod);
+        ShowIGSSendGiftConfirmDialog(pOwnMsgBox->m_iPackageSeq, pOwnMsgBox->m_iDisplaySeq, pOwnMsgBox->m_iPriceSeq,
+                                     pOwnMsgBox->m_wItemCode, pOwnMsgBox->m_iCashType, pOwnMsgBox->m_szID,
+                                     pOwnMsgBox->m_szMessage, pOwnMsgBox->m_szName, pOwnMsgBox->m_szPrice,
+                                     pOwnMsgBox->m_szPeriod);
     }
 
     PlayBuffer(SOUND_CLICK01);
@@ -191,7 +197,8 @@ void CMsgBoxIGSSendGift::SyncRmlModel()
 
     const auto narrow = [](const wchar_t* text) { return StringUtils::WideToNarrow(text); };
     SyncField(binder, &SendGiftRmlModel::title, "title", narrow(I18N::Game::SendGiftItems));
-    SyncField(binder, &SendGiftRmlModel::recipientLabel, "recipient_label", narrow(I18N::Game::RecipientSCharacterName));
+    SyncField(binder, &SendGiftRmlModel::recipientLabel, "recipient_label",
+              narrow(I18N::Game::RecipientSCharacterName));
     SyncField(binder, &SendGiftRmlModel::messageLabel, "message_label", narrow(I18N::Game::MessageToTheRecipient));
     SyncField(binder, &SendGiftRmlModel::itemLines, "item_lines",
               std::vector<Rml::String>{narrow(m_szName), narrow(m_szPrice), narrow(m_szPeriod)});
@@ -204,7 +211,9 @@ void CMsgBoxIGSSendGift::SyncRmlModel()
 
     std::vector<Rml::String> debugLines;
 #ifdef FOR_WORK
-    wchar_t szText[256] = { 0, };
+    wchar_t szText[256] = {
+        0,
+    };
     mu_swprintf(szText, L"Package Seq : %d", m_iPackageSeq);
     debugLines.push_back(narrow(szText));
     mu_swprintf(szText, L"Display Seq : %d", m_iDisplaySeq);

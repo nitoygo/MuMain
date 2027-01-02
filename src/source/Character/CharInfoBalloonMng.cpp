@@ -33,7 +33,7 @@ const char* NameStatusKey(BalloonNameStatus status)
     }
     return "normal";
 }
-}
+} // namespace
 
 CCharInfoBalloonMng::~CCharInfoBalloonMng()
 {
@@ -134,7 +134,8 @@ void CCharInfoBalloonMng::UpdateDisplay()
 
 void CCharInfoBalloonMng::SyncRmlModel()
 {
-    if (!m_RmlView.Document()) return;
+    if (!m_RmlView.Document())
+        return;
 
     auto& balloons = m_RmlView.GetModel().balloons;
     for (std::size_t i = 0; i < kBalloonCount; ++i)

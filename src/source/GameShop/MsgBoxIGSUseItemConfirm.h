@@ -12,8 +12,8 @@
 // (docs/rmlui-ui-system/dialog-migration-plan.md, "GameShop/MsgBoxIGS*.h"). Kept as a free function
 // in this file since ShowIGSStorageItemInfoDialog/ShowIGSGiftStorageItemInfoDialog both chain into
 // it from their own OK button.
-void ShowIGSUseItemConfirmDialog(int iStorageSeq, int iStorageItemSeq, WORD wItemCode,
-                                  wchar_t szItemType, const wchar_t* pszItemName);
+void ShowIGSUseItemConfirmDialog(int iStorageSeq, int iStorageItemSeq, WORD wItemCode, wchar_t szItemType,
+                                 const wchar_t* pszItemName);
 
 #endif // KJH_ADD_INGAMESHOP_UI_SYSTEM
 

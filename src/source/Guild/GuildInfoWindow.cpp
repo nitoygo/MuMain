@@ -36,7 +36,7 @@
 
 #include <algorithm>
 
-int	DeleteIndex = 0;
+int DeleteIndex = 0;
 int AppointStatus = 0;
 wchar_t DeleteID[100];
 
@@ -47,39 +47,41 @@ using namespace mu::ui::window;
 
 namespace
 {
-    // Was CGuildBreakPasswordMsgBoxLayout (CustomMessageBox.h) -- a masked (bIsPassword=true),
-    // non-numeric-restricted Mode::Text WEBZEN.COM password entry, ported 2026-09-14. Shared across
-    // this file's 3 call sites (guild-disband, leave-guild, kick-member), all of which already set
-    // the global `DeleteIndex` right before showing this. Unlike the other masked-password dialogs
-    // in this batch, native's own ProcessOk does NOT return CALLBACK_CONTINUE on empty input -- it
-    // always closes, just logs an error message -- so this one deliberately never calls KeepOpen().
-    void ShowGuildBreakPasswordDialog()
+// Was CGuildBreakPasswordMsgBoxLayout (CustomMessageBox.h) -- a masked (bIsPassword=true),
+// non-numeric-restricted Mode::Text WEBZEN.COM password entry, ported 2026-09-14. Shared across
+// this file's 3 call sites (guild-disband, leave-guild, kick-member), all of which already set
+// the global `DeleteIndex` right before showing this. Unlike the other masked-password dialogs
+// in this batch, native's own ProcessOk does NOT return CALLBACK_CONTINUE on empty input -- it
+// always closes, just logs an error message -- so this one deliberately never calls KeepOpen().
+void ShowGuildBreakPasswordDialog()
+{
+    GenericDialogConfig cfg;
+    cfg.showCancel = true;
+    cfg.lines = {
+        {I18N::Game::IfYouWantToLeaveYourGuild, false},
+        {I18N::Game::PleaseEnterYourWEBZENCOMPassword, false},
+    };
+    cfg.input = GenericDialogConfig::InputField{};
+    cfg.input->mode = GenericDialogConfig::InputField::Mode::Text;
+    cfg.input->maxLength = g_iLengthAuthorityCode;
+    cfg.input->masked = true;
+    cfg.onPrimary = []
     {
-        GenericDialogConfig cfg;
-        cfg.showCancel = true;
-        cfg.lines = {
-            { I18N::Game::IfYouWantToLeaveYourGuild, false },
-            { I18N::Game::PleaseEnterYourWEBZENCOMPassword, false },
-        };
-        cfg.input = GenericDialogConfig::InputField{};
-        cfg.input->mode = GenericDialogConfig::InputField::Mode::Text;
-        cfg.input->maxLength = g_iLengthAuthorityCode;
-        cfg.input->masked = true;
-        cfg.onPrimary = []
+        const std::wstring strText = g_pGenericConfirmDialog->GetInputText();
+        if (!strText.empty())
         {
-            const std::wstring strText = g_pGenericConfirmDialog->GetInputText();
-            if (!strText.empty())
-            {
-                SocketClient->ToGameServer()->SendGuildKickPlayerRequest(MU_C16(GuildList[DeleteIndex].Name), MU_C16(strText.c_str()));
-            }
-            else
-            {
-                g_pSystemLogBox->AddText(I18N::Game::ThePasswordYouHaveEnteredIsIncorrect, mu::ui::window::TYPE_ERROR_MESSAGE);
-            }
-        };
-        g_pGenericConfirmDialog->Show(std::move(cfg));
-    }
+            SocketClient->ToGameServer()->SendGuildKickPlayerRequest(MU_C16(GuildList[DeleteIndex].Name),
+                                                                     MU_C16(strText.c_str()));
+        }
+        else
+        {
+            g_pSystemLogBox->AddText(I18N::Game::ThePasswordYouHaveEnteredIsIncorrect,
+                                     mu::ui::window::TYPE_ERROR_MESSAGE);
+        }
+    };
+    g_pGenericConfirmDialog->Show(std::move(cfg));
 }
+} // namespace
 
 namespace
 {
@@ -185,7 +187,7 @@ bool mu::ui::window::CGuildInfoWindow::Check_Btn(int button)
                     // First proof case for CGenericConfirmDialog (see UI/Dialogs/GenericConfirmDialog.h) --
                     // was CreateMessageBox(MSGBOX_LAYOUT_CLASS(CGuildOutPerson)), an OK-only informational box.
                     mu::ui::window::GenericDialogConfig cfg;
-                    cfg.lines.push_back({ I18N::Game::AllianceMasterCanTDisbandTheGuild, true });
+                    cfg.lines.push_back({I18N::Game::AllianceMasterCanTDisbandTheGuild, true});
                     mu::ui::window::g_pGenericConfirmDialog->Show(std::move(cfg));
                 }
                 else
@@ -194,15 +196,12 @@ bool mu::ui::window::CGuildInfoWindow::Check_Btn(int button)
                     mu::ui::window::GenericDialogConfig cfg;
                     cfg.showCancel = true;
                     cfg.lines = {
-                        { I18N::Game::OnceYouDisbandTheGuild, true },
-                        { I18N::Game::AllTheItemsAndZenInTheGuildVaultWillDisappear, true },
-                        { I18N::Game::AlsoTheGuildRankingInformationWillDisappear, true },
-                        { I18N::Game::WouldYouLikeToDisbandTheGuild, true },
+                        {I18N::Game::OnceYouDisbandTheGuild, true},
+                        {I18N::Game::AllTheItemsAndZenInTheGuildVaultWillDisappear, true},
+                        {I18N::Game::AlsoTheGuildRankingInformationWillDisappear, true},
+                        {I18N::Game::WouldYouLikeToDisbandTheGuild, true},
                     };
-                    cfg.onPrimary = []
-                    {
-                        ShowGuildBreakPasswordDialog();
-                    };
+                    cfg.onPrimary = [] { ShowGuildBreakPasswordDialog(); };
                     mu::ui::window::g_pGenericConfirmDialog->Show(std::move(cfg));
                 }
             }
@@ -230,13 +229,10 @@ bool mu::ui::window::CGuildInfoWindow::Check_Btn(int button)
                             mu::ui::window::GenericDialogConfig cfg;
                             cfg.showCancel = true;
                             cfg.lines = {
-                                { szNameText, true },
-                                { I18N::Game::WouldYouLikeToRelease, true },
+                                {szNameText, true},
+                                {I18N::Game::WouldYouLikeToRelease, true},
                             };
-                            cfg.onPrimary = []
-                            {
-                                ShowGuildBreakPasswordDialog();
-                            };
+                            cfg.onPrimary = [] { ShowGuildBreakPasswordDialog(); };
                             mu::ui::window::g_pGenericConfirmDialog->Show(std::move(cfg));
                         }
                     }
@@ -274,12 +270,13 @@ bool mu::ui::window::CGuildInfoWindow::Check_Btn(int button)
                         mu::ui::window::GenericDialogConfig cfg;
                         cfg.showCancel = true;
                         cfg.lines = {
-                            { strText, false },
-                            { I18N::Game::WouldYouLikeToCancelTheRanking, false },
+                            {strText, false},
+                            {I18N::Game::WouldYouLikeToCancelTheRanking, false},
                         };
                         cfg.onPrimary = []
                         {
-                            SocketClient->ToGameServer()->SendGuildRoleAssignRequest(G_PERSON, MU_C16(GuildList[DeleteIndex].Name), 0x03);
+                            SocketClient->ToGameServer()->SendGuildRoleAssignRequest(
+                                G_PERSON, MU_C16(GuildList[DeleteIndex].Name), 0x03);
                         };
                         mu::ui::window::g_pGenericConfirmDialog->Show(std::move(cfg));
                     }
@@ -303,10 +300,11 @@ bool mu::ui::window::CGuildInfoWindow::Check_Btn(int button)
                         mu::ui::window::GenericDialogConfig cfg;
                         cfg.showCancel = true;
                         cfg.lines = {
-                            { szAllianceText, false },
-                            { I18N::Game::WouldYouLikeToRelease, false },
+                            {szAllianceText, false},
+                            {I18N::Game::WouldYouLikeToRelease, false},
                         };
-                        cfg.onPrimary = [] { SocketClient->ToGameServer()->SendRemoveAllianceGuildRequest(MU_C16(DeleteID)); };
+                        cfg.onPrimary = []
+                        { SocketClient->ToGameServer()->SendRemoveAllianceGuildRequest(MU_C16(DeleteID)); };
                         mu::ui::window::g_pGenericConfirmDialog->Show(std::move(cfg));
                     }
                 }
@@ -316,16 +314,18 @@ bool mu::ui::window::CGuildInfoWindow::Check_Btn(int button)
         {
             if (Hero->GuildStatus == G_MASTER)
             {
-                const bool isUnionMaster = wcscmp(GuildMark[Hero->GuildMarkIndex].GuildName, GuildMark[Hero->GuildMarkIndex].UnionName) == 0;
+                const bool isUnionMaster =
+                    wcscmp(GuildMark[Hero->GuildMarkIndex].GuildName, GuildMark[Hero->GuildMarkIndex].UnionName) == 0;
                 if (isUnionMaster)
                 {
                     mu::ui::window::GenericDialogConfig cfg;
-                    cfg.lines.push_back({ I18N::Game::AllianceMasterCanTWithdrawTheGuild, true });
+                    cfg.lines.push_back({I18N::Game::AllianceMasterCanTWithdrawTheGuild, true});
                     mu::ui::window::g_pGenericConfirmDialog->Show(std::move(cfg));
                 }
                 else
                 {
-                    SocketClient->ToGameServer()->SendGuildRelationshipChangeRequest(GuildRelationshipType::Alliance, GuildRequestType::Leave, Hero->Key);
+                    SocketClient->ToGameServer()->SendGuildRelationshipChangeRequest(
+                        GuildRelationshipType::Alliance, GuildRequestType::Leave, Hero->Key);
                 }
             }
         }
@@ -560,9 +560,9 @@ void mu::ui::window::CGuildInfoWindow::SyncContent()
         if (m_nCurrentTab == static_cast<int>(GuildConstants::GuildTab::INFO))
         {
             markCells = MarkCells(GuildMark[Hero->GuildMarkIndex].Mark);
-            guildOutButton = {StringUtils::WideToNarrow(Hero->GuildStatus == G_MASTER ? I18N::Game::Disband
-                                                                                      : I18N::Game::Leave),
-                              true};
+            guildOutButton = {
+                StringUtils::WideToNarrow(Hero->GuildStatus == G_MASTER ? I18N::Game::Disband : I18N::Game::Leave),
+                true};
             noticeLabel = line(I18N::Game::GuildAnnouncement, false, 40.f);
 
             mu_swprintf(Text, L"%ls :", I18N::Game::GuildCreationDate);
@@ -772,8 +772,9 @@ std::vector<mu::ui::window::GuildUnionRow> mu::ui::window::CGuildInfoWindow::Bui
 void mu::ui::window::CGuildInfoWindow::AddGuildNotice(wchar_t* szText)
 {
     m_ListsDirty = true;
-    wchar_t szTemp[GuildConstants::UILayout::TEXT_MAX_LINES][MAX_TEXT_LENGTH + 1] = { {0}, {0}, {0}, {0}, {0} };
-    CutText3(szText, szTemp[0], GuildConstants::UILayout::TEXT_SPLIT_WIDTH, GuildConstants::UILayout::TEXT_MAX_LINES, MAX_TEXT_LENGTH + 1);
+    wchar_t szTemp[GuildConstants::UILayout::TEXT_MAX_LINES][MAX_TEXT_LENGTH + 1] = {{0}, {0}, {0}, {0}, {0}};
+    CutText3(szText, szTemp[0], GuildConstants::UILayout::TEXT_SPLIT_WIDTH, GuildConstants::UILayout::TEXT_MAX_LINES,
+             MAX_TEXT_LENGTH + 1);
 
     for (int i = 0; i < GuildConstants::UILayout::TEXT_MAX_LINES; ++i)
     {
