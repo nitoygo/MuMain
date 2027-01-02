@@ -9354,6 +9354,9 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
   <data name="Key action screenshot" xml:space="preserve">
     <value>Captura de pantalla</value>
   </data>
+  <data name="Key action interact" xml:space="preserve">
+    <value>Interactuar (hablar, recoger)</value>
+  </data>
   <data name="Key category windows" xml:space="preserve">
     <value>Ventanas</value>
   </data>

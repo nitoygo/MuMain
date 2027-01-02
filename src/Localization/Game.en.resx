@@ -9933,6 +9933,9 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="Key action screenshot" xml:space="preserve">
     <value>Screenshot</value>
   </data>
+  <data name="Key action interact" xml:space="preserve">
+    <value>Interact (talk, pick up)</value>
+  </data>
   <data name="Key category windows" xml:space="preserve">
     <value>Windows</value>
   </data>
