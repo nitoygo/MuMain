@@ -14,6 +14,7 @@
 #include "Core/Platform/CrtDbg.h"
 
 #include "UI/Chat/ChatMessages.h"
+#include "UI/Core/WindowAccess.h"
 #include "UI/Core/WindowSystem.h"
 #include "Core/Utilities/UsefulDef.h"
 #include "Data/GameData/SkillData/SkillDatabase.h"
@@ -270,10 +271,10 @@ void CQuestMng::SetCurQuestProgress(DWORD dwQuestIndex)
 
     if (LOWORD(dwQuestIndex) == 0x00FF)
     {
-        if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_QUEST_PROGRESS))
-            g_pNewUISystem->Hide(mu::ui::window::INTERFACE_QUEST_PROGRESS);
-        if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_QUEST_PROGRESS_ETC))
-            g_pNewUISystem->Hide(mu::ui::window::INTERFACE_QUEST_PROGRESS_ETC);
+        if (UI::Windows::IsVisible(mu::ui::window::INTERFACE_QUEST_PROGRESS))
+            UI::Windows::Hide(mu::ui::window::INTERFACE_QUEST_PROGRESS);
+        if (UI::Windows::IsVisible(mu::ui::window::INTERFACE_QUEST_PROGRESS_ETC))
+            UI::Windows::Hide(mu::ui::window::INTERFACE_QUEST_PROGRESS_ETC);
 
         UI::Chat::PostSystem(I18N::Game::YouVeSuccessfullyCompletedTheQuest, mu::ui::window::TYPE_ERROR_MESSAGE);
 
@@ -292,14 +293,14 @@ void CQuestMng::SetCurQuestProgress(DWORD dwQuestIndex)
     if (0 == iter->second.m_byUIType)
     {
         g_pQuestProgress->SetContents(dwQuestIndex);
-        if (!g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_QUEST_PROGRESS))
-            g_pNewUISystem->Show(mu::ui::window::INTERFACE_QUEST_PROGRESS);
+        if (!UI::Windows::IsVisible(mu::ui::window::INTERFACE_QUEST_PROGRESS))
+            UI::Windows::Show(mu::ui::window::INTERFACE_QUEST_PROGRESS);
     }
     else
     {
         g_pQuestProgressByEtc->SetContents(dwQuestIndex);
-        if (!g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_QUEST_PROGRESS_ETC))
-            g_pNewUISystem->Show(mu::ui::window::INTERFACE_QUEST_PROGRESS_ETC);
+        if (!UI::Windows::IsVisible(mu::ui::window::INTERFACE_QUEST_PROGRESS_ETC))
+            UI::Windows::Show(mu::ui::window::INTERFACE_QUEST_PROGRESS_ETC);
     }
 }
 

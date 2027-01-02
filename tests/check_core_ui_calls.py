@@ -4,6 +4,7 @@
 - System log lines go through UI::Chat (UI/Chat/ChatMessages.h), not g_pSystemLogBox.
 - Notices, confirmations and event result boxes go through UI::Dialogs (UI/Dialogs/ConfirmRequest.h), not
   CreateOkMessageBox, CreateMessageBox or the generic confirm dialog.
+- Windows are shown, hidden and asked about through UI::Windows (UI/Core/WindowAccess.h), not g_pNewUISystem.
 
 A different UI can then take these calls by implementing the facades, without the game naming its windows.
 UI windows that still live outside UI/ are UI code and may use the windows directly.
@@ -31,6 +32,8 @@ RULES = (
     ("confirm dialog", re.compile(r"\b(?:GenericDialogConfig|g_pGenericConfirmDialog)\b"),
      "UI::Dialogs::ConfirmRequest and ShowConfirm"),
     ("message box", re.compile(r"\bCreateMessageBox\s*\("), "a UI::Dialogs function for that box"),
+    ("window visibility", re.compile(r"\bg_pNewUISystem\s*->\s*(?:Show|Hide|Toggle|IsVisible|HideAll)\b"),
+     "UI::Windows::Show, Hide, Toggle, IsVisible or HideAll"),
 )
 
 

@@ -14,6 +14,8 @@ using WindowId = mu::ui::window::INTERFACE_LIST;
 
 void Show(WindowId id);
 void Hide(WindowId id);
+// Shows the window if it is hidden, hides it if it is shown.
+void Toggle(WindowId id);
 bool IsVisible(WindowId id);
 void HideAll();
 

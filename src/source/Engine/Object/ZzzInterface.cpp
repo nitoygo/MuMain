@@ -60,6 +60,7 @@
 #include "GameLogic/Events/Event.h"
 
 #include "UI/Chat/ChatMessages.h"
+#include "UI/Core/WindowAccess.h"
 #include "UI/Core/WindowSystem.h"
 #include "GameLogic/Events/w_CursedTemple.h"
 #include "UI/Social/SocialWindowBase.h"
@@ -1335,7 +1336,7 @@ void Kanturu2ndTalk(CHARACTER& npc)
     // order stays Close(old) then Talk(new). A Close sent later
     // (e.g. from the new dialog's Show path) would clear the
     // just-opened dialog instead.
-    if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_KANTURU2ND_ENTERNPC))
+    if (UI::Windows::IsVisible(mu::ui::window::INTERFACE_KANTURU2ND_ENTERNPC))
     {
         g_pKanturu2ndEnterNpc->ClosingProcess();
     }
@@ -1414,8 +1415,8 @@ const GameLogic::Npcs::TalkWorld& GameTalkWorld()
         .beforeTalk =
             []
         {
-            if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MYQUEST))
-                g_pNewUISystem->Hide(mu::ui::window::INTERFACE_MYQUEST);
+            if (UI::Windows::IsVisible(mu::ui::window::INTERFACE_MYQUEST))
+                UI::Windows::Hide(mu::ui::window::INTERFACE_MYQUEST);
             if (g_csQuest.IsInit())
                 SocketClient->ToGameServer()->SendLegacyQuestStateRequest();
         },
@@ -2070,7 +2071,7 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
         }
         Name[iTextSize] = 0;
 
-        if (!g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_STORAGE))
+        if (!UI::Windows::IsVisible(mu::ui::window::INTERFACE_STORAGE))
         {
             if (wcscmp(Name, I18N::Game::Exchange) == 0 || wcscmp(Name, I18N::Game::Trade259) == 0 || wcsicmp(Text, L"/trade") == 0)
             {
@@ -2169,7 +2170,7 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
             int level = CharacterAttribute->Level;
             if (level >= 6)
             {
-                g_pNewUISystem->Show(mu::ui::window::INTERFACE_MYSHOP_INVENTORY);
+                UI::Windows::Show(mu::ui::window::INTERFACE_MYSHOP_INVENTORY);
             }
             else
             {
@@ -2193,13 +2194,11 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
                 return false;
             }
 
-            if (
-                g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_NPCSHOP)
-                || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_STORAGE)
-                || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_TRADE)
-                || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MIXINVENTORY)
-                || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_LUCKYITEMWND)
-                )
+            if (UI::Windows::IsVisible(mu::ui::window::INTERFACE_NPCSHOP) ||
+                UI::Windows::IsVisible(mu::ui::window::INTERFACE_STORAGE) ||
+                UI::Windows::IsVisible(mu::ui::window::INTERFACE_TRADE) ||
+                UI::Windows::IsVisible(mu::ui::window::INTERFACE_MIXINVENTORY) ||
+                UI::Windows::IsVisible(mu::ui::window::INTERFACE_LUCKYITEMWND))
             {
                 UI::Chat::PostSystem(I18N::Game::StoreCanTBeOpened, mu::ui::window::TYPE_SYSTEM_MESSAGE);
                 return false;
@@ -2590,7 +2589,7 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
             {
                 g_csItemOption.ClearOptionHelper();
 
-                g_pNewUISystem->Show(mu::ui::window::INTERFACE_ITEM_EXPLANATION);
+                UI::Windows::Show(mu::ui::window::INTERFACE_ITEM_EXPLANATION);
 
                 ItemHelp = i;
                 PlayBuffer(SOUND_CLICK01);
@@ -3435,10 +3434,8 @@ void MoveHero()
                             Action(c, o, true);
                     }
             }
-            else if (SelectedNpc != -1
-                && !g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_NPCSHOP)
-                && !g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_STORAGE)
-                )
+            else if (SelectedNpc != -1 && !UI::Windows::IsVisible(mu::ui::window::INTERFACE_NPCSHOP) &&
+                     !UI::Windows::IsVisible(mu::ui::window::INTERFACE_STORAGE))
             {
                 // Talking to an NPC opens a window (dialogue/quest/shop). The physical button is
                 // usually still held at this point, and the held button keeps re-entering this
@@ -4080,7 +4077,7 @@ void RenderCursor()
         else
             RenderBitmap(BITMAP_CURSOR, (float)MouseX - 2.f, (float)MouseY - 2.f, 24.f, 24.f);
     }
-    else if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_COMMAND))
+    else if (UI::Windows::IsVisible(mu::ui::window::INTERFACE_COMMAND))
     {
         if (g_pCommandWindow->GetMouseCursor() == CURSOR_IDSELECT)
         {
@@ -4095,11 +4092,11 @@ void RenderCursor()
             RenderBitmap(BITMAP_CURSOR + 1, (float)MouseX - 2.f, (float)MouseY - 2.f, 24.f, 24.f);
         }
     }
-    else if (((g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_INVENTORY) || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_INVENTORY_EXT))
-        && g_pMyInventory->GetRepairMode() == SEASON3B::REPAIR_MODE_ON)
-        || (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_NPCSHOP)
-            && g_pNPCShop->GetShopState() == mu::ui::window::CNPCShop::SHOP_STATE_REPAIR)
-        )
+    else if (((UI::Windows::IsVisible(mu::ui::window::INTERFACE_INVENTORY) ||
+               UI::Windows::IsVisible(mu::ui::window::INTERFACE_INVENTORY_EXT)) &&
+              g_pMyInventory->GetRepairMode() == SEASON3B::REPAIR_MODE_ON) ||
+             (UI::Windows::IsVisible(mu::ui::window::INTERFACE_NPCSHOP) &&
+              g_pNPCShop->GetShopState() == mu::ui::window::CNPCShop::SHOP_STATE_REPAIR))
     {
         if (MouseLButton == false)
         {

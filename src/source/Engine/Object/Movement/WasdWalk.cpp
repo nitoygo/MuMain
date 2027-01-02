@@ -15,6 +15,7 @@
 #include "Render/Textures/ZzzOpenglUtil.h"
 #include "Scenes/SceneCore.h"
 #include "UI/Core/WindowCommon.h"
+#include "UI/Core/WindowAccess.h"
 #include "UI/Core/WindowSystem.h"
 
 #include <algorithm>
@@ -170,7 +171,7 @@ bool UpdateWasdWalk(CHARACTER* c, OBJECT* o)
     }
 
     const bool textInputActive = InputEnable || RmlUiRuntime::Instance().IsTextInputActive() ||
-                                 (g_pNewUISystem && g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_CHATINPUTBOX));
+                                 (g_pNewUISystem && UI::Windows::IsVisible(mu::ui::window::INTERFACE_CHATINPUTBOX));
 
     if (textInputActive)
     {

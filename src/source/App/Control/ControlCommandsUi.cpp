@@ -32,7 +32,7 @@ using nlohmann::json;
 struct NamedWindow
 {
     std::string_view name;
-    DWORD key;
+    UI::Windows::WindowId key;
 };
 
 // The windows `ui` reports when they are open.
@@ -140,9 +140,9 @@ json Elements()
 }
 
 // The grid control while the window that owns it is open, or nothing.
-std::optional<CInventoryCtrl*> OpenGrid(DWORD windowKey, CInventoryCtrl* grid)
+std::optional<CInventoryCtrl*> OpenGrid(UI::Windows::WindowId windowKey, CInventoryCtrl* grid)
 {
-    if (grid == nullptr || !g_pNewUISystem->IsVisible(windowKey))
+    if (grid == nullptr || !UI::Windows::IsVisible(windowKey))
     {
         return std::nullopt;
     }
@@ -220,7 +220,7 @@ std::string SquarePixel(const Request& request, CInventoryCtrl& grid, int slot)
 
 std::string EquipmentPixel(const Request& request, int slot)
 {
-    if (!g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_INVENTORY))
+    if (!UI::Windows::IsVisible(mu::ui::window::INTERFACE_INVENTORY))
     {
         return App::Control::EncodeError(request.EncodedId(), ErrorCode::NotOpen, "the inventory is not open");
     }
@@ -242,7 +242,7 @@ std::string Ui(const Request& request, std::unique_ptr<Act>&)
     json windows = json::array();
     for (const NamedWindow& window : Windows)
     {
-        if (g_pNewUISystem->IsVisible(window.key))
+        if (UI::Windows::IsVisible(window.key))
         {
             windows.push_back(window.name);
         }

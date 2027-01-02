@@ -24,6 +24,7 @@
 #include "World/MapInfra/MapManager.h"
 #include "UI/Core/SceneUICoordinator.h"
 #include "UI/Chat/ChatMessages.h"
+#include "UI/Core/WindowAccess.h"
 #include "UI/Core/WindowSystem.h"
 #include "GameLogic/Social/PartyManager.h"
 #include "GameLogic/Events/Cinematic/CDirection.h"
@@ -266,10 +267,8 @@ static void UpdateUIAndInput()
     // nearby-member buff values see them.
     g_pPartyManager->SearchPartyMember();
 
-    if (MouseLButton == true &&
-        false == g_pNewUISystem->CheckMouseUse() &&
-        g_dwMouseUseUIID == 0 &&
-        g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_CHATINPUTBOX) == false)
+    if (MouseLButton == true && false == g_pNewUISystem->CheckMouseUse() && g_dwMouseUseUIID == 0 &&
+        UI::Windows::IsVisible(mu::ui::window::INTERFACE_CHATINPUTBOX) == false)
     {
         g_pWindowMgr->SetWindowsEnable(FALSE);
         g_dwKeyFocusUIID = 0;

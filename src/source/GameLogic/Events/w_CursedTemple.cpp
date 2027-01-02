@@ -16,6 +16,7 @@
 #include "Audio/DSPlaySound.h"
 #include "Engine/Object/ZzzOpenData.h"
 #include "UI/Chat/ChatMessages.h"
+#include "UI/Core/WindowAccess.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/Inventory/InventoryCtrl.h"
 #include "World/MapInfra/MapManager.h"
@@ -84,10 +85,10 @@ void CursedTemple::SetInterfaceState(bool state, int subtype)
 
     if (m_InterfaceState == false)
     {
-        if (!g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_CURSEDTEMPLE_RESULT))
+        if (!UI::Windows::IsVisible(mu::ui::window::INTERFACE_CURSEDTEMPLE_RESULT))
         {
             mu::ui::window::CInventoryCtrl::BackupPickedItem();
-            g_pNewUISystem->HideAll();
+            UI::Windows::HideAll();
         }
     }
 }

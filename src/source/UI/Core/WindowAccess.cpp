@@ -19,6 +19,11 @@ void Hide(WindowId id)
     g_pNewUISystem->Hide(id);
 }
 
+void Toggle(WindowId id)
+{
+    g_pNewUISystem->Toggle(id);
+}
+
 bool IsVisible(WindowId id)
 {
     return g_pNewUISystem->IsVisible(id);

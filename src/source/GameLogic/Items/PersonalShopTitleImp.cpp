@@ -8,6 +8,7 @@
 #include "I18N/All.h"
 
 #include "UI/Core/UIManager.h"
+#include "UI/Core/WindowAccess.h"
 #include "UI/Core/WindowSystem.h"
 #include "Camera/CameraProjection.h"
 #include "Render/Text/CUIRenderText.h"
@@ -280,10 +281,9 @@ void CPersonalShopTitleImp::Draw()
         for (; mi != m_listShopTitleDrawObj.end(); ++mi)
         {
             CShopTitleDrawObj* pDrawObj = mi->second;
-            if (SelectedCharacter != -1
-                && isHighlightTime
-                && g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_COMMAND)
-                && g_pCommandWindow->GetCurCommandType() == COMMAND_PURCHASE)
+            if (SelectedCharacter != -1 && isHighlightTime &&
+                UI::Windows::IsVisible(mu::ui::window::INTERFACE_COMMAND) &&
+                g_pCommandWindow->GetCurCommandType() == COMMAND_PURCHASE)
             {
                 const CHARACTER* selectedPlayer = &CharactersClient[SelectedCharacter];
                 if (mi->first == selectedPlayer)

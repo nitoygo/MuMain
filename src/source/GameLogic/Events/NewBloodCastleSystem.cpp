@@ -4,6 +4,7 @@
 
 #include "NewBloodCastleSystem.h"
 #include "UI/Dialogs/ConfirmRequest.h"
+#include "UI/Core/WindowAccess.h"
 #include "UI/Core/WindowSystem.h"
 #include "Audio/DSPlaySound.h"
 #include "CSChaosCastle.h"
@@ -100,9 +101,9 @@ void CNewBloodCastleSystem::RenderMatchTimes(void)
         case 5:
             if (m_iMatchTime > 0)
             {
-                if (!g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_BLOODCASTLE_TIME))
+                if (!UI::Windows::IsVisible(mu::ui::window::INTERFACE_BLOODCASTLE_TIME))
                 {
-                    g_pNewUISystem->Show(mu::ui::window::INTERFACE_BLOODCASTLE_TIME);
+                    UI::Windows::Show(mu::ui::window::INTERFACE_BLOODCASTLE_TIME);
                 }
 
                 g_pBloodCastle->SetTime(m_iMatchTime);
@@ -116,9 +117,9 @@ void CNewBloodCastleSystem::RenderMatchTimes(void)
     }
     else
     {
-        if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_BLOODCASTLE_TIME))
+        if (UI::Windows::IsVisible(mu::ui::window::INTERFACE_BLOODCASTLE_TIME))
         {
-            g_pNewUISystem->Hide(mu::ui::window::INTERFACE_BLOODCASTLE_TIME);
+            UI::Windows::Hide(mu::ui::window::INTERFACE_BLOODCASTLE_TIME);
         }
     }
 }

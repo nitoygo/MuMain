@@ -28,6 +28,7 @@
 #include "Network/Server/WSclient.h"
 #include "Network/Server/CSMapServer.h"
 #include "Core/Utilities/Log/muConsoleDebug.h"
+#include "UI/Core/WindowAccess.h"
 #include "UI/Core/WindowSystem.h"
 #include "Audio/DSPlaySound.h"
 #include "App/Platform/Windows/Winmain.h"
@@ -165,7 +166,7 @@ void CreateCharacterScene()
     for (int i = EQUIPMENT_WEAPON_RIGHT; i < EQUIPMENT_HELPER; i++)
         CharacterMachine->Equipment[i].Level = 0;
 
-    g_pNewUISystem->HideAll();
+    UI::Windows::HideAll();
 
     g_iKeyPadEnable = 0;
     GuildInputEnable = false;
@@ -524,7 +525,7 @@ bool NewRenderCharacterScene(HDC hDC)
     // populated there, stays populated even back in a scene that skips this call again, which is
     // why the symptom didn't reappear after visiting one such scene). Same order the full
     // CManager sweep uses (UpdateMouseEvent -> UpdateKeyEvent -> Update -> Render).
-    if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_OPTION))
+    if (UI::Windows::IsVisible(mu::ui::window::INTERFACE_OPTION))
     {
         g_pOption->UpdateMouseEvent();
         g_pOption->UpdateKeyEvent();

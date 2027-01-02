@@ -36,6 +36,7 @@
 #include "UI/Core/WindowCommon.h"
 #include "UI/Core/WindowManager.h"
 #include "UI/Chat/ChatMessages.h"
+#include "UI/Core/WindowAccess.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/Dialogs/ConfirmRequest.h"
 #include "UI/Dialogs/GenericConfirmDialog.h"
@@ -161,7 +162,7 @@ namespace
 struct DebugWindowName
 {
     const wchar_t* name;
-    DWORD key;
+    UI::Windows::WindowId key;
 };
 
 constexpr DebugWindowName kDebugWindows[] = {
@@ -411,7 +412,7 @@ ConsoleCommandResult CmuConsoleDebug::CheckCommand(const std::wstring& strComman
                 continue;
             if (viaOpeningProcess)
             {
-                g_pNewUISystem->Toggle(entry.key);
+                UI::Windows::Toggle(entry.key);
             }
             else if (mu::ui::window::CManager* manager = g_pNewUISystem->GetNewUIManager())
             {

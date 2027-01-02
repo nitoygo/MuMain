@@ -23,6 +23,7 @@
 #include "GameLogic/Items/ShopRestrictions.h"
 #include "Network/Server/WSclient.h"
 #include "Scenes/SceneCore.h"
+#include "UI/Core/WindowAccess.h"
 #include "UI/Core/WindowSystem.h"
 #include "World/MapInfra/MapManager.h"
 
@@ -70,7 +71,7 @@ json DescribeItem(const ITEM& item, int slot)
 // repaired.
 void AddRepairPrice(json& described, const ITEM& item)
 {
-    const bool atNpc = g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_NPCSHOP) && g_pNPCShop->IsRepairShop();
+    const bool atNpc = UI::Windows::IsVisible(mu::ui::window::INTERFACE_NPCSHOP) && g_pNPCShop->IsRepairShop();
     const bool selfRepair = g_pMyInventory->GetRepairMode() == SEASON3B::REPAIR_MODE_ON;
     ITEM* repaired = const_cast<ITEM*>(&item);
     if ((!atNpc && !selfRepair) || GameLogic::Items::IsRepairBan(repaired))
@@ -119,7 +120,7 @@ json TradeGridItems(mu::ui::window::CInventoryCtrl* grid)
 // The open trade, or null: the partner, both offers and both confirm buttons.
 json TradeState()
 {
-    if (!g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_TRADE))
+    if (!UI::Windows::IsVisible(mu::ui::window::INTERFACE_TRADE))
     {
         return nullptr;
     }
@@ -176,7 +177,7 @@ json InventoryArray()
         }
         json described = DescribeItem(*item, slot);
         // While an NPC shop is open, what it pays for the item, as its tooltip shows.
-        if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_NPCSHOP))
+        if (UI::Windows::IsVisible(mu::ui::window::INTERFACE_NPCSHOP))
         {
             described["sell_price"] = ItemValue(const_cast<ITEM*>(item), 1);
         }
@@ -190,7 +191,7 @@ json InventoryArray()
 // tooltip shows, tax included; null while no shop is open.
 json NpcShopState()
 {
-    if (!g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_NPCSHOP))
+    if (!UI::Windows::IsVisible(mu::ui::window::INTERFACE_NPCSHOP))
     {
         return nullptr;
     }
@@ -264,7 +265,7 @@ json MyShopState()
 // goods with their prices; null while none is open.
 json PurchaseShopState()
 {
-    if (!g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_PURCHASESHOP_INVENTORY))
+    if (!UI::Windows::IsVisible(mu::ui::window::INTERFACE_PURCHASESHOP_INVENTORY))
     {
         return nullptr;
     }
@@ -318,7 +319,7 @@ json LegacyQuestArray()
 // a click acts on; null while it is closed.
 json NpcQuestState()
 {
-    if (!g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_NPCQUEST))
+    if (!UI::Windows::IsVisible(mu::ui::window::INTERFACE_NPCQUEST))
     {
         return nullptr;
     }

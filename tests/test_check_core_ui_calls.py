@@ -29,6 +29,8 @@ class CheckCoreUiCallsTests(unittest.TestCase):
             "GameShop/MsgBoxIGSBuyConfirm.cpp": "void m() { mu::ui::window::g_pGenericConfirmDialog->Show(cfg); }\n",
             "Network/Reply.cpp": "void n() { UI::Dialogs::ShowOk(text); UI::Dialogs::ShowConfirm(request); }\n",
             "Core/Utilities/Log/muConsoleDebug.cpp": "void p() { mu::ui::window::GenericDialogConfig cfg; }\n",
+            "Scenes/Main.cpp": "void q() { UI::Windows::Show(id); g_pNewUISystem->Update(); }\n",
+            "Guild/GuildMakeWindow.cpp": "void r() { g_pNewUISystem->Hide(INTERFACE_NPCGUILDMASTER); }\n",
         })
         self.assertEqual(result.returncode, 0, result.stdout)
 
@@ -41,6 +43,9 @@ class CheckCoreUiCallsTests(unittest.TestCase):
             "GameLogic/Event.cpp": "void k() { CreateMessageBox (MSGBOX_LAYOUT_CLASS(CResultMsgBoxLayout)); }\n",
             "Engine/Npc.cpp": "void m() { GenericDialogConfig cfg; g_pGenericConfirmDialog->Show(cfg); }\n",
             "Core/Utilities/Log/muConsoleDebug.cpp": "void p() { CreateOkMessageBox(text); }\n",
+            "Engine/Quest.cpp": "void q()\n{\n    if (g_pNewUISystem->IsVisible(id))\n"
+                                "        g_pNewUISystem -> HideAll();\n"
+                                "    g_pNewUISystem->Show(id);\n    g_pNewUISystem->Toggle(id);\n}\n",
         })
         self.assertEqual(result.returncode, 1)
         for expected in ("src/source/Engine/Use.cpp:3: g_pSystemLogBox",
@@ -50,7 +55,11 @@ class CheckCoreUiCallsTests(unittest.TestCase):
                          "src/source/GameLogic/Event.cpp:1: CreateMessageBox",
                          "src/source/Engine/Npc.cpp:1: GenericDialogConfig",
                          "src/source/Engine/Npc.cpp:1: g_pGenericConfirmDialog",
-                         "src/source/Core/Utilities/Log/muConsoleDebug.cpp:1: CreateOkMessageBox"):
+                         "src/source/Core/Utilities/Log/muConsoleDebug.cpp:1: CreateOkMessageBox",
+                         "src/source/Engine/Quest.cpp:3: g_pNewUISystem->IsVisible",
+                         "src/source/Engine/Quest.cpp:4: g_pNewUISystem -> HideAll",
+                         "src/source/Engine/Quest.cpp:5: g_pNewUISystem->Show",
+                         "src/source/Engine/Quest.cpp:6: g_pNewUISystem->Toggle"):
             self.assertIn(expected, result.stdout)
 
 
