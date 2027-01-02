@@ -14,6 +14,7 @@
 #include "Engine/Object/ZzzCharacter.h"
 #include "I18N/All.h"
 #include "Network/ServerCommands.h"
+#include "GameLogic/Character/HeroState.h"
 
 #include "Audio/DSPlaySound.h"
 #include "Guild/GuildTypes.h"
@@ -208,8 +209,8 @@ float CGuardWindow::GetLayerDepth()
 bool CGuardWindow::ProclaimLocked() const
 {
     // RenderRegisterTab(): the owner guild (or its alliance) cannot announce.
-    return !wcscmp(GuildMark[Hero->GuildMarkIndex].UnionName, m_szOwnerGuild) ||
-           !wcscmp(GuildMark[Hero->GuildMarkIndex].GuildName, m_szOwnerGuild);
+    return !wcscmp(GuildMark[GameLogic::HeroState::GuildMarkIndex()].UnionName, m_szOwnerGuild) ||
+           !wcscmp(GuildMark[GameLogic::HeroState::GuildMarkIndex()].GuildName, m_szOwnerGuild);
 }
 
 void CGuardWindow::UpdateRegisterTab(GUARD_BUTTON button)
@@ -218,8 +219,8 @@ void CGuardWindow::UpdateRegisterTab(GUARD_BUTTON button)
     {
     case CASTLESIEGE_STATE_REGSIEGE:
         // The button exists (and is unlocked) only for a guild master not yet registered.
-        if (button == GUARD_BUTTON_PROCLAIM && Hero->GuildStatus == G_MASTER && !g_SiegeRegistration.HasRegistered() &&
-            !ProclaimLocked())
+        if (button == GUARD_BUTTON_PROCLAIM && GameLogic::HeroState::GuildStatus() == G_MASTER &&
+            !g_SiegeRegistration.HasRegistered() && !ProclaimLocked())
         {
             if (g_SiegeRegistration.IsSufficientDeclareLevel())
             {
@@ -278,8 +279,9 @@ void CGuardWindow::UpdateRegisterInfoLists()
 
 void CGuardWindow::UpdateRegisterInfoTab(GUARD_BUTTON button)
 {
-    if (button == GUARD_BUTTON_GIVE_UP && g_SiegeRegistration.HasRegistered() && CASTLESIEGE_STATE_REGSIEGE <= m_eTimeType &&
-        m_eTimeType <= CASTLESIEGE_STATE_REGMARK && Hero->GuildStatus == G_MASTER)
+    if (button == GUARD_BUTTON_GIVE_UP && g_SiegeRegistration.HasRegistered() &&
+        CASTLESIEGE_STATE_REGSIEGE <= m_eTimeType && m_eTimeType <= CASTLESIEGE_STATE_REGMARK &&
+        GameLogic::HeroState::GuildStatus() == G_MASTER)
     {
         mu::ui::window::GenericDialogConfig cfg;
         cfg.showCancel = true;
@@ -579,7 +581,7 @@ void CGuardWindow::SyncContent()
             registerMessage = pageLine(I18N::Game::SiegePeriodIsOver);
             break;
         case CASTLESIEGE_STATE_REGSIEGE:
-            if (Hero->GuildStatus == G_MASTER)
+            if (GameLogic::HeroState::GuildStatus() == G_MASTER)
             {
                 if (!g_SiegeRegistration.HasRegistered())
                     proclaimButton = {StringUtils::WideToNarrow(I18N::Game::Announce), true, ProclaimLocked()};
@@ -646,7 +648,7 @@ void CGuardWindow::SyncContent()
         }
 
         if (g_SiegeRegistration.HasRegistered() && CASTLESIEGE_STATE_REGSIEGE <= m_eTimeType &&
-            m_eTimeType <= CASTLESIEGE_STATE_REGMARK && Hero->GuildStatus == G_MASTER)
+            m_eTimeType <= CASTLESIEGE_STATE_REGMARK && GameLogic::HeroState::GuildStatus() == G_MASTER)
             giveUpButton = {StringUtils::WideToNarrow(I18N::Game::AbandonCastleSiege), true, false};
         break;
     }
@@ -749,7 +751,7 @@ std::vector<GuardSiegeRow> CGuardWindow::BuildSiegeRows() const
 
 void CGuardWindow::SyncGuildLists()
 {
-    const int markIndex = Hero->GuildMarkIndex;
+    const int markIndex = GameLogic::HeroState::GuildMarkIndex();
     const bool hasGuild = markIndex >= 0 && markIndex < MAX_MARKS;
     const std::wstring_view guild = hasGuild ? GuildMark[markIndex].GuildName : L"";
     const std::wstring_view alliance = hasGuild ? GuildMark[markIndex].UnionName : L"";

@@ -1,5 +1,6 @@
 
 #include "stdafx.h"
+#include "GameLogic/Character/HeroState.h"
 #include "I18N/All.h"
 #include "Network/ServerCommands.h"
 
@@ -247,7 +248,8 @@ void CPartyInfoWindow::SyncRmlModel()
         row.hpText = StringUtils::WideToNarrow(szText);
 
         row.isLeader = (i == 0);
-        row.showKick = !wcscmp(Party[0].Name, Hero->ID) || !wcscmp(Party[i].Name, Hero->ID);
+        row.showKick = !wcscmp(Party[0].Name, GameLogic::HeroState::Name()) ||
+                       !wcscmp(Party[i].Name, GameLogic::HeroState::Name());
 
         members.push_back(row);
     }

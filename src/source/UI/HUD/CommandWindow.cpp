@@ -1,5 +1,6 @@
 
 #include "stdafx.h"
+#include "GameLogic/Character/HeroState.h"
 #include "I18N/All.h"
 #include "Network/ServerCommands.h"
 
@@ -289,7 +290,7 @@ void mu::ui::window::CCommandWindow::SyncTarget()
     const CHARACTER* target = (m_iCurMouseCursor == CURSOR_IDSELECT && m_bSelectedChar && SelectedCharacter >= 0)
                                   ? &CharactersClient[SelectedCharacter]
                                   : nullptr;
-    const bool visible = target != nullptr && target->Object.Kind == KIND_PLAYER && target != Hero &&
+    const bool visible = target != nullptr && target->Object.Kind == KIND_PLAYER && !GameLogic::HeroState::Is(target) &&
                          (target->Object.Type == MODEL_PLAYER || target->Change);
 
     SyncField(m_RmlView.Binder(), &CommandWindowRmlModel::targetVisible, "target_visible", visible);
@@ -333,9 +334,11 @@ void mu::ui::window::CCommandWindow::RunCommand()
         m_bSelectedChar = true;
         if (pSelectedCha != NULL)
         {
-            distX = abs((pSelectedCha->PositionX) - (Hero->PositionX));
-            distY = abs((pSelectedCha->PositionY) - (Hero->PositionY));
-            if (pSelectedCha->Object.Kind == KIND_PLAYER && pSelectedCha != Hero && (pSelectedCha->Object.Type == MODEL_PLAYER || pSelectedCha->Change) && (distX <= MAX_DISTANCE_TILE && distY <= MAX_DISTANCE_TILE))
+            distX = abs((pSelectedCha->PositionX) - (GameLogic::HeroState::PositionX()));
+            distY = abs((pSelectedCha->PositionY) - (GameLogic::HeroState::PositionY()));
+            if (pSelectedCha->Object.Kind == KIND_PLAYER && !GameLogic::HeroState::Is(pSelectedCha) &&
+                (pSelectedCha->Object.Type == MODEL_PLAYER || pSelectedCha->Change) &&
+                (distX <= MAX_DISTANCE_TILE && distY <= MAX_DISTANCE_TILE))
             {
                 if ((pSelectedCha->Object.SubType != MODEL_XMAS_EVENT_CHA_DEER) && (pSelectedCha->Object.SubType != MODEL_XMAS_EVENT_CHA_SNOWMAN) && (pSelectedCha->Object.SubType != MODEL_XMAS_EVENT_CHA_SSANTA))
                 {
@@ -467,7 +470,7 @@ bool mu::ui::window::CCommandWindow::CommandPurchase(CHARACTER* pSelectedCha)
 
 bool mu::ui::window::CCommandWindow::CommandParty(SHORT iChaKey)
 {
-    if (PartyNumber > 0 && wcscmp(Party[0].Name, Hero->ID) != 0)
+    if (PartyNumber > 0 && wcscmp(Party[0].Name, GameLogic::HeroState::Name()) != 0)
     {
         g_pSystemLogBox->AddText(I18N::Game::YouAreAlreadyInAParty, mu::ui::window::TYPE_ERROR_MESSAGE);
         return false;
@@ -487,7 +490,7 @@ bool mu::ui::window::CCommandWindow::CommandWhisper(CHARACTER* pSelectedCha)
 
 bool mu::ui::window::CCommandWindow::CommandGuild(CHARACTER* pSelectedChar)
 {
-    if (Hero->GuildStatus != G_NONE)
+    if (GameLogic::HeroState::GuildStatus() != G_NONE)
     {
         g_pSystemLogBox->AddText(I18N::Game::YouAreAlreadyInAGuild, mu::ui::window::TYPE_SYSTEM_MESSAGE);
         return false;
@@ -505,7 +508,7 @@ bool mu::ui::window::CCommandWindow::CommandGuild(CHARACTER* pSelectedChar)
 
 bool mu::ui::window::CCommandWindow::CommandGuildUnion(CHARACTER* pSelectedCha)
 {
-    if (Hero->GuildStatus != G_MASTER)
+    if (GameLogic::HeroState::GuildStatus() != G_MASTER)
     {
         g_pSystemLogBox->AddText(I18N::Game::NotAGuildMaster, mu::ui::window::TYPE_SYSTEM_MESSAGE);
         return false;
@@ -532,7 +535,7 @@ bool mu::ui::window::CCommandWindow::CommandGuildUnion(CHARACTER* pSelectedCha)
 
 bool mu::ui::window::CCommandWindow::CommandGuildRival(CHARACTER* pSelectedCha)
 {
-    if (Hero->GuildStatus != G_MASTER)
+    if (GameLogic::HeroState::GuildStatus() != G_MASTER)
     {
         g_pSystemLogBox->AddText(I18N::Game::NotAGuildMaster, mu::ui::window::TYPE_SYSTEM_MESSAGE);
         return false;
@@ -552,7 +555,7 @@ bool mu::ui::window::CCommandWindow::CommandGuildRival(CHARACTER* pSelectedCha)
 
 bool mu::ui::window::CCommandWindow::CommandCancelGuildRival(CHARACTER* pSelectedCha)
 {
-    if (Hero->GuildStatus != G_MASTER)
+    if (GameLogic::HeroState::GuildStatus() != G_MASTER)
     {
         g_pSystemLogBox->AddText(I18N::Game::NotAGuildMaster, mu::ui::window::TYPE_SYSTEM_MESSAGE);
         return false;
@@ -563,8 +566,8 @@ bool mu::ui::window::CCommandWindow::CommandCancelGuildRival(CHARACTER* pSelecte
         return false;
     }
 
-    SetAction(&Hero->Object, PLAYER_RESPECT1);
-    SendRequestAction(Hero->Object, AT_RESPECT1);
+    GameLogic::HeroState::PlayAction(PLAYER_RESPECT1);
+    GameLogic::HeroState::RequestAction(AT_RESPECT1);
     Network::GameServer::SendGuildRelationshipChangeRequest(GuildRelationshipType::Hostility, GuildRequestType::Leave,
                                                             pSelectedCha->Key);
     return true;

@@ -10,6 +10,7 @@
 #include "Engine/Object/ZzzInventory.h"
 #include "Guild/GuildTypes.h"
 #include "World/MapInfra/MapManager.h"
+#include "GameLogic/Character/HeroState.h"
 
 #include "Render/RmlUi/RmlUiRuntime.h"
 #include "UI/RmlBridge/RmlSyncField.h"
@@ -300,11 +301,11 @@ bool mu::ui::window::CSiegeWarfare::CreateMiniMapUI()
         InitMiniMapUI();
     }
 
-    if (!(Hero->EtcPart == PARTS_ATTACK_TEAM_MARK
-        || Hero->EtcPart == PARTS_ATTACK_TEAM_MARK2
-        || Hero->EtcPart == PARTS_ATTACK_TEAM_MARK3
-        || Hero->EtcPart == PARTS_DEFENSE_TEAM_MARK)
-        || Hero->GuildStatus == G_PERSON)
+    if (!(GameLogic::HeroState::EtcPart() == PARTS_ATTACK_TEAM_MARK ||
+          GameLogic::HeroState::EtcPart() == PARTS_ATTACK_TEAM_MARK2 ||
+          GameLogic::HeroState::EtcPart() == PARTS_ATTACK_TEAM_MARK3 ||
+          GameLogic::HeroState::EtcPart() == PARTS_DEFENSE_TEAM_MARK) ||
+        GameLogic::HeroState::GuildStatus() == G_PERSON)
     {
         m_byGuildStatus = G_NONE;
     }

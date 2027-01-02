@@ -1,5 +1,6 @@
 ﻿
 #include "stdafx.h"
+#include "GameLogic/Character/HeroState.h"
 #include "I18N/All.h"
 #include "Network/ServerCommands.h"
 
@@ -499,7 +500,7 @@ void CTrade::SyncRmlModel()
     syncText(&TradeRmlModel::myGoldTier, "my_gold_tier",
              UI::RmlBridge::GoldTierKey(GameLogic::Items::ClassifyGoldAmount(m_nMyTradeGold)));
 
-    syncWide(&TradeRmlModel::myIdText, "my_id_text", Hero->ID);
+    syncWide(&TradeRmlModel::myIdText, "my_id_text", GameLogic::HeroState::Name());
 
     syncBool(&TradeRmlModel::yourConfirmChecked, "your_confirm_checked", m_bYourConfirm);
     syncBool(&TradeRmlModel::myConfirmChecked, "my_confirm_checked", m_bMyConfirm);

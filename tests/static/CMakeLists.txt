@@ -356,8 +356,9 @@ add_test(
         "-DMU_CONSOLE_SOURCE=${MU_SOURCE}/Core/Utilities/Log/muConsoleDebug.cpp"
         -P "${MU_TESTS}/ui/test_display_settings_contract.cmake"
 )
-# UI code reaches the game through narrow interfaces (Network/ServerCommands.h for the servers), so it could be built
-# on its own against them.
+# UI code reaches the game through narrow interfaces (Network/ServerCommands.h for the servers,
+# GameLogic/Character/HeroState.h for the hero), so it could be built on its own against them; the baseline holds the
+# uses of the Hero global still to move, and only goes down.
 add_test(NAME ui_reaches_game_through_interfaces
     COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/check_ui_game_access.py" "${MU_REPO_ROOT}")
 add_test(NAME ui_game_access_check_fixtures

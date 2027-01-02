@@ -24,17 +24,20 @@ SOURCE = ("bool HasConnection()\n{\n    return SocketClient != nullptr && Socket
 
 
 class CheckUiGameAccessTests(unittest.TestCase):
-    def run_check(self, files):
+    def run_check(self, files, baseline="", update=False):
         tree = {"Network/ServerCommands.h": HEADER, "Network/ServerCommands.cpp": SOURCE}
         tree.update(files)
         with tempfile.TemporaryDirectory() as root:
             for name, text in tree.items():
-                if text is None:
-                    continue
                 path = Path(root, "src", "source", name)
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding="utf-8")
-            return subprocess.run([sys.executable, str(SCRIPT), root], capture_output=True, text=True)
+            Path(root, "tests").mkdir()
+            Path(root, "tests", "check_ui_game_access_baseline.txt").write_text(baseline, encoding="utf-8")
+            arguments = [sys.executable, str(SCRIPT), root] + (["--update"] if update else [])
+            result = subprocess.run(arguments, capture_output=True, text=True)
+            result.baseline = Path(root, "tests", "check_ui_game_access_baseline.txt").read_text(encoding="utf-8")
+            return result
 
     def test_command_calls_and_game_code_pass(self):
         result = self.run_check({
@@ -77,6 +80,50 @@ class CheckUiGameAccessTests(unittest.TestCase):
             "void SendTradeCancel();", "void SendTradeCancel();\nvoid SendVaultClosed();")})
         self.assertEqual(result.returncode, 1)
         self.assertIn("SendVaultClosed is declared but does not forward to its packet", result.stdout)
+
+
+    def test_hero_reads_within_the_baseline_pass(self):
+        result = self.run_check({
+            "UI/HUD/Bar.cpp": "void f()\n{\n    if (GameLogic::HeroState::InSafeZone()) Show(Hero->Key);\n"
+                              "    // Hero->CurrentSkill = 3;\n    Log(L\"Hero->Key\");\n}\n",
+            "Engine/Object/Walk.cpp": "void g() { Hero->CurrentSkill = 3; Hero->Key++; }\n",
+        }, baseline="# header\nsrc/source/UI/HUD/Bar.cpp\t1\n")
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_more_hero_uses_than_the_baseline_fail(self):
+        result = self.run_check({
+            "UI/HUD/Bar.cpp": "void f() { Show(Hero->Key, Hero->PositionX); }\n",
+            "UI/HUD/Map.cpp": "bool g() { return Hero != nullptr; }\n",
+        }, baseline="src/source/UI/HUD/Bar.cpp\t1\n")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("src/source/UI/HUD/Bar.cpp: 2 use(s) of the Hero global, 1 allowed", result.stdout)
+        self.assertIn("src/source/UI/HUD/Map.cpp: 1 use(s) of the Hero global, 0 allowed", result.stdout)
+
+    def test_fewer_hero_uses_than_the_baseline_ask_to_lower_it(self):
+        result = self.run_check({"UI/HUD/Bar.cpp": "void f() { Show(GameLogic::HeroState::Key()); }\n"},
+                                baseline="src/source/UI/HUD/Bar.cpp\t1\n")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("src/source/UI/HUD/Bar.cpp: 0 use(s) of the Hero global, the baseline still allows 1",
+                      result.stdout)
+
+    def test_hero_field_writes_fail_even_within_the_baseline(self):
+        result = self.run_check({
+            "UI/HUD/Skills.cpp": "void f()\n{\n    Hero->CurrentSkill = 3;\n    Hero -> Object.Angle[2] = 90.f;\n"
+                                 "    Hero->m_CursedTempleCurSkill += 1;\n    ++Hero->Key;\n"
+                                 "    if (Hero->Key == 3) {}\n}\n",
+        }, baseline="src/source/UI/HUD/Skills.cpp\t5\n")
+        self.assertEqual(result.returncode, 1)
+        for expected in ("src/source/UI/HUD/Skills.cpp:3: Hero->CurrentSkill =",
+                         "src/source/UI/HUD/Skills.cpp:4: Hero -> Object.Angle[2] =",
+                         "src/source/UI/HUD/Skills.cpp:5: Hero->m_CursedTempleCurSkill +=",
+                         "src/source/UI/HUD/Skills.cpp:6: ++Hero->"):
+            self.assertIn(expected, result.stdout)
+        self.assertNotIn("Skills.cpp:7:", result.stdout)
+
+    def test_update_writes_the_counts(self):
+        result = self.run_check({"UI/HUD/Bar.cpp": "void f() { Show(Hero->Key, Hero->PositionX); }\n"}, update=True)
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn("src/source/UI/HUD/Bar.cpp\t2\n", result.baseline)
 
 
 if __name__ == "__main__":

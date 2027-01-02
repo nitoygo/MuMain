@@ -1,5 +1,6 @@
 
 #include "stdafx.h"
+#include "GameLogic/Character/HeroState.h"
 #include "I18N/All.h"
 
 #include "Engine/Object/ZzzCharacter.h"
@@ -135,7 +136,7 @@ CALLBACK_RESULT CMsgBoxIGSSendGift::OKButtonDown(class CMessageBoxBase* pOwner, 
     {
         CreateOkMessageBoxWithTitle(I18N::Game::Error, I18N::Game::GiftRecipientSIDIsMissing);
     }
-    else if (wcscmp(pOwnMsgBox->m_szID, Hero->ID) == 0)
+    else if (wcscmp(pOwnMsgBox->m_szID, GameLogic::HeroState::Name()) == 0)
     {
         CreateOkMessageBoxWithTitle(I18N::Game::Error, I18N::Game::YouCannotSendAGiftToYourself);
     }

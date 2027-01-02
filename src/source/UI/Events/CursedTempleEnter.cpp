@@ -1,5 +1,6 @@
 ﻿
 #include "stdafx.h"
+#include "GameLogic/Character/HeroState.h"
 #include "I18N/All.h"
 #include "Network/ServerCommands.h"
 
@@ -95,7 +96,7 @@ void mu::ui::window::CCursedTempleEnter::Destroy()
 
 bool mu::ui::window::CCursedTempleEnter::CheckEnterLevel(int& enterlevel)
 {
-    if (gCharacterManager.IsMasterLevel(Hero->Class) == true)
+    if (GameLogic::HeroState::IsMasterLevel() == true)
     {
         enterlevel = 6;
         return true;

@@ -1,5 +1,6 @@
 
 #include "stdafx.h"
+#include "GameLogic/Character/HeroState.h"
 #include "UI/Chat/Chat.h"
 
 #include "UI/Party/PartyListWindow.h"
@@ -120,7 +121,7 @@ bool CPartyListWindow::BtnProcess()
 
             if (SelectedCharacter == -1) {
                 CHARACTER* c = &CharactersClient[characterIndex];
-                if (c != Hero)
+                if (!GameLogic::HeroState::Is(c))
                 {
                     UI::Chat::CreateChat(c->ID, L"", c);
                 }
@@ -191,7 +192,8 @@ bool CPartyListWindow::Render()
 bool CPartyListWindow::CanLeave(int member) const
 {
     // The leader may remove anyone; everyone else only themselves.
-    return !wcscmp(Party[0].Name, Hero->ID) || !wcscmp(Party[member].Name, Hero->ID);
+    return !wcscmp(Party[0].Name, GameLogic::HeroState::Name()) ||
+           !wcscmp(Party[member].Name, GameLogic::HeroState::Name());
 }
 
 void CPartyListWindow::BindRmlModel(Rml::DataModelConstructor& c, PartyListRmlModel& model)
@@ -344,6 +346,7 @@ bool CPartyListWindow::IsCardHoveredForMemberSkill() const
 
 bool CPartyListWindow::IsMemberSkillSelected()
 {
-    const CLASS_TYPE heroClass = gCharacterManager.GetBaseClass(Hero->Class);
-    return GameLogic::Party::IsPartyMemberSkill(heroClass, CharacterAttribute->Skill[Hero->CurrentSkill]);
+    const CLASS_TYPE heroClass = GameLogic::HeroState::BaseClass();
+    return GameLogic::Party::IsPartyMemberSkill(heroClass,
+                                                CharacterAttribute->Skill[GameLogic::HeroState::CurrentSkill()]);
 }

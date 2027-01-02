@@ -1,5 +1,6 @@
 
 #include "stdafx.h"
+#include "GameLogic/Character/HeroState.h"
 #include "I18N/All.h"
 
 #include "UI/Character/PetInfoWindow.h"
@@ -193,7 +194,7 @@ void CPetInfoWindow::RmlClickSelectTab(int tab)
 
 void CPetInfoWindow::CalcDamage(int iNumTapButton)
 {
-    PET_INFO* pPetInfo = NULL;
+    const PET_INFO* pPetInfo = NULL;
 
     switch (iNumTapButton)
     {
@@ -208,8 +209,7 @@ void CPetInfoWindow::CalcDamage(int iNumTapButton)
             master_boost = static_cast<int>(g_MasterSkillLevels.Get(AT_SKILL_EARTHSHAKE_STR).GetSkillValue());
         }
 
-        pPetInfo = Hero->GetEquipedPetInfo(PET_TYPE_DARK_HORSE);
-        giPetManager::CalcPetInfo(pPetInfo);
+        pPetInfo = GameLogic::HeroState::CalculatePetInfo(PET_TYPE_DARK_HORSE);
         m_aiDamage[0] = pPetInfo->m_wDamageMin + iSkillDamage[0] + master_boost;
         m_aiDamage[1] = pPetInfo->m_wDamageMax + iSkillDamage[1] + master_boost;
     }
@@ -225,8 +225,7 @@ void CPetInfoWindow::CalcDamage(int iNumTapButton)
             m_fAddDamagePercent = CharacterMachine->Equipment[EQUIPMENT_WEAPON_RIGHT].MagicPower;
         }
 
-        pPetInfo = Hero->GetEquipedPetInfo(PET_TYPE_DARK_SPIRIT);
-        giPetManager::CalcPetInfo(pPetInfo);
+        pPetInfo = GameLogic::HeroState::CalculatePetInfo(PET_TYPE_DARK_SPIRIT);
 
         m_fAddDamagePercent /= 100.f;
         m_aiDamage[0] = pPetInfo->m_wDamageMin + (int)(pPetInfo->m_wDamageMin * m_fAddDamagePercent);
@@ -248,7 +247,7 @@ void CPetInfoWindow::SyncRmlModel()
 
     // Dark Horse tab
     {
-        PET_INFO* pPetInfo = Hero->GetEquipedPetInfo(PET_TYPE_DARK_HORSE);
+        const PET_INFO* pPetInfo = GameLogic::HeroState::EquippedPetInfo(PET_TYPE_DARK_HORSE);
         const bool hasPet = pPetInfo->m_dwPetType != PET_TYPE_NONE;
         if (model.dhHasPet != hasPet)
         {
@@ -287,7 +286,7 @@ void CPetInfoWindow::SyncRmlModel()
 
     // Dark Spirit tab
     {
-        PET_INFO* pPetInfo = Hero->GetEquipedPetInfo(PET_TYPE_DARK_SPIRIT);
+        const PET_INFO* pPetInfo = GameLogic::HeroState::EquippedPetInfo(PET_TYPE_DARK_SPIRIT);
         const bool hasPet = pPetInfo->m_dwPetType != PET_TYPE_NONE;
         if (model.dsHasPet != hasPet)
         {

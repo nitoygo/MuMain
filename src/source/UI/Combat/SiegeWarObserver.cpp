@@ -1,5 +1,6 @@
 
 #include "stdafx.h"
+#include "GameLogic/Character/HeroState.h"
 #include "UI/Combat/SiegeWarObserver.h"
 
 
@@ -30,7 +31,7 @@ void mu::ui::window::CSiegeWarObserver::OnFillRmlModel(SiegeWarfareRmlModel& mod
     for (int i = 0; i < MAX_CHARACTERS_CLIENT; ++i)
     {
         CHARACTER* c = &CharactersClient[i];
-        if (c != NULL && c->Object.Live && c != Hero &&
+        if (c != NULL && c->Object.Live && !GameLogic::HeroState::Is(c) &&
             (c->Object.Kind == KIND_PLAYER || c->Object.Kind == KIND_MONSTER || c->Object.Kind == KIND_NPC))
         {
             const POINT pos = MiniMapPoint(c->PositionX, c->PositionY);

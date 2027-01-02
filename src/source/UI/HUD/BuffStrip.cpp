@@ -3,6 +3,7 @@
 #include "UI/HUD/BuffStrip.h"
 #include "I18N/All.h"
 #include "Network/ServerCommands.h"
+#include "GameLogic/Character/HeroState.h"
 
 #include "Engine/Object/ZzzCharacter.h"
 #include "Engine/Object/ZzzInventory.h"
@@ -39,7 +40,7 @@ namespace
 // hidden effects; buffs sort to the front, debuffs to the back.
 void BuffSort(std::list<eBuffState>& buffstate)
 {
-    OBJECT* pHeroObject = &Hero->Object;
+    const OBJECT* pHeroObject = &GameLogic::HeroState::Object();
     const int iBuffSize = std::min(static_cast<int>(g_CharacterBuffSize(pHeroObject)), static_cast<int>(eBuff_Count));
     std::array<int, eBuff_Count> active{};
     size_t count = 0;

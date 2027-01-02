@@ -1,5 +1,6 @@
 #include "stdafx.h"
 
+#include "GameLogic/Character/HeroState.h"
 #include "UI/Inventory/ItemHelpContentKey.h"
 
 #include "Data/GameData/ItemData/ItemDatabase.h"
@@ -12,6 +13,6 @@ mu::ui::window::ItemHelpContentKey mu::ui::window::GetItemHelpContentKey(int ite
             g_ItemDatabase.GetVersion(),
             I18N::LocaleIndex(I18N::GetCurrentLocale()),
             g_ItemDatabase.GetNameVersion(),
-            Hero->Class,
+            GameLogic::HeroState::Class(),
             GetItemInfoHeroStats()};
 }

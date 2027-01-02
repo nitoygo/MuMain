@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "GameLogic/Character/HeroState.h"
 #include "UI/HUD/Skills/SkillTooltipModel.h"
 
 #include "Character/CharacterManager.h"
@@ -183,7 +184,7 @@ struct DamageContext
 DamageContext BuildDamageContext(int skillType)
 {
     DamageContext ctx{};
-    ctx.heroClass = gCharacterManager.GetBaseClass(Hero->Class);
+    ctx.heroClass = GameLogic::HeroState::BaseClass();
     ctx.dexterity = CharacterAttribute->Dexterity + CharacterAttribute->AddDexterity;
     ctx.energy    = CharacterAttribute->Energy + CharacterAttribute->AddEnergy;
     ctx.strength  = CharacterAttribute->Strength + CharacterAttribute->AddStrength;
@@ -468,8 +469,9 @@ void EmitBottomBanners(Model& m, const BuildOptions& options, int skillType)
     // Knight extension info: shown unconditionally in editor mode; gated to
     // Knight class + extension skill + level 220 in game mode.
     const bool gameMode = options.includeCharacterSpecific;
-    const bool gameModeKnight = gameMode && gCharacterManager.GetBaseClass(Hero->Class) == CLASS_KNIGHT;
-    const bool gameModeKnightExt = gameModeKnight && Hero->byExtensionSkill == 1 && CharacterAttribute->Level >= 220;
+    const bool gameModeKnight = gameMode && GameLogic::HeroState::BaseClass() == CLASS_KNIGHT;
+    const bool gameModeKnightExt =
+        gameModeKnight && GameLogic::HeroState::HasCombo() && CharacterAttribute->Level >= 220;
 
     if ((!gameMode || gameModeKnight) && skillType == AT_SKILL_IMPALE)
     {
@@ -520,9 +522,8 @@ void EmitBottomBanners(Model& m, const BuildOptions& options, int skillType)
     }
 
     // Dark Lord party teleport warning (character-specific).
-    if (options.includeCharacterSpecific
-        && gCharacterManager.GetBaseClass(Hero->Class) == CLASS_DARK_LORD
-        && skillType == AT_SKILL_PARTY_TELEPORT && PartyNumber <= 0)
+    if (options.includeCharacterSpecific && GameLogic::HeroState::BaseClass() == CLASS_DARK_LORD &&
+        skillType == AT_SKILL_PARTY_TELEPORT && PartyNumber <= 0)
     {
         AddRaw(m, I18N::Game::CanOnlyBeUsedDuringParty, LineColor::DarkRed);
     }
@@ -584,7 +585,9 @@ void BuildModel(const BuildOptions& options, Model& outModel)
 {
     outModel.Reset();
 
-    if (options.includeCharacterSpecific && (!Hero || !CharacterAttribute || !CharacterMachine)) return;
+    if (options.includeCharacterSpecific &&
+        (!GameLogic::HeroState::Exists() || !CharacterAttribute || !CharacterMachine))
+        return;
 
     const int SkillType = options.skillType;
     const SKILL_ATTRIBUTE* skill = g_SkillDatabase.Find(SkillType);
@@ -597,7 +600,7 @@ void BuildModel(const BuildOptions& options, Model& outModel)
     gSkillManager.GetSkillInformation(SkillType, 1, lpszName, &iMana, &iDistance, &iSkillMana);
 
     // Force Wave name override depends on the weapon's special options (character-specific).
-    if (options.includeCharacterSpecific && SkillType == AT_SKILL_FORCE && Hero->Weapon[0].Type != -1)
+    if (options.includeCharacterSpecific && SkillType == AT_SKILL_FORCE && GameLogic::HeroState::Weapon(0).Type != -1)
     {
         for (int i = 0; i < CharacterMachine->Equipment[EQUIPMENT_WEAPON_RIGHT].SpecialNum; i++)
         {

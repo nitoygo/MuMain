@@ -9,6 +9,7 @@
 #include "GameLogic/Quests/DialogStructure.h"
 #include "I18N/All.h"
 #include "Network/ServerCommands.h"
+#include "GameLogic/Character/HeroState.h"
 
 #include "Character/CharacterManager.h"
 #include "Audio/DSPlaySound.h"
@@ -206,7 +207,7 @@ void CNPCQuest::RenderItem3D()
     const float scale = UI::RmlBridge::DrawnScale(*root);
 
     QUEST_ATTRIBUTE* pQuest = g_csQuest.GetCurQuestAttribute();
-    int nClass = gCharacterManager.GetBaseClass(Hero->Class);
+    int nClass = GameLogic::HeroState::BaseClass();
 
     int row = 0;
     for (int i = 0; i < pQuest->shQuestConditionNum; ++i)
@@ -259,7 +260,7 @@ bool CNPCQuest::BuildConditionRows(std::vector<NPCQuestConditionRow>& outRows)
     outRows.clear();
 
     QUEST_ATTRIBUTE* pQuest = g_csQuest.GetCurQuestAttribute();
-    int nClass = gCharacterManager.GetBaseClass(Hero->Class);
+    int nClass = GameLogic::HeroState::BaseClass();
 
     for (int i = 0; i < pQuest->shQuestConditionNum; ++i)
     {
@@ -377,7 +378,8 @@ void CNPCQuest::SyncRmlModel()
     const BYTE byCurQuestState = g_csQuest.getQuestState2(int(byCurQuestIndex));
 
     const bool bDarkNpcCheck =
-        std::ranges::find(g_noQuestTitleClasses, static_cast<int>(Hero->Class)) != g_noQuestTitleClasses.end();
+        std::ranges::find(g_noQuestTitleClasses, static_cast<int>(GameLogic::HeroState::Class())) !=
+        g_noQuestTitleClasses.end();
 
     model.npcName = StringUtils::WideToNarrow(bDarkNpcCheck ? g_csQuest.GetNPCName(2) : g_csQuest.GetNPCName(byCurQuestIndex));
     m_RmlView.MarkDirty("npc_name");

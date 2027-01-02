@@ -11,6 +11,7 @@
 #include "Engine/Object/ZzzCharacter.h"
 #include "I18N/All.h"
 #include "Network/ServerCommands.h"
+#include "GameLogic/Character/HeroState.h"
 
 #include "GameLogic/Items/CComGem.h"
 #include "GameLogic/Combat/DuelMgr.h"
@@ -375,7 +376,8 @@ void mu::ui::window::ShowSystemMenuDialog()
             g_ConsoleDebug->Write(MCD_SEND, L"0xF1 [SendRequestLogOut] 0");
         }
 
-        if (!Hero->PK) g_pNewUIHotKey->SetStateGameOver(true);
+        if (!GameLogic::HeroState::PkLevel())
+            g_pNewUIHotKey->SetStateGameOver(true);
     };
     cfg.buttons.push_back(std::move(btnGameOver));
 
@@ -406,7 +408,8 @@ void mu::ui::window::ShowSystemMenuDialog()
             g_ConsoleDebug->Write(MCD_SEND, L"0xF1 [SendRequestLogOut] 2");
         }
 
-        if (!Hero->PK) g_pNewUIHotKey->SetStateGameOver(true);
+        if (!GameLogic::HeroState::PkLevel())
+            g_pNewUIHotKey->SetStateGameOver(true);
     };
     cfg.buttons.push_back(std::move(btnChooseServer));
 
@@ -437,7 +440,8 @@ void mu::ui::window::ShowSystemMenuDialog()
             g_ConsoleDebug->Write(MCD_SEND, L"0xF1 [SendRequestLogOut] 1");
         }
 
-        if (!Hero->PK) g_pNewUIHotKey->SetStateGameOver(true);
+        if (!GameLogic::HeroState::PkLevel())
+            g_pNewUIHotKey->SetStateGameOver(true);
     };
     cfg.buttons.push_back(std::move(btnChooseCharacter));
 
@@ -665,25 +669,25 @@ void mu::ui::window::ShowChaosMixMenuDialog()
     btnGeneralMix.label = I18N::Game::RegularCombination;
     mu_swprintf(szText, I18N::Game::Wings7TypesFruitDevilSInvitation);
     btnGeneralMix.lines.push_back({ szText, false });
-    mu_swprintf(szText, I18N::Game::Dinorant1015ItemsCloakOfInvisibility, Hero->ID);
+    mu_swprintf(szText, I18N::Game::Dinorant1015ItemsCloakOfInvisibility, GameLogic::HeroState::Name());
     btnGeneralMix.lines.push_back({ szText, false });
-    mu_swprintf(szText, I18N::Game::FenrirSHornScrollOfBloodCondorSFeather, Hero->ID);
+    mu_swprintf(szText, I18N::Game::FenrirSHornScrollOfBloodCondorSFeather, GameLogic::HeroState::Name());
     btnGeneralMix.lines.push_back({ szText, false });
     btnGeneralMix.onClick = [] { g_MixRecipeMgr.SetMixType(0); };
     cfg.buttons.push_back(std::move(btnGeneralMix));
 
     GenericMenuConfig::MenuButton btnChaosMix;
     btnChaosMix.label = I18N::Game::ChaosWeaponCombination;
-    mu_swprintf(szText, I18N::Game::ChaosDragonAxeChaosLightningStaff, Hero->ID);
+    mu_swprintf(szText, I18N::Game::ChaosDragonAxeChaosLightningStaff, GameLogic::HeroState::Name());
     btnChaosMix.lines.push_back({ szText, false });
-    mu_swprintf(szText, I18N::Game::ChaosNatureBow, Hero->ID);
+    mu_swprintf(szText, I18N::Game::ChaosNatureBow, GameLogic::HeroState::Name());
     btnChaosMix.lines.push_back({ szText, false });
     btnChaosMix.onClick = [] { g_MixRecipeMgr.SetMixType(1); };
     cfg.buttons.push_back(std::move(btnChaosMix));
 
     GenericMenuConfig::MenuButton btnMix380;
     btnMix380.label = I18N::Game::ItemOptionCombination;
-    mu_swprintf(szText, I18N::Game::Add380ItemOption, Hero->ID);
+    mu_swprintf(szText, I18N::Game::Add380ItemOption, GameLogic::HeroState::Name());
     btnMix380.lines.push_back({ szText, false });
     btnMix380.onClick = [] { g_MixRecipeMgr.SetMixType(2); };
     cfg.buttons.push_back(std::move(btnMix380));
@@ -966,16 +970,13 @@ bool mu::ui::window::CCursedTempleProgressMsgBox::Render()
 
 bool mu::ui::window::CCursedTempleProgressMsgBox::CheckHeroAction()
 {
-    if (g_isCharacterBuff((&Hero->Object), eDeBuff_Harden)
-        || g_isCharacterBuff((&Hero->Object), eDeBuff_Stun)
-        || g_isCharacterBuff((&Hero->Object), eDeBuff_CursedTempleRestraint)
-        || g_isCharacterBuff((&Hero->Object), eDeBuff_Sleep)
-        )
+    if (GameLogic::HeroState::HasBuff(eDeBuff_Harden) || GameLogic::HeroState::HasBuff(eDeBuff_Stun) ||
+        GameLogic::HeroState::HasBuff(eDeBuff_CursedTempleRestraint) || GameLogic::HeroState::HasBuff(eDeBuff_Sleep))
     {
         return false;
     }
 
-    int action = Hero->Object.CurrentAction;
+    int action = GameLogic::HeroState::CurrentAction();
 
     if (!(action >= PLAYER_SET && action <= PLAYER_STOP_RIDE_WEAPON)
         && !(action == PLAYER_SHOCK)
@@ -1436,7 +1437,7 @@ void mu::ui::window::ShowTrainerMenuDialog()
     cfg.lines.push_back({ I18N::Game::Hi, false });
 
     wchar_t szText[256] = { 0, };
-    mu_swprintf(szText, I18N::Game::SWhatIsYourCommand, Hero->ID);
+    mu_swprintf(szText, I18N::Game::SWhatIsYourCommand, GameLogic::HeroState::Name());
     cfg.lines.push_back({ szText, false });
 
     GenericMenuConfig::MenuButton btnRecover;

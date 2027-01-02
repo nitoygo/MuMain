@@ -318,6 +318,16 @@ mu_add_test(
         MuClient
 )
 
+# What the windows read about the hero and change on it (GameLogic/Character/HeroState.h).
+mu_add_test(
+    NAME test_hero_state
+    SOURCES
+        test_hero_state.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
+    LINK_LIBS
+        MuClient
+)
+
 mu_add_test(
     NAME test_interaction
     SOURCES

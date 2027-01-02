@@ -4,6 +4,7 @@
 #include "UI/Events/DoppelGangerFrame.h"
 #include "UI/Core/WindowSystem.h"
 #include "I18N/All.h"
+#include "GameLogic/Character/HeroState.h"
 
 #include "Core/Utilities/StringUtils.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
@@ -241,7 +242,7 @@ void CDoppelGangerFrame::SyncView()
     {
         if (position.m_fPositionRcvd == -1)
             continue;
-        markers.push_back({59 - 4.5f + 167 * position.m_fPosition, index == Hero->Key});
+        markers.push_back({59 - 4.5f + 167 * position.m_fPosition, index == GameLogic::HeroState::Key()});
     }
     const bool sameMarkers = model.markers.size() == markers.size() &&
                              std::equal(model.markers.begin(), model.markers.end(), markers.begin(),

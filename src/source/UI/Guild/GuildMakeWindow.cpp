@@ -10,6 +10,7 @@
 #include "Audio/DSPlaySound.h"
 #include "I18N/All.h"
 #include "Network/ServerCommands.h"
+#include "GameLogic/Character/HeroState.h"
 
 #include "Engine/Object/ZzzInterface.h"
 #include "Engine/Object/ZzzInventory.h"
@@ -325,7 +326,7 @@ bool CGuildMakeWindow::UpdateMouseEvent()
     // The hero faces the camera while the player draws the mark.
     if (m_GuildMakeState == GUILDMAKE_MARK)
     {
-        Hero->Object.Angle[2] = 90.f + 22.5f;
+        GameLogic::HeroState::SetFacing(90.f + 22.5f);
     }
 
     // The buttons, the mark grid, the palette and the corner close are RmlUi's (see Update()).

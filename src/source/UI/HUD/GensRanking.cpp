@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "GameLogic/Character/HeroState.h"
 #include "I18N/All.h"
 #include "Network/ServerCommands.h"
 #include "Render/Text/CUIRenderText.h"
@@ -212,7 +213,7 @@ int CGensRanking::GetNextContribution()
 
 bool CGensRanking::SetGensInfo()
 {
-    m_byGensInfluence = (GENS_TYPE)Hero->m_byGensInfluence;
+    m_byGensInfluence = (GENS_TYPE)GameLogic::HeroState::GensInfluence();
 
     if ((m_byGensInfluence & GENSTYPE_DUPRIAN) == GENSTYPE_DUPRIAN)
     {
@@ -377,7 +378,7 @@ void CGensRanking::SyncContent()
     GensLine gensName = line(GetGensTeamName(), false, GENSRANKING_WIDTH);
     GensLine levelLabel = line(I18N::Game::Level3095, false, GENSRANKING_WIDTH);
     // Past the leading space DivideStringByPixel() inserted.
-    const wchar_t* titleText = GetTitleName(Hero->GensRanking);
+    const wchar_t* titleText = GetTitleName(GameLogic::HeroState::GensRanking());
     GensLine titleName = line(titleText[0] != L'\0' ? titleText + 1 : titleText, false, GENSRANKING_WIDTH - 16);
     GensLine rankLabel = line(I18N::Game::GensRanking, true, 74.f);
     mu_swprintf(szText, I18N::Game::S, GetRanking());
@@ -447,7 +448,7 @@ void CGensRanking::SyncContent()
 
     // The original's RenderMark(): the rank's 50 x 69 cell of the family's mark sheet.
     Rml::String markSprite;
-    const int cell = GetImageIndex(Hero->GensRanking);
+    const int cell = GetImageIndex(GameLogic::HeroState::GensRanking());
     if (m_byGensInfluence == GENSTYPE_DUPRIAN && cell >= 0)
         markSprite = "gens-d-" + std::to_string(cell);
     else if (m_byGensInfluence == GENSTYPE_BARNERT && cell >= 0)

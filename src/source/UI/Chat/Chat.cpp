@@ -3,6 +3,7 @@
 #include "UI/Chat/Chat.h"
 #include "Character/CharacterManager.h" // gCharacterManager
 #include "Camera/CameraProjection.h" // CameraProjection
+#include "GameLogic/Character/HeroState.h"
 
 // Includes mirror ZzzInterface.cpp.
 #include "Core/Platform/Imm.h"
@@ -155,30 +156,35 @@ void RenderBoolean(int x, int y, CHAT* c)
         return;
     }
 
-    if (c->Owner != Hero && battleCastle::IsBattleCastleStart() == true && g_isCharacterBuff((&c->Owner->Object), eBuff_Cloaking))
+    if (!GameLogic::HeroState::Is(c->Owner) && battleCastle::IsBattleCastleStart() == true &&
+        g_isCharacterBuff((&c->Owner->Object), eBuff_Cloaking))
     {
-        if ((Hero->EtcPart == PARTS_ATTACK_KING_TEAM_MARK || Hero->EtcPart == PARTS_ATTACK_TEAM_MARK))
+        if ((GameLogic::HeroState::EtcPart() == PARTS_ATTACK_KING_TEAM_MARK ||
+             GameLogic::HeroState::EtcPart() == PARTS_ATTACK_TEAM_MARK))
         {
             if (!(c->Owner->EtcPart == PARTS_ATTACK_KING_TEAM_MARK || c->Owner->EtcPart == PARTS_ATTACK_TEAM_MARK))
             {
                 return;
             }
         }
-        else if ((Hero->EtcPart == PARTS_ATTACK_KING_TEAM_MARK2 || Hero->EtcPart == PARTS_ATTACK_TEAM_MARK2))
+        else if ((GameLogic::HeroState::EtcPart() == PARTS_ATTACK_KING_TEAM_MARK2 ||
+                  GameLogic::HeroState::EtcPart() == PARTS_ATTACK_TEAM_MARK2))
         {
             if (!(c->Owner->EtcPart == PARTS_ATTACK_KING_TEAM_MARK2 || c->Owner->EtcPart == PARTS_ATTACK_TEAM_MARK2))
             {
                 return;
             }
         }
-        else if ((Hero->EtcPart == PARTS_ATTACK_KING_TEAM_MARK3 || Hero->EtcPart == PARTS_ATTACK_TEAM_MARK3))
+        else if ((GameLogic::HeroState::EtcPart() == PARTS_ATTACK_KING_TEAM_MARK3 ||
+                  GameLogic::HeroState::EtcPart() == PARTS_ATTACK_TEAM_MARK3))
         {
             if (!(c->Owner->EtcPart == PARTS_ATTACK_KING_TEAM_MARK3 || c->Owner->EtcPart == PARTS_ATTACK_TEAM_MARK3))
             {
                 return;
             }
         }
-        else if ((Hero->EtcPart == PARTS_DEFENSE_KING_TEAM_MARK || Hero->EtcPart == PARTS_DEFENSE_TEAM_MARK))
+        else if ((GameLogic::HeroState::EtcPart() == PARTS_DEFENSE_KING_TEAM_MARK ||
+                  GameLogic::HeroState::EtcPart() == PARTS_DEFENSE_TEAM_MARK))
         {
             if (!(c->Owner->EtcPart == PARTS_DEFENSE_KING_TEAM_MARK || c->Owner->EtcPart == PARTS_DEFENSE_TEAM_MARK))
             {
@@ -210,7 +216,8 @@ void RenderBoolean(int x, int y, CHAT* c)
         RenderPos.x = x;
         RenderPos.y += iLineHeight;
     }
-    else if (::IsStrifeMap(gMapManager.WorldActive) && Hero->m_byGensInfluence != c->Owner->m_byGensInfluence && !::IsGMCharacter())
+    else if (::IsStrifeMap(gMapManager.WorldActive) &&
+             GameLogic::HeroState::GensInfluence() != c->Owner->m_byGensInfluence && !::IsGMCharacter())
     {
         if (!c->Owner->GensContributionPoints)
             return;
@@ -241,12 +248,12 @@ void RenderBoolean(int x, int y, CHAT* c)
         g_pRenderText->SetTextColor(200, 255, 255, 255);
     }
 
-    if (c->Owner == Hero)
+    if (GameLogic::HeroState::Is(c->Owner))
     {
         g_pRenderText->SetBgColor(60, 100, 0, 150);
         g_pRenderText->SetTextColor(200, 255, 0, 255);
     }
-    else if (c->Owner->GuildMarkIndex == Hero->GuildMarkIndex)
+    else if (c->Owner->GuildMarkIndex == GameLogic::HeroState::GuildMarkIndex())
     {
         g_pRenderText->SetBgColor(GetGuildRelationShipBGColor(GR_UNION));
         g_pRenderText->SetTextColor(GetGuildRelationShipTextColor(GR_UNION));
@@ -277,9 +284,8 @@ void RenderBoolean(int x, int y, CHAT* c)
         SetPlayerColor(c->Color);
     }
 
-    if (c->x <= MouseX && MouseX < c->x + c->Width &&
-        c->y <= MouseY && MouseY < c->y + c->Height &&
-        InputEnable && Hero->SafeZone && wcscmp(c->ID, Hero->ID) != 0 &&
+    if (c->x <= MouseX && MouseX < c->x + c->Width && c->y <= MouseY && MouseY < c->y + c->Height && InputEnable &&
+        GameLogic::HeroState::InSafeZone() && wcscmp(c->ID, GameLogic::HeroState::Name()) != 0 &&
         (DWORD)WorldTime % 24 < 12)
     {
         unsigned int Temp = g_pRenderText->GetBgColor();

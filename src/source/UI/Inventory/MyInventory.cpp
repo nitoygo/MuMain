@@ -9,6 +9,7 @@
 #include "Render/Items/ScopedItemDrawScale.h"
 #include "I18N/All.h"
 #include "Network/ServerCommands.h"
+#include "GameLogic/Character/HeroState.h"
 extern bool SelectFlag;
 #ifdef _EDITOR
 #include "UI/Console/MuEditorConsoleUI.h"
@@ -1332,7 +1333,7 @@ void CMyInventory::CreateEquippingEffect(ITEM* pItem)
         if (pItem->Type == ITEM_WIZARDS_RING && pItem->Level == 3 && hasEffect)
         {
             DeleteParts(Hero);
-            Hero->EtcPart = PARTS_LION;
+            GameLogic::HeroState::SetEtcPart(PARTS_LION);
         }
     }
     if (GameLogic::Items::IsClothWing(pItem))
@@ -1368,7 +1369,7 @@ void CMyInventory::CreatePetOrMount(ITEM* pItem)
                          pHeroObject);
         break;
     case ITEM_HORN_OF_FENRIR:
-        Hero->Helper.ExcellentFlags = pItem->ExcellentFlags;
+        GameLogic::HeroState::SetHelperExcellentFlags(pItem->ExcellentFlags);
         if (pItem->ExcellentFlags == 0x01)
         {
             CreateMount(MODEL_FENRIR_BLACK, pHeroObject->Position, pHeroObject);
@@ -1439,7 +1440,7 @@ void CMyInventory::DeleteEquippingEffect()
         DeleteParts(Hero);
         if (Hero->EtcPart > 3)
         {
-            Hero->EtcPart = 0;
+            GameLogic::HeroState::SetEtcPart(0);
         }
     }
 

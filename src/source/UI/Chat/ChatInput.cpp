@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "Core/Utilities/Random.h"
+#include "GameLogic/Character/HeroState.h"
 #include "UI/Chat/ChatInput.h"
 
 #include <cwctype>
@@ -229,12 +230,12 @@ void CheckChatText(wchar_t* Text)
             if (rand_fps_check(2))
             {
                 SetAction(o, PLAYER_JACK_1);
-                SendRequestAction(Hero->Object, AT_JACK1);
+                GameLogic::HeroState::RequestAction(AT_JACK1);
             }
             else
             {
                 SetAction(o, PLAYER_JACK_2);
-                SendRequestAction(Hero->Object, AT_JACK2);
+                GameLogic::HeroState::RequestAction(AT_JACK2);
             }
 
             o->m_iAnimation = 0;
@@ -253,13 +254,13 @@ void CheckChatText(wchar_t* Text)
                 if (Random::Rand() % 2)
                 {
                     SetAction(o, PLAYER_SANTA_1);
-                    SendRequestAction(Hero->Object, AT_SANTA1_1 + i);
+                    GameLogic::HeroState::RequestAction(AT_SANTA1_1 + i);
                     PlayBuffer(static_cast<ESound>(SOUND_XMAS_JUMP_SANTA + i));
                 }
                 else
                 {
                     SetAction(o, PLAYER_SANTA_2);
-                    SendRequestAction(Hero->Object, AT_SANTA2_1 + i);
+                    GameLogic::HeroState::RequestAction(AT_SANTA2_1 + i);
                     PlayBuffer(SOUND_XMAS_TURN);
                 }
 

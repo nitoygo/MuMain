@@ -6,6 +6,7 @@
 #include "UI/Core/WindowCommon.h"
 #include "Render/Textures/ZzzTexture.h"
 #include "Network/ServerCommands.h"
+#include "GameLogic/Character/HeroState.h"
 
 #include "Engine/Object/ZzzCharacter.h"
 
@@ -128,7 +129,7 @@ void mu::ui::window::CSiegeWarCommander::FillCharacterDots(SiegeWarfareRmlModel&
     for (int i = 0; i < MAX_CHARACTERS_CLIENT; ++i)
     {
         CHARACTER* c = &CharactersClient[i];
-        if (c != NULL && c->Object.Live && c != Hero &&
+        if (c != NULL && c->Object.Live && !GameLogic::HeroState::Is(c) &&
             (c->Object.Kind == KIND_PLAYER || c->Object.Kind == KIND_MONSTER || c->Object.Kind == KIND_NPC))
         {
             OBJECT* o = &c->Object;

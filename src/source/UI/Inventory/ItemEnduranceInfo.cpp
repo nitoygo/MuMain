@@ -8,6 +8,7 @@
 #include "UI/Placement/WindowPlacement.h"
 #include "UI/Scaling/UITransform.h"
 #include "I18N/All.h"
+#include "GameLogic/Character/HeroState.h"
 
 #include "Character/CharacterManager.h"
 #include "Data/GameData/ItemData/ItemModelSlots.h"
@@ -39,8 +40,8 @@ namespace
 // horns, dark horse, pets) but the gamble items, which only use the slot in the shop.
 bool HasHelperLifeFrame()
 {
-    return GameLogic::Items::IsPetSlotModel(Hero->Helper.Type) &&
-           !GameLogic::Items::IsGambleItemModel(Hero->Helper.Type);
+    return GameLogic::Items::IsPetSlotModel(GameLogic::HeroState::Helper().Type) &&
+           !GameLogic::Items::IsGambleItemModel(GameLogic::HeroState::Helper().Type);
 }
 
 // The HP frame's name of the equipped helper (HasHelperLifeFrame()).
@@ -49,7 +50,7 @@ bool HasHelperLifeFrame()
 template <size_t N>
 void HelperLifeFrameName(wchar_t (&szText)[N])
 {
-    switch (Hero->Helper.Type)
+    switch (GameLogic::HeroState::Helper().Type)
     {
     case MODEL_HELPER:
     {
@@ -58,7 +59,7 @@ void HelperLifeFrameName(wchar_t (&szText)[N])
     break;
     case MODEL_IMP:
     {
-        ITEM_ATTRIBUTE* p = &ItemAttribute[Data::Items::ToItemType(Hero->Helper.Type)];
+        ITEM_ATTRIBUTE* p = &ItemAttribute[Data::Items::ToItemType(GameLogic::HeroState::Helper().Type)];
         wcsncpy_s(szText, p->Name, _TRUNCATE);
     }
     break;
@@ -116,7 +117,7 @@ void HelperLifeFrameName(wchar_t (&szText)[N])
     {
         // A pet slot item without a case of its own, such as one added in the item editor:
         // HasHelperLifeFrame() made sure the model is an item's.
-        wcsncpy_s(szText, ItemAttribute[Data::Items::ToItemType(Hero->Helper.Type)].Name, _TRUNCATE);
+        wcsncpy_s(szText, ItemAttribute[Data::Items::ToItemType(GameLogic::HeroState::Helper().Type)].Name, _TRUNCATE);
     }
     break;
     }
@@ -238,7 +239,7 @@ bool mu::ui::window::CItemEnduranceInfo::Update()
 {
     if (!IsVisible())
         return true;
-    if (gCharacterManager.GetBaseClass(Hero->Class) == CLASS_ELF)
+    if (GameLogic::HeroState::BaseClass() == CLASS_ELF)
     {
         if (gCharacterManager.GetEquipedBowType() == BOWTYPE_BOW)
         {
@@ -397,7 +398,7 @@ void mu::ui::window::CItemEnduranceInfo::SyncLeftColumn()
     wchar_t szText[256] = {};
 
     Rml::String arrows;
-    if (gCharacterManager.GetBaseClass(Hero->Class) == CLASS_ELF &&
+    if (GameLogic::HeroState::BaseClass() == CLASS_ELF &&
         ArrowCountText(m_iCurArrowType, ARROWTYPE_BOW, ARROWTYPE_CROSSBOW, szText))
     {
         arrows = StringUtils::WideToNarrow(szText);
@@ -420,11 +421,11 @@ void mu::ui::window::CItemEnduranceInfo::SyncLeftColumn()
         HelperLifeFrameName(szText);
         addFrame(szText, CharacterMachine->Equipment[EQUIPMENT_HELPER].Durability, 255);
     }
-    if (gCharacterManager.GetBaseClass(Hero->Class) == CLASS_DARK_LORD && Hero->m_pPet != nullptr)
+    if (GameLogic::HeroState::BaseClass() == CLASS_DARK_LORD && GameLogic::HeroState::HasPet())
     {
         addFrame(I18N::Game::DarkRaven, CharacterMachine->Equipment[EQUIPMENT_WEAPON_LEFT].Durability, 255);
     }
-    if (gCharacterManager.GetBaseClass(Hero->Class) == CLASS_ELF && SummonLife > 0)
+    if (GameLogic::HeroState::BaseClass() == CLASS_ELF && SummonLife > 0)
     {
         addFrame(I18N::Game::SummonedMonsterHP, SummonLife, 100);
     }

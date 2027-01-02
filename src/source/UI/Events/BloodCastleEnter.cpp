@@ -1,5 +1,6 @@
 ﻿
 #include "stdafx.h"
+#include "GameLogic/Character/HeroState.h"
 #include "I18N/All.h"
 #include "Network/ServerCommands.h"
 
@@ -175,8 +176,8 @@ void CEnterBloodCastle::OpenningProcess()
     Network::GameServer::SendCloseNpcRequest();
 
     int iLimitLVIndex = 0;
-    if (gCharacterManager.GetBaseClass(Hero->Class) == CLASS_DARK || gCharacterManager.GetBaseClass(Hero->Class) == CLASS_DARK_LORD
-        || gCharacterManager.GetBaseClass(Hero->Class) == CLASS_RAGEFIGHTER)
+    if (GameLogic::HeroState::BaseClass() == CLASS_DARK || GameLogic::HeroState::BaseClass() == CLASS_DARK_LORD ||
+        GameLogic::HeroState::BaseClass() == CLASS_RAGEFIGHTER)
     {
         iLimitLVIndex = 1;
     }

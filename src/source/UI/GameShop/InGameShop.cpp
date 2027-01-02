@@ -1,5 +1,6 @@
 
 #include "stdafx.h"
+#include "GameLogic/Character/HeroState.h"
 #include "I18N/All.h"
 #include "Network/ServerCommands.h"
 
@@ -258,7 +259,7 @@ void CInGameShop::SyncRmlModel()
     auto& binder = m_RmlView.Binder();
     UI::RmlBridge::SyncNativeTextSize(binder);
 
-    SyncField(binder, &InGameShopRmlModel::characterName, "character_name", Narrow(Hero->ID));
+    SyncField(binder, &InGameShopRmlModel::characterName, "character_name", Narrow(GameLogic::HeroState::Name()));
 
     // RenderTexts(): "My W Coin :" and the rest, each with its balance.
     std::vector<WalletEntry> wallet;
@@ -531,11 +532,12 @@ bool CInGameShop::UpdateKeyEvent()
 bool CInGameShop::IsInGameShopOpen()
 {
     g_ConsoleDebug->Write(MCD_NORMAL, L"InGameShopStatue.Txt CallStack - CInGameShop::IsInGameShopOpen()");
-    if (Hero->Movement)
+    if (GameLogic::HeroState::IsMoving())
         return false;
 
-    if (!(Hero->SafeZone) && !(WD_0LORENCIA == gMapManager.WorldActive && WD_3NORIA == gMapManager.WorldActive &&
-                               WD_2DEVIAS == gMapManager.WorldActive && WD_51HOME_6TH_CHAR == gMapManager.WorldActive))
+    if (!(GameLogic::HeroState::InSafeZone()) &&
+        !(WD_0LORENCIA == gMapManager.WorldActive && WD_3NORIA == gMapManager.WorldActive &&
+          WD_2DEVIAS == gMapManager.WorldActive && WD_51HOME_6TH_CHAR == gMapManager.WorldActive))
     {
         CreateOkMessageBoxWithTitle(I18N::Game::Error, I18N::Game::YouCanOnlyOpenMUItemShopInATownOrSafeZone);
         g_ConsoleDebug->Write(MCD_NORMAL, L"InGameShopStatue.Txt Return - false <%ls>",

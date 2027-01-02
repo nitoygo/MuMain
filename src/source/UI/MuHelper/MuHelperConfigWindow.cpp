@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "GameLogic/Character/HeroState.h"
 #include "UI/MuHelper/MuHelperConfigWindow.h"
 
 #include "Character/CharacterManager.h"
@@ -66,7 +67,7 @@ namespace
 
     int BaseClass()
     {
-        return Hero ? gCharacterManager.GetBaseClass(Hero->Class) : -1;
+        return GameLogic::HeroState::Exists() ? GameLogic::HeroState::BaseClass() : -1;
     }
 
     void SetConditionMode(uint32_t& bits, bool timer, bool enable)

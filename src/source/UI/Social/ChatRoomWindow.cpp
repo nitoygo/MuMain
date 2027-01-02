@@ -5,6 +5,7 @@
 #include "UI/Core/WindowSystem.h"
 #include "I18N/All.h"
 #include "Network/ServerCommands.h"
+#include "GameLogic/Character/HeroState.h"
 #include <algorithm>
 
 namespace
@@ -103,7 +104,7 @@ void CUIChatWindow::RefreshRoomTitle()
     int named = 0;
     for (const auto& pal : m_Participants)
     {
-        if (pal.name == Hero->ID)
+        if (pal.name == GameLogic::HeroState::Name())
             continue;
         std::wstring suffix = named > 0 ? L", " : L"";
         suffix += pal.name;
@@ -157,7 +158,7 @@ const wchar_t* CUIChatWindow::GetChatFriend(int* piResult)
     }
     for (const auto& pal : m_Participants)
     {
-        if (pal.name != Hero->ID)
+        if (pal.name != GameLogic::HeroState::Name())
         {
             if (piResult)
                 *piResult = 1;

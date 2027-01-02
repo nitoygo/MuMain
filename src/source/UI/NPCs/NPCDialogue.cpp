@@ -6,6 +6,7 @@
 #include "UI/NPCs/NPCDialogue.h"
 #include "I18N/All.h"
 #include "Network/ServerCommands.h"
+#include "GameLogic/Character/HeroState.h"
 
 #include "Core/Platform/CrtDbg.h"
 #include "Audio/DSPlaySound.h"
@@ -547,7 +548,7 @@ void CNPCDialogue::ProcessGensJoiningReceive(UI::Npc::GensJoinResult result, BYT
     switch (result)
     {
     case GensJoinResult::Joined:
-        Hero->m_byGensInfluence = byInfluence;
+        GameLogic::HeroState::SetGensInfluence(byInfluence);
         SetContents(5);
         break;
     case GensJoinResult::AlreadyMember:
@@ -580,7 +581,7 @@ void CNPCDialogue::ProcessGensSecessionReceive(UI::Npc::GensLeaveResult result)
     switch (result)
     {
     case GensLeaveResult::Left:
-        Hero->m_byGensInfluence = 0;
+        GameLogic::HeroState::SetGensInfluence(0);
         SetContents(16);
         break;
     case GensLeaveResult::NotMember:
@@ -766,8 +767,8 @@ void CNPCDialogue::SyncRmlModel()
     m_RmlView.MarkDirty("ans_next_enabled");
 
     // Same gate RenderContributePoint() used natively.
-    const bool showContribute = (543 == g_QuestMng.GetNPCIndex() && 1 == Hero->m_byGensInfluence)
-        || (544 == g_QuestMng.GetNPCIndex() && 2 == Hero->m_byGensInfluence);
+    const bool showContribute = (543 == g_QuestMng.GetNPCIndex() && 1 == GameLogic::HeroState::GensInfluence()) ||
+                                (544 == g_QuestMng.GetNPCIndex() && 2 == GameLogic::HeroState::GensInfluence());
     model.showContribute = showContribute;
     m_RmlView.MarkDirty("show_contribute");
 

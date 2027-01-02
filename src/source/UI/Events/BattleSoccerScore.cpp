@@ -10,6 +10,7 @@
 #include "Engine/Object/ZzzCharacter.h"
 #include "Engine/Object/ZzzInventory.h"
 #include "Render/Textures/ZzzTexture.h"
+#include "GameLogic/Character/HeroState.h"
 
 #include "Core/Utilities/StringUtils.h"
 #include "Guild/GuildMarkPalette.h"
@@ -161,12 +162,12 @@ void mu::ui::window::CBattleSoccerScore::SyncTeams()
     // The original's RenderContents(): our guild's war (our team's colour first), or the two teams
     // of a spectated match, else only the back.
     std::vector<BattleSoccerTeamEntry> teams;
-    if (EnableGuildWar && Hero->GuildMarkIndex != -1)
+    if (EnableGuildWar && GameLogic::HeroState::GuildMarkIndex() != -1)
     {
         const bool redFirst = HeroSoccerTeam == 0;
         teams.push_back({redFirst, std::to_string(GuildWarScore[0]),
-                         StringUtils::WideToNarrow(GuildMark[Hero->GuildMarkIndex].GuildName),
-                         MarkCells(Hero->GuildMarkIndex)});
+                         StringUtils::WideToNarrow(GuildMark[GameLogic::HeroState::GuildMarkIndex()].GuildName),
+                         MarkCells(GameLogic::HeroState::GuildMarkIndex())});
         teams.push_back({!redFirst, std::to_string(GuildWarScore[1]), StringUtils::WideToNarrow(GuildWarName),
                          MarkCells(FindGuildMark(GuildWarName))});
     }

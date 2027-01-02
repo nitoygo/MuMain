@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "UI/HUD/ItemHotKey.h"
 #include "Render/Items/ScopedItemDrawScale.h"
+#include "GameLogic/Character/HeroState.h"
 #include <algorithm>
 #include <vector>
 #include "I18N/All.h"
@@ -102,7 +103,8 @@ bool mu::ui::window::CItemHotKey::UpdateKeyEvent()
             secretPotionbufflist.push_back(eBuff_SecretPotion4);
             secretPotionbufflist.push_back(eBuff_SecretPotion5);
 
-            if (g_isCharacterBufflist((&Hero->Object), secretPotionbufflist) != eBuffNone) {
+            if (GameLogic::HeroState::FirstBuffOf(secretPotionbufflist) != eBuffNone)
+            {
                 mu::ui::window::CreateOkMessageBox(I18N::Game::YouCannotUseThisItemWhileThePotionEffectsRemainActive, RGBA(255, 30, 0, 255));
             }
             else {
@@ -364,7 +366,7 @@ void mu::ui::window::CItemHotKey::OnHotkeySlotRightClick(int iSlotIndex)
 {
     // RmlUi's Context now does hit-testing for these 4 slots (data-event-mouseup). `Hero->Dead !=
     // 0` reproduces the old call site's own alive guard.
-    if (Hero->Dead != 0)
+    if (GameLogic::HeroState::IsDead())
     {
         return;
     }

@@ -1,5 +1,6 @@
 #include "stdafx.h"
 
+#include "GameLogic/Character/HeroState.h"
 #include "UI/Social/FriendRequest.h"
 
 #include "Engine/Object/ZzzCharacter.h"
@@ -9,7 +10,8 @@
 
 void UI::Social::RequestFriend(std::wstring_view name)
 {
-    const std::wstring_view heroName = Hero != nullptr ? std::wstring_view(Hero->ID) : std::wstring_view();
+    const std::wstring_view heroName =
+        GameLogic::HeroState::Exists() ? std::wstring_view(GameLogic::HeroState::Name()) : std::wstring_view();
     if (GameLogic::Social::RequestFriend(name, heroName) == GameLogic::Social::FriendRequestResult::OwnName)
         ShowNotice(I18N::Game::YouCannotRegisterYourOwnID);
 }
