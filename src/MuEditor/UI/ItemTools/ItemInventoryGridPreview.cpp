@@ -17,7 +17,7 @@
 #include "UI/Common/ScopedOffscreenCapture.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/Inventory/ItemCamera.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 #include "imgui.h"
 
 #include <algorithm>

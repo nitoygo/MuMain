@@ -31,7 +31,7 @@
 #include "UI/NPCs/NPCShop.h"
 #include "UI/Options/OptionWindow.h"
 #include "UI/RmlBridge/RmlDocumentHints.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 
 using UI::Scaling::FontRole;
 using mu::ui::window::CCommandWindow;

@@ -26,7 +26,7 @@
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
 #include "UI/RmlBridge/RmlNativeTextSize.h"
 #include "UI/RmlBridge/RmlSyncField.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 #include "UI/Core/WindowCommon.h"
 #include "Core/Utilities/StringUtils.h"
 #include <RmlUi/Core/ElementDocument.h>

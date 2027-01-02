@@ -14,7 +14,7 @@ using namespace mu::ui::window;
 #include "GameShop/BuyOptionSelection.h"
 #include "UI/Inventory/ItemCameraTarget.h"
 #include "UI/RmlBridge/RmlThemedView.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 
 #include <RmlUi/Core/Types.h>
 

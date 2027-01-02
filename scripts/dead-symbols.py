@@ -2,7 +2,7 @@
 """
 dead-symbols.py — Lists functions the linker proved nothing calls.
 
-Diffs the public symbols MuClient.lib defines against the ones that survived
+Diffs the public symbols MuClient.lib and MuUI.lib define against the ones that survived
 into Main.map. With MU_REPORT_DEAD_SYMBOLS=ON the link runs /OPT:REF, so every
 COMDAT nothing references is discarded; defined-but-absent therefore means "no
 caller". Evidence comes from the real build and the real toolchain, so it can't
@@ -115,7 +115,7 @@ def main() -> int:
     args = ap.parse_args()
 
     out_dir = args.build_dir / "src" / args.config
-    lib, map_file = out_dir / "MuClient.lib", out_dir / "Main.map"
+    libs, map_file = [out_dir / "MuClient.lib", out_dir / "MuUI.lib"], out_dir / "Main.map"
 
     if not map_file.exists():
         sys.exit(
@@ -124,11 +124,13 @@ def main() -> int:
             f"  cmake -S src -B {args.build_dir} -DMU_REPORT_DEAD_SYMBOLS=ON\n"
             f"  cmake --build {args.build_dir} --config {args.config}"
         )
-    if not lib.exists():
-        sys.exit(f"error: {lib} not found")
+    for lib in libs:
+        if not lib.exists():
+            sys.exit(f"error: {lib} not found")
 
     msvc_bin = find_msvc_bin(args.build_dir)
-    defined, survived = lib_symbols(msvc_bin, lib), map_symbols(map_file)
+    defined = set().union(*(lib_symbols(msvc_bin, lib) for lib in libs))
+    survived = map_symbols(map_file)
 
     dead = [
         s for s in defined - survived

@@ -7,7 +7,7 @@
 #include "Core/Input/UiInputRouter.h"
 
 #include <SDL3/SDL.h>
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 
 #include <algorithm>
 #include <cctype>

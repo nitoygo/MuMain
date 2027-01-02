@@ -11,7 +11,7 @@
 #include "GameShop/ShopListManager/ShopPackage.h"
 #include "UI/Inventory/ItemCameraTarget.h"
 #include "UI/RmlBridge/RmlThemedView.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 
 using namespace SEASON3B;
 using namespace mu::ui::window;

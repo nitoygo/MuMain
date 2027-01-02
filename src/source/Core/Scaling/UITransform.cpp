@@ -1,4 +1,4 @@
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 
 #include <algorithm>
 #include <cmath>
@@ -78,11 +78,11 @@ float CappedUniformScale(int windowWidth, int windowHeight, float maximumScale)
 UI::Scaling::Transform DockTransform(int windowWidth, int windowHeight)
 {
     const float scale = CappedUniformScale(windowWidth, windowHeight, kMaximumDockScale);
-    const float offsetY = static_cast<float>(RoundedBottomHudTop(windowWidth, windowHeight))
-                          - UI::Scaling::DockLogicalBottom * scale;
+    const float offsetY =
+        static_cast<float>(RoundedBottomHudTop(windowWidth, windowHeight)) - UI::Scaling::DockLogicalBottom * scale;
     return {scale, scale, 0.0f, offsetY, UI::Scaling::TypographyScale(windowWidth, windowHeight)};
 }
-}
+} // namespace
 
 UI::Scaling::Transform UI::Scaling::ScreenOverlayTransform(int windowWidth, int windowHeight)
 {
@@ -253,10 +253,9 @@ int FontPointSizeAt(UI::Scaling::FontRole role, const UI::Scaling::Transform& tr
 {
     const FontPointRange range = GetFontPointRange(role);
     const float typographyScale = transform.typographyScale / contentScale;
-    const float growth =
-        std::clamp((typographyScale - 1.0f) / (kMaximumTypographyScale - 1.0f), 0.0f, 1.0f);
-    const float pointSize = static_cast<float>(range.minimum) +
-                            static_cast<float>(range.maximum - range.minimum) * growth;
+    const float growth = std::clamp((typographyScale - 1.0f) / (kMaximumTypographyScale - 1.0f), 0.0f, 1.0f);
+    const float pointSize =
+        static_cast<float>(range.minimum) + static_cast<float>(range.maximum - range.minimum) * growth;
     return static_cast<int>(std::lround(pointSize));
 }
 
@@ -492,9 +491,7 @@ void UI::Scaling::SetActiveTransform(const Transform& transform)
 }
 
 UI::Scaling::ScopedActiveTransform::ScopedActiveTransform(const Transform& transform, bool transformMouse)
-    : m_previousTransform(GetActiveTransform()),
-      m_previousMouseX(MouseX),
-      m_previousMouseY(MouseY),
+    : m_previousTransform(GetActiveTransform()), m_previousMouseX(MouseX), m_previousMouseY(MouseY),
       m_restoreMouse(transformMouse)
 {
     SetActiveTransform(transform);

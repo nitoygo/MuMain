@@ -20,7 +20,7 @@
 #include "UI/Core/WindowSystem.h"
 #include "GameLogic/Skills/SkillManager.h"
 #include "I18N/All.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 #include "Render/Text/CUIRenderText.h"
 #include "Render/Effects/EffectDraw.h"
 

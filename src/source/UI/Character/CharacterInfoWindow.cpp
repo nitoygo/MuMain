@@ -22,7 +22,7 @@
 #include "GameLogic/Buffs/BuffValues.h"
 #include "GameLogic/Buffs/PartyBuffs.h"
 #include "Core/Utilities/StringUtils.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
 #include "UI/RmlBridge/RmlSyncField.h"
 #include "UI/RmlBridge/RmlPointer.h"

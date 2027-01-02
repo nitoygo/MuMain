@@ -1,7 +1,7 @@
 
 #include "stdafx.h"
 #include "Core/Input/KeyBindings.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 #include "UI/Chat/Chat.h"
 #include "UI/Character/NameWindow.h"
 #include "UI/Core/UiExtension.h"

@@ -34,7 +34,7 @@ reference-pixel panels.
 
 ## Shared scales and their inputs
 
-Use [UITransform.h](../../src/source/UI/Scaling/UITransform.h) and its implementation for shared
+Use [UITransform.h](../../src/source/Core/Scaling/UITransform.h) and its implementation for shared
 scale calculations rather than copying a formula into a window.
 
 | Scale or transform | Purpose |

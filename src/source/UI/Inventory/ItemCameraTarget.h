@@ -6,7 +6,7 @@
 #include <RmlUi/Core/Types.h>
 
 #include "UI/RmlBridge/RmlRenderTarget.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 
 namespace Rml
 {

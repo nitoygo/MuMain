@@ -56,7 +56,7 @@
 #include "Camera/Frustum.h"
 #include "Camera/ConvexHull2D.h"
 #include "Engine/Object/CullingConstants.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 #include "Render/Drawing/LegacyCalls.h"
 
 // DevEditor function declarations

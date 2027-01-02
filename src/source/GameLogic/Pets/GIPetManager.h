@@ -10,7 +10,7 @@
 #include "Engine/Object/ZzzCharacter.h"
 #include "CSPetSystem.h"
 #include "UI/HUD/Skills/SkillTooltipModel.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 
 namespace giPetManager
 {

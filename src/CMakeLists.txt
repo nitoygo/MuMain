@@ -376,11 +376,33 @@ endif()
 set(CMAKE_COMPILE_WARNING_AS_ERROR ${MU_WARNINGS_AS_ERRORS})
 set(CMAKE_LINK_WARNING_AS_ERROR ${MU_WARNINGS_AS_ERRORS})
 
+# The windows (source/UI/) compile into their own static library, MuUI, and the rest of the game into MuClient, so
+# the boundary between the two is a link boundary: window code and game code meet only where one calls the other.
+# MuUI compiles with exactly what MuClient compiles with: MuClient's usage requirements reach it through the link
+# below, and each of MuClient's private settings is repeated for MuUI where MuClient gets it.
+set(MU_UI_SOURCES ${MU_CLIENT_SOURCES})
+list(FILTER MU_UI_SOURCES INCLUDE REGEX "[/\\]src[/\\]source[/\\]UI[/\\]")
+list(FILTER MU_CLIENT_SOURCES EXCLUDE REGEX "[/\\]src[/\\]source[/\\]UI[/\\]")
+
 # Engine/game code as a static library. Compile- and link-time usage
 # requirements (C++20, include paths, definitions, third-party libraries) are
 # attached PUBLIC below so both the Main executable and any test binary that
 # links MuClient inherit them automatically.
 add_library(MuClient STATIC ${MU_CLIENT_SOURCES})
+add_library(MuUI STATIC ${MU_UI_SOURCES})
+
+# MuClient and MuUI call each other: the game reaches the windows through the UI facades (UI::Chat, UI::Dialogs,
+# UI::Windows and the window update functions), and the windows call the game. CMake allows such a cycle between static
+# libraries only. MuUI links MuClient PUBLIC, so the windows compile with every usage requirement of the game's code and
+# link against it. MuClient links MuUI PRIVATE, which for a static library still reaches the link of everything that
+# links MuClient, so a test that links MuClient gets the window objects it needs, as before the split.
+target_link_libraries(MuUI PUBLIC MuClient)
+target_link_libraries(MuClient PRIVATE MuUI)
+# A link that takes archive members on demand (the tests) lists the pair several times, so a linker that scans each
+# archive once (GNU ld) still finds a member of one archive that a member of the other needs. MSVC's, Apple's and
+# LLVM's linkers search every archive anyway, and CMake lists each once for them (CMP0156). Raise the count if a test
+# link with GNU ld reports an undefined symbol that MuClient or MuUI defines.
+set_target_properties(MuClient MuUI PROPERTIES LINK_INTERFACE_MULTIPLICITY 4)
 
 # The git commit the client was built from (cmake/WriteGitCommit.cmake): MuError.log names it at
 # start-up, so a bug report says which client it came from, and the control socket's `ping` names
@@ -394,15 +416,20 @@ add_custom_target(GitCommitHeader
   COMMENT "Recording the git commit of the build"
   VERBATIM)
 add_dependencies(MuClient GitCommitHeader)
+# In the cycle above neither library waits for the other's generated headers, so each names the generators itself.
+add_dependencies(MuUI GitCommitHeader)
 target_include_directories(MuClient PRIVATE "${CMAKE_BINARY_DIR}/Generated")
+target_include_directories(MuUI PRIVATE "${CMAKE_BINARY_DIR}/Generated")
 target_compile_features(MuClient PUBLIC cxx_std_20)
 if(MSVC)
   target_compile_options(MuClient PRIVATE /utf-8 /we4828)
+  target_compile_options(MuUI PRIVATE /utf-8 /we4828)
   # Release normally ships with no debug info at all, so a WER/minidump crash
   # from a Release build can't be symbolized. /Z7 embeds debug info directly
   # in each .obj (unlike /Zi, it needs no shared .pdb write-lock, so it's safe
   # under Ninja's parallel compilation) without touching optimization.
   target_compile_options(MuClient PRIVATE $<$<CONFIG:Release>:/Z7>)
+  target_compile_options(MuUI PRIVATE $<$<CONFIG:Release>:/Z7>)
 endif()
 target_compile_definitions(MuClient PUBLIC GLM_FORCE_DEPTH_ZERO_TO_ONE)
 target_link_libraries(MuClient PUBLIC SDL3::SDL3 glm::glm spdlog::spdlog)
@@ -450,9 +477,12 @@ target_compile_definitions(MuClient PUBLIC
 # carries the WHOLE_ARCHIVE requirement (and, transitively, all of MuClient's
 # public compile/link properties). Executables and unit tests just link
 # MuClient::MuClient; link the raw MuClient target directly only when an
-# on-demand link is genuinely wanted.
+# on-demand link is genuinely wanted. The windows' library is linked whole too,
+# so the game gets every object it got when the windows were part of MuClient.
 add_library(MuClient_whole INTERFACE)
-target_link_libraries(MuClient_whole INTERFACE $<LINK_LIBRARY:WHOLE_ARCHIVE,MuClient>)
+target_link_libraries(MuClient_whole INTERFACE
+  $<LINK_LIBRARY:WHOLE_ARCHIVE,MuClient>
+  $<LINK_LIBRARY:WHOLE_ARCHIVE,MuUI>)
 add_library(MuClient::MuClient ALIAS MuClient_whole)
 
 # Thin executable: platform bootstrap only, links the engine library. The
@@ -496,6 +526,12 @@ if (MU_APP_OUTPUT_NAME)
 endif()
 target_compile_features(Main PUBLIC cxx_std_20)
 target_link_libraries(Main PRIVATE MuClient::MuClient)
+# MuClient and MuUI also reach Main without a feature, through each other's link. CMake 3.30 and later let
+# WHOLE_ARCHIVE win and list each archive once (CMAKE_LINK_LIBRARY_WHOLE_ARCHIVE_ATTRIBUTES); older versions stop with
+# an error about the mixed features unless told which one wins.
+set_target_properties(Main PROPERTIES
+  LINK_LIBRARY_OVERRIDE_MuClient WHOLE_ARCHIVE
+  LINK_LIBRARY_OVERRIDE_MuUI WHOLE_ARCHIVE)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND MU_LINK_SDL_PLATFORM_BACKENDS)
   # Main never calls Vulkan itself, so a linker running with --as-needed (GCC's default on Ubuntu
   # and Debian) drops a plain Vulkan::Vulkan from DT_NEEDED; the RUNPATH stays either way.
@@ -740,6 +776,7 @@ add_custom_target(GenWireSizes DEPENDS "${WIRE_SIZES_GEN_HEADER}")
 # let a parallel `cmake --build build` compile MuClient sources before the
 # header existed and fail (workaround was a manual --target GenWireSizes first).
 add_dependencies(MuClient GenWireSizes)
+add_dependencies(MuUI GenWireSizes)
 
 target_include_directories(MuClient PUBLIC
   "${CMAKE_CURRENT_SOURCE_DIR}/source"
@@ -780,6 +817,10 @@ set_source_files_properties(
 # iterator support allocates.
 target_precompile_headers(MuClient PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/source/App/stdafx.h")
 mu_skip_pch_without_stdafx(MuClient ${MU_CLIENT_SOURCES})
+# The windows precompile the same header with the same settings, as their own copy: reusing MuClient's (REUSE_FROM)
+# would tie MuUI's compiles to MuClient's precompiled-header object and program database.
+target_precompile_headers(MuUI PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/source/App/stdafx.h")
+mu_skip_pch_without_stdafx(MuUI ${MU_UI_SOURCES})
 # The two files GCC 13 reports a -Wstringop-overflow false positive for when they use the precompiled header.
 mu_allow_gcc13_stringop_overflow(MuClient
   "${CMAKE_CURRENT_SOURCE_DIR}/source/Data/GameData/MapData/MapRef.cpp"
@@ -810,6 +851,7 @@ if(ENABLE_EDITOR)
        CONTENT "#pragma once\n\n// Generated by CMake: the sources the editor was built from, as UTF-8.\n#define MU_EDITOR_SOURCE_DIR u8\"@MU_EDITOR_SOURCE_DIR@\"\n"
        @ONLY)
   target_include_directories(MuClient PRIVATE "${CMAKE_BINARY_DIR}/Generated")
+  target_include_directories(MuUI PRIVATE "${CMAKE_BINARY_DIR}/Generated")
 endif()
 
 if (MSVC)
@@ -945,6 +987,7 @@ if (DOTNET_EXECUTABLE)
 
   if (DOTNET_CAN_BUILD_CLIENT_LIBRARY)
     target_compile_definitions(MuClient PRIVATE MU_HAS_DOTNET_AOT)
+    target_compile_definitions(MuUI PRIVATE MU_HAS_DOTNET_AOT)
 
     set(DOTNET_PUBLISH_ENV
       "NUGET_PACKAGES=${DOTNET_NUGET_DIR_NATIVE}"
@@ -1104,6 +1147,7 @@ if (DOTNET_EXECUTABLE)
 
     add_custom_target(ResxGen DEPENDS ${RESX_GEN_HEADERS} ${RESX_GEN_SOURCES})
     add_dependencies(MuClient ResxGen)
+    add_dependencies(MuUI ResxGen)
     target_sources(MuClient PRIVATE ${RESX_GEN_SOURCES})
     # The generated accessors do not include stdafx.h, so they compile without the precompiled header.
     set_source_files_properties(${RESX_GEN_SOURCES} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
@@ -1230,6 +1274,7 @@ add_custom_target(CheckGLWrapperMonopoly ALL
   VERBATIM
 )
 add_dependencies(MuClient CheckGLWrapperMonopoly)
+add_dependencies(MuUI CheckGLWrapperMonopoly)
 
 # No OUTPUT means this target is always considered out-of-date and re-runs every build. See
 # tools/check_rml_rcss_syntax.py's own docstring for what it does and doesn't check.
@@ -1292,6 +1337,7 @@ if(ENABLE_EDITOR)
     if(MU_LIBSECRET_FOUND)
       target_link_libraries(MuClient PUBLIC PkgConfig::MU_LIBSECRET)
       target_compile_definitions(MuClient PRIVATE MU_HAS_LIBSECRET)
+      target_compile_definitions(MuUI PRIVATE MU_HAS_LIBSECRET)
     else()
       message(STATUS "libsecret-1 not found: MuEditor cannot remember the OpenMU API key")
     endif()

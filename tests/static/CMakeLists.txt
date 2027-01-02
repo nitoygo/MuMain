@@ -112,6 +112,12 @@ add_test(NAME core_reaches_ui_through_facades
     COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/check_core_ui_calls.py" "${MU_REPO_ROOT}")
 add_test(NAME core_ui_calls_check_fixtures
     COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/test_check_core_ui_calls.py")
+# The windows build as their own library (MuUI); the UI headers game code still includes are listed with a reason and a
+# file count in check_core_ui_includes_allowed.txt, which only goes down.
+add_test(NAME core_includes_only_allowed_ui_headers
+    COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/check_core_ui_includes.py" "${MU_REPO_ROOT}")
+add_test(NAME core_ui_includes_check_fixtures
+    COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/test_check_core_ui_includes.py")
 
 add_test(
     NAME msvc_runtime_dll_staging_contract

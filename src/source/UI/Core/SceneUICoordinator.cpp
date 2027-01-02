@@ -26,7 +26,7 @@
 #include "Engine/Object/ZzzInterface.h"
 
 #include "Network/Server/ServerListManager.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 
 CSceneUICoordinator::CSceneUICoordinator()
 {

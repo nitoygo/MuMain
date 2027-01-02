@@ -6,7 +6,7 @@
 #include <SDL3_ttf/SDL_ttf.h>
 
 #include "Core/Platform/BundledFonts.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 
 TEST_CASE("bundled font roles resolve deterministically [platform][bundled_font]")
 {

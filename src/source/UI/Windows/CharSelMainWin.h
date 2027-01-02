@@ -11,7 +11,7 @@
 #include "UI/Core/WindowObject.h"
 #include "Render/Sprites/Sprite.h"
 #include "UI/RmlBridge/RmlThemedView.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 
 #define CSMW_SPR_DECO 0
 #define CSMW_SPR_INFO 1

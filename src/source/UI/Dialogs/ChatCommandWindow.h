@@ -6,7 +6,7 @@
 #include "UI/Dialogs/ChatCommandRmlModel.h"
 #include "UI/RmlBridge/RmlStackingOrder.h"
 #include "UI/RmlBridge/RmlThemedView.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 #include "GameLogic/Commands/ChatCommandCatalog.h"
 #include "GameLogic/Commands/ChatCommandTemplate.h"
 

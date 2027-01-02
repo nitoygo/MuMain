@@ -31,7 +31,7 @@
 #include "Guild/GuildCache.h"
 #include "Engine/Object/ZzzInterface.h"
 #include "Camera/CameraProjection.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 #include "Render/Effects/EffectDraw.h"
 
 extern  int     WaterTextureNumber;

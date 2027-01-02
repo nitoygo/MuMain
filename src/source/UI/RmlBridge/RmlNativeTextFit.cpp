@@ -2,7 +2,7 @@
 #include "RmlNativeTextFit.h"
 #include "RmlNativeTextSize.h"
 #include "RmlTheme.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 
 #include <RmlUi/Core/ComputedValues.h>
 #include <RmlUi/Core/Context.h>

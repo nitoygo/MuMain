@@ -3,7 +3,7 @@
 #include "UI/Dialogs/MessageBox.h"
 #include "UI/Core/UiExtension.h"
 #include "UI/RmlBridge/RmlTheme.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 
 #include "GameLogic/Items/PersonalShopTitleImp.h"
 #include "World/MapInfra/MapManager.h"
