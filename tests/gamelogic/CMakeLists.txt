@@ -167,6 +167,13 @@ mu_add_test(
     LINK_LIBS MuClient
 )
 
+# A combo's next skill is sent however soon it follows; the same skill stays limited.
+mu_add_test(
+    NAME test_targeted_skill_throttle
+    SOURCES
+        test_targeted_skill_throttle.cpp
+)
+
 mu_add_test(
     NAME test_expired_rental_equipment
     SOURCES

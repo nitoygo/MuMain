@@ -44,7 +44,6 @@
 #include <filesystem>
 #include <string>
 #include <vector>
-extern DWORD g_dwLatestMagicTick;
 extern int CurrentSkill;
 extern int MouseUpdateTime;
 extern int MouseUpdateTimeMax;
@@ -311,7 +310,6 @@ struct CombatGlobals
     CHARACTER* characters = CharactersClient;
     Connection* socket = SocketClient;
     int world = gMapManager.WorldActive;
-    DWORD magicTick = g_dwLatestMagicTick;
     int currentSkill = CurrentSkill;
     int mouseTime = MouseUpdateTime;
     int mouseTimeMax = MouseUpdateTimeMax;
@@ -338,7 +336,6 @@ struct CombatGlobals
         Models = models;
         CharactersClient = characters;
         gMapManager.WorldActive = world;
-        g_dwLatestMagicTick = magicTick;
         CurrentSkill = currentSkill;
         MouseUpdateTime = mouseTime;
         MouseUpdateTimeMax = mouseTimeMax;
@@ -728,8 +725,8 @@ TEST_CASE("Shield Blocking completes after a refusal and emits its targeted pack
     shield.SpecialNum = 1;
     shield.Special[0] = AT_SKILL_BLOCKING;
     SelectedCharacter = 0;
-    constexpr DWORD MagicThrottleMs = 300;
-    g_dwLatestMagicTick = GetTickCount() - (MagicThrottleMs + 1);
+    // SendRequestMagic holds back only a repeat of the same skill within 300 ms (TargetedSkillThrottle); this is the
+    // only Blocking cast of the test binary, so it goes out at once.
     const int result = GameLogic::Combat::ExecuteSkill(Hero, AT_SKILL_BLOCKING, SkillDistance);
     CHECK(result == 1);
     CHECK(Hero->SkillSuccess);

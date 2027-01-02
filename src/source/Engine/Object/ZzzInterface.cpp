@@ -28,6 +28,7 @@
 #include "GameLogic/Combat/SkillCast.h"
 #include "GameLogic/Combat/SkillAim.h"
 #include "GameLogic/Combat/SkillExecution.h"
+#include "GameLogic/Combat/TargetedSkillThrottle.h"
 #include "Core/Input/ImeInput.h"
 #include "Engine/Object/ZzzInventory.h"
 #include "Engine/Object/ZzzOpenData.h"
@@ -119,8 +120,6 @@ extern void RegisterBuff(eBuffState buff, OBJECT* o, const int bufftime = 0);
 extern void UnRegisterBuff(eBuffState buff, OBJECT* o);
 
 MovementSkill g_MovementSkill;
-
-DWORD g_dwLatestMagicTick;
 
 const   float   AutoMouseLimitTime = (1.f * 60.f * 60.f);
 int   LoadingWorld = 0;
@@ -1122,9 +1121,9 @@ void SendRequestMagic(int Type, int Key)
     if (!IsCanBCSkill(Type))
         return;
 
-    if (Type == 40 || Type == 263 || Type == 261 || abs((int)(GetTickCount() - g_dwLatestMagicTick)) > 300)
+    static GameLogic::Combat::TargetedSkillThrottle s_throttle;
+    if (s_throttle.TrySend(Type, GetTickCount()) || Type == 40 || Type == 263 || Type == 261)
     {
-        g_dwLatestMagicTick = GetTickCount();
         SocketClient->ToGameServer()->SendTargetedSkill(Type, Key);
         g_ConsoleDebug->Write(MCD_SEND, L"0x19 [SendRequestMagic(%d %d)]", Type, Key);
     }
