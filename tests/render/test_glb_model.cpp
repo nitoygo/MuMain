@@ -572,6 +572,29 @@ TEST_CASE("glb_model: an attach.<role> node below a joint names the bone the rol
     CHECK(OpenYetiBmd()->FindAttachment("head") == -1);
 }
 
+TEST_CASE("glb_model: a slot shares a skeleton without meshes, as the player's file is")
+{
+    auto player = std::make_unique<BMD>();
+    std::string reason;
+    REQUIRE(Render::Models::Gltf::LoadGlbAsModel(
+        *player, std::filesystem::path(MU_TEST_DATA_DIR) / "Player" / "player.glb", reason));
+    REQUIRE(player->NumMeshs == 0);
+    REQUIRE(player->NumActions > 0);
+
+    BMD shared;
+    shared.ShareFrom(*player);
+    CHECK(shared.NumBones == player->NumBones);
+    CHECK(shared.NumActions == player->NumActions);
+    CHECK(shared.Bones == player->Bones);
+    CHECK(shared.Actions == player->Actions);
+
+    // A slot with nothing opened shares nothing.
+    BMD empty;
+    BMD untouched;
+    untouched.ShareFrom(empty);
+    CHECK(untouched.NumActions == 0);
+}
+
 TEST_CASE("glb_model: a file with more than MAX_BONES joints is refused")
 {
     Glb glb = Glb::Read(YetiGlb);

@@ -1116,13 +1116,22 @@ void SetCharacterPos(CHARACTER* c, BYTE posX, BYTE posY, vec3_t position)
     SendCharacterMove(c->Key, c->Object.Angle[2], 1, PathX, PathY, PathX[0], PathY[0]);
 }
 
+namespace
+{
+GameLogic::Combat::TargetedSkillThrottle s_targetedSkillThrottle;
+}
+
+void ResetTargetedSkillThrottle()
+{
+    s_targetedSkillThrottle = {};
+}
+
 void SendRequestMagic(int Type, int Key)
 {
     if (!IsCanBCSkill(Type))
         return;
 
-    static GameLogic::Combat::TargetedSkillThrottle s_throttle;
-    if (s_throttle.TrySend(Type, GetTickCount()) || Type == 40 || Type == 263 || Type == 261)
+    if (s_targetedSkillThrottle.TrySend(Type, GetTickCount()) || Type == 40 || Type == 263 || Type == 261)
     {
         SocketClient->ToGameServer()->SendTargetedSkill(Type, Key);
         g_ConsoleDebug->Write(MCD_SEND, L"0x19 [SendRequestMagic(%d %d)]", Type, Key);
@@ -1131,7 +1140,16 @@ void SendRequestMagic(int Type, int Key)
 
 extern int CurrentSkill;
 
-inline WORD g_byLastSkillSerialNumber = 0;
+namespace
+{
+WORD g_byLastSkillSerialNumber = 0;
+}
+
+void ResetSkillSerialNumber()
+{
+    g_byLastSkillSerialNumber = 0;
+}
+
 inline BYTE MakeSkillSerialNumber(BYTE* pSerialNumber)
 {
     if (pSerialNumber == NULL) return 0;

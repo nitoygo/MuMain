@@ -704,6 +704,15 @@ TEST_CASE("sound files get one number each after the SOUND_* list [audio]")
     CHECK(Audio::SoundNumbers::ForFile(L"data\\sound\\testnumbersone.wav") == first);
 }
 
+TEST_CASE("a sound file's number gives its file back, a SOUND_* number none [audio]")
+{
+    const ESound number = Audio::SoundNumbers::ForFile(L"Data\\Sound\\TestNumbersBack.wav");
+
+    CHECK(Audio::SoundNumbers::FileOf(number) == L"data/sound/testnumbersback.wav");
+    CHECK(Audio::SoundNumbers::FileOf(SOUND_BOW01).empty());
+    CHECK(Audio::SoundNumbers::FileOf(Audio::SoundNumbers::NoNumber).empty());
+}
+
 TEST_CASE("the Sound Mixer's gain changes a sound's playing copies of its group and new copies at once, not a "
           "preview's level nor another group's copy, and the music's too [audio][volume][mixer]")
 {

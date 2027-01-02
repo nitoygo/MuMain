@@ -71,6 +71,9 @@ std::mt19937 Snapshot();
 
 /// Starts the frame the draws' random values come from; the last step of the update.
 void NextDrawFrame();
+/// Restarts the draws' frames from `frame`, so that a test can repeat what its draws take (the effect recorder). The
+/// game does not call it.
+void SeedDrawFrame(std::uint64_t frame);
 
 /// A draw's random value in [0, 32767], as rand() gives: fixed for the frame, the key and the salt, so every pass of
 /// a frame draws the same, and no sequence the update draws from moves.

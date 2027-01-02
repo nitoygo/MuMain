@@ -17,6 +17,9 @@ void ReleaseLogoSceneData();
 void OpenCharacterSceneData();
 void ReleaseCharacterSceneData();
 
+// What the player's model (Models[MODEL_PLAYER], opened from Player.glb) has from code: its head and foot bones, its
+// actions' speeds and loops, the attack speeds of the hero's stats (SetAttackSpeed).
+void SetUpPlayerModel();
 void OpenPlayerTextures();
 void OpenItemTextures();
 // The textures of the effects and the looks in code, at their BITMAP_ indices (OpenItemTextures loads them).

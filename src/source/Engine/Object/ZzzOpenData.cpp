@@ -81,54 +81,8 @@
 ///////////////////////////////////////////
 ///////////////////////////////////////////
 
-void OpenPlayers()
+void SetUpPlayerModel()
 {
-    ModelsDump = new BMD[MAX_MODELS + 1024];
-    Models = ModelsDump + (Random::Rand() % 1024);
-    // Zeroes the constructed models as the original client did, which also sets the constructor's
-    // iBillType (-1) and m_LastBoneScale (1) to 0; the cast says BMD is not a plain struct.
-    ZeroMemory(static_cast<void*>(Models), MAX_MODELS * sizeof(BMD));
-
-    gLoadData.AccessModel(MODEL_PLAYER, L"Data\\Player\\", L"Player");
-
-    if (Models[MODEL_PLAYER].NumMeshs > 0)
-    {
-        g_ErrorReport.Write(L"Player.bmd file error.\r\n");
-        Core::Platform::ShowFatalError(L"Error", L"Player.bmd file error!!!");
-    }
-
-    const bool useS6 = GameConfig::GetInstance().GetUseS6PlayerModels();
-    for (int i = 0; i < MAX_CLASS; ++i)
-    {
-        Engine::Object::OpenPlayerClassBodyParts(i, useS6);
-    }
-
-    gLoadData.AccessModel(MODEL_MASK_HELM + 0, L"Data\\Player\\", L"MaskHelmMale", 1);
-    gLoadData.AccessModel(MODEL_MASK_HELM + 5, L"Data\\Player\\", L"MaskHelmMale", 6);
-    gLoadData.AccessModel(MODEL_MASK_HELM + 6, L"Data\\Player\\", L"MaskHelmMale", 7);
-    gLoadData.AccessModel(MODEL_MASK_HELM + 8, L"Data\\Player\\", L"MaskHelmMale", 9);
-    gLoadData.AccessModel(MODEL_MASK_HELM + 9, L"Data\\Player\\", L"MaskHelmMale", 10);
-
-    for (int i = 0; i < MODEL_ITEM_COMMON_NUM; ++i)
-    {
-        gLoadData.AccessModel(MODEL_HELM2 + i, L"Data\\Player\\", L"HelmElfC", i + 1);
-        gLoadData.AccessModel(MODEL_ARMOR2 + i, L"Data\\Player\\", L"ArmorElfC", i + 1);
-        gLoadData.AccessModel(MODEL_PANTS2 + i, L"Data\\Player\\", L"PantElfC", i + 1);
-        gLoadData.AccessModel(MODEL_GLOVES2 + i, L"Data\\Player\\", L"GloveElfC", i + 1);
-        gLoadData.AccessModel(MODEL_BOOTS2 + i, L"Data\\Player\\", L"BootElfC", i + 1);
-    }
-
-    for (int i = 0; i < MODEL_ITEM_COMMONCNT_RAGEFIGHTER; ++i)
-    {
-        gLoadData.AccessModel(MODEL_HELM_MONK + i, L"Data\\Player\\", L"HelmMonk", i + 1);
-        gLoadData.AccessModel(MODEL_ARMOR_MONK + i, L"Data\\Player\\", L"ArmorMonk", i + 1);
-        gLoadData.AccessModel(MODEL_PANTS_MONK + i, L"Data\\Player\\", L"PantMonk", i + 1);
-        gLoadData.AccessModel(MODEL_BOOTS_MONK + i, L"Data\\Player\\", L"BootMonk", i + 1);
-    }
-
-    for (int i = 0; i < 1; i++)
-        gLoadData.AccessModel(MODEL_SHADOW_BODY + i, L"Data\\Player\\", L"Shadow", i + 1);
-
     // The head the file names (attach.head), else the Biped's (Bip01 Head).
     Models[MODEL_PLAYER].BoneHead = Models[MODEL_PLAYER].AttachmentOr("head", 20);
     Models[MODEL_PLAYER].BoneFoot[0] = 6;
@@ -252,6 +206,57 @@ void OpenPlayers()
     Models[MODEL_PLAYER].Actions[PLAYER_RAGE_UNI_STOP_ONE_RIGHT].PlaySpeed = 0.18f;
     Models[MODEL_PLAYER].Actions[PLAYER_STOP_RAGEFIGHTER].PlaySpeed = 0.16f;
     SetAttackSpeed();
+}
+
+void OpenPlayers()
+{
+    ModelsDump = new BMD[MAX_MODELS + 1024];
+    Models = ModelsDump + (Random::Rand() % 1024);
+    // Zeroes the constructed models as the original client did, which also sets the constructor's
+    // iBillType (-1) and m_LastBoneScale (1) to 0; the cast says BMD is not a plain struct.
+    ZeroMemory(static_cast<void*>(Models), MAX_MODELS * sizeof(BMD));
+
+    gLoadData.AccessModel(MODEL_PLAYER, L"Data\\Player\\", L"Player");
+
+    if (Models[MODEL_PLAYER].NumMeshs > 0)
+    {
+        g_ErrorReport.Write(L"Player.bmd file error.\r\n");
+        Core::Platform::ShowFatalError(L"Error", L"Player.bmd file error!!!");
+    }
+
+    const bool useS6 = GameConfig::GetInstance().GetUseS6PlayerModels();
+    for (int i = 0; i < MAX_CLASS; ++i)
+    {
+        Engine::Object::OpenPlayerClassBodyParts(i, useS6);
+    }
+
+    gLoadData.AccessModel(MODEL_MASK_HELM + 0, L"Data\\Player\\", L"MaskHelmMale", 1);
+    gLoadData.AccessModel(MODEL_MASK_HELM + 5, L"Data\\Player\\", L"MaskHelmMale", 6);
+    gLoadData.AccessModel(MODEL_MASK_HELM + 6, L"Data\\Player\\", L"MaskHelmMale", 7);
+    gLoadData.AccessModel(MODEL_MASK_HELM + 8, L"Data\\Player\\", L"MaskHelmMale", 9);
+    gLoadData.AccessModel(MODEL_MASK_HELM + 9, L"Data\\Player\\", L"MaskHelmMale", 10);
+
+    for (int i = 0; i < MODEL_ITEM_COMMON_NUM; ++i)
+    {
+        gLoadData.AccessModel(MODEL_HELM2 + i, L"Data\\Player\\", L"HelmElfC", i + 1);
+        gLoadData.AccessModel(MODEL_ARMOR2 + i, L"Data\\Player\\", L"ArmorElfC", i + 1);
+        gLoadData.AccessModel(MODEL_PANTS2 + i, L"Data\\Player\\", L"PantElfC", i + 1);
+        gLoadData.AccessModel(MODEL_GLOVES2 + i, L"Data\\Player\\", L"GloveElfC", i + 1);
+        gLoadData.AccessModel(MODEL_BOOTS2 + i, L"Data\\Player\\", L"BootElfC", i + 1);
+    }
+
+    for (int i = 0; i < MODEL_ITEM_COMMONCNT_RAGEFIGHTER; ++i)
+    {
+        gLoadData.AccessModel(MODEL_HELM_MONK + i, L"Data\\Player\\", L"HelmMonk", i + 1);
+        gLoadData.AccessModel(MODEL_ARMOR_MONK + i, L"Data\\Player\\", L"ArmorMonk", i + 1);
+        gLoadData.AccessModel(MODEL_PANTS_MONK + i, L"Data\\Player\\", L"PantMonk", i + 1);
+        gLoadData.AccessModel(MODEL_BOOTS_MONK + i, L"Data\\Player\\", L"BootMonk", i + 1);
+    }
+
+    for (int i = 0; i < 1; i++)
+        gLoadData.AccessModel(MODEL_SHADOW_BODY + i, L"Data\\Player\\", L"Shadow", i + 1);
+
+    SetUpPlayerModel();
 
     gLoadData.AccessModel(MODEL_GM_CHARACTER, L"Data\\Skill\\", L"youngza");
 }

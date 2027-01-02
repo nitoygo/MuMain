@@ -79,6 +79,12 @@ static int s_boneTransformWrittenEnd = MAX_BONES;
 const float (*g_pActiveBoneTransform)[3][4] = nullptr;
 unsigned int g_BoneTransformVersion = 0;
 
+void ResetBoneTransform()
+{
+    std::memset(BoneTransform, 0, sizeof(BoneTransform));
+    s_boneTransformWrittenEnd = MAX_BONES;
+}
+
 void SetActiveBoneTransform(const float (*ptr)[3][4])
 {
     g_pActiveBoneTransform = ptr;
@@ -3398,7 +3404,9 @@ void BMD::RenderObjectBoundingBox()
 
 void BMD::ShareFrom(BMD& owner)
 {
-    if (&owner == this || owner.Meshs == nullptr)
+    // An owner with nothing opened has nothing to share; a skeleton without meshes (Player.glb) has its bones and
+    // actions.
+    if (&owner == this || (owner.Meshs == nullptr && owner.Bones == nullptr))
     {
         return;
     }

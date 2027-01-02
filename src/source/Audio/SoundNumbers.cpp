@@ -4,6 +4,7 @@
 
 #include <cwctype>
 #include <unordered_map>
+#include <vector>
 
 namespace Audio::SoundNumbers
 {
@@ -12,6 +13,8 @@ namespace
 struct Numbers
 {
     std::unordered_map<std::wstring, int> byFile;
+    // The file of each number given, from MAX_BUFFER on.
+    std::vector<std::wstring> files;
     // The numbers given, from MAX_BUFFER on.
     int given = 0;
 };
@@ -49,7 +52,15 @@ ESound ForFile(std::wstring_view file)
     const int number = static_cast<int>(MAX_BUFFER) + numbers.given;
     ++numbers.given;
     numbers.byFile.emplace(key, number);
+    numbers.files.push_back(key);
     return static_cast<ESound>(number);
+}
+
+std::wstring FileOf(ESound number)
+{
+    const Numbers& numbers = GetNumbers();
+    const int index = static_cast<int>(number) - static_cast<int>(MAX_BUFFER);
+    return index >= 0 && index < numbers.given ? numbers.files[static_cast<size_t>(index)] : std::wstring();
 }
 
 void ReleaseAll()

@@ -20,6 +20,10 @@ constexpr ESound NoNumber = static_cast<ESound>(static_cast<int>(MAX_BUFFER) + M
 // NoNumber.
 ESound ForFile(std::wstring_view file);
 
+// The file a number was given for, as ForFile keys it (lower case, / for \); empty for a number no file has. The
+// numbers follow the order files were first asked for, so what names a sound across runs is its file.
+std::wstring FileOf(ESound number);
+
 // Releases the loaded sounds of all numbers given so far (a map change); the
 // numbers stay with their files.
 void ReleaseAll();
