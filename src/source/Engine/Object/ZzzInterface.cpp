@@ -59,6 +59,7 @@
 #include "World/MapInfra/MapManager.h"
 #include "GameLogic/Events/Event.h"
 
+#include "UI/Chat/ChatMessages.h"
 #include "UI/Core/WindowSystem.h"
 #include "GameLogic/Events/w_CursedTemple.h"
 #include "UI/Social/SocialWindowBase.h"
@@ -1196,7 +1197,7 @@ void ReloadArrow()
                     SendRequestEquipmentItem(STORAGE_TYPE::INVENTORY, Index, pItem, STORAGE_TYPE::INVENTORY, EQUIPMENT_WEAPON_RIGHT);
                 }
                 g_pMyInventory->DeleteItem(Index);
-                g_pSystemLogBox->AddText(I18N::Game::ArrowsReloaded, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                UI::Chat::PostSystem(I18N::Game::ArrowsReloaded, mu::ui::window::TYPE_SYSTEM_MESSAGE);
             }
             else
                 if ((gCharacterManager.GetEquipedBowType(rp) == BOWTYPE_CROSSBOW) && (lp->Type == -1))
@@ -1208,15 +1209,15 @@ void ReloadArrow()
                         SendRequestEquipmentItem(STORAGE_TYPE::INVENTORY, Index, pItem, STORAGE_TYPE::INVENTORY, EQUIPMENT_WEAPON_LEFT);
                     }
                     g_pMyInventory->DeleteItem(Index);
-                    g_pSystemLogBox->AddText(I18N::Game::ArrowsReloaded, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                    UI::Chat::PostSystem(I18N::Game::ArrowsReloaded, mu::ui::window::TYPE_SYSTEM_MESSAGE);
                 }
         }
     }
     else
     {
-        if (g_pSystemLogBox->CheckChatRedundancy(I18N::Game::NoMoreArrows) == FALSE)
+        if (!UI::Chat::HasSystemLine(I18N::Game::NoMoreArrows))
         {
-            g_pSystemLogBox->AddText(I18N::Game::NoMoreArrows, mu::ui::window::TYPE_ERROR_MESSAGE);
+            UI::Chat::PostSystem(I18N::Game::NoMoreArrows, mu::ui::window::TYPE_ERROR_MESSAGE);
         }
     }
 }
@@ -1406,9 +1407,9 @@ const GameLogic::Npcs::TalkWorld& GameTalkWorld()
         .showDialog = [](mu::ui::window::GenericDialogConfig config)
         { mu::ui::window::g_pGenericConfirmDialog->Show(std::move(config)); },
         .systemMessage = [](const std::wstring& text)
-        { g_pSystemLogBox->AddText(text.c_str(), mu::ui::window::TYPE_SYSTEM_MESSAGE); },
+        { UI::Chat::PostSystem(text.c_str(), mu::ui::window::TYPE_SYSTEM_MESSAGE); },
         .errorMessage = [](const std::wstring& text)
-        { g_pSystemLogBox->AddText(text.c_str(), mu::ui::window::TYPE_ERROR_MESSAGE); },
+        { UI::Chat::PostSystem(text.c_str(), mu::ui::window::TYPE_ERROR_MESSAGE); },
         .setRepairShop = [](bool repair) { g_pNPCShop->SetRepairShop(repair); },
         .setNoQuestTitleFor = [](const std::vector<int>& classes) { g_noQuestTitleClasses = classes; },
         .beforeTalk =
@@ -1711,7 +1712,7 @@ void Action(CHARACTER* c, OBJECT* o, bool Now)
             wchar_t Text[256];
             mu_swprintf(Text, I18N::Game::InventoryIsFull);
 
-            g_pSystemLogBox->AddText(Text, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+            UI::Chat::PostSystem(Text, mu::ui::window::TYPE_SYSTEM_MESSAGE);
 
             OBJECT* pItem = &(Items[ItemKey].Object);
             pItem->Position[2] = RequestTerrainHeight(pItem->Position[0], pItem->Position[1]) + 3.f;
@@ -2035,13 +2036,13 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
         // instead, like the control-socket console does. The commands report a bad argument
         // themselves, so this only catches an unforeseen failure.
         const std::wstring message = L"command failed: " + Core::Text::FromUtf8(exception.what());
-        g_pSystemLogBox->AddText(message.c_str(), mu::ui::window::TYPE_SYSTEM_MESSAGE);
+        UI::Chat::PostSystem(message.c_str(), mu::ui::window::TYPE_SYSTEM_MESSAGE);
         return true;
     }
 
     if (result.status == ConsoleCommandStatus::BadArgument)
     {
-        g_pSystemLogBox->AddText(result.message.c_str(), mu::ui::window::TYPE_SYSTEM_MESSAGE);
+        UI::Chat::PostSystem(result.message.c_str(), mu::ui::window::TYPE_SYSTEM_MESSAGE);
         return true;
     }
 
@@ -2076,14 +2077,14 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
             {
                 if (gMapManager.InChaosCastle() == true)
                 {
-                    g_pSystemLogBox->AddText(I18N::Game::CanTBeInChaosCastle, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                    UI::Chat::PostSystem(I18N::Game::CanTBeInChaosCastle, mu::ui::window::TYPE_SYSTEM_MESSAGE);
 
                     return false;
                 }
 
                 if (::IsStrifeMap(gMapManager.WorldActive))
                 {
-                    g_pSystemLogBox->AddText(I18N::Game::CannotApplyInBattleZone, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                    UI::Chat::PostSystem(I18N::Game::CannotApplyInBattleZone, mu::ui::window::TYPE_SYSTEM_MESSAGE);
                     return false;
                 }
 
@@ -2091,7 +2092,8 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
 
                 if (level < TRADELIMITLEVEL)
                 {
-                    g_pSystemLogBox->AddText(I18N::Game::YouCanUseTheTradeCommandAtCharacterLevel6, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                    UI::Chat::PostSystem(I18N::Game::YouCanUseTheTradeCommandAtCharacterLevel6,
+                                         mu::ui::window::TYPE_SYSTEM_MESSAGE);
                     return true;
                 }
 
@@ -2110,14 +2112,15 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
                     {
                         if (IsShopInViewport(c))
                         {
-                            g_pSystemLogBox->AddText(I18N::Game::YouCannotTradeRightNow, mu::ui::window::TYPE_ERROR_MESSAGE);
+                            UI::Chat::PostSystem(I18N::Game::YouCannotTradeRightNow,
+                                                 mu::ui::window::TYPE_ERROR_MESSAGE);
                             return true;
                         }
 
                         SocketClient->ToGameServer()->SendTradeRequest(c->Key);
                         wchar_t message[100]{};
                         mu_swprintf(message, I18N::Game::YouHaveRequestedSToTrade, c->ID);
-                        g_pSystemLogBox->AddText(message, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                        UI::Chat::PostSystem(message, mu::ui::window::TYPE_SYSTEM_MESSAGE);
                     }
                 }
                 else for (int i = 0; i < MAX_CHARACTERS_CLIENT; i++)
@@ -2131,7 +2134,8 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
                     {
                         if (IsShopInViewport(c))
                         {
-                            g_pSystemLogBox->AddText(I18N::Game::YouCannotTradeRightNow, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                            UI::Chat::PostSystem(I18N::Game::YouCannotTradeRightNow,
+                                                 mu::ui::window::TYPE_SYSTEM_MESSAGE);
                             return true;
                         }
 
@@ -2141,7 +2145,7 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
                             SocketClient->ToGameServer()->SendTradeRequest(c->Key);
                             wchar_t message[100]{};
                             mu_swprintf(message, I18N::Game::YouHaveRequestedSToTrade, c->ID);
-                            g_pSystemLogBox->AddText(message, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                            UI::Chat::PostSystem(message, mu::ui::window::TYPE_SYSTEM_MESSAGE);
                             break;
                         }
                     }
@@ -2159,7 +2163,7 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
         {
             if (gMapManager.InChaosCastle() == true)
             {
-                g_pSystemLogBox->AddText(I18N::Game::CanTBeInChaosCastle, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                UI::Chat::PostSystem(I18N::Game::CanTBeInChaosCastle, mu::ui::window::TYPE_SYSTEM_MESSAGE);
                 return false;
             }
 
@@ -2172,7 +2176,7 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
             {
                 wchar_t szError[48] = L"";
                 mu_swprintf(szError, I18N::Game::OnlyAboveLevelDCanUse, 6);
-                g_pSystemLogBox->AddText(szError, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                UI::Chat::PostSystem(szError, mu::ui::window::TYPE_SYSTEM_MESSAGE);
             }
             return true;
         }
@@ -2180,13 +2184,13 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
         {
             if (gMapManager.InChaosCastle() == true)
             {
-                g_pSystemLogBox->AddText(I18N::Game::CanTBeInChaosCastle, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                UI::Chat::PostSystem(I18N::Game::CanTBeInChaosCastle, mu::ui::window::TYPE_SYSTEM_MESSAGE);
                 return false;
             }
 
             if (::IsStrifeMap(gMapManager.WorldActive))
             {
-                g_pSystemLogBox->AddText(I18N::Game::CannotApplyInBattleZone, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                UI::Chat::PostSystem(I18N::Game::CannotApplyInBattleZone, mu::ui::window::TYPE_SYSTEM_MESSAGE);
                 return false;
             }
 
@@ -2198,7 +2202,7 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
                 || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_LUCKYITEMWND)
                 )
             {
-                g_pSystemLogBox->AddText(I18N::Game::StoreCanTBeOpened, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                UI::Chat::PostSystem(I18N::Game::StoreCanTBeOpened, mu::ui::window::TYPE_SYSTEM_MESSAGE);
                 return false;
             }
             wchar_t szCmd[24];
@@ -2249,20 +2253,20 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
         if (wcscmp(Text, I18N::Game::ViewStoreOn) == 0)
         {
             ShowShopTitles();
-            g_pSystemLogBox->AddText(I18N::Game::CanViewPersonalStoreWindow, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+            UI::Chat::PostSystem(I18N::Game::CanViewPersonalStoreWindow, mu::ui::window::TYPE_SYSTEM_MESSAGE);
         }
 
         if (wcscmp(Text, I18N::Game::ViewStoreOff) == 0)
         {
             HideShopTitles();
-            g_pSystemLogBox->AddText(I18N::Game::CannotViewPersonalStoreWindow, mu::ui::window::TYPE_ERROR_MESSAGE);
+            UI::Chat::PostSystem(I18N::Game::CannotViewPersonalStoreWindow, mu::ui::window::TYPE_ERROR_MESSAGE);
         }
         if (wcscmp(Text, I18N::Game::DuelChallenge) == 0 || wcsicmp(Text, L"/duelstart") == 0)
         {
 #ifndef GUILD_WAR_EVENT
             if (gMapManager.InChaosCastle() == true)
             {
-                g_pSystemLogBox->AddText(I18N::Game::CanTBeInChaosCastle, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                UI::Chat::PostSystem(I18N::Game::CanTBeInChaosCastle, mu::ui::window::TYPE_SYSTEM_MESSAGE);
                 return false;
             }
 #endif// UILD_WAR_EVENT
@@ -2273,7 +2277,7 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
                 {
                     wchar_t szError[48] = L"";
                     mu_swprintf(szError, I18N::Game::OpenOnlyForLevelDOrHigher, 30);
-                    g_pSystemLogBox->AddText(szError, mu::ui::window::TYPE_ERROR_MESSAGE);
+                    UI::Chat::PostSystem(szError, mu::ui::window::TYPE_ERROR_MESSAGE);
                     return 3;
                 }
                 else
@@ -2308,7 +2312,8 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
             }
             else
             {
-                g_pSystemLogBox->AddText(I18N::Game::YouCannotChallengePlayerIsAlreadyInADuel, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                UI::Chat::PostSystem(I18N::Game::YouCannotChallengePlayerIsAlreadyInADuel,
+                                     mu::ui::window::TYPE_SYSTEM_MESSAGE);
             }
         }
         if (wcscmp(Text, I18N::Game::DuelCancel) == 0 || wcsicmp(Text, L"/duelend") == 0)
@@ -2316,7 +2321,7 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
 #ifndef GUILD_WAR_EVENT
             if (gMapManager.InChaosCastle() == true)
             {
-                g_pSystemLogBox->AddText(I18N::Game::CanTBeInChaosCastle, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                UI::Chat::PostSystem(I18N::Game::CanTBeInChaosCastle, mu::ui::window::TYPE_SYSTEM_MESSAGE);
                 return false;
             }
 #endif// GUILD_WAR_EVENT
@@ -2329,12 +2334,12 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
         {
             if (gMapManager.InChaosCastle() == true)
             {
-                g_pSystemLogBox->AddText(I18N::Game::CanTBeInChaosCastle, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                UI::Chat::PostSystem(I18N::Game::CanTBeInChaosCastle, mu::ui::window::TYPE_SYSTEM_MESSAGE);
                 return false;
             }
             if (Hero->GuildStatus != G_NONE)
             {
-                g_pSystemLogBox->AddText(I18N::Game::YouAreAlreadyInAGuild, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                UI::Chat::PostSystem(I18N::Game::YouAreAlreadyInAGuild, mu::ui::window::TYPE_SYSTEM_MESSAGE);
                 return true;
             }
 
@@ -2350,7 +2355,7 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
                     SocketClient->ToGameServer()->SendGuildJoinRequest(c->Key);
                     wchar_t Text[100];
                     mu_swprintf(Text, I18N::Game::YouHaveRequestedSToJoinYourGuild, c->ID);
-                    g_pSystemLogBox->AddText(Text, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                    UI::Chat::PostSystem(Text, mu::ui::window::TYPE_SYSTEM_MESSAGE);
                 }
             }
             else for (int i = 0; i < MAX_CHARACTERS_CLIENT; i++)
@@ -2370,7 +2375,7 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
                         SocketClient->ToGameServer()->SendGuildJoinRequest(c->Key);
                         wchar_t Text[100];
                         mu_swprintf(Text, I18N::Game::YouHaveRequestedSToJoinYourGuild, c->ID);
-                        g_pSystemLogBox->AddText(Text, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                        UI::Chat::PostSystem(Text, mu::ui::window::TYPE_SYSTEM_MESSAGE);
                         break;
                     }
                 }
@@ -2383,12 +2388,12 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
         {
             if (gMapManager.InChaosCastle() == true)
             {
-                g_pSystemLogBox->AddText(I18N::Game::CanTBeInChaosCastle, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                UI::Chat::PostSystem(I18N::Game::CanTBeInChaosCastle, mu::ui::window::TYPE_SYSTEM_MESSAGE);
                 return false;
             }
             if (Hero->GuildStatus == G_NONE)
             {
-                g_pSystemLogBox->AddText(I18N::Game::DoNotBelongToTheGuild, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                UI::Chat::PostSystem(I18N::Game::DoNotBelongToTheGuild, mu::ui::window::TYPE_SYSTEM_MESSAGE);
                 return true;
             }
 
@@ -2458,12 +2463,12 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
         {
             if (gMapManager.InChaosCastle() == true)
             {
-                g_pSystemLogBox->AddText(I18N::Game::CanTBeInChaosCastle, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                UI::Chat::PostSystem(I18N::Game::CanTBeInChaosCastle, mu::ui::window::TYPE_SYSTEM_MESSAGE);
                 return false;
             }
             if (PartyNumber > 0 && wcscmp(Party[0].Name, Hero->ID) != 0)
             {
-                g_pSystemLogBox->AddText(I18N::Game::YouAreAlreadyInAParty, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                UI::Chat::PostSystem(I18N::Game::YouAreAlreadyInAParty, mu::ui::window::TYPE_SYSTEM_MESSAGE);
                 return true;
             }
 
@@ -2477,7 +2482,7 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
                     SocketClient->ToGameServer()->SendPartyInviteRequest(c->Key);
                     wchar_t Text[100];
                     mu_swprintf(Text, I18N::Game::YouHaveRequestedSToJoinYourParty, c->ID);
-                    g_pSystemLogBox->AddText(Text, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                    UI::Chat::PostSystem(Text, mu::ui::window::TYPE_SYSTEM_MESSAGE);
                 }
             }
             else for (int i = 0; i < MAX_CHARACTERS_CLIENT; i++)
@@ -2494,7 +2499,7 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
                         SocketClient->ToGameServer()->SendPartyInviteRequest(c->Key);
                         wchar_t Text[100];
                         mu_swprintf(Text, I18N::Game::YouHaveRequestedSToJoinYourParty, c->ID);
-                        g_pSystemLogBox->AddText(Text, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                        UI::Chat::PostSystem(Text, mu::ui::window::TYPE_SYSTEM_MESSAGE);
                         break;
                     }
                 }
@@ -2819,32 +2824,35 @@ void CheckGate()
                         if (((i >= 45 && i <= 49) || (i >= 55 && i <= 56)) &&
                             (helperType >= ITEM_HORN_OF_UNIRIA && helperType <= ITEM_HORN_OF_DINORANT))
                         {
-                            g_pSystemLogBox->AddText(I18N::Game::YouCannotGoToAtlansWhileRidingAUnicorn, mu::ui::window::TYPE_ERROR_MESSAGE);
+                            UI::Chat::PostSystem(I18N::Game::YouCannotGoToAtlansWhileRidingAUnicorn,
+                                                 mu::ui::window::TYPE_ERROR_MESSAGE);
                         }
                         else if ((62 <= i && i <= 65) && !GameLogic::Items::HasFlightEquipment(
                                                              CharacterMachine->GetEffectiveEquipment(EQUIPMENT_HELPER),
                                                              CharacterMachine->GetEffectiveEquipment(EQUIPMENT_WING)))
                         {
-                            g_pSystemLogBox->AddText(I18N::Game::YouCanEnterIcarusOnlyWithWingsDinorantFenrirr, mu::ui::window::TYPE_ERROR_MESSAGE);
+                            UI::Chat::PostSystem(I18N::Game::YouCanEnterIcarusOnlyWithWingsDinorantFenrirr,
+                                                 mu::ui::window::TYPE_ERROR_MESSAGE);
 
                             if (CharacterAttribute->Level < Level)
                             {
                                 wchar_t Text[100];
                                 mu_swprintf(Text, I18N::Game::OnlyCharactersOverLevelDCanEnter, Level);
-                                g_pSystemLogBox->AddText(Text, mu::ui::window::TYPE_ERROR_MESSAGE);
+                                UI::Chat::PostSystem(Text, mu::ui::window::TYPE_ERROR_MESSAGE);
                             }
                         }
 
                         else if ((62 <= i && i <= 65) && (CharacterMachine->Equipment[EQUIPMENT_HELPER].Type == ITEM_HORN_OF_UNIRIA))
                         {
-                            g_pSystemLogBox->AddText(I18N::Game::YouCannotWarpWhileRidingOnAUnicorn, mu::ui::window::TYPE_ERROR_MESSAGE);
+                            UI::Chat::PostSystem(I18N::Game::YouCannotWarpWhileRidingOnAUnicorn,
+                                                 mu::ui::window::TYPE_ERROR_MESSAGE);
                         }
                         else if (CharacterAttribute->Level < Level)
                         {
                             LoadingWorld = 50;
                             wchar_t Text[100];
                             mu_swprintf(Text, I18N::Game::OnlyCharactersOverLevelDCanEnter, Level);
-                            g_pSystemLogBox->AddText(Text, mu::ui::window::TYPE_ERROR_MESSAGE);
+                            UI::Chat::PostSystem(Text, mu::ui::window::TYPE_ERROR_MESSAGE);
                             //							return;
                         }
                         else
@@ -4242,6 +4250,6 @@ bool IsIllegalMovementByUsingMsg(const wchar_t* szChatText)
     {
         return false;
     }
-    g_pSystemLogBox->AddText(Data::Maps::GetWarpMessageText(*blocked), mu::ui::window::TYPE_SYSTEM_MESSAGE);
+    UI::Chat::PostSystem(Data::Maps::GetWarpMessageText(*blocked), mu::ui::window::TYPE_SYSTEM_MESSAGE);
     return true;
 }

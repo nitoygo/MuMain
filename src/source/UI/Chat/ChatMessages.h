@@ -7,6 +7,9 @@
 namespace UI::Chat
 {
 void PostSystem(std::wstring_view text, mu::ui::window::MESSAGE_TYPE kind);
+// The system log already holds a line with this text.
+bool HasSystemLine(std::wstring_view text);
+void ClearSystemLog();
 void PostChat(std::wstring_view sender, std::wstring_view text,
               mu::ui::window::MESSAGE_TYPE kind,
               mu::ui::window::MESSAGE_TYPE errorKind = mu::ui::window::TYPE_ALL_MESSAGE);

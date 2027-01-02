@@ -13,6 +13,7 @@
 
 #include "Core/Platform/CrtDbg.h"
 
+#include "UI/Chat/ChatMessages.h"
 #include "UI/Core/WindowSystem.h"
 #include "Core/Utilities/UsefulDef.h"
 #include "Data/GameData/SkillData/SkillDatabase.h"
@@ -274,7 +275,7 @@ void CQuestMng::SetCurQuestProgress(DWORD dwQuestIndex)
         if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_QUEST_PROGRESS_ETC))
             g_pNewUISystem->Hide(mu::ui::window::INTERFACE_QUEST_PROGRESS_ETC);
 
-        g_pSystemLogBox->AddText(I18N::Game::YouVeSuccessfullyCompletedTheQuest, mu::ui::window::TYPE_ERROR_MESSAGE);
+        UI::Chat::PostSystem(I18N::Game::YouVeSuccessfullyCompletedTheQuest, mu::ui::window::TYPE_ERROR_MESSAGE);
 
         return;
     }

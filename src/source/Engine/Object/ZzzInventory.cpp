@@ -74,6 +74,7 @@
 #include "GameLogic/Events/w_CursedTemple.h"
 #include "Network/Server/SocketSystem.h"
 #include "World/MapInfra/PortalMgr.h"
+#include "UI/Chat/ChatMessages.h"
 #include "UI/Core/WindowSystem.h"
 #include "Network/Server/ServerListManager.h"
 #include <algorithm>
@@ -443,7 +444,8 @@ bool SendRequestUse(int Index, int Target, bool addPoints)
 {
     if (!IsCanUseItem())
     {
-        g_pSystemLogBox->AddText(I18N::Game::YouCannotUseYourItemsWhileUsingTheVaultOrWhileTrading, mu::ui::window::TYPE_ERROR_MESSAGE);
+        UI::Chat::PostSystem(I18N::Game::YouCannotUseYourItemsWhileUsingTheVaultOrWhileTrading,
+                             mu::ui::window::TYPE_ERROR_MESSAGE);
         return false;
     }
     if (EnableUse > 0)

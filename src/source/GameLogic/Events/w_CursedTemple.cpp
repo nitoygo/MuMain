@@ -15,6 +15,7 @@
 #include "Character/CSParts.h"
 #include "Audio/DSPlaySound.h"
 #include "Engine/Object/ZzzOpenData.h"
+#include "UI/Chat/ChatMessages.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/Inventory/InventoryCtrl.h"
 #include "World/MapInfra/MapManager.h"
@@ -862,22 +863,23 @@ void CursedTemple::UpdateTempleSystemMsg(int _Value)
     case 2:
         break;
     case 3:
-        g_pSystemLogBox->AddText(I18N::Game::TheAdmissionAndScrollLevelsDoNotMatch, mu::ui::window::TYPE_ERROR_MESSAGE);
+        UI::Chat::PostSystem(I18N::Game::TheAdmissionAndScrollLevelsDoNotMatch, mu::ui::window::TYPE_ERROR_MESSAGE);
         break;
     case 4:
-        g_pSystemLogBox->AddText(I18N::Game::YouCannotEnterTheZoneWithTheNumberOfMembersExceedingTheLimit, mu::ui::window::TYPE_ERROR_MESSAGE);
+        UI::Chat::PostSystem(I18N::Game::YouCannotEnterTheZoneWithTheNumberOfMembersExceedingTheLimit,
+                             mu::ui::window::TYPE_ERROR_MESSAGE);
         break;
     case 5:
         mu_swprintf(szText, I18N::Game::YouMayEnterOnlyDTimesPerDay, 6);
-        g_pSystemLogBox->AddText(szText, mu::ui::window::TYPE_ERROR_MESSAGE);
+        UI::Chat::PostSystem(szText, mu::ui::window::TYPE_ERROR_MESSAGE);
         break;
     case 6:
         break;
     case 7:
-        g_pSystemLogBox->AddText(I18N::Game::YouCannotEnterIfYouAreA1stStageOutlaw, mu::ui::window::TYPE_ERROR_MESSAGE);
+        UI::Chat::PostSystem(I18N::Game::YouCannotEnterIfYouAreA1stStageOutlaw, mu::ui::window::TYPE_ERROR_MESSAGE);
         break;
     case 8:
-        g_pSystemLogBox->AddText(I18N::Game::YouCanTWarpWearingTheRingOfTransformation, mu::ui::window::TYPE_ERROR_MESSAGE);
+        UI::Chat::PostSystem(I18N::Game::YouCanTWarpWearingTheRingOfTransformation, mu::ui::window::TYPE_ERROR_MESSAGE);
         break;
     }
 }

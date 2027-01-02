@@ -66,6 +66,7 @@ FrameTimingState g_frameTiming;
 #include "UI/Dialogs/ReconnectDialog.h"
 #include "GameLogic/Events/w_CursedTemple.h"
 #include "Network/Server/ServerListManager.h"
+#include "UI/Chat/ChatMessages.h"
 #include "UI/Core/WindowSystem.h"
 #include "Core/Utilities/Random.h"
 #include "Engine/Object/CharacterAttachments.h"
@@ -425,7 +426,7 @@ static void ConsumeScreenshot()
     const bool isPlayerCapture = !g_screenshotCapture.Message().empty();
     if (saved && isPlayerCapture)
     {
-        g_pSystemLogBox->AddText(g_screenshotCapture.Message().c_str(), mu::ui::window::TYPE_SYSTEM_MESSAGE);
+        UI::Chat::PostSystem(g_screenshotCapture.Message().c_str(), mu::ui::window::TYPE_SYSTEM_MESSAGE);
     }
 
     if (isPlayerCapture)

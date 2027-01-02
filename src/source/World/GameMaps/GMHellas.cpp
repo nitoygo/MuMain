@@ -19,6 +19,7 @@
 #include "Engine/Physics/PhysicsManager.h"
 #include "Render/Terrain/CSWaterTerrain.h"
 #include "Audio/DSPlaySound.h"
+#include "UI/Chat/ChatMessages.h"
 #include "UI/Core/WindowSystem.h"
 #include "World/MapInfra/MapManager.h"
 #include "Character/CharacterManager.h"
@@ -186,7 +187,7 @@ bool GetUseLostMap(bool bDrawAlert)
 
     if (bDrawAlert && Hero->SafeZone)
     {
-        g_pSystemLogBox->AddText(I18N::Game::CanTBeUsedInTheSafeZone, mu::ui::window::TYPE_ERROR_MESSAGE);
+        UI::Chat::PostSystem(I18N::Game::CanTBeUsedInTheSafeZone, mu::ui::window::TYPE_ERROR_MESSAGE);
         return false;
     }
 
@@ -199,7 +200,7 @@ bool GetUseLostMap(bool bDrawAlert)
     {
         wchar_t Text[100];
         mu_swprintf(Text, I18N::Game::OnlyAboveLevelDCanUse, g_iKalimaLevel[startIndex][0]);
-        g_pSystemLogBox->AddText(Text, mu::ui::window::TYPE_ERROR_MESSAGE);
+        UI::Chat::PostSystem(Text, mu::ui::window::TYPE_ERROR_MESSAGE);
     }
 
     return false;

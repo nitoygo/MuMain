@@ -23,6 +23,7 @@
 #include "Render/Effects/ZzzEffect.h"
 #include "World/MapInfra/MapManager.h"
 #include "UI/Core/SceneUICoordinator.h"
+#include "UI/Chat/ChatMessages.h"
 #include "UI/Core/WindowSystem.h"
 #include "GameLogic/Social/PartyManager.h"
 #include "GameLogic/Events/Cinematic/CDirection.h"
@@ -188,7 +189,7 @@ static void InitializeMainScene()
     g_pPartyManager->Create();
 
     g_pChatListBox->ClearAll();
-    g_pSystemLogBox->ClearAll();
+    UI::Chat::ClearSystemLog();
 
     g_pSlideHelpMgr->Init();
     g_pUIMapName->Init();
