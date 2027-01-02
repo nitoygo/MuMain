@@ -4,7 +4,6 @@
 #include "../../Core/Globals/_define.h"
 #include "w_PetAction.h"
 #include "Render/Models/ZzzBMD.h"
-#include "Core/Time/Timer.h"
 
 SmartPointer(PetObject);
 class PetObject
@@ -66,7 +65,8 @@ private:
     int m_targetKey;
     int m_itemType;
 
-    CTimer* m_timer;
+    // The frame clock (WorldTime) when it was made; its actions pulse by the time since, in milliseconds.
+    double m_createdAt = 0.0;
 
     ActionType m_moveType;
     ActionType m_oldMoveType;

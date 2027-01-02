@@ -55,7 +55,7 @@ bool PetObject::Create(int itemType, int modelType, vec3_t Position, CHARACTER* 
     if (m_obj->Live)
         return FALSE;
 
-    m_timer = new CTimer();
+    m_createdAt = WorldTime;
 
     m_pOwner = Owner;
     m_itemType = itemType;
@@ -115,12 +115,6 @@ void PetObject::Release()
     m_actionMap.clear();
 
     m_speedMap.clear();
-
-    if (m_timer)
-    {
-        delete m_timer;
-        m_timer = nullptr;
-    }
 }
 
 void PetObject::Update(bool bForceRender)
@@ -140,7 +134,7 @@ void PetObject::Update(bool bForceRender)
     Alpha(m_obj);
 
     //-----------------------------//
-    auto tick = m_timer->GetTimeElapsed();
+    const double tick = WorldTime - m_createdAt;
     UpdateModel(tick, bForceRender);
     UpdateMove(tick, bForceRender);
     UpdateSound(tick, bForceRender);
