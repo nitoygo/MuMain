@@ -60,6 +60,9 @@ void SendRequestAction(OBJECT& obj, BYTE action);
 
 bool PressKey(int Key);
 void MoveHero();
+// What a click on an NPC or a dropped item does: walk there, then talk to it or pick it up.
+void HeroTalkTo(int npcIndex);
+void HeroPickUp(int itemIndex);
 
 void ClearInput(BOOL bClearWhisperTarget = TRUE);
 // The crown switch holders' lines, one per switch (empty while unheld); leaving the switches'

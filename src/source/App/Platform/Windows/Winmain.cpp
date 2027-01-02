@@ -85,6 +85,7 @@
 #include "Engine/Object/EnhancedMovement.h"
 #include "App/Platform/Windows/Local.h"
 #include "GameLogic/Items/PersonalShopTitleImp.h"
+#include "GameLogic/Interaction/Interaction.h"
 
 #include "UI/HUD/UIMapName.h" // rozy
 #include "Core/Utilities/CpuUsage.h"
@@ -125,6 +126,7 @@
 #include "GameLogic/Pets/w_PetProcess.h"
 
 #include "UI/Core/WindowSystem.h"
+#include "UI/Inventory/InventoryCtrl.h"
 #include "UI/Scaling/UITransform.h"
 #include "Camera/CameraConfig.h"
 #include "I18N/All.h"
@@ -2561,6 +2563,14 @@ bool StartClient(char* szCmdLine)
 #endif
     // The actions that need a feature (KeyActionInfo::feature): listed and counting only while it is there.
     Core::Input::SetFeatureQuery("InGameShop", [] { return g_InGameShopSystem->IsShopOpen(); });
+    // Interact (GameLogic::Interaction) refuses while an item is on the cursor or a shop or vault is open.
+    GameLogic::Interaction::SetBusyQuery(
+        []
+        {
+            return mu::ui::window::CInventoryCtrl::GetPickedItem() != nullptr ||
+                   (g_pNewUISystem != nullptr && (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_NPCSHOP) ||
+                                                  g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_STORAGE)));
+        });
     Core::Input::SetFeatureQuery("ChatCommands", [] { return GameLogic::Commands::Catalog().IsAvailable(); });
     Core::Input::SetContextQuery(
         "Inventory",

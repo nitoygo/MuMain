@@ -26,6 +26,7 @@
 #endif // KJH_ADD_INGAMESHOP_UI_SYSTEM
 
 #include "MUHelper/MuHelper.h"
+#include "GameLogic/Interaction/Interaction.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
 
 using namespace SEASON3B;
@@ -354,6 +355,13 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
     {
         MUHelper::g_MuHelper.Toggle();
         PlayBuffer(SOUND_CLICK01);
+        return false;
+    }
+    else if (Core::Input::IsActionPressed(Core::Input::KeyAction::Interact) && !g_pChatInputBox->HaveFocus() &&
+             GameLogic::Interaction::Interact().Act())
+    {
+        // Talked to the nearest NPC or went to pick up the nearest item, as a click on it does. With nothing in
+        // reach the key falls through to the handlers below.
         return false;
     }
     else if (Core::Input::IsActionPressed(Core::Input::KeyAction::MuHelperWindow))

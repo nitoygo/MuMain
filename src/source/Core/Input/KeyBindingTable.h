@@ -101,6 +101,7 @@ enum class KeyAction : int
     FreeCameraFast,
     MonsterHealthBars,
     Screenshot,
+    Interact,
     Count
 };
 

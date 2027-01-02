@@ -317,3 +317,10 @@ mu_add_test(
     LINK_LIBS
         MuClient
 )
+
+mu_add_test(
+    NAME test_interaction
+    SOURCES
+        test_interaction.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/GameLogic/Interaction/Interaction.cpp
+)

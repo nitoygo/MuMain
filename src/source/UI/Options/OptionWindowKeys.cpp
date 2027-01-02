@@ -58,7 +58,7 @@ const std::array<const wchar_t* const*, Core::Input::KeyActionCount> s_Labels{
     &I18N::Game::KeyActionFreeCameraForward, &I18N::Game::KeyActionFreeCameraBack,
     &I18N::Game::KeyActionFreeCameraLeft, &I18N::Game::KeyActionFreeCameraRight, &I18N::Game::KeyActionFreeCameraUp,
     &I18N::Game::KeyActionFreeCameraDown, &I18N::Game::KeyActionFreeCameraFast,
-    &I18N::Game::KeyActionMonsterHealthBars, &I18N::Game::KeyActionScreenshot,
+    &I18N::Game::KeyActionMonsterHealthBars, &I18N::Game::KeyActionScreenshot, &I18N::Game::KeyActionInteract,
 };
 // clang-format on
 

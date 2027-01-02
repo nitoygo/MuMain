@@ -67,7 +67,7 @@ constexpr std::array<std::string_view, KeyActionCount> s_Ids{
     "ChatMacro9", "ChatMacro10",
     "CameraNextMode", "CameraResetView", "CameraZoomLock", "FreeCameraForward", "FreeCameraBack", "FreeCameraLeft",
     "FreeCameraRight", "FreeCameraUp", "FreeCameraDown", "FreeCameraFast",
-    "MonsterHealthBars", "Screenshot",
+    "MonsterHealthBars", "Screenshot", "Interact",
 };
 // clang-format on
 

@@ -709,6 +709,12 @@
       "keys": [
         "PrintScreen"
       ]
+    },
+    {
+      "id": "Interact",
+      "category": "Combat",
+      "context": "World",
+      "keys": []
     }
   ]
 }
