@@ -3014,6 +3014,69 @@ void SnapToCursor(CHARACTER* c, int heroX, int heroY, bool lookAtMouse)
 }
 } // namespace
 
+// Walks the hero to the NPC at `npcIndex` (CharactersClient) and talks to it there, as a click on it does.
+void HeroTalkTo(int npcIndex)
+{
+    CHARACTER* c = Hero;
+    OBJECT* o = &c->Object;
+    if (g_isCharacterBuff(o, eBuff_CrywolfNPCHide) == false)
+        c->MovementType = MOVEMENT_TALK;
+
+    ActionTarget = npcIndex;
+    TargetX = (int)(CharactersClient[ActionTarget].Object.Position[0] / TERRAIN_SCALE);
+    TargetY = (int)(CharactersClient[ActionTarget].Object.Position[1] / TERRAIN_SCALE);
+    TargetNpc = ActionTarget;
+    TargetType = CharactersClient[ActionTarget].Object.Type;
+    TargetAngle = CharactersClient[ActionTarget].Object.Angle[2];
+
+    if (TargetType == MODEL_KANTURU2ND_ENTER_NPC)
+    {
+        vec3_t vHero, vTarget, vSubstract;
+        VectorCopy(o->Position, vHero);
+        vHero[2] = 0.f;
+        VectorCopy(CharactersClient[ActionTarget].Object.Position, vTarget);
+        vTarget[2] = 0.f;
+        VectorSubtract(vHero, vTarget, vSubstract);
+        float fLength = VectorLength(vSubstract);
+        if (fLength <= 550.f)
+        {
+            Action(c, o, true);
+        }
+        else
+        {
+            if (PathFinding2((c->PositionX), (c->PositionY), TargetX, TargetY, &c->Path))
+                SendMove(c, o);
+            else
+                Action(c, o, true);
+        }
+    }
+    else
+    {
+        if (PathFinding2((c->PositionX), (c->PositionY), TargetX, TargetY, &c->Path))
+            SendMove(c, o);
+        else
+            Action(c, o, true);
+    }
+}
+
+// Walks the hero to the dropped item at `itemIndex` (Items) and picks it up there, as a click on it does.
+void HeroPickUp(int itemIndex)
+{
+    CHARACTER* c = Hero;
+    OBJECT* o = &c->Object;
+    c->MovementType = MOVEMENT_GET;
+    ItemKey = itemIndex;
+    TargetX = (int)(Items[itemIndex].Object.Position[0] / TERRAIN_SCALE);
+    TargetY = (int)(Items[itemIndex].Object.Position[1] / TERRAIN_SCALE);
+    if (PathFinding2((c->PositionX), (c->PositionY), TargetX, TargetY, &c->Path))
+        SendMove(c, o);
+    else
+    {
+        Action(c, o, true);
+        c->MovementType = MOVEMENT_MOVE;
+    }
+}
+
 void MoveHero()
 {
     CHARACTER* c = Hero;
@@ -3382,58 +3445,11 @@ void MoveHero()
                 s_bIgnoreHeldClickAfterNpcTalk = true;
                 MouseUpdateTime = 0;
 
-                if (g_isCharacterBuff(o, eBuff_CrywolfNPCHide) == false)
-                    c->MovementType = MOVEMENT_TALK;
-
-                ActionTarget = SelectedNpc;
-                TargetX = (int)(CharactersClient[ActionTarget].Object.Position[0] / TERRAIN_SCALE);
-                TargetY = (int)(CharactersClient[ActionTarget].Object.Position[1] / TERRAIN_SCALE);
-                TargetNpc = ActionTarget;
-                TargetType = CharactersClient[ActionTarget].Object.Type;
-                TargetAngle = CharactersClient[ActionTarget].Object.Angle[2];
-
-                if (TargetType == MODEL_KANTURU2ND_ENTER_NPC)
-                {
-                    vec3_t vHero, vTarget, vSubstract;
-                    VectorCopy(o->Position, vHero);
-                    vHero[2] = 0.f;
-                    VectorCopy(CharactersClient[ActionTarget].Object.Position, vTarget);
-                    vTarget[2] = 0.f;
-                    VectorSubtract(vHero, vTarget, vSubstract);
-                    float fLength = VectorLength(vSubstract);
-                    if (fLength <= 550.f)
-                    {
-                        Action(c, o, true);
-                    }
-                    else
-                    {
-                        if (PathFinding2((c->PositionX), (c->PositionY), TargetX, TargetY, &c->Path))
-                            SendMove(c, o);
-                        else
-                            Action(c, o, true);
-                    }
-                }
-                else
-                {
-                    if (PathFinding2((c->PositionX), (c->PositionY), TargetX, TargetY, &c->Path))
-                        SendMove(c, o);
-                    else
-                        Action(c, o, true);
-                }
+                HeroTalkTo(SelectedNpc);
             }
             else if (SelectedItem != -1)
             {
-                c->MovementType = MOVEMENT_GET;
-                ItemKey = SelectedItem;
-                TargetX = (int)(Items[SelectedItem].Object.Position[0] / TERRAIN_SCALE);
-                TargetY = (int)(Items[SelectedItem].Object.Position[1] / TERRAIN_SCALE);
-                if (PathFinding2((c->PositionX), (c->PositionY), TargetX, TargetY, &c->Path))
-                    SendMove(c, o);
-                else
-                {
-                    Action(c, o, true);
-                    c->MovementType = MOVEMENT_MOVE;
-                }
+                HeroPickUp(SelectedItem);
             }
             else if (!Core::Input::IsActionDown(Core::Input::KeyAction::StandAndAttack))
             {
