@@ -384,8 +384,8 @@ mu_add_test(
         MuClient
 )
 
-# The owned-random guard reads the compiled objects: the game's (the editor's too, when it is built) and two fixture
-# sets, one that calls the CRT's rand() or srand() in every spelling and one that does not.
+# The owned-random guard reads the compiled objects: the game's and the windows' (the editor's too, when it is built)
+# and two fixture sets, one that calls the CRT's rand() or srand() in every spelling and one that does not.
 if(MSVC)
     set(MU_SYMBOL_TOOL "${CMAKE_LINKER}")
 else()
@@ -402,7 +402,7 @@ endforeach()
 set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/fixtures/crt_random/clean/continued_comment.cpp"
     PROPERTIES COMPILE_OPTIONS "$<$<CXX_COMPILER_ID:MSVC>:/wd4010>")
 file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/game_random_objects_$<CONFIG>.txt"
-     CONTENT "$<JOIN:$<TARGET_OBJECTS:MuClient>;$<TARGET_OBJECTS:Main>,\n>\n")
+     CONTENT "$<JOIN:$<TARGET_OBJECTS:MuClient>;$<TARGET_OBJECTS:MuUI>;$<TARGET_OBJECTS:Main>,\n>\n")
 file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/crt_random_uses_$<CONFIG>.txt"
      CONTENT "$<JOIN:$<TARGET_OBJECTS:crt_random_uses>,\n>\n")
 file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/crt_random_clean_$<CONFIG>.txt"
