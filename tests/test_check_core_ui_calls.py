@@ -34,6 +34,39 @@ class CheckCoreUiCallsTests(unittest.TestCase):
         })
         self.assertEqual(result.returncode, 0, result.stdout)
 
+    def test_core_state_through_interfaces_and_allowed_windows_pass(self):
+        result = self.run_check({
+            "Engine/Use.cpp": "void f() { GameLogic::Inventory::Access()->FindManaItemIndex(); }\n"
+                              "// g_pMyInventory->FindManaItemIndex();\n",
+            "Engine/Draw.cpp": "bool g() { return Data::Config::CurrentPlayOptions().renderAllEffects; }\n",
+            "UI/Inventory/Answers.cpp": "int h() { return g_pMyInventory->FindManaItemIndex() + g_IsPurchaseShop; }\n",
+            "UI/Options/OptionUpdates.cpp": "void k() { g_pOption->Render(); }\n",
+            "App/Control/ControlState.cpp": "void m() { g_pTrade->GetMyTradeGold(); g_pNPCShop->GetTaxRate(); }\n",
+            "Engine/Object/ZzzInventory.cpp": "void n() { g_pMyInventory -> IsInvenItem(type); }\n",
+        })
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_core_state_read_from_windows_fails(self):
+        result = self.run_check({
+            "GameLogic/Combat/Cast.cpp": "void f()\n{\n    g_pMyInventory->FindManaItemIndex();\n}\n",
+            "Engine/Shop.cpp": "void g() { g_pNPCShop->GetTaxRate(); g_pMyInventoryExt->FindItem(slot); }\n",
+            "Network/Reply.cpp": "void h() { if (g_IsPurchaseShop == PSHOPWNDTYPE_SALE) {} }\n",
+            "Scenes/Login.cpp": "void k()\n{\n    g_pOption->Render();\n"
+                                "    bool on = g_pOption -> IsAutoAttack();\n}\n",
+            "App/Control/ControlState.cpp": "void m() { g_pOption->IsAutoAttack(); }\n",
+            "Engine/Object/ZzzInventory.cpp": "void n() { g_pMyInventory->FindItem(slot); }\n",
+        })
+        self.assertEqual(result.returncode, 1)
+        for expected in ("src/source/GameLogic/Combat/Cast.cpp:3: g_pMyInventory->FindManaItemIndex",
+                         "src/source/Engine/Shop.cpp:1: g_pNPCShop->GetTaxRate",
+                         "src/source/Engine/Shop.cpp:1: g_pMyInventoryExt->FindItem",
+                         "src/source/Network/Reply.cpp:1: g_IsPurchaseShop",
+                         "src/source/Scenes/Login.cpp:3: g_pOption->Render",
+                         "src/source/Scenes/Login.cpp:4: g_pOption -> IsAutoAttack",
+                         "src/source/App/Control/ControlState.cpp:1: g_pOption->IsAutoAttack",
+                         "src/source/Engine/Object/ZzzInventory.cpp:1: g_pMyInventory->FindItem"):
+            self.assertIn(expected, result.stdout)
+
     def test_window_calls_outside_ui_fail(self):
         result = self.run_check({
             "Engine/Use.cpp": "void f()\n{\n    g_pSystemLogBox->AddText(text, kind);\n}\n",

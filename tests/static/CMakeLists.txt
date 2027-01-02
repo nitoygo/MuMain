@@ -105,8 +105,9 @@ add_test(NAME quit_and_errors_through_core_platform
 add_test(NAME quit_paths_check_fixtures
     COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/test_check_quit_paths.py")
 
-# Code outside UI/ reaches the UI through its facade functions (UI::Chat, UI::Dialogs, UI::Windows), so another UI
-# can implement them.
+# Code outside UI/ reaches the UI through its facade functions (UI::Chat, UI::Dialogs, UI::Windows) and reads the state
+# the windows hold through core interfaces (GameLogic::Inventory, Data::Config::PlayOptions), so another UI can
+# implement them.
 add_test(NAME core_reaches_ui_through_facades
     COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/check_core_ui_calls.py" "${MU_REPO_ROOT}")
 add_test(NAME core_ui_calls_check_fixtures
