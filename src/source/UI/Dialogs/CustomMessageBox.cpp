@@ -10,6 +10,7 @@
 #include "Engine/Object/ZzzObject.h"
 #include "Engine/Object/ZzzCharacter.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "GameLogic/Items/CComGem.h"
 #include "GameLogic/Combat/DuelMgr.h"
@@ -369,7 +370,7 @@ void mu::ui::window::ShowSystemMenuDialog()
         {
             MUHelper::g_MuHelper.TriggerStop();
             LogOut = true;
-            SocketClient->ToGameServer()->SendLogOut(LogOutType::CloseGame);
+            Network::GameServer::SendLogOut(LogOutType::CloseGame);
             Core::Platform::RequestQuit();
             g_ConsoleDebug->Write(MCD_SEND, L"0xF1 [SendRequestLogOut] 0");
         }
@@ -401,7 +402,7 @@ void mu::ui::window::ShowSystemMenuDialog()
             MUHelper::g_MuHelper.TriggerStop();
             g_pNewUIMng->ResetActiveUIObj();
             LogOut = true;
-            SocketClient->ToGameServer()->SendLogOut(LogOutType::BackToServerSelection);
+            Network::GameServer::SendLogOut(LogOutType::BackToServerSelection);
             g_ConsoleDebug->Write(MCD_SEND, L"0xF1 [SendRequestLogOut] 2");
         }
 
@@ -432,7 +433,7 @@ void mu::ui::window::ShowSystemMenuDialog()
             MUHelper::g_MuHelper.TriggerStop();
             g_pNewUIMng->ResetActiveUIObj();
             LogOut = true;
-            SocketClient->ToGameServer()->SendLogOut(LogOutType::BackToCharacterSelection);
+            Network::GameServer::SendLogOut(LogOutType::BackToCharacterSelection);
             g_ConsoleDebug->Write(MCD_SEND, L"0xF1 [SendRequestLogOut] 1");
         }
 
@@ -949,7 +950,7 @@ CALLBACK_RESULT mu::ui::window::CCursedTempleProgressMsgBox::CompleteProcess(cla
         return CALLBACK_CONTINUE;
     }
 
-    SocketClient->ToGameServer()->SendTalkToNpcRequest(pMsgBox->GetNpcIndex());
+    Network::GameServer::SendTalkToNpcRequest(pMsgBox->GetNpcIndex());
 
     PlayBuffer(SOUND_CLICK01);
     g_MessageBox->SendEvent(pOwner, MSGBOX_EVENT_DESTROY);
@@ -1402,7 +1403,7 @@ void mu::ui::window::ShowLuckyTradeMenuDialog()
     cfg.title = L"럭키아이템 교환NPC"; // "LuckyItem Trade NPC"
     cfg.lines.push_back({ L"럭키아이템으로 교환하거나 제련할 수 있습니?", false });
 
-    auto exitFn = [] { SocketClient->ToGameServer()->SendCraftingDialogCloseRequest(); };
+    auto exitFn = [] { Network::GameServer::SendCraftingDialogCloseRequest(); };
 
     GenericMenuConfig::MenuButton btnTrade;
     btnTrade.label = L"럭키아이템 교환"; // "GlobalText"
@@ -1452,7 +1453,7 @@ void mu::ui::window::ShowTrainerMenuDialog()
     };
     cfg.buttons.push_back(std::move(btnRevive));
 
-    auto exitFn = [] { SocketClient->ToGameServer()->SendCloseNpcRequest(); };
+    auto exitFn = [] { Network::GameServer::SendCloseNpcRequest(); };
     GenericMenuConfig::MenuButton btnExit;
     btnExit.label = I18N::Game::Close388;
     btnExit.compact = true;
@@ -1476,14 +1477,18 @@ void mu::ui::window::ShowTrainerRecoverDialog()
     // lines (linesBelow) so it renders in the same place, rather than bunched above the list.
     const unsigned long statusColor = RGBA(206, 192, 146, 255);
     wchar_t costText[100] = { 0, };
-    auto exitFn = [] { SocketClient->ToGameServer()->SendCloseNpcRequest(); };
+    auto exitFn = [] { Network::GameServer::SendCloseNpcRequest(); };
 
     GenericMenuConfig::MenuButton btnDarkHorse;
     btnDarkHorse.label = I18N::Game::DarkHorse;
     npcBreeder::CalcRecoveryZen(REVIVAL_DARKHORSE, costText);
     btnDarkHorse.lines.push_back({costText, false, statusColor});
     btnDarkHorse.linesBelow = true;
-    btnDarkHorse.onClick = [] { npcBreeder::RecoverPet(REVIVAL_DARKHORSE); SocketClient->ToGameServer()->SendCloseNpcRequest(); };
+    btnDarkHorse.onClick = []
+    {
+        npcBreeder::RecoverPet(REVIVAL_DARKHORSE);
+        Network::GameServer::SendCloseNpcRequest();
+    };
     cfg.buttons.push_back(std::move(btnDarkHorse));
 
     GenericMenuConfig::MenuButton btnDarkSpirit;
@@ -1491,7 +1496,11 @@ void mu::ui::window::ShowTrainerRecoverDialog()
     npcBreeder::CalcRecoveryZen(REVIVAL_DARKSPIRIT, costText);
     btnDarkSpirit.lines.push_back({costText, false, statusColor});
     btnDarkSpirit.linesBelow = true;
-    btnDarkSpirit.onClick = [] { npcBreeder::RecoverPet(REVIVAL_DARKSPIRIT); SocketClient->ToGameServer()->SendCloseNpcRequest(); };
+    btnDarkSpirit.onClick = []
+    {
+        npcBreeder::RecoverPet(REVIVAL_DARKSPIRIT);
+        Network::GameServer::SendCloseNpcRequest();
+    };
     cfg.buttons.push_back(std::move(btnDarkSpirit));
 
     GenericMenuConfig::MenuButton btnExit;
@@ -1557,7 +1566,7 @@ void mu::ui::window::ShowElpisMenuDialog(int iMessageType)
     };
     cfg.buttons.push_back(std::move(btnRefine));
 
-    auto exitFn = [] { SocketClient->ToGameServer()->SendCraftingDialogCloseRequest(); };
+    auto exitFn = [] { Network::GameServer::SendCraftingDialogCloseRequest(); };
     GenericMenuConfig::MenuButton btnExit;
     btnExit.label = I18N::Game::Close388;
     btnExit.compact = true;
@@ -1595,7 +1604,7 @@ void mu::ui::window::ShowSeedMasterMenuDialog()
     };
     cfg.buttons.push_back(std::move(btnSphere));
 
-    auto exitFn = [] { SocketClient->ToGameServer()->SendCraftingDialogCloseRequest(); };
+    auto exitFn = [] { Network::GameServer::SendCraftingDialogCloseRequest(); };
     GenericMenuConfig::MenuButton btnExit;
     btnExit.label = I18N::Game::Close388;
     btnExit.compact = true;
@@ -1633,7 +1642,7 @@ void mu::ui::window::ShowSeedInvestigatorMenuDialog()
     };
     cfg.buttons.push_back(std::move(btnDetach));
 
-    auto exitFn = [] { SocketClient->ToGameServer()->SendCraftingDialogCloseRequest(); };
+    auto exitFn = [] { Network::GameServer::SendCraftingDialogCloseRequest(); };
     GenericMenuConfig::MenuButton btnExit;
     btnExit.label = I18N::Game::Close388;
     btnExit.compact = true;
@@ -1664,7 +1673,7 @@ void mu::ui::window::ShowResetCharacterPointDialog()
                 return;
             }
         }
-        SocketClient->ToGameServer()->SendResetCharacterPointRequest();
+        Network::GameServer::SendResetCharacterPointRequest();
     };
     cfg.buttons.push_back(std::move(btnReset));
 
@@ -1788,12 +1797,10 @@ CALLBACK_RESULT mu::ui::window::CGuild_ToPerson_Position::SoulBtnDown(class CMes
 CALLBACK_RESULT mu::ui::window::CGuild_ToPerson_Position::OkBtnDown(class CMessageBoxBase* pOwner, const leaf::xstreambuf& xParam)
 {
     COMGEM::Exit();
-    SocketClient->ToGameServer()->SendGuildRoleAssignRequest(
-        AppointType,
-        MU_C16(GuildList[DeleteIndex].Name),
-        AppointType == G_PERSON ? 0x01 : 0x02);
+    Network::GameServer::SendGuildRoleAssignRequest(AppointType, MU_C16(GuildList[DeleteIndex].Name),
+                                                    AppointType == G_PERSON ? 0x01 : 0x02);
 
-    SocketClient->ToGameServer()->SendGuildListRequest();
+    Network::GameServer::SendGuildListRequest();
 
     PlayBuffer(SOUND_CLICK01);
     g_MessageBox->SendEvent(pOwner, MSGBOX_EVENT_DESTROY);
@@ -1843,7 +1850,7 @@ void mu::ui::window::ShowDelgardoMainMenuDialog()
     btnExchange.onClick = [] { g_pNewUISystem->Show(mu::ui::window::INTERFACE_EXCHANGE_LUCKYCOIN); };
     cfg.buttons.push_back(std::move(btnExchange));
 
-    auto exitFn = [] { SocketClient->ToGameServer()->SendCraftingDialogCloseRequest(); };
+    auto exitFn = [] { Network::GameServer::SendCraftingDialogCloseRequest(); };
     GenericMenuConfig::MenuButton btnExit;
     btnExit.label = I18N::Game::Close388;
     btnExit.compact = true;

@@ -22,6 +22,7 @@
 #include "Scenes/SceneCore.h"
 #include "Audio/DSPlaySound.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "Render/Textures/ZzzOpenglUtil.h"
 #include "Scenes/SceneCommon.h"
@@ -562,5 +563,5 @@ void CMsgWin::RequestDeleteCharacter()
 
     InputEnable = false;
     CurrentProtocolState = REQUEST_DELETE_CHARACTER;
-    SocketClient->ToGameServer()->SendDeleteCharacter(MU_C16(CharactersClient[SelectedHero].ID), MU_C16(InputText[0]));
+    Network::GameServer::SendDeleteCharacter(MU_C16(CharactersClient[SelectedHero].ID), MU_C16(InputText[0]));
 }

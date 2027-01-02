@@ -5,6 +5,7 @@
 #include "Data/DataHandler/DataFileIO.h"
 #include "UI/Placement/WindowPlacement.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "UI/HUD/MiniMap.h"
 #include "UI/Core/WindowSystem.h"
@@ -127,7 +128,7 @@ bool mu::ui::window::CMiniMap::Create(CManager* pNewUIMng)
 
 void mu::ui::window::CMiniMap::ClosingProcess()
 {
-    SocketClient->ToGameServer()->SendCloseNpcRequest();
+    Network::GameServer::SendCloseNpcRequest();
 }
 
 float mu::ui::window::CMiniMap::GetLayerDepth()

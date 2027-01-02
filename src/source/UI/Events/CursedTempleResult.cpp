@@ -12,6 +12,7 @@
 #include "Engine/Object/ZzzInterface.h"
 #include "Engine/Object/ZzzInventory.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "GameLogic/Items/CSItemOption.h"
 #include "GameLogic/Events/CSChaosCastle.h"
@@ -126,7 +127,7 @@ void mu::ui::window::CCursedTempleResult::ClosingProcess()
         UI::EventPreview::Stop();
         return;
     }
-    SocketClient->ToGameServer()->SendIllusionTempleRewardRequest();
+    Network::GameServer::SendIllusionTempleRewardRequest();
     ResetGameResultInfo();
 }
 

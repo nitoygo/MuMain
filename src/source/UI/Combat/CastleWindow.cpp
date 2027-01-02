@@ -1,6 +1,7 @@
 
 #include "stdafx.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "UI/Combat/CastleWindow.h"
 #include "UI/Core/WindowSystem.h"
@@ -182,14 +183,14 @@ void CCastleWindow::OpeningProcess()
     g_SenatusInfo.SetCurrGate(0);
     g_SenatusInfo.SetCurrStatue(0);
 
-    SocketClient->ToGameServer()->SendCastleSiegeGateListRequest();
-    SocketClient->ToGameServer()->SendCastleSiegeStatueListRequest();
-    SocketClient->ToGameServer()->SendCastleSiegeTaxInfoRequest();
+    Network::GameServer::SendCastleSiegeGateListRequest();
+    Network::GameServer::SendCastleSiegeStatueListRequest();
+    Network::GameServer::SendCastleSiegeTaxInfoRequest();
 }
 
 void CCastleWindow::ClosingProcess()
 {
-    SocketClient->ToGameServer()->SendCraftingDialogCloseRequest();
+    Network::GameServer::SendCraftingDialogCloseRequest();
 }
 
 float CCastleWindow::GetLayerDepth()

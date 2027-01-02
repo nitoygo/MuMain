@@ -5,6 +5,7 @@
 #include "stdafx.h"
 #include "UI/Inventory/StorageInventoryExt.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "Audio/DSPlaySound.h"
 #include "UI/Core/WindowSystem.h"
@@ -224,7 +225,7 @@ bool CStorageInventoryExt::ProcessClosing() const
 
     CInventoryCtrl::BackupPickedItem();
     DeleteAllItems();
-    SocketClient->ToGameServer()->SendVaultClosed();
+    Network::GameServer::SendVaultClosed();
     return true;
 }
 

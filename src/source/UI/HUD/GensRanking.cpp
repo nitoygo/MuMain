@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 #include "Render/Text/CUIRenderText.h"
 #include "UI/Core/WindowCommon.h"
 
@@ -150,7 +151,7 @@ bool CGensRanking::UpdateKeyEvent()
 
 void CGensRanking::OpenningProcess()
 {
-    SocketClient->ToGameServer()->SendGensRankingRequest();
+    Network::GameServer::SendGensRankingRequest();
 }
 
 void CGensRanking::ClosingProcess()

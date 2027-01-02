@@ -8,6 +8,7 @@
 #include "UI/Core/WindowCommon.h"
 #include "Render/Items/ScopedItemDrawScale.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 extern bool SelectFlag;
 #ifdef _EDITOR
 #include "UI/Console/MuEditorConsoleUI.h"
@@ -293,7 +294,7 @@ bool CMyInventory::EquipItem(int iIndex, std::span<const BYTE> pbyItemPacket)
 
     if (pTempItem->Type == ITEM_DARK_HORSE_ITEM)
     {
-        SocketClient->ToGameServer()->SendPetInfoRequest(PetType::DarkHorse, StorageType::Inventory, iIndex);
+        Network::GameServer::SendPetInfoRequest(PetType::DarkHorse, StorageType::Inventory, iIndex);
     }
 
     if (pTempItem->Type == ITEM_DARK_RAVEN_ITEM)
@@ -303,7 +304,7 @@ bool CMyInventory::EquipItem(int iIndex, std::span<const BYTE> pbyItemPacket)
         {
             CreatePetDarkSpirit(Hero);
         }
-        SocketClient->ToGameServer()->SendPetInfoRequest(PetType::DarkRaven, StorageType::Inventory, iIndex);
+        Network::GameServer::SendPetInfoRequest(PetType::DarkRaven, StorageType::Inventory, iIndex);
     }
 
     pTempItem->lineal_pos = iIndex;
@@ -776,13 +777,13 @@ bool CMyInventory::UpdateMouseEvent()
             {
                 if (Hero->Dead == 0)
                 {
-                    SocketClient->ToGameServer()->SendDropItemRequest(tx, ty, iSourceIndex);
+                    Network::GameServer::SendDropItemRequest(tx, ty, iSourceIndex);
                     SendDropItem = iSourceIndex;
                 }
             }
             else if (isFromEquipment)
             {
-                SocketClient->ToGameServer()->SendDropItemRequest(tx, ty, iSourceIndex);
+                Network::GameServer::SendDropItemRequest(tx, ty, iSourceIndex);
                 SendDropItem = iSourceIndex;
             }
             MouseUpdateTime = 0;
@@ -1184,7 +1185,7 @@ void CMyInventory::OpenningProcess()
     {
         if (g_QuestMng.IsEPRequestRewardState(0x1000F))
         {
-            SocketClient->ToGameServer()->SendQuestClientActionRequest(1, 0x0F);
+            Network::GameServer::SendQuestClientActionRequest(1, 0x0F);
             g_QuestMng.SetEPRequestRewardState(0x1000F, false);
         }
     }

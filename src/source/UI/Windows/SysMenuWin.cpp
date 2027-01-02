@@ -6,6 +6,7 @@
 #include "Core/Platform/Quit.h"
 #include "UI/Windows/SysMenuWin.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "UI/Core/SceneUICoordinator.h"
 #include "UI/Windows/CharSelMainWin.h"
@@ -118,7 +119,7 @@ void CSysMenuWin::SelectServer()
     g_ErrorReport.Write(L"> Menu - Join another server.");
     g_ErrorReport.WriteCurrentTime();
     LogOut = true;
-    SocketClient->ToGameServer()->SendLogOut(LogOutType::BackToServerSelection);
+    Network::GameServer::SendLogOut(LogOutType::BackToServerSelection);
     g_ConsoleDebug->Write(MCD_SEND, L"0xF1 [SendRequestLogOut] 2");
 
     Show(false);

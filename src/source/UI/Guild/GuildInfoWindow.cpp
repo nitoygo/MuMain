@@ -16,6 +16,7 @@
 #include "GameLogic/Social/GuildSize.h"
 #include "Scenes/SceneCore.h" // g_iLengthAuthorityCode -- CGuildBreakPasswordMsgBoxLayout's own maxLength
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "Character/CharacterManager.h"
 
@@ -70,8 +71,8 @@ void ShowGuildBreakPasswordDialog()
         const std::wstring strText = g_pGenericConfirmDialog->GetInputText();
         if (!strText.empty())
         {
-            SocketClient->ToGameServer()->SendGuildKickPlayerRequest(MU_C16(GuildList[DeleteIndex].Name),
-                                                                     MU_C16(strText.c_str()));
+            Network::GameServer::SendGuildKickPlayerRequest(MU_C16(GuildList[DeleteIndex].Name),
+                                                            MU_C16(strText.c_str()));
         }
         else
         {
@@ -141,7 +142,7 @@ void mu::ui::window::CGuildInfoWindow::OpenningProcess()
 {
     m_nCurrentTab = static_cast<int>(GuildConstants::GuildTab::MEMBERS);
 
-    SocketClient->ToGameServer()->SendGuildListRequest();
+    Network::GameServer::SendGuildListRequest();
 }
 
 void mu::ui::window::CGuildInfoWindow::ClosingProcess()
@@ -275,8 +276,8 @@ bool mu::ui::window::CGuildInfoWindow::Check_Btn(int button)
                         };
                         cfg.onPrimary = []
                         {
-                            SocketClient->ToGameServer()->SendGuildRoleAssignRequest(
-                                G_PERSON, MU_C16(GuildList[DeleteIndex].Name), 0x03);
+                            Network::GameServer::SendGuildRoleAssignRequest(G_PERSON,
+                                                                            MU_C16(GuildList[DeleteIndex].Name), 0x03);
                         };
                         mu::ui::window::g_pGenericConfirmDialog->Show(std::move(cfg));
                     }
@@ -303,8 +304,7 @@ bool mu::ui::window::CGuildInfoWindow::Check_Btn(int button)
                             {szAllianceText, false},
                             {I18N::Game::WouldYouLikeToRelease, false},
                         };
-                        cfg.onPrimary = []
-                        { SocketClient->ToGameServer()->SendRemoveAllianceGuildRequest(MU_C16(DeleteID)); };
+                        cfg.onPrimary = [] { Network::GameServer::SendRemoveAllianceGuildRequest(MU_C16(DeleteID)); };
                         mu::ui::window::g_pGenericConfirmDialog->Show(std::move(cfg));
                     }
                 }
@@ -324,8 +324,8 @@ bool mu::ui::window::CGuildInfoWindow::Check_Btn(int button)
                 }
                 else
                 {
-                    SocketClient->ToGameServer()->SendGuildRelationshipChangeRequest(
-                        GuildRelationshipType::Alliance, GuildRequestType::Leave, Hero->Key);
+                    Network::GameServer::SendGuildRelationshipChangeRequest(GuildRelationshipType::Alliance,
+                                                                            GuildRequestType::Leave, Hero->Key);
                 }
             }
         }
@@ -341,12 +341,12 @@ void mu::ui::window::CGuildInfoWindow::SelectTab(int tab)
     case static_cast<int>(GuildConstants::GuildTab::INFO):
         break;
     case static_cast<int>(GuildConstants::GuildTab::MEMBERS):
-        SocketClient->ToGameServer()->SendGuildListRequest();
+        Network::GameServer::SendGuildListRequest();
         break;
     case static_cast<int>(GuildConstants::GuildTab::UNION):
         if (m_bRequestUnionList == false && GuildMark[Hero->GuildMarkIndex].UnionName[0] != 0)
         {
-            SocketClient->ToGameServer()->SendRequestAllianceList();
+            Network::GameServer::SendRequestAllianceList();
             m_bRequestUnionList = true;
         }
         break;
@@ -901,10 +901,7 @@ void mu::ui::window::CGuildInfoWindow::ReceiveGuildRelationShip(GuildRelationshi
 {
     // The reply carries the requester's key as the server sent it; OpenMU keeps the request pending until it arrives.
     const auto reply = [relationshipType, requestType, requesterKey](BYTE result)
-    {
-        SocketClient->ToGameServer()->SendGuildRelationshipChangeResponse(relationshipType, requestType, result,
-                                                                          requesterKey);
-    };
+    { Network::GameServer::SendGuildRelationshipChangeResponse(relationshipType, requestType, result, requesterKey); };
     constexpr BYTE Declined = 0x00;
     constexpr BYTE Approved = 0x01;
 

@@ -22,6 +22,7 @@
 #include "UI/RmlBridge/RmlTooltip.h"
 #include "UI/Tooltip/LegacyTextListTooltip.h"
 #include "UI/Core/WindowCommon.h"
+#include "Network/ServerCommands.h"
 
 #include <RmlUi/Core/ElementDocument.h>
 
@@ -695,9 +696,9 @@ void mu::ui::window::CInventoryCtrl::RequestInventoryRefresh() const
 
     lastRefreshRequestTick = currentTick;
 
-    if (SocketClient != nullptr && SocketClient->ToGameServer() != nullptr)
+    if (Network::GameServer::HasConnection())
     {
-        SocketClient->ToGameServer()->SendInventoryRequest();
+        Network::GameServer::SendInventoryRequest();
     }
 }
 

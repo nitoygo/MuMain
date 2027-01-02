@@ -2,6 +2,7 @@
 #include "stdafx.h"
 #include "UI/HUD/BuffStrip.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "Engine/Object/ZzzCharacter.h"
 #include "Engine/Object/ZzzInventory.h"
@@ -340,7 +341,7 @@ void CBuffStrip::OnBuffRightClick(int slot)
     UI::Dialogs::ConfirmRequest request;
     request.cancellable = true;
     request.lines = {{text, true, RGBA(255, 255, 0, 255)}};
-    request.onAccept = [skill] { SocketClient->ToGameServer()->SendMagicEffectCancelRequest(skill, HeroKey); };
+    request.onAccept = [skill] { Network::GameServer::SendMagicEffectCancelRequest(skill, HeroKey); };
     UI::Dialogs::ShowConfirm(std::move(request));
 }
 

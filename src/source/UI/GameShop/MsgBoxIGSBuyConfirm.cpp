@@ -5,7 +5,7 @@
 #ifdef KJH_ADD_INGAMESHOP_UI_SYSTEM
 #include "MsgBoxIGSBuyConfirm.h"
 
-#include "Network/Server/WSclient.h" // SocketClient
+#include "Network/ServerCommands.h"
 #include "UI/Dialogs/GenericConfirmDialog.h"
 
 void ShowIGSBuyConfirmDialog(int iPackageSeq, int iDisplaySeq, int iPriceSeq, WORD wItemCode, int iCashType,
@@ -31,10 +31,7 @@ void ShowIGSBuyConfirmDialog(int iPackageSeq, int iDisplaySeq, int iPriceSeq, WO
         {I18N::Game::BoughtItemsUsedOrTakenOutOfStorageCannotBeReturned, false},
     };
     cfg.onPrimary = [iPackageSeq, iDisplaySeq, iPriceSeq, wItemCode, iCashType]
-    {
-        SocketClient->ToGameServer()->SendCashShopItemBuyRequest(iPackageSeq, iDisplaySeq, iPriceSeq, wItemCode,
-                                                                 iCashType, 0);
-    };
+    { Network::GameServer::SendCashShopItemBuyRequest(iPackageSeq, iDisplaySeq, iPriceSeq, wItemCode, iCashType, 0); };
     g_pGenericConfirmDialog->Show(std::move(cfg));
 }
 

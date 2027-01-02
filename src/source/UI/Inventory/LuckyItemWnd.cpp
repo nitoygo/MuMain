@@ -2,6 +2,7 @@
 #include "stdafx.h"
 #include "Core/Utilities/Random.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "UI/Inventory/LuckyItemWnd.h"
 #include "UI/Inventory/HeldItemPlacement.h"
@@ -351,7 +352,7 @@ bool CLuckyItemWnd::ClosingProcess(void)
         return false;
     }
 
-    SocketClient->ToGameServer()->SendCraftingDialogCloseRequest();
+    Network::GameServer::SendCraftingDialogCloseRequest();
     m_eType = eLuckyItemType_None;
     return true;
 }
@@ -504,7 +505,11 @@ bool CLuckyItemWnd::Process_BTN_Action(void)
                 break;
             cfg.lines.push_back({pszText[i], false});
         }
-        cfg.onPrimary = [] { SocketClient->ToGameServer()->SendChaosMachineMixRequest(static_cast<ChaosMachineMixType>(g_pLuckyItemWnd->SetActAction()), 0); };
+        cfg.onPrimary = []
+        {
+            Network::GameServer::SendChaosMachineMixRequest(
+                static_cast<ChaosMachineMixType>(g_pLuckyItemWnd->SetActAction()), 0);
+        };
         mu::ui::window::g_pGenericConfirmDialog->Show(std::move(cfg));
     }
     return true;

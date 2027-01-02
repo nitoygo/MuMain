@@ -2,6 +2,7 @@
 #include "stdafx.h"
 #include "UI/NPCs/NPCShop.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "Core/Input/KeyBindings.h"
 #include "Audio/DSPlaySound.h"
@@ -184,7 +185,7 @@ bool mu::ui::window::CNPCShop::UpdateMouseEvent()
                         if (gambleSys.IsGambleShop() && BuyCost == 0)
                         {
                             const auto& itemInfo = gambleSys.GetBuyItemInfoConst();
-                            SocketClient->ToGameServer()->SendBuyItemFromNpcRequest(itemInfo.ItemIndex);
+                            Network::GameServer::SendBuyItemFromNpcRequest(itemInfo.ItemIndex);
                             BuyCost = itemInfo.ItemCost;
                             g_ConsoleDebug->Write(MCD_SEND, L"0x32 [SendRequestBuy(%d)]", itemInfo.ItemIndex);
                         }
@@ -195,7 +196,7 @@ bool mu::ui::window::CNPCShop::UpdateMouseEvent()
                 }
                 if (BuyCost == 0)
                 {
-                    SocketClient->ToGameServer()->SendBuyItemFromNpcRequest(iIndex);
+                    Network::GameServer::SendBuyItemFromNpcRequest(iIndex);
                     BuyCost = ItemValue(pItem, 0);
                     g_ConsoleDebug->Write(MCD_SEND, L"0x32 [SendRequestBuy(%d)]", iIndex);
                 }
@@ -424,7 +425,7 @@ bool mu::ui::window::CNPCShop::InventoryProcess()
                 int iSourceIndex = pPickedItem ? pPickedItem->GetSourceLinealPos() : -1;
                 if (iSourceIndex >= MAX_EQUIPMENT_INDEX && iSourceIndex < MAX_MY_INVENTORY_EX_INDEX)
                 {
-                    SocketClient->ToGameServer()->SendSellItemToNpcRequest(iSourceIndex);
+                    Network::GameServer::SendSellItemToNpcRequest(iSourceIndex);
                     g_pNPCShop->SetSellingItem(true);
                 }
                 else
@@ -447,7 +448,7 @@ bool mu::ui::window::CNPCShop::InventoryProcess()
             const int iSourceIndex = pPickedItem->GetSourceLinealPos();
             if (iSourceIndex >= MAX_EQUIPMENT_INDEX && iSourceIndex < MAX_MY_INVENTORY_EX_INDEX)
             {
-                SocketClient->ToGameServer()->SendSellItemToNpcRequest(iSourceIndex);
+                Network::GameServer::SendSellItemToNpcRequest(iSourceIndex);
                 g_pNPCShop->SetSellingItem(true);
                 return true;
             }
@@ -477,7 +478,7 @@ void mu::ui::window::CNPCShop::OpenningProcess()
 
 void mu::ui::window::CNPCShop::ClosingProcess()
 {
-    SocketClient->ToGameServer()->SendCloseNpcRequest();
+    Network::GameServer::SendCloseNpcRequest();
 
     m_dwShopState = SHOP_STATE_BUYNSELL;
     m_iTaxRate = 0;

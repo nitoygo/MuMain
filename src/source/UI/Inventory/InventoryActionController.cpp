@@ -29,6 +29,7 @@
 #include "GameLogic/Items/TradeRestrictions.h"
 #include "UI/Inventory/JewelDropRules.h"
 #include "UI/Core/WindowCommon.h"
+#include "Network/ServerCommands.h"
 
 namespace mu::ui::window
 {
@@ -305,7 +306,7 @@ bool CInventoryActionController::HandleSellToNPC(CInventoryCtrl* targetControl) 
             int iSourceIndex = pPickedItem ? pPickedItem->GetSourceLinealPos() : -1;
             if (iSourceIndex >= MAX_EQUIPMENT_INDEX && iSourceIndex < MAX_MY_INVENTORY_EX_INDEX)
             {
-                SocketClient->ToGameServer()->SendSellItemToNpcRequest(iSourceIndex);
+                Network::GameServer::SendSellItemToNpcRequest(iSourceIndex);
                 g_pNPCShop->SetSellingItem(true);
             }
             else
@@ -321,7 +322,7 @@ bool CInventoryActionController::HandleSellToNPC(CInventoryCtrl* targetControl) 
         return true;
     }
 
-    SocketClient->ToGameServer()->SendSellItemToNpcRequest(sourceIndex);
+    Network::GameServer::SendSellItemToNpcRequest(sourceIndex);
     g_pNPCShop->SetSellingItem(true);
     return true;
 }
@@ -507,7 +508,7 @@ void ConfirmExpensiveItemDrop(int tx, int ty)
             CInventoryCtrl::BackupPickedItem();
             return;
         }
-        SocketClient->ToGameServer()->SendDropItemRequest(tx, ty, sourceIndex);
+        Network::GameServer::SendDropItemRequest(tx, ty, sourceIndex);
         SendDropItem = sourceIndex;
     };
     cfg.onCancel = [] { CInventoryCtrl::BackupPickedItem(); };
@@ -558,7 +559,7 @@ bool CInventoryActionController::TryDropItem(CInventoryCtrl* targetControl, ITEM
 
     const int sourceIndex = pPickedItem->GetSourceLinealPos();
 
-    SocketClient->ToGameServer()->SendDropItemRequest(tx, ty, sourceIndex);
+    Network::GameServer::SendDropItemRequest(tx, ty, sourceIndex);
     SendDropItem = sourceIndex;
 
     return true;
@@ -767,7 +768,7 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
             return true;
         }
 
-        SocketClient->ToGameServer()->SendMiniGameOpeningStateRequest(MiniGameType::ChaosCastle, pItem->Level);
+        Network::GameServer::SendMiniGameOpeningStateRequest(MiniGameType::ChaosCastle, pItem->Level);
         g_pMyInventory->SetStandbyItemKey(pItem->Key);
         return true;
     }
@@ -775,14 +776,14 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
     if (pItem->Type == ITEM_DEVIL_SQUARE_TICKET)
     {
         const BYTE byPossibleLevel = CaculateFreeTicketLevel(FREETICKET_TYPE_DEVILSQUARE);
-        SocketClient->ToGameServer()->SendMiniGameOpeningStateRequest(MiniGameType::DevilSquare, byPossibleLevel);
+        Network::GameServer::SendMiniGameOpeningStateRequest(MiniGameType::DevilSquare, byPossibleLevel);
         return true;
     }
 
     if (pItem->Type == ITEM_BLOOD_CASTLE_TICKET)
     {
         const BYTE byPossibleLevel = CaculateFreeTicketLevel(FREETICKET_TYPE_BLOODCASTLE);
-        SocketClient->ToGameServer()->SendMiniGameOpeningStateRequest(MiniGameType::BloodCastle, byPossibleLevel);
+        Network::GameServer::SendMiniGameOpeningStateRequest(MiniGameType::BloodCastle, byPossibleLevel);
         return true;
     }
 
@@ -801,7 +802,7 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
     if (pItem->Type == ITEM_ILLUSION_TEMPLE_TICKET)
     {
         const BYTE byPossibleLevel = CaculateFreeTicketLevel(FREETICKET_TYPE_CURSEDTEMPLE);
-        SocketClient->ToGameServer()->SendMiniGameOpeningStateRequest(MiniGameType::CursedTemple, byPossibleLevel);
+        Network::GameServer::SendMiniGameOpeningStateRequest(MiniGameType::CursedTemple, byPossibleLevel);
         return true;
     }
 
@@ -813,20 +814,20 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
             return true;
         }
 
-        SocketClient->ToGameServer()->SendMiniGameOpeningStateRequest(MiniGameType::ChaosCastle, pItem->Level);
+        Network::GameServer::SendMiniGameOpeningStateRequest(MiniGameType::ChaosCastle, pItem->Level);
         g_pMyInventory->SetStandbyItemKey(pItem->Key);
         return true;
     }
 
     if (pItem->Type == ITEM_SCROLL_OF_BLOOD)
     {
-        SocketClient->ToGameServer()->SendMiniGameOpeningStateRequest(MiniGameType::CursedTemple, pItem->Level);
+        Network::GameServer::SendMiniGameOpeningStateRequest(MiniGameType::CursedTemple, pItem->Level);
         return true;
     }
 
     if (pItem->Type == ITEM_DEVILS_INVITATION)
     {
-        SocketClient->ToGameServer()->SendMiniGameOpeningStateRequest(MiniGameType::DevilSquare, pItem->Level);
+        Network::GameServer::SendMiniGameOpeningStateRequest(MiniGameType::DevilSquare, pItem->Level);
         return true;
     }
 
@@ -838,7 +839,7 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
         }
         else
         {
-            SocketClient->ToGameServer()->SendMiniGameOpeningStateRequest(MiniGameType::BloodCastle, pItem->Level - 1);
+            Network::GameServer::SendMiniGameOpeningStateRequest(MiniGameType::BloodCastle, pItem->Level - 1);
         }
 
         return true;

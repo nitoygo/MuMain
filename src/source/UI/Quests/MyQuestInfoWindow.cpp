@@ -2,6 +2,7 @@
 #include "stdafx.h"
 #include "UI/Quests/MyQuestInfoWindow.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "GameLogic/Quests/CSQuest.h"
 #include "GameLogic/Quests/QuestMng.h"
@@ -265,7 +266,7 @@ void mu::ui::window::CMyQuestInfoWindow::OpenningProcess()
 void mu::ui::window::CMyQuestInfoWindow::ClosingProcess()
 {
     UnselectQuestList();
-    SocketClient->ToGameServer()->SendCloseNpcRequest();
+    Network::GameServer::SendCloseNpcRequest();
     ::PlayBuffer(SOUND_CLICK01);
 }
 
@@ -395,8 +396,8 @@ void mu::ui::window::CMyQuestInfoWindow::RmlClickSelectTab(int nTab)
 
     if (m_eTabBtnIndex == TAB_CASTLE_TEMPLE)
     {
-        SocketClient->ToGameServer()->SendMiniGameEventCountRequest(MiniGameType::BloodCastle);
-        SocketClient->ToGameServer()->SendMiniGameEventCountRequest(MiniGameType::CursedTemple);
+        Network::GameServer::SendMiniGameEventCountRequest(MiniGameType::BloodCastle);
+        Network::GameServer::SendMiniGameEventCountRequest(MiniGameType::CursedTemple);
     }
 }
 
@@ -416,7 +417,7 @@ void mu::ui::window::CMyQuestInfoWindow::RmlClickSelectQuest(int nQuestIndex)
 
     const auto questNumber = static_cast<uint16_t>(LOWORD(dwQuestIndex));
     const auto questGroup = static_cast<uint16_t>(HIWORD(dwQuestIndex));
-    SocketClient->ToGameServer()->SendQuestStateRequest(questNumber, questGroup);
+    Network::GameServer::SendQuestStateRequest(questNumber, questGroup);
 }
 
 void mu::ui::window::CMyQuestInfoWindow::RmlClickSelectContent(int nContentIndex)
@@ -457,7 +458,7 @@ void mu::ui::window::CMyQuestInfoWindow::RmlClickGiveUp()
         const DWORD dwSelectedQuest = GetSelQuestIndex();
         const auto questNumber = static_cast<uint16_t>(LOWORD(dwSelectedQuest));
         const auto questGroup = static_cast<uint16_t>(HIWORD(dwSelectedQuest));
-        SocketClient->ToGameServer()->SendQuestCancelRequest(questNumber, questGroup);
+        Network::GameServer::SendQuestCancelRequest(questNumber, questGroup);
     };
     mu::ui::window::g_pGenericConfirmDialog->Show(std::move(cfg));
 }

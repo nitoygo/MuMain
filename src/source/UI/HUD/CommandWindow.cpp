@@ -1,6 +1,7 @@
 
 #include "stdafx.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "UI/HUD/CommandWindow.h"
 #include "UI/Core/UiExtension.h"
@@ -449,7 +450,7 @@ bool mu::ui::window::CCommandWindow::CommandTrade(CHARACTER* pSelectedCha)
         return false;
     }
 
-    SocketClient->ToGameServer()->SendTradeRequest(pSelectedCha->Key);
+    Network::GameServer::SendTradeRequest(pSelectedCha->Key);
 
     return true;
 }
@@ -459,7 +460,7 @@ bool mu::ui::window::CCommandWindow::CommandPurchase(CHARACTER* pSelectedCha)
     if (pSelectedCha == nullptr)
         return false;
 
-    SocketClient->ToGameServer()->SendPlayerShopItemListRequest(pSelectedCha->Key, MU_C16(pSelectedCha->ID));
+    Network::GameServer::SendPlayerShopItemListRequest(pSelectedCha->Key, MU_C16(pSelectedCha->ID));
 
     return true;
 }
@@ -472,7 +473,7 @@ bool mu::ui::window::CCommandWindow::CommandParty(SHORT iChaKey)
         return false;
     }
 
-    SocketClient->ToGameServer()->SendPartyInviteRequest(iChaKey);
+    Network::GameServer::SendPartyInviteRequest(iChaKey);
 
     return true;
 }
@@ -497,7 +498,7 @@ bool mu::ui::window::CCommandWindow::CommandGuild(CHARACTER* pSelectedChar)
         return false;
     }
 
-    SocketClient->ToGameServer()->SendGuildJoinRequest(pSelectedChar->Key);
+    Network::GameServer::SendGuildJoinRequest(pSelectedChar->Key);
 
     return true;
 }
@@ -521,7 +522,8 @@ bool mu::ui::window::CCommandWindow::CommandGuildUnion(CHARACTER* pSelectedCha)
     }
     if (pSelectedCha->GuildStatus == G_MASTER)
     {
-        SocketClient->ToGameServer()->SendGuildRelationshipChangeRequest(GuildRelationshipType::Alliance, GuildRequestType::Join, pSelectedCha->Key);
+        Network::GameServer::SendGuildRelationshipChangeRequest(GuildRelationshipType::Alliance, GuildRequestType::Join,
+                                                                pSelectedCha->Key);
         return true;
     }
 
@@ -542,7 +544,8 @@ bool mu::ui::window::CCommandWindow::CommandGuildRival(CHARACTER* pSelectedCha)
         return false;
     }
 
-    SocketClient->ToGameServer()->SendGuildRelationshipChangeRequest(GuildRelationshipType::Hostility, GuildRequestType::Join, pSelectedCha->Key);
+    Network::GameServer::SendGuildRelationshipChangeRequest(GuildRelationshipType::Hostility, GuildRequestType::Join,
+                                                            pSelectedCha->Key);
 
     return true;
 }
@@ -562,7 +565,8 @@ bool mu::ui::window::CCommandWindow::CommandCancelGuildRival(CHARACTER* pSelecte
 
     SetAction(&Hero->Object, PLAYER_RESPECT1);
     SendRequestAction(Hero->Object, AT_RESPECT1);
-    SocketClient->ToGameServer()->SendGuildRelationshipChangeRequest(GuildRelationshipType::Hostility, GuildRequestType::Leave, pSelectedCha->Key);
+    Network::GameServer::SendGuildRelationshipChangeRequest(GuildRelationshipType::Hostility, GuildRequestType::Leave,
+                                                            pSelectedCha->Key);
     return true;
 }
 
@@ -611,12 +615,12 @@ int mu::ui::window::CCommandWindow::CommandDual(CHARACTER* pSelectedCha)
     }
     else if (!g_DuelMgr.IsDuelEnabled())
     {
-        SocketClient->ToGameServer()->SendDuelStartRequest(pSelectedCha->Key, MU_C16(pSelectedCha->ID));
+        Network::GameServer::SendDuelStartRequest(pSelectedCha->Key, MU_C16(pSelectedCha->ID));
         return 1;
     }
     else if (g_DuelMgr.IsDuelEnabled() && g_DuelMgr.IsDuelPlayer(pSelectedCha, DUEL_ENEMY))
     {
-        SocketClient->ToGameServer()->SendDuelStopRequest();
+        Network::GameServer::SendDuelStopRequest();
         return 2;
     }
     else

@@ -17,6 +17,7 @@
 #include "Engine/Object/ZzzInterface.h"
 #include "Engine/Object/ZzzInventory.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "GameLogic/Items/CSItemOption.h"
 #include "GameLogic/Events/CSChaosCastle.h"
@@ -591,7 +592,7 @@ bool mu::ui::window::CCursedTempleSystem::CheckTalkProgressNpc(DWORD npcindex, D
         return true;
     }
 
-    SocketClient->ToGameServer()->SendTalkToNpcRequest(npckey);
+    Network::GameServer::SendTalkToNpcRequest(npckey);
     return false;
 }
 
@@ -1153,8 +1154,8 @@ void mu::ui::window::CCursedTempleSystem::SetCursedTempleSkill(CHARACTER* c, OBJ
 
             tc = &CharactersClient[selectcharacterindex];
         }
-        SocketClient->ToGameServer()->SendIllusionTempleSkillRequest(CursedTempleCurSkillType,
-                                                                     static_cast<uint16_t>(tc->Key), Distance);
+        Network::GameServer::SendIllusionTempleSkillRequest(CursedTempleCurSkillType, static_cast<uint16_t>(tc->Key),
+                                                            Distance);
         Hero->m_CursedTempleCurSkillPacket = true;
         MouseRButtonPush = false;
 

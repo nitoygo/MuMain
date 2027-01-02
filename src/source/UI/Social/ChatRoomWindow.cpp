@@ -4,6 +4,7 @@
 #include "UI/Core/WindowCommon.h"
 #include "UI/Core/WindowSystem.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 #include <algorithm>
 
 namespace
@@ -175,7 +176,7 @@ void CUIChatWindow::InviteSelected(const std::wstring& name)
         AddChatText(SystemSpeaker, I18N::Game::YouHaveReachedTheMaximumNumberOfFriendsYouCanList, 1, 0);
         return;
     }
-    SocketClient->ToGameServer()->SendChatRoomInvitationRequest(MU_C16(name.c_str()), GetRoomNumber(), GetUIID());
+    Network::GameServer::SendChatRoomInvitationRequest(MU_C16(name.c_str()), GetRoomNumber(), GetUIID());
 }
 
 void CUIChatWindow::SubmitLine(const std::wstring& line)

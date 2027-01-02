@@ -5,6 +5,7 @@
 #include "UI/Dialogs/CommonMessageBox.h"
 #include "UI/Inventory/MyInventory.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "Core/Utilities/StringUtils.h"
 #include "UI/RmlBridge/RmlTheme.h"
@@ -99,7 +100,7 @@ void CGoldBowmanWindow::ClosingProcess()
     ZeroMemory(g_strGiftName, sizeof(g_strGiftName));
     ClearSerialField();
     m_SerialFocusPending = false;
-    SocketClient->ToGameServer()->SendEventChipExitDialog();
+    Network::GameServer::SendEventChipExitDialog();
 }
 
 bool CGoldBowmanWindow::UpdateMouseEvent()
@@ -192,7 +193,7 @@ void CGoldBowmanWindow::SendSerial()
     wchar_t strSerial3[5] = {};
     wmemcpy(strSerial3, serial.c_str() + 8, 4);
 
-    SocketClient->ToGameServer()->SendLuckyNumberRequest(MU_C16(strSerial1), MU_C16(strSerial2), MU_C16(strSerial3));
+    Network::GameServer::SendLuckyNumberRequest(MU_C16(strSerial1), MU_C16(strSerial2), MU_C16(strSerial3));
 }
 
 void CGoldBowmanWindow::SyncView()

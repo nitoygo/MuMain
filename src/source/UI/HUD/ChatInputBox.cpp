@@ -4,6 +4,7 @@
 #include "UI/HUD/ChatInputBox.h"
 #include "Core/Input/SyntheticInput.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "Audio/DSPlaySound.h"
 #include "UI/HUD/ChatLogWindow.h"
@@ -402,7 +403,7 @@ bool mu::ui::window::CChatInputBox::UpdateKeyEvent()
 
                     if (m_bWhisperSend && wcslen(szChatText) && wcslen(szWhisperID) > 0)
                     {
-                        SocketClient->ToGameServer()->SendWhisperMessage(MU_C16(szWhisperID), MU_C16(wstrText.c_str()));
+                        Network::GameServer::SendWhisperMessage(MU_C16(szWhisperID), MU_C16(wstrText.c_str()));
                         g_pChatListBox->AddText(Hero->ID, szChatText, mu::ui::window::TYPE_WHISPER_MESSAGE);
                         AddWhsprIDHistory(szWhisperID);
                     }
@@ -418,7 +419,8 @@ bool mu::ui::window::CChatInputBox::UpdateKeyEvent()
                             SaveOptionsIfInGame();
                         }
 
-                        SocketClient->ToGameServer()->SendWarpCommandRequest(g_pMoveCommandWindow->GetMoveCommandKey(), iMapIndex);
+                        Network::GameServer::SendWarpCommandRequest(g_pMoveCommandWindow->GetMoveCommandKey(),
+                                                                    iMapIndex);
                     }
                     else
                     {
@@ -427,7 +429,7 @@ bool mu::ui::window::CChatInputBox::UpdateKeyEvent()
                             UI::Chat::CheckChatText(szChatText);
                         }
 
-                        SocketClient->ToGameServer()->SendPublicChatMessage(MU_C16(Hero->ID), MU_C16(wstrText.c_str()));
+                        Network::GameServer::SendPublicChatMessage(MU_C16(Hero->ID), MU_C16(wstrText.c_str()));
                         AddChatHistory(wstrText);
                     }
                 }

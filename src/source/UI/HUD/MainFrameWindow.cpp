@@ -2,6 +2,7 @@
 #include "stdafx.h"
 #include <algorithm>
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "UI/HUD/MainFrameWindow.h"	// self
 #include "UI/Options/OptionWindow.h"
@@ -500,7 +501,7 @@ bool mu::ui::window::CMainFrameWindow::Update()
             {
                 if (g_InGameShopSystem->GetIsRequestShopOpenning() == false)
                 {
-                    SocketClient->ToGameServer()->SendCashShopOpenState(0);
+                    Network::GameServer::SendCashShopOpenState(0);
                     g_InGameShopSystem->SetIsRequestShopOpenning(true);
 #ifdef KJH_MOD_SHOP_SCRIPT_DOWNLOAD
                     SetBtnState(MAINFRAME_BTN_PARTCHARGE, true);
@@ -509,7 +510,7 @@ bool mu::ui::window::CMainFrameWindow::Update()
             }
             else
             {
-                SocketClient->ToGameServer()->SendCashShopOpenState(1);
+                Network::GameServer::SendCashShopOpenState(1);
                 g_pNewUISystem->Hide(mu::ui::window::INTERFACE_INGAMESHOP);
             }
         }

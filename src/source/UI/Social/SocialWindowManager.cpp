@@ -33,6 +33,7 @@
 #include "Render/Text/TextWrap.h"
 #include "Core/Input/ImeInput.h"
 #include "Data/GameConfig/GameConfig.h"
+#include "Network/ServerCommands.h"
 
 extern int	 g_iChatInputType;
 extern DWORD g_dwActiveUIID;
@@ -100,7 +101,7 @@ void CUIWindowMgr::Reset()
     if (g_iChatInputType == 0)
     {
         // 2 means logging out; not required for OpenMU servers.
-        SocketClient->ToGameServer()->SendSetFriendOnlineState(2);
+        Network::GameServer::SendSetFriendOnlineState(2);
     }
 }
 
@@ -137,7 +138,7 @@ DWORD CUIWindowMgr::AddWindow(int iWindowType, int iPos_x, int iPos_y, const wch
             g_pFriendMenu->SetNewMailAlert(FALSE);
             if (IsServerEnable() == FALSE)
             {
-                SocketClient->ToGameServer()->SendFriendListRequest();
+                Network::GameServer::SendFriendListRequest();
             }
         }
         else return 0;

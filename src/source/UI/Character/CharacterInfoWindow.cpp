@@ -35,6 +35,7 @@
 #include "GameLogic/Combat/CriticalDamageBonus.h"
 #include "GameLogic/Combat/CriticalDamageRate.h"
 #include "GameLogic/Skills/MasterSkillLevels.h"
+#include "Network/ServerCommands.h"
 
 #include <RmlUi/Core/DataModelHandle.h>
 #include <RmlUi/Core/ElementDocument.h>
@@ -329,7 +330,7 @@ void mu::ui::window::CCharacterInfoWindow::OpenningProcess()
         if (g_QuestMng.IsEPRequestRewardState(0x10009))
         {
             g_pMyQuestInfoWindow->UnselectQuestList();
-            SocketClient->ToGameServer()->SendQuestClientActionRequest(1, 9);
+            Network::GameServer::SendQuestClientActionRequest(1, 9);
             g_QuestMng.SetEPRequestRewardState(0x10009, false);
         }
     }
@@ -345,7 +346,7 @@ void mu::ui::window::CCharacterInfoWindow::RmlClickIncreaseStat(int stat)
     if (stat < 0 || stat >= iCount)
         return;
 
-    SocketClient->ToGameServer()->SendIncreaseCharacterStatPoint(static_cast<CharacterStatAttribute>(stat));
+    Network::GameServer::SendIncreaseCharacterStatPoint(static_cast<CharacterStatAttribute>(stat));
     PlayBuffer(SOUND_CLICK01);
 }
 

@@ -1,6 +1,7 @@
 
 #include "stdafx.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "UI/Party/PartyInfoWindow.h"
 #include "UI/Core/WindowSystem.h"
@@ -124,7 +125,7 @@ void CPartyInfoWindow::Release()
 
 void CPartyInfoWindow::OpenningProcess()
 {
-    SocketClient->ToGameServer()->SendPartyListRequest();
+    Network::GameServer::SendPartyListRequest();
 }
 
 void CPartyInfoWindow::ClosingProcess()
@@ -179,7 +180,7 @@ bool CPartyInfoWindow::LeaveParty(const int iIndex)
     if (!gMapManager.IsCursedTemple())
     {
         PlayBuffer(SOUND_CLICK01);
-        SocketClient->ToGameServer()->SendPartyPlayerKickRequest(Party[iIndex].Number);
+        Network::GameServer::SendPartyPlayerKickRequest(Party[iIndex].Number);
     }
 
     SetParty(false);

@@ -5,6 +5,7 @@
 #include "stdafx.h"
 #include "UI/Inventory/StorageInventory.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "Core/Input/KeyBindings.h"
 #include "Audio/DSPlaySound.h"
@@ -70,7 +71,7 @@ std::uint64_t MaxWithdrawNow()
                 g_pGenericConfirmDialog->KeepOpen();
                 return;
             }
-            SocketClient->ToGameServer()->SendUnlockVault((WORD)_wtoi(strText.c_str()), u"");
+            Network::GameServer::SendUnlockVault((WORD)_wtoi(strText.c_str()), u"");
         };
         cfg.onCancel = []
         {
@@ -139,7 +140,7 @@ std::uint64_t MaxWithdrawNow()
                     g_pGenericConfirmDialog->KeepOpen();
                     return;
                 }
-                SocketClient->ToGameServer()->SendSetVaultPin(wInputNumber, MU_C16(strPassword.c_str()));
+                Network::GameServer::SendSetVaultPin(wInputNumber, MU_C16(strPassword.c_str()));
             };
             g_pGenericConfirmDialog->Show(std::move(pwCfg));
         };
@@ -284,8 +285,8 @@ void CStorageInventory::BindRmlModel(Rml::DataModelConstructor& c, StorageRmlMod
                 }
                 else
                 {
-                    SocketClient->ToGameServer()->SendVaultMoveMoneyRequest(VaultMoneyMoveDirection::InventoryToVault,
-                                                                            static_cast<int>(iInputZen));
+                    Network::GameServer::SendVaultMoveMoneyRequest(VaultMoneyMoveDirection::InventoryToVault,
+                                                                   static_cast<int>(iInputZen));
                 }
             };
             mu::ui::window::g_pGenericConfirmDialog->Show(std::move(cfg));
@@ -330,8 +331,8 @@ void CStorageInventory::BindRmlModel(Rml::DataModelConstructor& c, StorageRmlMod
                 }
                 else if (!g_pStorageInventory->IsStorageLocked() || g_pStorageInventory->IsCorrectPassword())
                 {
-                    SocketClient->ToGameServer()->SendVaultMoveMoneyRequest(VaultMoneyMoveDirection::VaultToInventory,
-                                                                            static_cast<int>(iInputZen));
+                    Network::GameServer::SendVaultMoveMoneyRequest(VaultMoneyMoveDirection::VaultToInventory,
+                                                                   static_cast<int>(iInputZen));
                 }
                 else
                 {
@@ -364,7 +365,7 @@ void CStorageInventory::BindRmlModel(Rml::DataModelConstructor& c, StorageRmlMod
                         mu::ui::window::g_pGenericConfirmDialog->KeepOpen();
                         return;
                     }
-                    SocketClient->ToGameServer()->SendRemoveVaultPin(MU_C16(strText.c_str()));
+                    Network::GameServer::SendRemoveVaultPin(MU_C16(strText.c_str()));
                 };
                 mu::ui::window::g_pGenericConfirmDialog->Show(std::move(cfg));
             }
@@ -571,7 +572,7 @@ bool CStorageInventory::ProcessClosing()
 
     CInventoryCtrl::BackupPickedItem();
     DeleteAllItems();
-    SocketClient->ToGameServer()->SendVaultClosed();
+    Network::GameServer::SendVaultClosed();
     return true;
 }
 
@@ -829,7 +830,8 @@ void CStorageInventory::ProcessToReceiveStorageStatus(UI::Storage::VaultStatus s
         {
             if (m_bTakeZen)
             {
-                SocketClient->ToGameServer()->SendVaultMoveMoneyRequest(VaultMoneyMoveDirection::VaultToInventory, GetBackupTakeZen());
+                Network::GameServer::SendVaultMoveMoneyRequest(VaultMoneyMoveDirection::VaultToInventory,
+                                                               GetBackupTakeZen());
                 InitBackupItemInfo();
             }
             else

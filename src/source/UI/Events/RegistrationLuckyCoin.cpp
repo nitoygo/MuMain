@@ -8,6 +8,7 @@
 #include "I18N/All.h"
 #include "UI/RmlBridge/RmlTheme.h"
 #include "UI/Core/WindowCommon.h"
+#include "Network/ServerCommands.h"
 
 namespace mu::ui::window
 {
@@ -93,7 +94,7 @@ namespace mu::ui::window
         if (pressed == 0)
         {
             mu::ui::window::CInventoryCtrl::BackupPickedItem();
-            SocketClient->ToGameServer()->SendLuckyCoinRegistrationRequest();
+            Network::GameServer::SendLuckyCoinRegistrationRequest();
             LockLuckyCoinRegBtn();
         }
         else if (pressed == 1)
@@ -149,7 +150,7 @@ namespace mu::ui::window
 
         UnLockLuckyCoinRegBtn();
 
-        SocketClient->ToGameServer()->SendLuckyCoinCountRequest();
+        Network::GameServer::SendLuckyCoinCountRequest();
 
         m_CoinItem = new ITEM;
         if (m_CoinItem == NULL)	return;
@@ -165,7 +166,7 @@ namespace mu::ui::window
     {
         SAFE_DELETE(m_CoinItem);
         g_pMyInventory->GetInventoryCtrl()->UnlockInventory();
-        SocketClient->ToGameServer()->SendCraftingDialogCloseRequest();
+        Network::GameServer::SendCraftingDialogCloseRequest();
     }
 
     void CRegistrationLuckyCoin::Release()

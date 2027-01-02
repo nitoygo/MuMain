@@ -21,6 +21,7 @@
 #include "I18N/All.h"
 #include "Core/Text/TextLineWrap.h"
 #include "Core/Text/WideFormat.h"
+#include "Network/ServerCommands.h"
 
 #include "Audio/DSPlaySound.h"
 #include "Network/Server/SocketSystem.h"
@@ -267,7 +268,7 @@ void CMixInventory::OpeningProcess()
 {
     g_MixRecipeMgr.GetPreview().Open();
     g_MixRecipeMgr.SetPlusChaosRate(0);
-    SocketClient->ToGameServer()->SendCrywolfChaosRateBenefitRequest();
+    Network::GameServer::SendCrywolfChaosRateBenefitRequest();
 
     SetMixState(mu::ui::window::CMixInventory::MIX_READY);
 
@@ -298,15 +299,15 @@ bool CMixInventory::ClosingProcess()
     case SEASON3A::MIXTYPE_CHERRYBLOSSOM:
     case SEASON3A::MIXTYPE_EXTRACT_SEED:
     case SEASON3A::MIXTYPE_SEED_SPHERE:
-        SocketClient->ToGameServer()->SendCraftingDialogCloseRequest();
+        Network::GameServer::SendCraftingDialogCloseRequest();
         break;
     case SEASON3A::MIXTYPE_TRAINER:
-        SocketClient->ToGameServer()->SendCloseNpcRequest();
+        Network::GameServer::SendCloseNpcRequest();
         break;
     case SEASON3A::MIXTYPE_ATTACH_SOCKET:
     case SEASON3A::MIXTYPE_DETACH_SOCKET:
         m_SocketSelection.ClearSelection();
-        SocketClient->ToGameServer()->SendCraftingDialogCloseRequest();
+        Network::GameServer::SendCraftingDialogCloseRequest();
         break;
     default:
         break;
@@ -1000,8 +1001,8 @@ void CMixInventory::ConfirmMix(int mixType, int mixId, int socketIndex, const st
             return;
     }
     SetMixState(MIX_REQUESTED);
-    SocketClient->ToGameServer()->SendChaosMachineMixRequest(
-        static_cast<ChaosMachineMixType>(mixId), g_MixRecipeMgr.GetMixSubType());
+    Network::GameServer::SendChaosMachineMixRequest(static_cast<ChaosMachineMixType>(mixId),
+                                                    g_MixRecipeMgr.GetMixSubType());
 }
 
 namespace

@@ -8,6 +8,7 @@
 #include "GameLogic/Quests/CSQuest.h"
 #include "GameLogic/Quests/DialogStructure.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "Character/CharacterManager.h"
 #include "Audio/DSPlaySound.h"
@@ -248,7 +249,7 @@ void CNPCQuest::ProcessOpening()
 
 bool CNPCQuest::ProcessClosing()
 {
-    SocketClient->ToGameServer()->SendCloseNpcRequest();
+    Network::GameServer::SendCloseNpcRequest();
     return true;
 }
 
@@ -344,7 +345,7 @@ void CNPCQuest::RmlClickAnswer(int nAnswerIndex)
     else if (2 == nAnswer)
         g_pNewUISystem->Hide(mu::ui::window::INTERFACE_NPCQUEST);
     else if (3 == nAnswer)
-        SocketClient->ToGameServer()->SendLegacyQuestStateSetRequest(byCurQuestIndex, LegacyQuestState::Active);
+        Network::GameServer::SendLegacyQuestStateSetRequest(byCurQuestIndex, LegacyQuestState::Active);
 
     ::PlayBuffer(SOUND_INTERFACE01);
 
@@ -358,7 +359,7 @@ void CNPCQuest::RmlClickComplete()
     if (!g_csQuest.BeQuestItem() || !m_bCompleteEnabled)
         return;
 
-    SocketClient->ToGameServer()->SendLegacyQuestStateSetRequest(g_csQuest.GetCurrQuestIndex(), LegacyQuestState::Active);
+    Network::GameServer::SendLegacyQuestStateSetRequest(g_csQuest.GetCurrQuestIndex(), LegacyQuestState::Active);
     ::PlayBuffer(SOUND_INTERFACE01);
 }
 

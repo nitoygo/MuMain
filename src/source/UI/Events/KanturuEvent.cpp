@@ -9,6 +9,7 @@
 #include "Engine/AI/ZzzAI.h"
 #include "Render/Effects/ZzzEffect.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "GameLogic/Items/ChangeRingManager.h"
 #include "GameLogic/Items/ItemCategories.h"
@@ -438,13 +439,13 @@ void mu::ui::window::CKanturu2ndEnterNpc::ReceiveKanturu3rdEnter(UI::Kanturu::En
 
 void mu::ui::window::CKanturu2ndEnterNpc::SendRequestKanturu3rdInfo()
 {
-    SocketClient->ToGameServer()->SendKanturuInfoRequest();
+    Network::GameServer::SendKanturuInfoRequest();
     m_dwRefreshTime = timeGetTime();
 }
 
 void mu::ui::window::CKanturu2ndEnterNpc::SendRequestKanturu3rdEnter()
 {
-    SocketClient->ToGameServer()->SendKanturuEnterRequest();
+    Network::GameServer::SendKanturuEnterRequest();
     m_bEnterRequest = true;
 }
 
@@ -452,7 +453,7 @@ void mu::ui::window::CKanturu2ndEnterNpc::ClosingProcess()
 {
     // Releases the server-side NPC dialog. Never on the Enter path: the server drops an enter
     // request once the dialog is closed, and the enter goes out at animation frame 42.
-    SocketClient->ToGameServer()->SendCloseNpcRequest();
+    Network::GameServer::SendCloseNpcRequest();
 }
 
 void mu::ui::window::CKanturu2ndEnterNpc::ProcessRefresh()

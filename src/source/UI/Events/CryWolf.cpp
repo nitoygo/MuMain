@@ -13,6 +13,7 @@
 #include "Engine/Object/ZzzInterface.h"
 #include "Engine/Object/ZzzInventory.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "Core/Utilities/StringUtils.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
@@ -99,7 +100,7 @@ bool mu::ui::window::CCryWolf::Create(CManager* pNewUIMng)
 
 void mu::ui::window::CCryWolf::ClosingProcess()
 {
-    SocketClient->ToGameServer()->SendCloseNpcRequest();
+    Network::GameServer::SendCloseNpcRequest();
 }
 
 float mu::ui::window::CCryWolf::GetLayerDepth()

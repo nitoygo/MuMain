@@ -6,6 +6,7 @@
 #include "I18N/All.h"
 #include "Audio/DSPlaySound.h"
 #include "GameLogic/Combat/DuelMgr.h"
+#include "Network/ServerCommands.h"
 
 #include "Core/Utilities/StringUtils.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
@@ -116,7 +117,7 @@ bool CDuelWatchWindow::Update()
     if (IsVisible() && join >= 0 && join < kRoomCount && m_bChannelEnable[join] == TRUE &&
         g_DuelMgr.IsDuelChannelJoinable(join))
     {
-        SocketClient->ToGameServer()->SendDuelChannelJoinRequest(static_cast<BYTE>(join));
+        Network::GameServer::SendDuelChannelJoinRequest(static_cast<BYTE>(join));
     }
 
     return true;
@@ -135,7 +136,7 @@ void CDuelWatchWindow::OpeningProcess()
 
 void CDuelWatchWindow::ClosingProcess()
 {
-    SocketClient->ToGameServer()->SendCloseNpcRequest();
+    Network::GameServer::SendCloseNpcRequest();
 }
 
 float CDuelWatchWindow::GetLayerDepth()

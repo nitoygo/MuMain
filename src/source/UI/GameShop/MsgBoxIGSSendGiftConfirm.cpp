@@ -4,7 +4,7 @@
 #ifdef KJH_ADD_INGAMESHOP_UI_SYSTEM
 #include "MsgBoxIGSSendGiftConfirm.h"
 
-#include "Network/Server/WSclient.h" // SocketClient
+#include "Network/ServerCommands.h"
 #include "UI/Dialogs/GenericConfirmDialog.h"
 
 void ShowIGSSendGiftConfirmDialog(int iPackageSeq, int iDisplaySeq, int iPriceSeq, DWORD wItemCode, int iCashType,
@@ -32,8 +32,8 @@ void ShowIGSSendGiftConfirmDialog(int iPackageSeq, int iDisplaySeq, int iPriceSe
     };
     cfg.onPrimary = [iPackageSeq, iDisplaySeq, iPriceSeq, wItemCode, iCashType, id, message]
     {
-        SocketClient->ToGameServer()->SendCashShopItemGiftRequest(
-            iPackageSeq, iDisplaySeq, iPriceSeq, wItemCode, iCashType, 0, MU_C16(id.c_str()), MU_C16(message.c_str()));
+        Network::GameServer::SendCashShopItemGiftRequest(iPackageSeq, iDisplaySeq, iPriceSeq, wItemCode, iCashType, 0,
+                                                         MU_C16(id.c_str()), MU_C16(message.c_str()));
     };
     g_pGenericConfirmDialog->Show(std::move(cfg));
 }

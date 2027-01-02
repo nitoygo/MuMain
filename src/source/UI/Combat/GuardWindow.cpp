@@ -13,6 +13,7 @@
 #include "Engine/Object/ZzzInfomation.h"
 #include "Engine/Object/ZzzCharacter.h"
 #include "I18N/All.h"
+#include "Network/ServerCommands.h"
 
 #include "Audio/DSPlaySound.h"
 #include "Guild/GuildTypes.h"
@@ -167,9 +168,9 @@ bool CGuardWindow::Update()
         if (tab == TAB_REGISTER_INFO)
         {
             if (m_eTimeType == CASTLESIEGE_STATE_REGSIEGE || m_eTimeType == CASTLESIEGE_STATE_REGMARK)
-                SocketClient->ToGameServer()->SendCastleSiegeRegisteredGuildsListRequest();
+                Network::GameServer::SendCastleSiegeRegisteredGuildsListRequest();
             else if (m_eTimeType == CASTLESIEGE_STATE_NOTIFY || m_eTimeType == CASTLESIEGE_STATE_READYSIEGE)
-                SocketClient->ToGameServer()->SendCastleOwnerListRequest();
+                Network::GameServer::SendCastleOwnerListRequest();
         }
     }
 
@@ -188,7 +189,7 @@ void CGuardWindow::OpeningProcess()
 {
     SetCurOpenTab(TAB_SIEGE_INFO);
 
-    SocketClient->ToGameServer()->SendCastleSiegeRegistrationStateRequest();
+    Network::GameServer::SendCastleSiegeRegistrationStateRequest();
 }
 
 void CGuardWindow::ClosingProcess()
@@ -196,7 +197,7 @@ void CGuardWindow::ClosingProcess()
     m_GuildLists.ClearDeclarations();
     m_GuildLists.ClearSiegeGuilds();
 
-    SocketClient->ToGameServer()->SendCloseNpcRequest();
+    Network::GameServer::SendCloseNpcRequest();
 }
 
 float CGuardWindow::GetLayerDepth()
@@ -222,7 +223,7 @@ void CGuardWindow::UpdateRegisterTab(GUARD_BUTTON button)
         {
             if (g_SiegeRegistration.IsSufficientDeclareLevel())
             {
-                SocketClient->ToGameServer()->SendCastleSiegeRegistrationRequest();
+                Network::GameServer::SendCastleSiegeRegistrationRequest();
             }
             else
             {
@@ -241,7 +242,7 @@ void CGuardWindow::UpdateRegisterTab(GUARD_BUTTON button)
             int nMarkSlot = FindGuildMarkSlot();
             if (nMarkSlot != -1)
             {
-                SocketClient->ToGameServer()->SendCastleSiegeMarkRegistration(nMarkSlot);
+                Network::GameServer::SendCastleSiegeMarkRegistration(nMarkSlot);
             }
         }
         break;
@@ -283,7 +284,7 @@ void CGuardWindow::UpdateRegisterInfoTab(GUARD_BUTTON button)
         mu::ui::window::GenericDialogConfig cfg;
         cfg.showCancel = true;
         cfg.lines.push_back({I18N::Game::AreYouReallyWantToQuitTheSiegeWargare, false});
-        cfg.onPrimary = [] { SocketClient->ToGameServer()->SendCastleSiegeUnregisterRequest(); };
+        cfg.onPrimary = [] { Network::GameServer::SendCastleSiegeUnregisterRequest(); };
         mu::ui::window::g_pGenericConfirmDialog->Show(std::move(cfg));
     }
 }

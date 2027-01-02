@@ -356,6 +356,12 @@ add_test(
         "-DMU_CONSOLE_SOURCE=${MU_SOURCE}/Core/Utilities/Log/muConsoleDebug.cpp"
         -P "${MU_TESTS}/ui/test_display_settings_contract.cmake"
 )
+# UI code reaches the game through narrow interfaces (Network/ServerCommands.h for the servers), so it could be built
+# on its own against them.
+add_test(NAME ui_reaches_game_through_interfaces
+    COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/check_ui_game_access.py" "${MU_REPO_ROOT}")
+add_test(NAME ui_game_access_check_fixtures
+    COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/test_check_ui_game_access.py")
 
 get_property(mu_static_tests DIRECTORY PROPERTY TESTS)
 set_tests_properties(${mu_static_tests} PROPERTIES LABELS static)

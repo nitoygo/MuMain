@@ -5,6 +5,7 @@
 #include "UI/Social/SocialWindowBase.h"
 #include "UI/Core/WindowCommon.h"
 #include "Render/Textures/ZzzTexture.h"
+#include "Network/ServerCommands.h"
 
 #include "Engine/Object/ZzzCharacter.h"
 
@@ -82,8 +83,8 @@ bool mu::ui::window::CSiegeWarCommander::OnUpdateMouseEvent()
         SelectCmd.byY = static_cast<BYTE>(256 - (static_cast<int>(local.y) + m_MiniMapScaleOffset.y) * m_iMiniMapScale);
         SelectCmd.byLifeTime = 100;
 
-        SocketClient->ToGameServer()->SendCastleGuildCommand(SelectCmd.byTeam, SelectCmd.byX, SelectCmd.byY,
-                                                             static_cast<CastleSiegeGuildCommandType>(SelectCmd.byCmd));
+        Network::GameServer::SendCastleGuildCommand(SelectCmd.byTeam, SelectCmd.byX, SelectCmd.byY,
+                                                    static_cast<CastleSiegeGuildCommandType>(SelectCmd.byCmd));
 
         m_iCurSelectBtnCommand = -1;
 

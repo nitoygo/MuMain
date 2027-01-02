@@ -6,6 +6,7 @@
 #include "UI/NPCs/EmpireGuardianNPC.h"
 #include "I18N/All.h"
 #include "UI/RmlBridge/RmlTheme.h"
+#include "Network/ServerCommands.h"
 
 #include "Audio/DSPlaySound.h"
 #include "UI/Social/SocialWindowBase.h"
@@ -83,7 +84,7 @@ bool CEmpireGuardianNPC::Update()
         return true;
     if (pressed == 0)
     {
-        SocketClient->ToGameServer()->SendEnterEmpireGuardianEvent();
+        Network::GameServer::SendEnterEmpireGuardianEvent();
         ::PlayBuffer(SOUND_INTERFACE01);
         m_bCanClick = false;
     }
@@ -152,7 +153,7 @@ void CEmpireGuardianNPC::ClosingProcess()
 {
     // Jerint opened a dialog on the server; until it hears the dialog closed, it refuses the use of every item
     // (potions included) and other NPCs.
-    SocketClient->ToGameServer()->SendCloseNpcRequest();
+    Network::GameServer::SendCloseNpcRequest();
 }
 
 // Into the theme's .entry-item-box (the original's 20x27 centred at y 50 + 70).
