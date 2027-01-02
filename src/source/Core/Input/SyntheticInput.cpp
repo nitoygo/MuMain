@@ -1,7 +1,9 @@
 #include "stdafx.h"
 #include "Core/Input/SyntheticInput.h"
 
+#include "Core/Input/Gamepad.h"
 #include "Core/Input/KeyState.h"
+#include "Core/Input/PadKeys.h"
 #include "Core/Input/UiInputRouter.h"
 
 #include <SDL3/SDL.h>
@@ -108,22 +110,62 @@ struct NamedKey
 // Every key the SDL key-state shim translates (`VkToScancode`), by the name
 // a caller types.
 constexpr NamedKey NamedKeys[] = {
-    {"esc", VK_ESCAPE},     {"escape", VK_ESCAPE}, {"enter", VK_RETURN},
-    {"return", VK_RETURN},  {"tab", VK_TAB},       {"space", VK_SPACE},
-    {"backspace", VK_BACK}, {"home", VK_HOME},     {"end", VK_END},
-    {"insert", VK_INSERT},  {"delete", VK_DELETE}, {"pageup", VK_PRIOR},
-    {"pagedown", VK_NEXT},  {"up", VK_UP},         {"down", VK_DOWN},
-    {"left", VK_LEFT},      {"right", VK_RIGHT},   {"printscreen", VK_SNAPSHOT},
-    {"f1", VK_F1},          {"f2", VK_F2},         {"f3", VK_F3},
-    {"f4", VK_F4},          {"f5", VK_F5},         {"f6", VK_F6},
-    {"f7", VK_F7},          {"f8", VK_F8},         {"f9", VK_F9},
-    {"f10", VK_F10},        {"f11", VK_F11},       {"f12", VK_F12},
+    {"esc", VK_ESCAPE},
+    {"escape", VK_ESCAPE},
+    {"enter", VK_RETURN},
+    {"return", VK_RETURN},
+    {"tab", VK_TAB},
+    {"space", VK_SPACE},
+    {"backspace", VK_BACK},
+    {"home", VK_HOME},
+    {"end", VK_END},
+    {"insert", VK_INSERT},
+    {"delete", VK_DELETE},
+    {"pageup", VK_PRIOR},
+    {"pagedown", VK_NEXT},
+    {"up", VK_UP},
+    {"down", VK_DOWN},
+    {"left", VK_LEFT},
+    {"right", VK_RIGHT},
+    {"printscreen", VK_SNAPSHOT},
+    {"f1", VK_F1},
+    {"f2", VK_F2},
+    {"f3", VK_F3},
+    {"f4", VK_F4},
+    {"f5", VK_F5},
+    {"f6", VK_F6},
+    {"f7", VK_F7},
+    {"f8", VK_F8},
+    {"f9", VK_F9},
+    {"f10", VK_F10},
+    {"f11", VK_F11},
+    {"f12", VK_F12},
     {"alt", VK_MENU},
+    // A gamepad's buttons (Core/Input/PadKeys.h), pressed as a pad would press them.
+    {"pada", Core::Input::PadA},
+    {"padb", Core::Input::PadB},
+    {"padx", Core::Input::PadX},
+    {"pady", Core::Input::PadY},
+    {"padlb", Core::Input::PadLB},
+    {"padrb", Core::Input::PadRB},
+    {"padlt", Core::Input::PadLT},
+    {"padrt", Core::Input::PadRT},
+    {"padup", Core::Input::PadUp},
+    {"paddown", Core::Input::PadDown},
+    {"padleft", Core::Input::PadLeft},
+    {"padright", Core::Input::PadRight},
+    {"padmenu", Core::Input::PadMenu},
+    {"padview", Core::Input::PadView},
+    {"padl3", Core::Input::PadL3},
+    {"padr3", Core::Input::PadR3},
+    {"padrsleft", Core::Input::PadRSLeft},
+    {"padrsright", Core::Input::PadRSRight},
 };
 
 constexpr std::string_view KeyNameList =
     "a-z, 0-9, esc, enter, tab, space, backspace, home, end, insert, delete, pageup, pagedown, "
-    "up, down, left, right, printscreen, f1-f12, alt";
+    "up, down, left, right, printscreen, f1-f12, alt, pada, padb, padx, pady, padlb, padrb, padlt, padrt, padup, "
+    "paddown, padleft, padright, padmenu, padview, padl3, padr3, padrsleft, padrsright";
 
 std::string Lowercase(std::string_view text)
 {
@@ -494,6 +536,23 @@ namespace
 void AdvanceKey()
 {
     bool propagates = true;
+    // A pad's button goes to the gamepad, as its own press would, for a frame.
+    if (Core::Input::IsPadKey(g_injection.virtualKey))
+    {
+        if (g_injection.stage == Stage::Idle)
+        {
+            Core::Input::Gamepad::Inject(g_injection.virtualKey, true);
+            g_injection.stage = Stage::Pressed;
+        }
+        else if (g_injection.stage == Stage::Pressed)
+        {
+            Core::Input::Gamepad::Inject(g_injection.virtualKey, false);
+            g_injection.stage = Stage::Released;
+        }
+        else
+            g_injection = {};
+        return;
+    }
     if (g_injection.stage == Stage::Idle)
     {
         if (!DeliverKey(true, g_injection.virtualKey, propagates))
@@ -705,6 +764,10 @@ void Reset()
     {
         RetractButton();
     }
+    // A pad's button the script pressed lets go with it.
+    if (g_injection.kind == Kind::Key && g_injection.stage == Stage::Pressed &&
+        Core::Input::IsPadKey(g_injection.virtualKey))
+        Core::Input::Gamepad::Inject(g_injection.virtualKey, false);
     g_injection = {};
 }
 } // namespace Core::Input::Synthetic

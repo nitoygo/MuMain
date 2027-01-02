@@ -312,7 +312,15 @@ bool mu::ui::window::CChatInputBox::UpdateKeyEvent()
         }
     }
 
-    if (false == IsVisible() && mu::ui::window::IsPress(VK_RETURN))
+    // The Chat action (a pad's stick click, or a key the player gives it) opens the box as Enter does and closes
+    // it again, since a pad has no Enter to send an empty line with.
+    const bool chatAction = Core::Input::IsActionPressed(Core::Input::KeyAction::Chat);
+    if (chatAction && IsVisible())
+    {
+        g_pNewUISystem->Hide(mu::ui::window::INTERFACE_CHATINPUTBOX);
+        return false;
+    }
+    if (false == IsVisible() && (chatAction || mu::ui::window::IsPress(VK_RETURN)))
     {
 #ifdef _EDITOR
         // Don't open chat if editor has keyboard focus. An Enter the control socket injects never

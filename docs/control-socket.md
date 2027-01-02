@@ -200,7 +200,9 @@ after the reply, even though the rest of the game keeps the injected point.
 Keys are
 case-insensitive: letters, digits, `esc`, `enter`, `tab`, `space`, `backspace`,
 `home`, `end`, `insert`, `delete`, `pageup`, `pagedown`, arrows,
-`printscreen`, `f1`–`f12` and `alt`.
+`printscreen`, `f1`–`f12` and `alt`, and a gamepad's buttons, pressed as the pad would press them:
+`pada`, `padb`, `padx`, `pady`, `padlb`, `padrb`, `padlt`, `padrt`, `padup`, `paddown`, `padleft`,
+`padright`, `padmenu`, `padview`, `padl3`, `padr3`, `padrsleft` and `padrsright`.
 
 Focus a text field with a supported UI click or keyboard navigation before
 `type`. For example, `{"cmd":"type","text":"hello"}` inserts committed text;

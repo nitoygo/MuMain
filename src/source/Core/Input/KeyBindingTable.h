@@ -78,6 +78,7 @@ enum class KeyAction : int
     ChatFrame,
     ChatScrollUp,
     ChatScrollDown,
+    Chat,
     ChatMacro1,
     ChatMacro2,
     ChatMacro3,
@@ -116,7 +117,7 @@ enum class KeyKind : std::uint8_t
 {
     Press,   // once, when the key goes down (opens a window)
     Hold,    // as long as the key is down (walks)
-    Modifier // a modifier key held with something else (Ctrl force-attacks); takes only Ctrl, Shift or Alt
+    Modifier // a modifier key held with something else (Ctrl force-attacks); takes only Ctrl, Shift, Alt or PadRT
 };
 
 // Modifier keys held with a key, as bits.
@@ -126,6 +127,7 @@ enum KeyModifier : std::uint8_t
     ModCtrl = 1,
     ModShift = 2,
     ModAlt = 4,
+    ModPad = 8, // a gamepad's right trigger, held for a second set of buttons
 };
 
 // One key with the modifiers held with it ("Ctrl+F"). key 0 is no key.
@@ -141,8 +143,11 @@ struct KeyChord
     bool operator==(const KeyChord&) const = default;
 };
 
-// An action takes up to this many chords, the table's Primary and Secondary columns.
-inline constexpr int MaxKeysPerAction = 2;
+// An action takes up to this many chords: the table's Primary and Secondary columns, keyboard keys, and its
+// Controller column, a gamepad button (Core/Input/PadKeys.h) alone or with the right trigger held.
+inline constexpr int KeyboardColumns = 2;
+inline constexpr int PadColumn = 2;
+inline constexpr int MaxKeysPerAction = 3;
 using ActionKeys = std::array<KeyChord, MaxKeysPerAction>;
 
 // An action: a KeyAction, or one an extra file adds (Data/Input/KeyActions.*.json) that the game's code finds by its
@@ -165,7 +170,7 @@ struct KeyActionInfo
     std::string category; // one of KeyActionCatalog::categories: the table's section
     int context = 0;      // index into KeyActionCatalog::contexts
     KeyKind kind = KeyKind::Press;
-    ActionKeys defaults{};
+    ActionKeys defaults{}; // the Controller column from the file's "pad"
     // A feature the action needs ("InGameShop"), empty for none. While the game says it is off, the action is not
     // listed, never counts and shares its keys with no one (KeyBindingTable's availability).
     std::string feature;
@@ -203,11 +208,12 @@ std::vector<std::string> CheckCatalog(KeyActionCatalog& catalog);
 
 // The keys a player can bind, in the order a key capture tries them: letters, digits, F1 to F12, the numpad, then
 // Tab, Space, Insert, Delete, Home, End, Page Up, Page Down, the arrows, Print Screen and the punctuation keys (- = [ ]
-// \ ; ' ` , . / and the two extra keys of ISO and Brazilian keyboards). Escape and Enter stay out (they close windows
-// and open the chat), and so do keys the input layer cannot read. The modifiers are in ModifierKeys().
+// \ ; ' ` , . / and the two extra keys of ISO and Brazilian keyboards), then a gamepad's buttons. Escape and Enter
+// stay out (they close windows and open the chat), and so do keys the input layer cannot read. The modifiers are in
+// ModifierKeys().
 std::span<const int> BindableKeys();
 bool IsBindableKey(int virtualKey);
-// Ctrl, Shift and Alt, the keys a Modifier action takes.
+// Ctrl, Shift, Alt and a gamepad's right trigger, the keys a Modifier action takes.
 std::span<const int> ModifierKeys();
 bool IsModifierKey(int virtualKey);
 // The modifier bit of Ctrl, Shift or Alt; ModNone for any other key.
@@ -233,6 +239,11 @@ std::optional<ActionKeys> ParseKeys(std::wstring_view text);
 // Whether an action of this kind can take the chord: a Modifier action takes a modifier key alone, the others a
 // bindable key with or without modifiers.
 bool FitsKind(KeyKind kind, const KeyChord& chord);
+// Whether a column takes the chord: the keyboard columns keys with Ctrl, Shift or Alt; the Controller column a
+// gamepad's buttons with its right trigger.
+bool FitsColumn(int column, const KeyChord& chord);
+// A gamepad button's short label as the pad prints it ("A", "LB", "RT"); empty for any other key.
+std::wstring_view PadKeyLabel(int virtualKey);
 
 class KeyBindingTable
 {
@@ -246,6 +257,9 @@ public:
     [[nodiscard]] const ActionKeys& Keys(ActionId action) const;
     [[nodiscard]] bool Uses(ActionId action, const KeyChord& chord) const;
     [[nodiscard]] bool IsDefault(ActionId action) const;
+    // Whether the keyboard columns, or the Controller column, are the defaults (each has its config.ini section).
+    [[nodiscard]] bool KeyboardIsDefault(ActionId action) const;
+    [[nodiscard]] bool PadIsDefault(ActionId action) const;
     [[nodiscard]] bool HasKey(ActionId action) const;
 
     // The action's chord in this column (0 Primary, 1 Secondary) from now on; a chord that is not set clears it.

@@ -1,5 +1,6 @@
 // The options window's Controls tab: every action of Data/Input/KeyActions.json with its keys. A click on a row's key
-// waits for the next key with the modifiers held (UpdateKeyCapture()), which then becomes the action's first key;
+// waits for the next key with the modifiers held (UpdateKeyCapture()), which then becomes that column's key (the third,
+// Controller, takes a gamepad button);
 // Escape cancels. An action of the same context that had that key loses it, and the row says so. Each change is
 // saved at once (Core/Input/KeyBindings.h).
 #include "stdafx.h"
@@ -48,6 +49,7 @@ const std::array<const wchar_t* const*, Core::Input::KeyActionCount> s_Labels{
     &I18N::Game::KeyActionWalkRight,
     &I18N::Game::KeyActionChatMessagesOnly, &I18N::Game::KeyActionChatWhisperLock, &I18N::Game::KeyActionChatResize,
     &I18N::Game::KeyActionChatFrame, &I18N::Game::KeyActionChatScrollUp, &I18N::Game::KeyActionChatScrollDown,
+    &I18N::Game::KeyActionChat,
     &I18N::Game::KeyActionChatMacro1, &I18N::Game::KeyActionChatMacro2, &I18N::Game::KeyActionChatMacro3,
     &I18N::Game::KeyActionChatMacro4, &I18N::Game::KeyActionChatMacro5, &I18N::Game::KeyActionChatMacro6,
     &I18N::Game::KeyActionChatMacro7, &I18N::Game::KeyActionChatMacro8, &I18N::Game::KeyActionChatMacro9,
@@ -152,6 +154,7 @@ void mu::ui::window::COptionWindow::BindKeyBindingModel(Rml::DataModelConstructo
     c.Bind("key_action_column_label", &model.keyActionColumnLabel);
     c.Bind("key_primary_label", &model.keyPrimaryLabel);
     c.Bind("key_secondary_label", &model.keySecondaryLabel);
+    c.Bind("key_pad_label", &model.keyPadLabel);
     c.Bind("key_default_label", &model.keyDefaultLabel);
     c.Bind("keys_reset_all_label", &model.keysResetAllLabel);
     auto keyRow = c.RegisterStruct<KeyRowModel>();
@@ -159,6 +162,7 @@ void mu::ui::window::COptionWindow::BindKeyBindingModel(Rml::DataModelConstructo
     keyRow.RegisterMember("label", &KeyRowModel::label);
     keyRow.RegisterMember("primary", &KeyRowModel::primary);
     keyRow.RegisterMember("secondary", &KeyRowModel::secondary);
+    keyRow.RegisterMember("pad", &KeyRowModel::pad);
     keyRow.RegisterMember("note", &KeyRowModel::note);
     keyRow.RegisterMember("capturing", &KeyRowModel::capturing);
     keyRow.RegisterMember("custom", &KeyRowModel::custom);
@@ -195,6 +199,7 @@ void mu::ui::window::COptionWindow::SyncKeyBindingModel(OptionRmlModel& model)
     SyncLabel(model.keyActionColumnLabel, "key_action_column_label", I18N::Game::KeyBindingActionColumn);
     SyncLabel(model.keyPrimaryLabel, "key_primary_label", I18N::Game::KeyBindingPrimary);
     SyncLabel(model.keySecondaryLabel, "key_secondary_label", I18N::Game::KeyBindingSecondary);
+    SyncLabel(model.keyPadLabel, "key_pad_label", I18N::Game::KeyBindingController);
     SyncLabel(model.keyDefaultLabel, "key_default_label", I18N::Game::KeyBindingDefault);
     SyncLabel(model.keysResetAllLabel, "keys_reset_all_label", I18N::Game::KeyBindingsResetAll);
     if (!Core::Input::HasKeyActionCatalog())
@@ -228,6 +233,7 @@ void mu::ui::window::COptionWindow::SyncKeyBindingModel(OptionRmlModel& model)
             const Core::Input::ActionKeys& keys = table.Keys(info.action);
             row.primary = row.capturing == 0 ? press : KeyText(keys[0]);
             row.secondary = row.capturing == 1 ? press : KeyText(keys[1]);
+            row.pad = row.capturing == Core::Input::PadColumn ? press : KeyText(keys[Core::Input::PadColumn]);
             row.custom = !table.IsDefault(info.action);
             if (row.action == m_iLastBoundKeyAction)
                 row.note =
@@ -267,22 +273,17 @@ bool mu::ui::window::COptionWindow::UpdateKeyCapture()
     const Core::Input::ActionId action(m_iCapturingKeyAction);
     const bool modifierAction =
         Core::Input::KeyBindings().Catalog().Info(action).kind == Core::Input::KeyKind::Modifier;
+    // Only keys of the waiting column count: a controller button for the Controller column, held with the pad's
+    // modifier; a keyboard key for the others, held with the keyboard's.
+    const int column = m_iCapturingKeyColumn;
+    const int heldMods =
+        Core::Input::HeldModifiers() & (column == Core::Input::PadColumn ? Core::Input::ModPad : ~Core::Input::ModPad);
     std::optional<Core::Input::KeyChord> chord;
-    if (modifierAction)
+    for (const int key : modifierAction ? Core::Input::ModifierKeys() : Core::Input::BindableKeys())
     {
-        for (const int key : Core::Input::ModifierKeys())
-        {
-            if (mu::ui::window::IsPress(key))
-                chord = Core::Input::KeyChord{key};
-        }
-    }
-    else
-    {
-        for (const int key : Core::Input::BindableKeys())
-        {
-            if (mu::ui::window::IsPress(key))
-                chord = Core::Input::KeyChord{key, Core::Input::HeldModifiers()};
-        }
+        const Core::Input::KeyChord pressed{key, modifierAction ? 0 : heldMods};
+        if (mu::ui::window::IsPress(key) && Core::Input::FitsColumn(column, pressed))
+            chord = pressed;
     }
     if (chord)
     {

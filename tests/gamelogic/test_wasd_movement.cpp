@@ -63,3 +63,20 @@ TEST_CASE("WASD: two keys walk the diagonal, snapped to a tile direction")
     CHECK(w10.x == 0);
     CHECK(w10.y == 1);
 }
+
+TEST_CASE("the on-screen stick: the walk goes the octant it points into, however far it points")
+{
+    Step s;
+    // Mostly up, a little right: forward, as W.
+    Engine::Characters::ComputeWasdTileStep(0.9f, 0.2f, 0.f, s.x, s.y);
+    CHECK(s.x == 0);
+    CHECK(s.y == 1);
+    // Half-way up and right, pushed only a little: the diagonal.
+    Engine::Characters::ComputeWasdTileStep(0.3f, 0.3f, 0.f, s.x, s.y);
+    CHECK(s.x == 1);
+    CHECK(s.y == 1);
+    // Down and a little left: back, as S.
+    Engine::Characters::ComputeWasdTileStep(-0.8f, -0.1f, 0.f, s.x, s.y);
+    CHECK(s.x == 0);
+    CHECK(s.y == -1);
+}

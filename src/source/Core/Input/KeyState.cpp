@@ -1,5 +1,8 @@
 #include "stdafx.h"
 #include "Core/Input/KeyState.h"
+#include "Core/Input/ControlActions.h"
+#include "Core/Input/Gamepad.h"
+#include "Core/Input/PadKeys.h"
 #include "Core/Input/SyntheticInput.h"
 
 #include <SDL3/SDL.h>
@@ -150,6 +153,8 @@ void ClearPressEdges()
 {
     g_keyPressEdges.reset();
     g_buttonPressEdges.reset();
+    Gamepad::ClearPressEdges();
+    ControlActions::ClearPressed();
 }
 
 bool IsKeyDown(int virtualKey)
@@ -166,6 +171,11 @@ bool IsKeyDown(int virtualKey)
         return false;
     }
 #endif
+    // A gamepad's buttons are keys of their own (Core/Input/PadKeys.h).
+    if (IsPadKey(virtualKey))
+    {
+        return Gamepad::IsDown(virtualKey);
+    }
     // So is one an input source outside the devices holds (SetHeldKeyQuery()).
     if (g_heldKeyQuery != nullptr && g_heldKeyQuery(virtualKey))
     {

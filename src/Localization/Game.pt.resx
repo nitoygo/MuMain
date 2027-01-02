@@ -9087,6 +9087,9 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="Key binding secondary" xml:space="preserve">
     <value>Secundária</value>
   </data>
+  <data name="Key binding controller" xml:space="preserve">
+    <value>Controle</value>
+  </data>
   <data name="Key binding press" xml:space="preserve">
     <value>Aperte uma tecla...</value>
   </data>
@@ -9287,6 +9290,9 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   </data>
   <data name="Key action chat scroll down" xml:space="preserve">
     <value>Chat: rolar para baixo</value>
+  </data>
+  <data name="Key action chat" xml:space="preserve">
+    <value>Chat: abrir</value>
   </data>
   <data name="Key action chat macro 1" xml:space="preserve">
     <value>Macro de chat 1 (segurar)</value>

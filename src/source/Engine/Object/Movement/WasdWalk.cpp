@@ -4,6 +4,7 @@
 #include "Camera/CameraState.h"
 #include "Core/Input/KeyBindings.h"
 #include "Core/Input/KeyState.h"
+#include "Core/Input/VirtualStick.h"
 #include "Engine/AI/ZzzAI.h"
 #include "Engine/Object/Movement/FrameTime.h"
 #include "Engine/Object/PlayerActionState.h"
@@ -128,9 +129,9 @@ void StopWasdWalk(CHARACTER* c)
 }
 } // namespace
 
-void ComputeWasdTileStep(int forward, int strafe, float cameraYawDeg, int& outStepX, int& outStepY)
+void ComputeWasdTileStep(float forward, float strafe, float cameraYawDeg, int& outStepX, int& outStepY)
 {
-    if (forward == 0 && strafe == 0)
+    if (forward == 0.f && strafe == 0.f)
     {
         outStepX = 0;
         outStepY = 0;
@@ -141,8 +142,8 @@ void ComputeWasdTileStep(int forward, int strafe, float cameraYawDeg, int& outSt
     const float sinYaw = std::sin(yawRad);
     const float cosYaw = std::cos(yawRad);
 
-    const float worldX = static_cast<float>(forward) * sinYaw + static_cast<float>(strafe) * cosYaw;
-    const float worldY = static_cast<float>(forward) * cosYaw - static_cast<float>(strafe) * sinYaw;
+    const float worldX = forward * sinYaw + strafe * cosYaw;
+    const float worldY = forward * cosYaw - strafe * sinYaw;
 
     const float angle = std::atan2(worldY, worldX);
     const float snapped = std::round(angle / kOctantRad) * kOctantRad;
@@ -189,7 +190,16 @@ bool UpdateWasdWalk(CHARACTER* c, OBJECT* o)
     if (Core::Input::IsActionDown(Core::Input::KeyAction::WalkLeft))
         strafe -= 1;
 
-    if (forward == 0 && strafe == 0)
+    float forwardAmount = static_cast<float>(forward);
+    float strafeAmount = static_cast<float>(strafe);
+    // No walking key held: the on-screen stick steers, toward where it points.
+    if (forward == 0 && strafe == 0 && Core::Input::VirtualStick::Active())
+    {
+        forwardAmount = Core::Input::VirtualStick::Up();
+        strafeAmount = Core::Input::VirtualStick::Right();
+    }
+
+    if (forwardAmount == 0.f && strafeAmount == 0.f)
     {
         StopWasdWalk(c);
         return false;
@@ -213,7 +223,7 @@ bool UpdateWasdWalk(CHARACTER* c, OBJECT* o)
 
     int stepX = 0;
     int stepY = 0;
-    ComputeWasdTileStep(forward, strafe, g_Camera.Angle[2], stepX, stepY);
+    ComputeWasdTileStep(forwardAmount, strafeAmount, g_Camera.Angle[2], stepX, stepY);
 
     const int curX = static_cast<int>(c->PositionX);
     const int curY = static_cast<int>(c->PositionY);

@@ -258,6 +258,17 @@ mu_add_test(
 )
 
 mu_add_test(
+    NAME gamepad_tests
+    SOURCES
+        test_gamepad.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/Core/Input/Gamepad.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/Core/Input/ControlActions.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/Core/Input/VirtualStick.cpp
+    LINK_LIBS
+        SDL3::SDL3
+)
+
+mu_add_test(
     NAME key_binding_tests
     SOURCES
         test_key_bindings.cpp

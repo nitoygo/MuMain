@@ -25,7 +25,8 @@
       "keys": [
         "I",
         "V"
-      ]
+      ],
+      "pad": "PadView"
     },
     {
       "id": "Character",
@@ -73,7 +74,8 @@
       "context": "World",
       "keys": [
         "U"
-      ]
+      ],
+      "pad": "PadMenu"
     },
     {
       "id": "CommandWindow",
@@ -155,7 +157,8 @@
       "context": "World",
       "keys": [
         "Home"
-      ]
+      ],
+      "pad": "PadL3"
     },
     {
       "id": "HideWindows",
@@ -171,7 +174,8 @@
       "context": "World",
       "keys": [
         "Q"
-      ]
+      ],
+      "pad": "PadUp"
     },
     {
       "id": "ItemHotKey2",
@@ -179,7 +183,8 @@
       "context": "World",
       "keys": [
         "W"
-      ]
+      ],
+      "pad": "PadRight"
     },
     {
       "id": "ItemHotKey3",
@@ -187,7 +192,8 @@
       "context": "World",
       "keys": [
         "E"
-      ]
+      ],
+      "pad": "PadDown"
     },
     {
       "id": "ItemHotKey4",
@@ -195,7 +201,8 @@
       "context": "World",
       "keys": [
         "R"
-      ]
+      ],
+      "pad": "PadLeft"
     },
     {
       "id": "PickUpItems",
@@ -259,7 +266,8 @@
       "context": "World",
       "keys": [
         "1"
-      ]
+      ],
+      "pad": "PadX"
     },
     {
       "id": "SkillSlot2",
@@ -267,7 +275,8 @@
       "context": "World",
       "keys": [
         "2"
-      ]
+      ],
+      "pad": "PadY"
     },
     {
       "id": "SkillSlot3",
@@ -275,7 +284,8 @@
       "context": "World",
       "keys": [
         "3"
-      ]
+      ],
+      "pad": "PadB"
     },
     {
       "id": "SkillSlot4",
@@ -283,7 +293,8 @@
       "context": "World",
       "keys": [
         "4"
-      ]
+      ],
+      "pad": "PadLB"
     },
     {
       "id": "SkillSlot5",
@@ -291,7 +302,8 @@
       "context": "World",
       "keys": [
         "5"
-      ]
+      ],
+      "pad": "PadRB"
     },
     {
       "id": "SkillSlot6",
@@ -299,7 +311,8 @@
       "context": "World",
       "keys": [
         "6"
-      ]
+      ],
+      "pad": "PadRT+PadX"
     },
     {
       "id": "SkillSlot7",
@@ -307,7 +320,8 @@
       "context": "World",
       "keys": [
         "7"
-      ]
+      ],
+      "pad": "PadRT+PadY"
     },
     {
       "id": "SkillSlot8",
@@ -315,7 +329,8 @@
       "context": "World",
       "keys": [
         "8"
-      ]
+      ],
+      "pad": "PadRT+PadB"
     },
     {
       "id": "SkillSlot9",
@@ -323,7 +338,8 @@
       "context": "World",
       "keys": [
         "9"
-      ]
+      ],
+      "pad": "PadRT+PadLB"
     },
     {
       "id": "SkillSlot10",
@@ -331,7 +347,8 @@
       "context": "World",
       "keys": [
         "0"
-      ]
+      ],
+      "pad": "PadRT+PadRB"
     },
     {
       "id": "AssignHotkey",
@@ -485,6 +502,13 @@
       "keys": [
         "PageDown"
       ]
+    },
+    {
+      "id": "Chat",
+      "category": "Chat",
+      "context": "World",
+      "keys": [],
+      "pad": "PadR3"
     },
     {
       "id": "ChatMacro1",

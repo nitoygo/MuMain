@@ -5,9 +5,10 @@ struct OBJECT;
 
 namespace Engine::Characters
 {
-/// Converts WASD input (forward/strafe in {-1, 0, 1}) and camera yaw (degrees)
-/// into an 8-way integer tile step (outStepX, outStepY in {-1, 0, 1}).
-void ComputeWasdTileStep(int forward, int strafe, float cameraYawDeg, int& outStepX, int& outStepY);
+/// Converts a walking direction (forward/strafe: the keys' -1, 0 or 1, or how far the on-screen
+/// stick points, in -1..1) and camera yaw (degrees) into an 8-way integer tile step
+/// (outStepX, outStepY in {-1, 0, 1}).
+void ComputeWasdTileStep(float forward, float strafe, float cameraYawDeg, int& outStepX, int& outStepY);
 
 /// Processes one frame of keyboard walking for the local Hero: the walking actions of the key bindings
 /// (Core::Input::KeyAction::WalkForward and the others), which have no key until the player gives them one.

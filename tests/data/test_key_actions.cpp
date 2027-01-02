@@ -2,6 +2,7 @@
 #include "doctest.h"
 
 #include "Core/Input/KeyBindings.h"
+#include "Core/Input/PadKeys.h"
 #include "Data/DataHandler/TextFile.h"
 #include "Data/GameData/InputData/KeyActionsJson.h"
 #include "Data/GameData/ItemData/ItemDataIssue.h"
@@ -43,7 +44,16 @@ TEST_CASE("The shipped key actions list every action the game reads, with the ga
     CHECK(issues.empty());
     REQUIRE(catalog.actions.size() == static_cast<std::size_t>(Core::Input::KeyActionCount));
 
-    CHECK(catalog.Info(KeyAction::Inventory).defaults == Core::Input::ActionKeys{KeyChord{'I'}, KeyChord{'V'}});
+    CHECK(catalog.Info(KeyAction::Inventory).defaults ==
+          Core::Input::ActionKeys{KeyChord{'I'}, KeyChord{'V'}, KeyChord{Core::Input::PadView}});
+    // A controller reaches the game's actions: the face buttons and bumpers choose skill slots, RT held is the second
+    // set, the d-pad uses potions, the right stick's click opens the chat.
+    CHECK(catalog.Info(KeyAction::SkillSlot1).defaults[Core::Input::PadColumn] == KeyChord{Core::Input::PadX});
+    CHECK(catalog.Info(KeyAction::SkillSlot6).defaults[Core::Input::PadColumn] ==
+          KeyChord{Core::Input::PadX, Core::Input::ModPad});
+    CHECK(catalog.Info(KeyAction::ItemHotKey1).defaults[Core::Input::PadColumn] == KeyChord{Core::Input::PadUp});
+    CHECK(catalog.Info(KeyAction::Chat).defaults[Core::Input::PadColumn] == KeyChord{Core::Input::PadR3});
+    CHECK_FALSE(catalog.Info(KeyAction::Chat).defaults[0].IsSet());
     CHECK(catalog.Info(KeyAction::SkillSlot10).defaults[0] == KeyChord{'0'});
     CHECK(catalog.Info(KeyAction::PetCommand2).defaults[0] == KeyChord{'2', Core::Input::ModShift});
     CHECK(catalog.Info(KeyAction::ChatMacro1).defaults[0] == KeyChord{'1', Core::Input::ModAlt});
@@ -87,6 +97,9 @@ TEST_CASE("A key actions file with a problem keeps the catalog as it was [key_ac
     broken("\"keys\": [\n        \"C\"\n      ]", "\"keys\": [\n        \"Escape\"\n      ]");
     broken("\"keys\": [\n        \"C\"\n      ]", "\"keys\": [\n        \"I\"\n      ]");
     broken("\"kind\": \"modifier\"", "\"kind\": \"sometimes\"");
+    // The pad's button is a gamepad button; the keyboard's keys are not.
+    broken("\"pad\": \"PadView\"", "\"pad\": \"V\"");
+    broken("\"keys\": [\n        \"C\"\n      ]", "\"keys\": [\n        \"PadB\"\n      ]");
     broken("\"context\": \"Inventory\"", "\"context\": \"Nowhere\"");
 }
 

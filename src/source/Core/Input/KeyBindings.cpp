@@ -2,6 +2,8 @@
 
 #include "Core/Input/KeyBindings.h"
 
+#include "Core/Input/ControlActions.h"
+
 #include "Core/Input/KeyState.h"
 #include "Core/Platform/UserFolder.h"
 #include "Core/Platform/WinCompat.h"
@@ -25,6 +27,9 @@ namespace Core::Input
 namespace
 {
 constexpr wchar_t Section[] = L"KeyBindings";
+// The Controller column, a line of its own so an older line of keyboard keys keeps its meaning; an empty value is no
+// button.
+constexpr wchar_t PadSection[] = L"PadBindings";
 // What a missing line reads as: not a key name, so the action keeps its default.
 constexpr wchar_t Missing[] = L"?";
 // The old on/off setting of WASD movement, which the walking actions replace.
@@ -84,7 +89,10 @@ void Save(ActionId action)
     const std::wstring id = Widened(table.Catalog().Info(action).id);
     const std::wstring value = FormatKeys(table.Keys(action));
     // A default needs no line; a null value removes it (Windows INI API).
-    WritePrivateProfileStringW(Section, id.c_str(), table.IsDefault(action) ? nullptr : value.c_str(),
+    WritePrivateProfileStringW(Section, id.c_str(), table.KeyboardIsDefault(action) ? nullptr : value.c_str(),
+                               ConfigPath().c_str());
+    const std::wstring pad = FormatChord(table.Keys(action)[PadColumn]);
+    WritePrivateProfileStringW(PadSection, id.c_str(), table.PadIsDefault(action) ? nullptr : pad.c_str(),
                                ConfigPath().c_str());
 }
 
@@ -96,7 +104,15 @@ void Save(ActionId action)
 void Load(KeyBindingTable& table, std::vector<ActionId>& moved)
 {
     const std::wstring path = ConfigPath();
-    std::vector<std::pair<ActionId, ActionKeys>> lines;
+    // The columns a line gives: the keyboard's two, or the Controller's one.
+    struct Line
+    {
+        ActionId action;
+        ActionKeys keys;
+        int first;
+        int count;
+    };
+    std::vector<Line> lines;
     for (const KeyActionInfo& info : table.Catalog().actions)
     {
         std::array<wchar_t, 64> value{};
@@ -106,13 +122,29 @@ void Load(KeyBindingTable& table, std::vector<ActionId>& moved)
         const std::optional<ActionKeys> keys = ParseKeys(value.data());
         if (keys && std::all_of(keys->begin(), keys->end(),
                                 [&](const KeyChord& chord) { return !chord.IsSet() || FitsKind(info.kind, chord); }))
-            lines.emplace_back(info.action, *keys);
-    }
-    for (const auto& [action, keys] : lines)
-    {
-        for (int column = 0; column < MaxKeysPerAction; ++column)
+            lines.push_back({info.action, *keys, 0, KeyboardColumns});
+
+        std::array<wchar_t, 64> pad{};
+        GetPrivateProfileStringW(PadSection, id.c_str(), Missing, pad.data(), static_cast<DWORD>(pad.size()),
+                                 path.c_str());
+        const std::wstring_view padText(pad.data());
+        if (padText == Missing)
+            continue;
+        ActionKeys padKeys{};
+        if (!padText.empty())
         {
-            for (const ActionId loser : table.Bind(action, column, keys[static_cast<std::size_t>(column)]))
+            const std::optional<KeyChord> chord = ParseChord(padText);
+            if (!chord || !FitsColumn(PadColumn, *chord) || !FitsKind(info.kind, *chord))
+                continue;
+            padKeys[PadColumn] = *chord;
+        }
+        lines.push_back({info.action, padKeys, PadColumn, 1});
+    }
+    for (const Line& line : lines)
+    {
+        for (int column = line.first; column < line.first + line.count; ++column)
+        {
+            for (const ActionId loser : table.Bind(line.action, column, line.keys[static_cast<std::size_t>(column)]))
             {
                 if (std::find(moved.begin(), moved.end(), loser) == moved.end())
                     moved.push_back(loser);
@@ -186,7 +218,9 @@ bool Wins(const KeyActionInfo& owner, const KeyChord& chord, std::uint8_t held)
     return true;
 }
 
-template <typename KeyTest> bool ActionMatches(ActionId action, KeyTest&& keyTest)
+// `controlTest`: an on-screen control pressing the action (ControlActions) counts as its chord would.
+template <typename KeyTest, typename ControlTest>
+bool ActionMatches(ActionId action, KeyTest&& keyTest, ControlTest&& controlTest)
 {
     State& state = Bindings();
     if (!state.table || state.suspended)
@@ -196,6 +230,8 @@ template <typename KeyTest> bool ActionMatches(ActionId action, KeyTest&& keyTes
     const KeyActionInfo& info = state.catalog.Info(action);
     if (!ContextOn(info.context) || !FeatureOn(info))
         return false;
+    if (controlTest(action.value))
+        return true;
     const std::uint8_t held = HeldModifiers();
     for (const KeyChord& chord : state.table->Keys(action))
     {
@@ -300,6 +336,8 @@ std::vector<ActionId> TakeKeysMovedAtLoad()
 
 std::wstring KeyLabel(int virtualKey)
 {
+    if (const std::wstring_view pad = PadKeyLabel(virtualKey); !pad.empty())
+        return std::wstring(pad);
     const std::wstring_view symbol = KeySymbol(virtualKey);
     if (symbol.empty())
         return std::wstring(KeyName(virtualKey));
@@ -318,10 +356,14 @@ std::wstring ChordLabel(const KeyChord& chord)
 {
     if (!chord.IsSet())
         return {};
-    // FormatChord's modifier names, then the key as this layout shows it.
-    const std::wstring text = FormatChord(chord);
-    const std::wstring_view name = KeyName(chord.key);
-    return text.substr(0, text.size() - name.size()) + KeyLabel(chord.key);
+    // Each modifier held with the key, then the key, as KeyLabel() shows them ("Ctrl+F", "RT+X").
+    std::wstring text;
+    for (const int modifier : ModifierKeys())
+    {
+        if ((chord.mods & ModifierBit(modifier)) != 0 && modifier != chord.key)
+            text += KeyLabel(modifier) + L'+';
+    }
+    return text + KeyLabel(chord.key);
 }
 
 std::uint8_t HeldModifiers()
@@ -342,12 +384,12 @@ void SetActionsSuspended(bool suspended)
 
 bool IsActionPressed(ActionId action)
 {
-    return ActionMatches(action, [](int key) { return mu::ui::window::IsPress(key); });
+    return ActionMatches(action, [](int key) { return mu::ui::window::IsPress(key); }, ControlActions::WasPressed);
 }
 
 bool IsActionDown(ActionId action)
 {
-    return ActionMatches(action, [](int key) { return IsKeyDown(key); });
+    return ActionMatches(action, [](int key) { return IsKeyDown(key); }, ControlActions::IsHeld);
 }
 
 std::optional<ActionId> FindAction(std::string_view id)
