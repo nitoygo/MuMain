@@ -3966,7 +3966,8 @@ spawn	World/GameMaps/GMHuntingGround.cpp	M31HuntingGround::UpdateHuntingGroundMo
 spawn	World/GameMaps/GMHuntingGround.cpp	M31HuntingGround::UpdateHuntingGroundMonsterEffects	MODEL_FIRE_GOLEM	CreateParticle(BITMAP_TRUE_FIRE)	3	native
 spawn	World/GameMaps/GMHuntingGround.cpp	M31HuntingGround::UpdateHuntingGroundMonsterEffects	MODEL_LIZARD_WARRIOR	CreateSprite(BITMAP_LIGHT)	1	native
 spawn	World/GameMaps/GMHuntingGround.cpp	M31HuntingGround::UpdateHuntingGroundMonsterEffects	MODEL_LIZARD_WARRIOR	CreateSprite(BITMAP_LIGHT)	2	native
-spawn	World/GameMaps/GMHuntingGround.cpp	M31HuntingGround::UpdateHuntingGroundMonsterEffects	MODEL_POISON_GOLEM	CreateEffectFpsChecked(MODEL_BIG_STONE_PART2)	1	native
+spawn	World/GameMaps/GMHuntingGround.cpp	M31HuntingGround::UpdateHuntingGroundMonsterEffects	MODEL_POISON_GOLEM	CreateEffect(MODEL_BIG_STONE_PART2)	1	native
+spawn	World/GameMaps/GMHuntingGround.cpp	M31HuntingGround::UpdateHuntingGroundMonsterEffects	MODEL_POISON_GOLEM	CreateEffectFpsChecked(MODEL_BIG_STONE_PART2)	1	removed:a CreateEffect inside the frame gate that picks the poison bone it drops from
 spawn	World/GameMaps/GMHuntingGround.cpp	M31HuntingGround::UpdateHuntingGroundMonsterEffects	MODEL_POISON_GOLEM	CreateParticle(BITMAP_SMOKE)	1	native
 spawn	World/GameMaps/GMHuntingGround.cpp	M31HuntingGround::UpdateHuntingGroundMonsterEffects	MODEL_POISON_GOLEM	CreateParticle(BITMAP_SMOKE)	2	native
 spawn	World/GameMaps/GMHuntingGround.cpp	M31HuntingGround::UpdateHuntingGroundMonsterEffects	MODEL_POISON_GOLEM	CreateParticle(BITMAP_SMOKE)	3	native

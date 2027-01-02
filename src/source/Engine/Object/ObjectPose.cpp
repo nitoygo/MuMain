@@ -73,7 +73,8 @@ float (*World(OBJECT* o, BMD* model))[3][4]
     {
         // shortcut: MAX_BONES per object whose effects read its pose; size it to the model's bones once skinning
         // palettes carry the array's length instead of assuming MAX_BONES.
-        o->BoneTransform = new vec34_t[MAX_BONES];
+        // Zeroed: a model without actions animates none of them, and its draw reads them all the same.
+        o->BoneTransform = new vec34_t[MAX_BONES]();
         o->OwnsBoneTransform = true;
         Invalidate(o);
     }

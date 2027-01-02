@@ -340,7 +340,7 @@ bool GMEmpireGuardian2::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
         return true;
     case MODEL_ATICLES_HEAD:
     {
-        vec3_t vPos, vRelative, vLight, v3Temp;
+        vec3_t vPos, vRelative, vLight;
 
         float fLumi1 = (sinf(WorldTime * 0.004f) + 1.f) * 0.25f;
 
@@ -353,7 +353,8 @@ bool GMEmpireGuardian2::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
         CreateSprite(BITMAP_LIGHT, vPos, 2.0f + fLumi1, vLight, o);
 
         Vector(0.4f, 0.5f, 0.7f, vLight);
-        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 HeadNub")], v3Temp, vPos, true);
+        // The head nub's own position: vRelative is still zero.
+        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 HeadNub")], vRelative, vPos, true);
         CreateSprite(BITMAP_LIGHTMARKS, vPos, 2.0f, vLight, o);
 
         switch (o->CurrentAction)

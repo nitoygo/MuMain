@@ -992,7 +992,11 @@ void AttackRagefighter(CHARACTER* pCha, int nSkill, float fDistance)
     else
         g_MovementSkill.m_iTarget = -1;
 
-    g_ConsoleDebug->Write(MCD_SEND, L"AttackRagefighter ID : %d, Success : %d, SelectedCharacter: %d %d | 5d", nSkill, bSuccess, SelectedCharacter, CharactersClient[SelectedCharacter].Dead, bCheckAttack);
+    // Nothing selected (a buff on the hero) is -1: no character to read.
+    const bool selected = SelectedCharacter >= 0 && SelectedCharacter < MAX_CHARACTERS_CLIENT;
+    g_ConsoleDebug->Write(MCD_SEND, L"AttackRagefighter ID : %d, Success : %d, SelectedCharacter: %d %d | %d", nSkill,
+                          bSuccess, SelectedCharacter, selected ? CharactersClient[SelectedCharacter].Dead : 0,
+                          bCheckAttack);
 
     if (bSuccess)
     {
