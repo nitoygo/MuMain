@@ -7,7 +7,7 @@ namespace
 {
 constexpr unsigned int kLastOneByteCodePoint = 0x7F;
 constexpr unsigned int kLastTwoByteCodePoint = 0x7FF;
-constexpr unsigned int kFirstFourByteCodePoint = 0x10000;  // reached directly by a 32-bit wchar_t
+constexpr unsigned int kFirstFourByteCodePoint = 0x10000; // reached directly by a 32-bit wchar_t
 constexpr unsigned int kHighSurrogateFirst = 0xD800;
 constexpr unsigned int kHighSurrogateLast = 0xDBFF;
 constexpr unsigned int kLowSurrogateFirst = 0xDC00;
