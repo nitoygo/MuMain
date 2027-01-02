@@ -11,6 +11,7 @@
 #include "MuEditorSourceDir.h"
 #include "UI/DevEditor/DevEditorUI.h"
 #include "UI/Core/WindowSystem.h"
+#include "Data/GameConfig/PlayOptions.h"
 #include "imgui.h"
 
 #include <algorithm>
@@ -335,7 +336,7 @@ void CEffectWorldPreviewView::RenderNotes(const EffectWorldPreview& world, bool 
 {
     if (!ready)
         TextDisabledWrapped(I18N::Editor::WorldNotInGame);
-    if (!g_pOption->GetRenderAllEffects())
+    if (!Data::Config::CurrentPlayOptions().renderAllEffects)
         TextDisabledWrapped(I18N::Editor::WorldEffectsOff);
     if (!g_DevEditorUI.ShouldRenderEffects())
         TextDisabledWrapped(I18N::Editor::WorldEffectsHidden);

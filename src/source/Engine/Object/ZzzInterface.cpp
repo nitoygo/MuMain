@@ -63,6 +63,7 @@
 #include "UI/Core/WindowAccess.h"
 #include "UI/Core/WindowSystem.h"
 #include "GameLogic/Inventory/InventoryAccess.h"
+#include "Data/GameConfig/PlayOptions.h"
 #include "GameLogic/Events/w_CursedTemple.h"
 #include "UI/Social/SocialWindowBase.h"
 #include "GameLogic/Social/PartyManager.h"
@@ -2741,7 +2742,7 @@ void Attack(CHARACTER* c)
             Success = true;
         }
         GameLogic::Combat::SkillAim::AutoAttackState autoAttack;
-        autoAttack.optionOn = g_pOption->IsAutoAttack();
+        autoAttack.optionOn = Data::Config::CurrentPlayOptions().autoAttack;
         autoAttack.mapAllowsIt = gMapManager.WorldActive != WD_6STADIUM && !gMapManager.InChaosCastle();
         autoAttack.afterSkillCast = Attacking == 2;
         autoAttack.hasSelection = SelectedCharacter != -1;
@@ -2947,7 +2948,7 @@ namespace
             return false;
         }
 
-        if (g_pOption->IsAutoAttack() && Attacking != -1 && SelectedCharacter != -1)
+        if (Data::Config::CurrentPlayOptions().autoAttack && Attacking != -1 && SelectedCharacter != -1)
         {
             Attack(Hero);
         }
@@ -3188,13 +3189,9 @@ void MoveHero()
 
     Hero->Object.HeadTargetAngle[2] = 0.f;
 
-    if ((
-        g_pOption->IsAutoAttack()
-        && Attacking != -1
-        && gMapManager.WorldActive != WD_6STADIUM
-        && gMapManager.InChaosCastle() == false)
-        || o->CurrentAction == PLAYER_ATTACK_SKILL_FURY_STRIKE
-        || o->CurrentAction == PLAYER_SKILL_GIANTSWING)
+    if ((Data::Config::CurrentPlayOptions().autoAttack && Attacking != -1 && gMapManager.WorldActive != WD_6STADIUM &&
+         gMapManager.InChaosCastle() == false) ||
+        o->CurrentAction == PLAYER_ATTACK_SKILL_FURY_STRIKE || o->CurrentAction == PLAYER_SKILL_GIANTSWING)
     {
         bLookAtMouse = false;
     }
@@ -3296,11 +3293,9 @@ void MoveHero()
                     Success = true;
                 }
 
-                if ((
-                    g_pOption->IsAutoAttack()
-                    && gMapManager.WorldActive != WD_6STADIUM
-                    && gMapManager.InChaosCastle() == false)
-                    && (Attacking == 1 && SelectedCharacter != -1))
+                if ((Data::Config::CurrentPlayOptions().autoAttack && gMapManager.WorldActive != WD_6STADIUM &&
+                     gMapManager.InChaosCastle() == false) &&
+                    (Attacking == 1 && SelectedCharacter != -1))
                 {
                     Success = true;
                 }

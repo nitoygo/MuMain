@@ -2,12 +2,11 @@
 
 #include "BenchScene.h"
 
+#include "Data/GameConfig/PlayOptions.h"
 #include "Render/Look/LookPresetSetting.h"
 #include "Render/Renderer/MuRenderer.h"
 #include "Render/Sprites/GlobalBitmap.h"
 #include "Scenes/MainScene.h"
-#include "UI/Core/WindowSystem.h"
-#include "UI/Options/OptionWindow.h"
 
 namespace Core::Benchmark::Scene
 {
@@ -24,7 +23,7 @@ SceneConfig CaptureCurrentConfig()
 {
     SceneConfig config;
     config.disableEffects = IsEffectsDisabledDebug();
-    config.disableAllEffectsOption = g_pOption && !g_pOption->GetRenderAllEffects();
+    config.disableAllEffectsOption = !Data::Config::CurrentPlayOptions().renderAllEffects;
     config.disableSprites = IsSpritesDisabledDebug();
     config.disableParticles = IsParticlesDisabledDebug();
     config.disableSkillEffectModels = IsSkillEffectModelsDisabledDebug();
@@ -45,8 +44,7 @@ SceneConfig CaptureCurrentConfig()
 void ApplyConfig(const SceneConfig& config)
 {
     SetDisableEffects(config.disableEffects);
-    if (g_pOption)
-        g_pOption->SetRenderAllEffects(!config.disableAllEffectsOption);
+    Data::Config::CurrentPlayOptions().renderAllEffects = !config.disableAllEffectsOption;
     SetDisableSprites(config.disableSprites);
     SetDisableParticles(config.disableParticles);
     SetDisableSkillEffectModels(config.disableSkillEffectModels);

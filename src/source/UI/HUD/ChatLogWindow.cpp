@@ -8,6 +8,7 @@
 #include "UI/Chat/ChatLineSplit.h"
 #include "UI/Core/WindowManager.h"
 #include "UI/Core/WindowSystem.h"
+#include "Data/GameConfig/PlayOptions.h"
 #include "UI/Core/WindowGeometry.h"
 #include "Audio/DSPlaySound.h"
 #include "UI/Social/SocialWindowBase.h"
@@ -140,7 +141,7 @@ void mu::ui::window::CChatLogWindow::AddText(const type_string& strID, const typ
         {
             ProcessAddText(strID, strText, MsgType, ErrMsgType);
 
-            if (g_pOption->IsWhisperSound())
+            if (Data::Config::CurrentPlayOptions().whisperSound)
             {
                 PlayBuffer(SOUND_WHISPER);
             }

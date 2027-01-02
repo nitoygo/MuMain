@@ -21,6 +21,10 @@ bool ApplySavedChatBox(std::uint8_t chatBox);
 // save the one before's.
 void ResetForNewCharacter();
 bool IsWhisperSoundOn();
+// The login and character scenes skip the window manager's frame, so while the option window is shown they run its
+// frame themselves: its input and update, then its drawing.
+void UpdateWindowOutsideGame();
+void RenderWindowOutsideGame();
 // The action's name as the Controls tab shows it, in the current language; an extra file's action shows its registered
 // text (RegisterKeyLabel()), else its id.
 std::wstring KeyActionLabel(Core::Input::ActionId action);

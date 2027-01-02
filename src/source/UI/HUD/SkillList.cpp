@@ -51,6 +51,7 @@
 #include "Engine/Object/ZzzOpenData.h"
 #include "Data/GameData/SkillData/SkillDatabase.h"
 #include "UI/Core/UiExtension.h"
+#include "Data/GameConfig/PlayOptions.h"
 
 mu::ui::window::CSkillList::CSkillList()
 {
@@ -295,11 +296,8 @@ void mu::ui::window::CSkillList::UseHotKey(int iHotKey)
 
         auto bySkill = CharacterAttribute->Skill[Hero->CurrentSkill];
 
-        if (
-            g_pOption->IsAutoAttack() == true
-            && gMapManager.WorldActive != WD_6STADIUM
-            && gMapManager.InChaosCastle() == false
-            && (bySkill == AT_SKILL_TELEPORT || bySkill == AT_SKILL_TELEPORT_ALLY))
+        if (Data::Config::CurrentPlayOptions().autoAttack == true && gMapManager.WorldActive != WD_6STADIUM &&
+            gMapManager.InChaosCastle() == false && (bySkill == AT_SKILL_TELEPORT || bySkill == AT_SKILL_TELEPORT_ALLY))
         {
             SelectedCharacter = -1;
             Attacking = -1;

@@ -32,6 +32,7 @@
 #include "Engine/Object/ZzzOpenData.h"
 #include "UI/Core/WindowAccess.h"
 #include "UI/Core/WindowSystem.h"
+#include "UI/Options/OptionUpdates.h"
 #include "UI/Dialogs/CommonMessageBox.h"
 #include "UI/Scaling/UITransform.h"
 #include "UI/Windows/LoginSceneOverlay.h"
@@ -522,10 +523,8 @@ bool NewRenderLogInScene(HDC hDC)
     // CManager sweep uses (UpdateMouseEvent -> UpdateKeyEvent -> Update -> Render).
     if (UI::Windows::IsVisible(mu::ui::window::INTERFACE_OPTION))
     {
-        g_pOption->UpdateMouseEvent();
-        g_pOption->UpdateKeyEvent();
-        g_pOption->Update();
-        g_pOption->Render();
+        UI::Options::UpdateWindowOutsideGame();
+        UI::Options::RenderWindowOutsideGame();
     }
 
     // The "Remember Password" prompt (the one dialog that used to need a manual g_MessageBox

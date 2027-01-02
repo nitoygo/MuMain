@@ -34,6 +34,7 @@
 #include "Render/Textures/TextureFailure.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/Options/OptionWindow.h"
+#include "Data/GameConfig/PlayOptions.h"
 #include "Core/Input/KeyState.h"
 #include "Engine/Object/Movement/WasdWalk.h"
 #include "Core/Input/KeyBindings.h"
@@ -319,6 +320,7 @@ struct CombatGlobals
     std::string textureErrors;
     bool ownsHeadlessServices = false;
     bool ownsUi = false;
+    bool autoAttack = Data::Config::CurrentPlayOptions().autoAttack;
 
     ~CombatGlobals()
     {
@@ -340,6 +342,7 @@ struct CombatGlobals
         MouseUpdateTime = mouseTime;
         MouseUpdateTimeMax = mouseTimeMax;
         g_strSelectedML = language;
+        Data::Config::CurrentPlayOptions().autoAttack = autoAttack;
         std::filesystem::current_path(directory);
     }
 };
@@ -389,7 +392,7 @@ struct AcceptedCastFixture : SkillFixture
         REQUIRE(g_pNewUISystem->Create());
         INFO(restore.textureErrors);
         REQUIRE(restore.textureErrors.empty());
-        g_pOption->SetAutoAttack(false);
+        Data::Config::CurrentPlayOptions().autoAttack = false;
     }
 
     std::vector<BYTE> ExpectSkillPacket(BYTE code, ActionSkillType skill, std::size_t size)

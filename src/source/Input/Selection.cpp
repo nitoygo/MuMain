@@ -39,6 +39,7 @@
 #include "World/MapInfra/MapManager.h"
 #include "GameLogic/Events/Event.h"
 #include "UI/Core/WindowSystem.h"
+#include "Data/GameConfig/PlayOptions.h"
 #include "GameLogic/Events/w_CursedTemple.h"
 #include "GameLogic/Social/PartyManager.h"
 #include "UI/Dialogs/CommonMessageBox.h"
@@ -287,7 +288,8 @@ void SelectObjects()
         return;
     }
 
-    if (g_pOption->IsAutoAttack() && gMapManager.WorldActive != WD_6STADIUM && gMapManager.InChaosCastle() == false)
+    if (Data::Config::CurrentPlayOptions().autoAttack && gMapManager.WorldActive != WD_6STADIUM &&
+        gMapManager.InChaosCastle() == false)
     {
         if (SelectedCharacter < 0 || SelectedCharacter >= MAX_CHARACTERS_CLIENT + 1)
         {

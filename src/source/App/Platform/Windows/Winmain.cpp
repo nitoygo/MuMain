@@ -696,7 +696,6 @@ void DestroyWindow()
     EndWebzenScene();
 
     // Save game configuration to config.ini
-    GameConfig::GetInstance().SetSoundVolume(g_pOption->GetVolumeLevel());
     GameConfig::GetInstance().Save();
 
 #ifdef _EDITOR
@@ -2666,11 +2665,9 @@ bool StartClient(char* szCmdLine)
     g_teardown.Push([] { DestroySound(); });
 
     {
+        // The option window shows and changes GameConfig's volume: out of range, it starts at the default.
         int value = AudioPlayer::ClampVolume(GameConfig::GetInstance().GetSoundVolume());
-        if (g_pOption != nullptr)
-        {
-            g_pOption->SetVolumeLevel(value);
-        }
+        GameConfig::GetInstance().SetSoundVolume(value);
         SetEffectVolumeLevel(value);
     }
 

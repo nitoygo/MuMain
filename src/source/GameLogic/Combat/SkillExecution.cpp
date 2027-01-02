@@ -42,6 +42,7 @@
 #include "GameLogic/Events/Event.h"
 #include "UI/Core/WindowSystem.h"
 #include "GameLogic/Inventory/InventoryAccess.h"
+#include "Data/GameConfig/PlayOptions.h"
 #include "GameLogic/Events/w_CursedTemple.h"
 #include "GameLogic/Social/PartyManager.h"
 #include "UI/Dialogs/CommonMessageBox.h"
@@ -230,10 +231,8 @@ int ExecuteSkill(CHARACTER* c, ActionSkillType Skill, float Distance)
         c->SkillSuccess = false;
     }
 
-    if (
-        g_pOption->IsAutoAttack()
-        && gMapManager.WorldActive != WD_6STADIUM
-        && gMapManager.InChaosCastle() == false)
+    if (Data::Config::CurrentPlayOptions().autoAttack && gMapManager.WorldActive != WD_6STADIUM &&
+        gMapManager.InChaosCastle() == false)
     {
         if (ClassIndex == CLASS_ELF
             && (Skill != AT_SKILL_TRIPLE_SHOT
