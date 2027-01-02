@@ -7,7 +7,6 @@
 - Windows are shown, hidden and asked about through UI::Windows (UI/Core/WindowAccess.h), not g_pNewUISystem.
 
 A different UI can then take these calls by implementing the facades, without the game naming its windows.
-UI windows that still live outside UI/ are UI code and may use the windows directly.
 
 Usage: check_core_ui_calls.py <repo root>
 """
@@ -20,9 +19,6 @@ from cpp_text import code_only, source_files  # noqa: E402
 
 SUFFIXES = (".cpp", ".h", ".inl")
 SKIPPED_DIRS = {"ThirdParty", "UI"}
-# UI windows whose files are still outside UI/.
-WINDOW_FILES = ("src/source/GameShop/InGameShop.", "src/source/GameShop/MsgBoxIGS",
-                "src/source/Guild/GuildInfoWindow.", "src/source/Guild/GuildMakeWindow.")
 # The developer console's test dialog with an item preview, an option no facade offers.
 ALLOWED = {"src/source/Core/Utilities/Log/muConsoleDebug.cpp": {"confirm dialog"}}
 
@@ -41,8 +37,6 @@ def problems(root):
     found = []
     for file in source_files(root / "src" / "source", SKIPPED_DIRS, SUFFIXES):
         path = file.relative_to(root).as_posix()
-        if path.startswith(WINDOW_FILES):
-            continue
         allowed = ALLOWED.get(path, set())
         text = code_only(file.read_text(encoding="utf-8", errors="replace"))
         for name, pattern, fix in RULES:

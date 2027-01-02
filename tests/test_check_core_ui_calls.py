@@ -24,13 +24,13 @@ class CheckCoreUiCallsTests(unittest.TestCase):
             "Engine/Use.cpp": "void f() { UI::Chat::PostSystem(L\"g_pSystemLogBox->AddText(\", kind); }\n"
                               "// g_pSystemLogBox->AddText(text, kind);\n",
             "UI/Chat/ChatMessages.cpp": "void g() { g_pSystemLogBox->AddText(text, kind); }\n",
-            "Guild/GuildInfoWindow.cpp": "void h() { g_pSystemLogBox->AddText(text, kind); }\n",
+            "UI/Guild/GuildInfoWindow.cpp": "void h() { g_pSystemLogBox->AddText(text, kind); }\n",
             "ThirdParty/Lib/x.cpp": "void k() { g_pSystemLogBox->ClearAll(); }\n",
-            "GameShop/MsgBoxIGSBuyConfirm.cpp": "void m() { mu::ui::window::g_pGenericConfirmDialog->Show(cfg); }\n",
+            "UI/GameShop/MsgBoxIGSBuyConfirm.cpp": "void m() { mu::ui::window::g_pGenericConfirmDialog->Show(cfg); }\n",
             "Network/Reply.cpp": "void n() { UI::Dialogs::ShowOk(text); UI::Dialogs::ShowConfirm(request); }\n",
             "Core/Utilities/Log/muConsoleDebug.cpp": "void p() { mu::ui::window::GenericDialogConfig cfg; }\n",
             "Scenes/Main.cpp": "void q() { UI::Windows::Show(id); g_pNewUISystem->Update(); }\n",
-            "Guild/GuildMakeWindow.cpp": "void r() { g_pNewUISystem->Hide(INTERFACE_NPCGUILDMASTER); }\n",
+            "UI/Guild/GuildMakeWindow.cpp": "void r() { g_pNewUISystem->Hide(INTERFACE_NPCGUILDMASTER); }\n",
         })
         self.assertEqual(result.returncode, 0, result.stdout)
 
