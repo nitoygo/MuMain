@@ -36,6 +36,7 @@
 #include "App/Platform/Windows/Winmain.h"
 #include "UI/Core/SceneUICoordinator.h"
 #include "UI/Windows/RememberPasswordPrompt.h"
+#include "UI/Core/WindowCommon.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>

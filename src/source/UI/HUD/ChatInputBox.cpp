@@ -28,6 +28,7 @@
 #include "Render/RmlUi/RmlUiRuntime.h"
 #include "UI/RmlBridge/RmlTheme.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
+#include "UI/Core/WindowCommon.h"
 #include "Core/Utilities/StringUtils.h"
 #include "Core/Text/WideString.h"
 #include "Core/Input/ImeInput.h"

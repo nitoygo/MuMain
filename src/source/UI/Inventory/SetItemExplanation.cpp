@@ -8,6 +8,7 @@
 #include "Audio/DSPlaySound.h"
 #include "Engine/Object/ZzzInventory.h"
 #include "UI/RmlBridge/RmlTheme.h"
+#include "UI/Core/WindowCommon.h"
 
 using namespace SEASON3B;
 using namespace mu::ui::window;

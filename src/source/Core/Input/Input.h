@@ -8,6 +8,8 @@
 
 #pragma once
 
+#include "UI/Core/WindowCommon.h"
+
 class CInput
 {
 protected:

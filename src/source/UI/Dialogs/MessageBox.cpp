@@ -4,6 +4,7 @@
 #include "UI/Core/WindowManager.h"
 #include "UI/RmlBridge/RmlPointer.h"
 #include "UI/Scaling/UITransform.h"
+#include "UI/Core/WindowCommon.h"
 #include "Render/Textures/ZzzOpenglUtil.h"
 
 using namespace SEASON3B;

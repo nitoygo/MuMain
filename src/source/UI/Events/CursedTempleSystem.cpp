@@ -37,6 +37,7 @@
 #include "UI/RmlBridge/RmlSyncField.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
 #include "UI/RmlBridge/RmlTheme.h"
+#include "UI/Core/WindowCommon.h"
 #include "Render/Text/CUIRenderText.h"
 #include "Data/GameData/SkillData/SkillDatabase.h"
 

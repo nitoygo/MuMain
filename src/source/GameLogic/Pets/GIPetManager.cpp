@@ -33,6 +33,7 @@
 #include "Render/Textures/ZzzTexture.h"
 #include "UI/Tooltip/LegacyTextListTooltip.h"
 #include "UI/Scaling/UITransform.h"
+#include "UI/Core/WindowCommon.h"
 #include "Render/Text/CUIRenderText.h"
 
 extern  bool    SkillEnable;

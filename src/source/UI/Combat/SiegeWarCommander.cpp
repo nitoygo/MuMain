@@ -3,6 +3,7 @@
 #include "UI/Combat/SiegeWarCommander.h"
 #include "UI/RmlBridge/RmlPointer.h"
 #include "UI/Social/SocialWindowBase.h"
+#include "UI/Core/WindowCommon.h"
 #include "Render/Textures/ZzzTexture.h"
 
 #include "Engine/Object/ZzzCharacter.h"

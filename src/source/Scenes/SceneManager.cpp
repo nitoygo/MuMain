@@ -25,6 +25,7 @@
 #include "Core/Utilities/FrameProfiler.h"
 #include "UI/Diagnostics/DiagnosticsOverlay.h"
 #include "UI/Diagnostics/PingOverlay.h"
+#include "UI/Core/WindowCommon.h"
 #include "Network/RoundTripMeter.h"
 #include "Core/Utilities/Log/MuLogger.h"
 #include "Core/Utilities/PlatformInfo.h"

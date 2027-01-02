@@ -17,6 +17,7 @@
 #include "UI/RmlBridge/RmlTheme.h"
 #include "UI/RmlBridge/RmlTooltip.h"
 #include "UI/Tooltip/LegacyTextListTooltip.h"
+#include "UI/Core/WindowCommon.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
 #include "Engine/Object/ZzzInventory.h" // ::RenderItemInfo
 #include "Network/Server/WSclient.h"    // QUEST_REQUEST_ITEM / QUEST_REWARD_ITEM

@@ -7,6 +7,7 @@
 #include "Render/Renderer/MuRenderer.h"
 #include "I18N/All.h"
 #include "UI/RmlBridge/RmlTheme.h"
+#include "UI/Core/WindowCommon.h"
 
 namespace mu::ui::window
 {

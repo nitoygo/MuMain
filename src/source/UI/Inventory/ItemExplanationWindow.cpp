@@ -9,6 +9,7 @@
 #include "I18N/All.h"
 #include "GameLogic/Items/ItemCategories.h"
 #include "UI/RmlBridge/RmlTheme.h"
+#include "UI/Core/WindowCommon.h"
 #include "Core/Utilities/StringUtils.h"
 #include "Engine/Object/ZzzInterface.h"
 

@@ -18,6 +18,7 @@
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
 #include "UI/RmlBridge/RmlPointer.h"
 #include "UI/RmlBridge/RmlRowWheel.h"
+#include "UI/Core/WindowCommon.h"
 #include "Core/Utilities/StringUtils.h"
 #include <RmlUi/Core/Element.h>
 #include <RmlUi/Core/ElementDocument.h>

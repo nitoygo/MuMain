@@ -50,6 +50,7 @@
 #include <RmlUi/Core/Event.h>
 #include "GameLogic/Quests/QuestMng.h"
 #include "UI/Social/FriendWindow.h"
+#include "UI/Core/WindowCommon.h"
 #include "Core/Input/KeyBindings.h"
 
 mu::ui::window::CItemHotKey::CItemHotKey()

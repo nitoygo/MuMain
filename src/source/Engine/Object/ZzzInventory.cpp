@@ -75,6 +75,7 @@
 #include "Network/Server/SocketSystem.h"
 #include "World/MapInfra/PortalMgr.h"
 #include "UI/Core/WindowSystem.h"
+#include "UI/Core/WindowCommon.h"
 #include "Network/Server/ServerListManager.h"
 #include <algorithm>
 #include <array>
