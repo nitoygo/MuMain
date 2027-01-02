@@ -71,6 +71,7 @@
 #include "Engine/Object/ItemTooltipLayers.h"
 #include "UI/Scaling/UITransform.h"
 #include "UI/Inventory/MyShopInventory.h" // ShowPersonalShopItemValueDialog
+#include "GameLogic/Inventory/InventoryAccess.h"
 #include "GameLogic/Events/w_CursedTemple.h"
 #include "Network/Server/SocketSystem.h"
 #include "World/MapInfra/PortalMgr.h"
@@ -433,7 +434,8 @@ namespace
 // Eating an apple or drinking a potion makes its sound, from the inventory, a hot key or the helper (#1304).
 void PlayUseSound(int inventoryIndex)
 {
-    const ITEM* item = g_pMyInventory != nullptr ? g_pMyInventory->FindItem(inventoryIndex) : nullptr;
+    const GameLogic::Inventory::InventoryAccess* inventory = GameLogic::Inventory::Access();
+    const ITEM* item = inventory != nullptr ? inventory->FindItem(inventoryIndex) : nullptr;
     if (item == nullptr)
         return;
 
@@ -860,7 +862,7 @@ void ConvertGold64(__int64 Gold, wchar_t* Text)
 
 void ConvertTaxGold(DWORD Gold, wchar_t* Text)
 {
-    Gold += ((LONGLONG)Gold * g_pNPCShop->GetTaxRate()) / 100;
+    Gold += ((LONGLONG)Gold * GameLogic::Inventory::Access()->NpcShopTaxRate()) / 100;
 
     int Gold1 = Gold % 1000;
     int Gold2 = Gold % 1000000 / 1000;
@@ -954,11 +956,13 @@ int64_t ConvertRepairGold(int64_t Gold, int Durability, int MaxDurability, short
 {
     int64_t repairGold = 0;
 
-    if (UI::Windows::IsVisible(mu::ui::window::INTERFACE_NPCSHOP) && g_pNPCShop->IsRepairShop())
+    if (UI::Windows::IsVisible(mu::ui::window::INTERFACE_NPCSHOP) && GameLogic::Inventory::Access()->IsRepairShop())
     {
         repairGold = CalcRepairCost(Gold, Durability, MaxDurability, Type, false);
     }
-    else if (g_pMyInventory->IsVisible() && !g_pNPCShop->IsVisible()) {
+    else if (UI::Windows::IsVisible(mu::ui::window::INTERFACE_INVENTORY) &&
+             !UI::Windows::IsVisible(mu::ui::window::INTERFACE_NPCSHOP))
+    {
         repairGold = CalcRepairCost(Gold, Durability, MaxDurability, Type, true);
     }
 
@@ -1001,9 +1005,9 @@ void RepairAllGold(void)
     }
 
     ITEM* pItem = NULL;
-    for (int i = 0; i < (int)(g_pMyInventory->GetInventoryCtrl()->GetNumberOfItems()); ++i)
+    for (int i = 0; i < (int)(GameLogic::Inventory::Access()->MainGridItemCount()); ++i)
     {
-        pItem = g_pMyInventory->GetInventoryCtrl()->GetItem(i);
+        pItem = GameLogic::Inventory::Access()->MainGridItem(i);
 
         if (pItem)
         {
@@ -1924,10 +1928,11 @@ static ItemTooltipBuild BuildItemTooltipText(const ITEM* ip, bool Sell, int Inve
     {
         {
             GameLogic::PersonalShop::ItemPrice itemPrice;
-            int indexInv = g_pMyShopInventory->GetInventoryCtrl()->GetIndexByItem(ip);
+            int indexInv = GameLogic::Inventory::Access()->PersonalShopIndexOf(ip);
             wchar_t Text[100];
 
-            const bool hasPrice = GetPersonalItemPrice(indexInv, itemPrice, g_IsPurchaseShop);
+            const bool hasPrice =
+                GetPersonalItemPrice(indexInv, itemPrice, GameLogic::Inventory::Access()->OpenPersonalShopType());
             if (hasPrice && itemPrice.Kind != GameLogic::PersonalShop::PriceKind::Zen)
             {
                 // The server tells the player when the jewels or coins are not enough.
@@ -1960,7 +1965,8 @@ static ItemTooltipBuild BuildItemTooltipText(const ITEM* ip, bool Sell, int Inve
 
                 DWORD gold = CharacterMachine->Gold;
 
-                if ((int)gold < price && g_IsPurchaseShop == PSHOPWNDTYPE_PURCHASE)
+                if ((int)gold < price &&
+                    GameLogic::Inventory::Access()->OpenPersonalShopType() == PSHOPWNDTYPE_PURCHASE)
                 {
                     TextListColor[TextNum] = TEXT_COLOR_RED;
                     TextBold[TextNum] = true;
@@ -1969,7 +1975,7 @@ static ItemTooltipBuild BuildItemTooltipText(const ITEM* ip, bool Sell, int Inve
                     mu_swprintf(TextList[TextNum], L"\n"); TextNum++; SkipNum++;
                 }
             }
-            else if (g_IsPurchaseShop == PSHOPWNDTYPE_SALE)
+            else if (GameLogic::Inventory::Access()->OpenPersonalShopType() == PSHOPWNDTYPE_SALE)
             {
                 TextListColor[TextNum] = TEXT_COLOR_RED;
                 TextBold[TextNum] = true;
@@ -2460,9 +2466,9 @@ static ItemTooltipBuild BuildItemTooltipText(const ITEM* ip, bool Sell, int Inve
         // An item that is not in the inventory grid is a worn one: the item sets count its options as equipped.
         // Without the game's windows (the tooltip tests) every item is one.
         bool bThisisEquippedItem = true;
-        if (mu::ui::window::CMyInventory* inventory = g_pMyInventory)
+        if (const GameLogic::Inventory::InventoryAccess* inventory = GameLogic::Inventory::Access())
         {
-            bThisisEquippedItem = inventory->GetInventoryCtrl()->FindItemByKey(ip->Key) == nullptr;
+            bThisisEquippedItem = !inventory->MainGridHasItemKey(ip->Key);
         }
 
         TextNum = g_csItemOption.RenderSetOptionListInItem(ip, TextNum, bThisisEquippedItem);
@@ -2511,8 +2517,10 @@ static void RenderItemInfo(const UI::Scaling::Transform& screen, int sx, int sy,
             now - lastPetInfoRequest >= std::chrono::seconds(1))
         {
             lastPetInfoRequest = now;
-            if (const std::optional<PetInfoRequest> request =
-                    GetPetInfoRequest(ip->Type, g_pMyInventory->GetPointedItemIndex(), Inventype))
+            if (const std::optional<PetInfoRequest> request = GetPetInfoRequest(
+                    ip->Type,
+                    GameLogic::Inventory::Access()->PointedItemIndex(GameLogic::Inventory::ItemWindow::Inventory),
+                    Inventype))
             {
                 SocketClient->ToGameServer()->SendPetInfoRequest(request->pet, request->storage, request->slot);
             }
@@ -3565,16 +3573,16 @@ bool IsExistUndecidedPrice()
 {
     bool bResult = true;
 
-    auto inventoryCtrl = g_pMyShopInventory->GetInventoryCtrl();
+    const GameLogic::Inventory::InventoryAccess* inventory = GameLogic::Inventory::Access();
     for (int i = 0; i < MAX_PERSONALSHOP_INVEN; ++i)
     {
         int iPrice = 0;
-        ITEM* pItem = inventoryCtrl->GetItem(i);
+        ITEM* pItem = inventory->PersonalShopItem(i);
         if (pItem)
         {
             bResult = false;
-            int iIndex = inventoryCtrl->GetIndexByItem(pItem);
-            if (GetPersonalItemPrice(iIndex, iPrice, g_IsPurchaseShop) == false)
+            int iIndex = inventory->PersonalShopIndexOf(pItem);
+            if (GetPersonalItemPrice(iIndex, iPrice, inventory->OpenPersonalShopType()) == false)
             {
                 return true;
             }

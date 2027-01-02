@@ -62,6 +62,7 @@
 #include "UI/Chat/ChatMessages.h"
 #include "UI/Core/WindowAccess.h"
 #include "UI/Core/WindowSystem.h"
+#include "GameLogic/Inventory/InventoryAccess.h"
 #include "GameLogic/Events/w_CursedTemple.h"
 #include "UI/Social/SocialWindowBase.h"
 #include "GameLogic/Social/PartyManager.h"
@@ -472,7 +473,7 @@ int SearchArrow()
             Arrow = ITEM_BOLT;
         }
 
-        int iIndex = g_pMyInventory->FindItemReverseIndex(Arrow);
+        int iIndex = GameLogic::Inventory::Access()->FindItemReverseIndex(Arrow);
         return iIndex;
     }
     return -1;
@@ -493,7 +494,7 @@ int SearchArrowCount()
         {
             Arrow = ITEM_BOLT;
         }
-        Count = g_pMyInventory->GetNumItemByType(Arrow);
+        Count = GameLogic::Inventory::Access()->CountItemsOfType(Arrow);
     }
     return Count;
 }
@@ -1209,25 +1210,25 @@ void ReloadArrow()
         {
             if ((gCharacterManager.GetEquipedBowType(lp) == BOWTYPE_BOW) && (rp->Type == -1))
             {
-                ITEM* pItem = g_pMyInventory->FindItem(Index);
-                mu::ui::window::CInventoryCtrl::CreatePickedItem(g_pMyInventory->GetInventoryCtrl(), pItem);
+                ITEM* pItem = GameLogic::Inventory::Access()->FindItem(Index);
+                GameLogic::Inventory::Access()->HoldOnCursor(pItem);
                 if (pItem)
                 {
                     SendRequestEquipmentItem(STORAGE_TYPE::INVENTORY, Index, pItem, STORAGE_TYPE::INVENTORY, EQUIPMENT_WEAPON_RIGHT);
                 }
-                g_pMyInventory->DeleteItem(Index);
+                GameLogic::Inventory::Access()->DeleteItem(Index);
                 UI::Chat::PostSystem(I18N::Game::ArrowsReloaded, mu::ui::window::TYPE_SYSTEM_MESSAGE);
             }
             else
                 if ((gCharacterManager.GetEquipedBowType(rp) == BOWTYPE_CROSSBOW) && (lp->Type == -1))
                 {
-                    ITEM* pItem = g_pMyInventory->FindItem(Index);
-                    mu::ui::window::CInventoryCtrl::CreatePickedItem(g_pMyInventory->GetInventoryCtrl(), pItem);
+                    ITEM* pItem = GameLogic::Inventory::Access()->FindItem(Index);
+                    GameLogic::Inventory::Access()->HoldOnCursor(pItem);
                     if (pItem)
                     {
                         SendRequestEquipmentItem(STORAGE_TYPE::INVENTORY, Index, pItem, STORAGE_TYPE::INVENTORY, EQUIPMENT_WEAPON_LEFT);
                     }
-                    g_pMyInventory->DeleteItem(Index);
+                    GameLogic::Inventory::Access()->DeleteItem(Index);
                     UI::Chat::PostSystem(I18N::Game::ArrowsReloaded, mu::ui::window::TYPE_SYSTEM_MESSAGE);
                 }
         }
@@ -1428,7 +1429,7 @@ const GameLogic::Npcs::TalkWorld& GameTalkWorld()
         { UI::Chat::PostSystem(text.c_str(), mu::ui::window::TYPE_SYSTEM_MESSAGE); },
         .errorMessage = [](const std::wstring& text)
         { UI::Chat::PostSystem(text.c_str(), mu::ui::window::TYPE_ERROR_MESSAGE); },
-        .setRepairShop = [](bool repair) { g_pNPCShop->SetRepairShop(repair); },
+        .setRepairShop = [](bool repair) { GameLogic::Inventory::Access()->SetRepairShop(repair); },
         .setNoQuestTitleFor = [](const std::vector<int>& classes) { g_noQuestTitleClasses = classes; },
         .beforeTalk =
             []
@@ -1725,7 +1726,7 @@ void Action(CHARACTER* c, OBJECT* o, bool Now)
             SendGetItem = ItemKey;
             SocketClient->ToGameServer()->SendPickupItemRequest(ItemKey);
         }
-        else if (g_pMyInventory->FindEmptySlotIncludingExtensions(&Items[ItemKey].Item) == -1)
+        else if (GameLogic::Inventory::Access()->FindEmptySlotIncludingExtensions(&Items[ItemKey].Item) == -1)
         {
             wchar_t Text[256];
             mu_swprintf(Text, I18N::Game::InventoryIsFull);
@@ -2801,7 +2802,8 @@ DWORD g_dwLatestZoneMoving = 0;
 
 void CheckGate()
 {
-    if ((g_pMyInventory->IsItem(ITEM_CURSED_CASTLE_WATER, true)) || (gMapManager.IsCursedTemple() && g_pMyInventory->IsItem(ITEM_CURSED_CASTLE_WATER, false)))
+    if ((GameLogic::Inventory::Access()->HasItem(ITEM_CURSED_CASTLE_WATER, true)) ||
+        (gMapManager.IsCursedTemple() && GameLogic::Inventory::Access()->HasItem(ITEM_CURSED_CASTLE_WATER, false)))
     {
         return;
     }
@@ -3363,7 +3365,8 @@ void MoveHero()
             if (!pPickedItem && RightType == -1 &&
                 (GameLogic::Items::IsSwordAxeMaceOrGloveType(LeftType) || GameLogic::Items::IsStaffType(LeftType)))
             {
-                if (g_pMyInventory->IsEquipable(EQUIPMENT_WEAPON_LEFT, &CharacterMachine->Equipment[EQUIPMENT_WEAPON_LEFT]))
+                if (GameLogic::Inventory::Access()->IsEquipable(EQUIPMENT_WEAPON_LEFT,
+                                                                &CharacterMachine->Equipment[EQUIPMENT_WEAPON_LEFT]))
                 {
                     memcpy(&PickItem, &CharacterMachine->Equipment[EQUIPMENT_WEAPON_LEFT], sizeof(ITEM));
                     CharacterMachine->Equipment[EQUIPMENT_WEAPON_LEFT].Type = -1;
@@ -4112,9 +4115,9 @@ void RenderCursor()
     }
     else if (((UI::Windows::IsVisible(mu::ui::window::INTERFACE_INVENTORY) ||
                UI::Windows::IsVisible(mu::ui::window::INTERFACE_INVENTORY_EXT)) &&
-              g_pMyInventory->GetRepairMode() == SEASON3B::REPAIR_MODE_ON) ||
+              GameLogic::Inventory::Access()->IsRepairModeOn()) ||
              (UI::Windows::IsVisible(mu::ui::window::INTERFACE_NPCSHOP) &&
-              g_pNPCShop->GetShopState() == mu::ui::window::CNPCShop::SHOP_STATE_REPAIR))
+              GameLogic::Inventory::Access()->IsNpcShopRepairing()))
     {
         if (MouseLButton == false)
         {

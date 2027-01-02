@@ -19,6 +19,7 @@
 #include "Engine/Object/ZzzInterface.h"
 #include "Engine/Object/PlayerActionState.h"
 #include "UI/Core/WindowSystem.h"
+#include "GameLogic/Inventory/InventoryAccess.h"
 #include "Core/Utilities/Log/muConsoleDebug.h"
 #include "Character/CharacterManager.h"
 #include "GameLogic/Skills/SkillManager.h"
@@ -695,7 +696,7 @@ namespace MUHelper
             int64_t iRemaining = (iLife * 100 + iLifeMax - 1) / iLifeMax;
             if (iRemaining <= m_config.iPotionThreshold)
             {
-                int iPotionIndex = g_pMyInventory->FindHealingItemIndex();
+                int iPotionIndex = GameLogic::Inventory::Access()->FindHealingItemIndex();
                 if (iPotionIndex != -1)
                 {
                     SendRequestUse(iPotionIndex, 0);

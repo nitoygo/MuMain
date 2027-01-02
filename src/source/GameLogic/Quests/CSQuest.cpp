@@ -32,6 +32,7 @@
 #include "UI/Inventory/InventoryCtrl.h"
 #include "Character/CharacterManager.h"
 #include "UI/Core/WindowSystem.h"
+#include "GameLogic/Inventory/InventoryAccess.h"
 #include "Render/Text/CUIRenderText.h"
 
 // The classes whose quest window shows the talked NPC's own name and no quest
@@ -693,15 +694,15 @@ bool CSQuest::BeQuestItem(void)
 
 int CSQuest::FindQuestItemsInInven(int nType, int nCount, int nLevel)
 {
-    mu::ui::window::CInventoryCtrl* pInvenCtrl = g_pMyInventory->GetInventoryCtrl();
+    const GameLogic::Inventory::InventoryAccess* inventory = GameLogic::Inventory::Access();
 
-    int nItemsInInven = pInvenCtrl->GetNumberOfItems();
+    int nItemsInInven = static_cast<int>(inventory->MainGridItemCount());
     ITEM* pItem = nullptr;
     int nFindItemCount = 0;
 
     for (int i = 0; i < nItemsInInven; ++i)
     {
-        pItem = pInvenCtrl->GetItem(i);
+        pItem = inventory->MainGridItem(i);
         if (nType == pItem->Type)
         {
             if (nLevel == -1 || nLevel == pItem->Level)

@@ -324,3 +324,12 @@ mu_add_test(
         test_interaction.cpp
         ${CMAKE_SOURCE_DIR}/src/source/GameLogic/Interaction/Interaction.cpp
 )
+
+mu_add_test(
+    NAME test_inventory_access
+    SOURCES
+        test_inventory_access.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
+    LINK_LIBS
+        MuClient
+)

@@ -41,6 +41,7 @@
 #include "World/MapInfra/MapManager.h"
 #include "GameLogic/Events/Event.h"
 #include "UI/Core/WindowSystem.h"
+#include "GameLogic/Inventory/InventoryAccess.h"
 #include "GameLogic/Events/w_CursedTemple.h"
 #include "GameLogic/Social/PartyManager.h"
 #include "UI/Dialogs/CommonMessageBox.h"
@@ -155,7 +156,7 @@ bool CheckMana(CHARACTER* c, int Skill)
     gSkillManager.GetSkillInformation(Skill, 1, NULL, &iMana, NULL, &iSkillMana);
     if (CharacterAttribute->Mana < iMana)
     {
-        int Index = g_pMyInventory->FindManaItemIndex();
+        int Index = GameLogic::Inventory::Access()->FindManaItemIndex();
 
         if (Index != -1)
         {

@@ -40,6 +40,7 @@
 #include "World/MapInfra/MapManager.h"
 #include "GameLogic/Events/Event.h"
 #include "UI/Core/WindowSystem.h"
+#include "GameLogic/Inventory/InventoryAccess.h"
 #include "GameLogic/Events/w_CursedTemple.h"
 #include "GameLogic/Social/PartyManager.h"
 #include "UI/Dialogs/CommonMessageBox.h"
@@ -96,7 +97,7 @@ void AttackElf(CHARACTER* c, int Skill, float Distance)
         iMana += CharacterMachine->InfinityArrowAdditionalMana;
     if (iMana > CharacterAttribute->Mana)
     {
-        int Index = g_pMyInventory->FindManaItemIndex();
+        int Index = GameLogic::Inventory::Access()->FindManaItemIndex();
 
         if (Index != -1)
         {
@@ -600,7 +601,7 @@ void AttackKnight(CHARACTER* c, ActionSkillType Skill, float Distance)
 
         if (iMana > CharacterAttribute->Mana)
         {
-            int Index = g_pMyInventory->FindManaItemIndex();
+            int Index = GameLogic::Inventory::Access()->FindManaItemIndex();
             if (Index != -1)
             {
                 SendRequestUse(Index, 0);
@@ -891,8 +892,8 @@ void AttackKnight(CHARACTER* c, ActionSkillType Skill, float Distance)
             }
             break;
             case AT_SKILL_PARTY_TELEPORT:
-                if (gMapManager.IsCursedTemple()
-                    && !g_pMyInventory->IsItem(ITEM_CURSED_CASTLE_WATER, true))
+                if (gMapManager.IsCursedTemple() &&
+                    !GameLogic::Inventory::Access()->HasItem(ITEM_CURSED_CASTLE_WATER, true))
                 {
                     return;
                 }
@@ -1147,7 +1148,7 @@ void AttackWizard(CHARACTER* c, int Skill, float Distance)
 
     if (iMana > CharacterAttribute->Mana)
     {
-        int Index = g_pMyInventory->FindManaItemIndex();
+        int Index = GameLogic::Inventory::Access()->FindManaItemIndex();
         if (Index != -1)
         {
             SendRequestUse(Index, 0);
@@ -1456,8 +1457,8 @@ void AttackWizard(CHARACTER* c, int Skill, float Distance)
         switch (Skill)
         {
         case AT_SKILL_TELEPORT_ALLY:
-            if (gMapManager.IsCursedTemple()
-                && !g_pMyInventory->IsItem(ITEM_CURSED_CASTLE_WATER, true))
+            if (gMapManager.IsCursedTemple() &&
+                !GameLogic::Inventory::Access()->HasItem(ITEM_CURSED_CASTLE_WATER, true))
             {
                 return;
             }
@@ -1793,7 +1794,7 @@ void AttackCommon(CHARACTER* c, int Skill, float Distance)
 
         if (iMana > CharacterAttribute->Mana)
         {
-            int Index = g_pMyInventory->FindManaItemIndex();
+            int Index = GameLogic::Inventory::Access()->FindManaItemIndex();
             if (Index != -1)
             {
                 SendRequestUse(Index, 0);

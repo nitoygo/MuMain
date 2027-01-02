@@ -13,6 +13,7 @@
 #include "UI/Inventory/InventoryCtrl.h"
 #include "UI/Chat/ChatMessages.h"
 #include "UI/Core/WindowSystem.h"
+#include "GameLogic/Inventory/InventoryAccess.h"
 #include "Data/GameData/ItemData/ItemModelSlots.h"
 
 extern int InventoryStartX;
@@ -27,9 +28,10 @@ constexpr int kInvHeight = 433;
 constexpr int kAttachValue = 1000000;
 constexpr int kDetachUnitValue = 50000;
 
-mu::ui::window::CInventoryCtrl* GetInventoryCtrl()
+// The hero's inventory; null while the game's windows don't exist.
+GameLogic::Inventory::InventoryAccess* Inventory()
 {
-    return (g_pMyInventory != nullptr) ? g_pMyInventory->GetInventoryCtrl() : nullptr;
+    return GameLogic::Inventory::Access();
 }
 } // namespace
 
@@ -103,7 +105,7 @@ bool COMGEM::RefreshWantedList()
 {
     std::array<GameLogic::Items::JewelUnmixSelection::Entry, MAX_MY_INVENTORY_EX_INDEX> entries;
     size_t count = 0;
-    if (GetInventoryCtrl())
+    if (Inventory())
     {
         for (int slot = MAX_EQUIPMENT_INDEX; slot < MAX_MY_INVENTORY_EX_INDEX; ++slot)
         {
@@ -177,7 +179,7 @@ bool COMGEM::CheckMyInvValid()
 
     if (m_bType == ATTACH)
     {
-        if (GetInventoryCtrl() == nullptr)
+        if (Inventory() == nullptr)
         {
             m_cErr = COMERROR_NOTALLOWED;
             m_cPercent = 0;
@@ -287,8 +289,8 @@ int COMGEM::CalcItemValue(const ITEM* p)
 
 int COMGEM::CalcEmptyInv()
 {
-    mu::ui::window::CInventoryCtrl* pNewInventoryCtrl = GetInventoryCtrl();
-    return (pNewInventoryCtrl != nullptr) ? pNewInventoryCtrl->GetEmptySlotCount() : 0;
+    const GameLogic::Inventory::InventoryAccess* inventory = Inventory();
+    return (inventory != nullptr) ? inventory->MainGridEmptySlotCount() : 0;
 }
 
 void COMGEM::Init()
