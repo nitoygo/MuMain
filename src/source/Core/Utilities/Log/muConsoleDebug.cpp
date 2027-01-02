@@ -37,6 +37,7 @@
 #include "UI/Core/WindowManager.h"
 #include "UI/Chat/ChatMessages.h"
 #include "UI/Core/WindowSystem.h"
+#include "UI/Dialogs/ConfirmRequest.h"
 #include "UI/Dialogs/GenericConfirmDialog.h"
 #include "UI/HUD/ChatLogWindow.h"
 #include "UI/Core/SceneUICoordinator.h"
@@ -432,12 +433,12 @@ ConsoleCommandResult CmuConsoleDebug::CheckCommand(const std::wstring& strComman
     // A test confirmation, to check the generic dialog (dragging, layout) without a game action.
     if (strCommand.compare(L"$dialog") == 0)
     {
-        mu::ui::window::CreateOkMessageBox(L"Test dialog: drag it by any part that is not a button.");
+        UI::Dialogs::ShowOk(L"Test dialog: drag it by any part that is not a button.");
         return Handled();
     }
     if (strCommand.compare(L"$dialog title") == 0)
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(L"Test dialog", L"Drag it by any part that is not a button.");
+        UI::Dialogs::ShowOkWithTitle(L"Test dialog", L"Drag it by any part that is not a button.");
         return Handled();
     }
     // "$dialog menu <name>": an NPC's menu without the NPC, to check its layout. Its buttons act.

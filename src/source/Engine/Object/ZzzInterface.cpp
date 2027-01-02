@@ -65,7 +65,7 @@
 #include "UI/Social/SocialWindowBase.h"
 #include "GameLogic/Social/PartyManager.h"
 #include "UI/Dialogs/CommonMessageBox.h"
-#include "UI/Dialogs/GenericConfirmDialog.h"
+#include "UI/Dialogs/ConfirmRequest.h"
 #include "GameLogic/Skills/SummonSystem.h"
 #include "GameLogic/Skills/SkillManager.h"
 #include "UI/Scaling/UITransform.h"
@@ -1276,20 +1276,20 @@ void CrywolfAltarTalk(CHARACTER& npc, const GameLogic::Npcs::CrywolfAltarTexts& 
 
             // The contracts left for the text's "%d".
             const std::wstring canContract = GameLogic::Npcs::WithNumber(texts.canContract, state);
-            mu::ui::window::GenericDialogConfig cfg;
-            cfg.showCancel = true;
-            cfg.lines = {
+            UI::Dialogs::ConfirmRequest request;
+            request.cancellable = true;
+            request.lines = {
                 {canContract, false},
                 {texts.proceed, false},
             };
-            cfg.onPrimary = [onMount = texts.onMount]
+            request.onAccept = [onMount = texts.onMount]
             {
                 if (Hero->Helper.Type == MODEL_HORN_OF_UNIRIA || Hero->Helper.Type == MODEL_HORN_OF_DINORANT ||
                     Hero->Helper.Type == MODEL_HORN_OF_FENRIR)
                 {
-                    mu::ui::window::GenericDialogConfig dontCfg;
-                    dontCfg.lines.push_back({onMount, false});
-                    mu::ui::window::g_pGenericConfirmDialog->Show(std::move(dontCfg));
+                    UI::Dialogs::ConfirmRequest dontRequest;
+                    dontRequest.lines.push_back({onMount, false});
+                    UI::Dialogs::ShowConfirm(std::move(dontRequest));
                 }
                 else
                 {
@@ -1297,27 +1297,27 @@ void CrywolfAltarTalk(CHARACTER& npc, const GameLogic::Npcs::CrywolfAltarTexts& 
                     SocketClient->ToGameServer()->SendCrywolfContractRequest(BackUp_Key);
                 }
             };
-            cfg.onCancel = [needGuardian = texts.needGuardian]
+            request.onCancel = [needGuardian = texts.needGuardian]
             {
                 Button_Down = 1;
-                mu::ui::window::GenericDialogConfig needGuardianCfg;
-                needGuardianCfg.lines.push_back({needGuardian, false});
-                mu::ui::window::g_pGenericConfirmDialog->Show(std::move(needGuardianCfg));
+                UI::Dialogs::ConfirmRequest needGuardianRequest;
+                needGuardianRequest.lines.push_back({needGuardian, false});
+                UI::Dialogs::ShowConfirm(std::move(needGuardianRequest));
             };
-            mu::ui::window::g_pGenericConfirmDialog->Show(std::move(cfg));
+            UI::Dialogs::ShowConfirm(std::move(request));
         }
         else
         {
-            mu::ui::window::GenericDialogConfig cfg;
-            cfg.lines.push_back({texts.destroyed, false});
-            mu::ui::window::g_pGenericConfirmDialog->Show(std::move(cfg));
+            UI::Dialogs::ConfirmRequest request;
+            request.lines.push_back({texts.destroyed, false});
+            UI::Dialogs::ShowConfirm(std::move(request));
         }
     }
     else if (isElf && altarActive)
     {
-        mu::ui::window::GenericDialogConfig cfg;
-        cfg.lines.push_back({texts.ongoing, false});
-        mu::ui::window::g_pGenericConfirmDialog->Show(std::move(cfg));
+        UI::Dialogs::ConfirmRequest request;
+        request.lines.push_back({texts.ongoing, false});
+        UI::Dialogs::ShowConfirm(std::move(request));
     }
     else
     {
@@ -1404,8 +1404,7 @@ const GameLogic::Npcs::TalkWorld& GameTalkWorld()
             SocketClient->ToGameServer()->SendPetInfoRequest(PetType::DarkRaven, StorageType::Inventory,
                                                              EQUIPMENT_WEAPON_LEFT);
         },
-        .showDialog = [](mu::ui::window::GenericDialogConfig config)
-        { mu::ui::window::g_pGenericConfirmDialog->Show(std::move(config)); },
+        .showDialog = [](UI::Dialogs::ConfirmRequest request) { UI::Dialogs::ShowConfirm(std::move(request)); },
         .systemMessage = [](const std::wstring& text)
         { UI::Chat::PostSystem(text.c_str(), mu::ui::window::TYPE_SYSTEM_MESSAGE); },
         .errorMessage = [](const std::wstring& text)

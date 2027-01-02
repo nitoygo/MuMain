@@ -11,7 +11,7 @@ using namespace mu::ui::window;
 #include "Render/Textures/ZzzTexture.h"
 #include "Render/Terrain/ZzzLodTerrain.h"
 #include "Scenes/SceneCore.h"
-#include "UI/Dialogs/CustomMessageBox.h"
+#include "UI/Dialogs/ConfirmRequest.h"
 #include "World/MapInfra/MapManager.h"
 #include "Audio/DSPlaySound.h"
 #include "UI/Core/WindowSystem.h"
@@ -51,7 +51,7 @@ void CNewChaosCastleSystem::SetMatchResult(const int iNumDevilRank, const int iM
 
     memcpy(m_MatchResult, pMatchResult, sizeof(MatchResult));
 
-    mu::ui::window::CreateMessageBox(MSGBOX_LAYOUT_CLASS(mu::ui::window::CChaosCastleResultMsgBoxLayout));
+    UI::Dialogs::ShowChaosCastleResult();
 }
 
 void CNewChaosCastleSystem::SetMatchGameCommand(const LPPRECEIVE_MATCH_GAME_STATE data)

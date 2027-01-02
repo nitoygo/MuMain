@@ -5,8 +5,7 @@
 #include "Core/Utilities/Log/muConsoleDebug.h"
 #include "UI/Core/WindowAccess.h"
 #include "UI/Core/WindowSystem.h"
-#include "UI/Dialogs/GenericConfirmDialog.h"
-#include "UI/Dialogs/MessageBox.h"
+#include "UI/Dialogs/ConfirmRequest.h"
 #include "UI/Inventory/InventoryCtrl.h"
 #include "UI/Inventory/InventoryExtension.h"
 #include "UI/RmlBridge/RmlElementBox.h"
@@ -249,7 +248,7 @@ std::string Ui(const Request& request, std::unique_ptr<Act>&)
         }
     }
     // A dialog waiting for Enter or Esc, e.g. an incoming trade request.
-    if (!g_MessageBox->IsEmpty() || mu::ui::window::g_pGenericConfirmDialog->IsVisible())
+    if (UI::Dialogs::IsMessageBoxOpen() || UI::Dialogs::IsConfirmOpen())
     {
         windows.push_back("message_box");
     }

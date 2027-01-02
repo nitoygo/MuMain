@@ -26,6 +26,9 @@ class CheckCoreUiCallsTests(unittest.TestCase):
             "UI/Chat/ChatMessages.cpp": "void g() { g_pSystemLogBox->AddText(text, kind); }\n",
             "Guild/GuildInfoWindow.cpp": "void h() { g_pSystemLogBox->AddText(text, kind); }\n",
             "ThirdParty/Lib/x.cpp": "void k() { g_pSystemLogBox->ClearAll(); }\n",
+            "GameShop/MsgBoxIGSBuyConfirm.cpp": "void m() { mu::ui::window::g_pGenericConfirmDialog->Show(cfg); }\n",
+            "Network/Reply.cpp": "void n() { UI::Dialogs::ShowOk(text); UI::Dialogs::ShowConfirm(request); }\n",
+            "Core/Utilities/Log/muConsoleDebug.cpp": "void p() { mu::ui::window::GenericDialogConfig cfg; }\n",
         })
         self.assertEqual(result.returncode, 0, result.stdout)
 
@@ -33,9 +36,21 @@ class CheckCoreUiCallsTests(unittest.TestCase):
         result = self.run_check({
             "Engine/Use.cpp": "void f()\n{\n    g_pSystemLogBox->AddText(text, kind);\n}\n",
             "Scenes/Main.cpp": "void g() { g_pSystemLogBox->ClearAll(); }\n",
+            "Network/Reply.cpp": "void h()\n{\n    mu::ui::window::CreateOkMessageBox(text);\n"
+                                 "    mu::ui::window::CreateOkMessageBoxWithTitle(title, text);\n}\n",
+            "GameLogic/Event.cpp": "void k() { CreateMessageBox (MSGBOX_LAYOUT_CLASS(CResultMsgBoxLayout)); }\n",
+            "Engine/Npc.cpp": "void m() { GenericDialogConfig cfg; g_pGenericConfirmDialog->Show(cfg); }\n",
+            "Core/Utilities/Log/muConsoleDebug.cpp": "void p() { CreateOkMessageBox(text); }\n",
         })
         self.assertEqual(result.returncode, 1)
-        for expected in ("src/source/Engine/Use.cpp:3: g_pSystemLogBox", "src/source/Scenes/Main.cpp:1: g_pSystemLogBox"):
+        for expected in ("src/source/Engine/Use.cpp:3: g_pSystemLogBox",
+                         "src/source/Scenes/Main.cpp:1: g_pSystemLogBox",
+                         "src/source/Network/Reply.cpp:3: CreateOkMessageBox",
+                         "src/source/Network/Reply.cpp:4: CreateOkMessageBoxWithTitle",
+                         "src/source/GameLogic/Event.cpp:1: CreateMessageBox",
+                         "src/source/Engine/Npc.cpp:1: GenericDialogConfig",
+                         "src/source/Engine/Npc.cpp:1: g_pGenericConfirmDialog",
+                         "src/source/Core/Utilities/Log/muConsoleDebug.cpp:1: CreateOkMessageBox"):
             self.assertIn(expected, result.stdout)
 
 

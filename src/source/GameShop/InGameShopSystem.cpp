@@ -8,7 +8,7 @@
 #include "ShopPages.h"
 #include "Engine/Object/ZzzInventory.h"
 #include "Network/Server/WSclient.h" // SocketClient
-#include "UI/Core/WindowCommon.h"
+#include "UI/Dialogs/ConfirmRequest.h"
 #include <filesystem>
 
 #ifdef CONSOLE_DEBUG
@@ -144,7 +144,7 @@ bool CInGameShopSystem::ScriptDownload()
 
         wchar_t szText[MAX_TEXT_LENGTH] = { '\0', };
         mu_swprintf(szText, I18N::Game::MUItemShopInformationDownloadFailed, m_ScriptVerInfo.Zone, m_ScriptVerInfo.year, m_ScriptVerInfo.yearId, res.GetErrorMessage());
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::Error, szText);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::Error, szText);
         return false;
     }
 
@@ -202,7 +202,7 @@ bool CInGameShopSystem::BannerDownload()
         // MessageBox
         wchar_t szText[MAX_TEXT_LENGTH] = { '\0', };
         mu_swprintf(szText, I18N::Game::BannerDownloadFailedVersionDDDS, m_BannerVerInfo.Zone, m_BannerVerInfo.year, m_BannerVerInfo.yearId, res.GetErrorMessage());
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::Error, szText);
+        UI::Dialogs::ShowOkWithTitle(I18N::Game::Error, szText);
 
         return false;
     }

@@ -3,7 +3,7 @@
 #include "I18N/All.h"
 
 #include "NewBloodCastleSystem.h"
-#include "UI/Dialogs/CustomMessageBox.h"
+#include "UI/Dialogs/ConfirmRequest.h"
 #include "UI/Core/WindowSystem.h"
 #include "Audio/DSPlaySound.h"
 #include "CSChaosCastle.h"
@@ -30,7 +30,7 @@ void CNewBloodCastleSystem::SetMatchResult(const int iNumDevilRank, const int iM
 
     m_iNumResult = Success;
     memcpy(m_MatchResult, pMatchResult, sizeof(MatchResult));
-    mu::ui::window::CreateMessageBox(MSGBOX_LAYOUT_CLASS(mu::ui::window::CBloodCastleResultMsgBoxLayout));
+    UI::Dialogs::ShowBloodCastleResult();
 }
 
 void CNewBloodCastleSystem::SetMatchGameCommand(const LPPRECEIVE_MATCH_GAME_STATE data)

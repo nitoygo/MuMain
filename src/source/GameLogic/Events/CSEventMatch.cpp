@@ -11,7 +11,7 @@
 #include "I18N/All.h"
 #include "Core/Text/WideFormat.h"
 
-#include "UI/Dialogs/CustomMessageBox.h"
+#include "UI/Dialogs/ConfirmRequest.h"
 #include "UI/Core/WindowSystem.h"
 #include "Render/Text/CUIRenderText.h"
 
@@ -204,8 +204,7 @@ void CSDevilSquareMatch::SetMatchResult(const int iNumDevilRank, const int iMyRa
 
     memcpy(m_MatchResult, pMatchResult, m_iNumResult * sizeof(MatchResult));
 
-    mu::ui::window::TMsgBoxLayoutContainer<mu::ui::window::CDevilSquareRankMsgBoxLayout> msgBoxLayout;
-    mu::ui::window::CreateMessageBox(msgBoxLayout);
+    UI::Dialogs::ShowDevilSquareRanking();
 }
 
 void CSDevilSquareMatch::RenderMatchTimes(void)
