@@ -15,7 +15,7 @@
 #include "GameLogic/Pets/GIPetManager.h"
 #include "GameLogic/Items/CSItemOption.h"
 #include "Network/Server/SocketSystem.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 #include "World/MapInfra/MapManager.h"
 #include "GameLogic/Items/MixMgr.h"
 #include "GameLogic/Items/ItemCategories.h"

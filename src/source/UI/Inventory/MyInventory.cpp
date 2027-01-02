@@ -44,7 +44,7 @@ extern bool SelectFlag;
 #include "Data/GameData/ItemData/ItemDatabase.h"
 #include "Audio/DSPlaySound.h"
 #include "Engine/Object/ZzzInterface.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 #include "GameLogic/Items/ShopRestrictions.h"
 #include "GameLogic/Items/TradeRestrictions.h"
 

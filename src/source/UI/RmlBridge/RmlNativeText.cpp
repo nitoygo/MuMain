@@ -1,7 +1,7 @@
 #include "stdafx.h"
 #include "RmlNativeText.h"
 #include "RmlTheme.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 
 #include <RmlUi/Core/Context.h>
 #include <RmlUi/Core/ElementDocument.h>

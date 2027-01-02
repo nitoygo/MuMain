@@ -15,7 +15,7 @@
 #include "UI/Dialogs/CommonMessageBox.h"
 #include "GameLogic/Skills/SkillManager.h"
 #include "Engine/Object/ZzzInventory.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 
 #include "Core/Utilities/StringUtils.h"
 #include "Render/RmlUi/RmlUiRuntime.h"

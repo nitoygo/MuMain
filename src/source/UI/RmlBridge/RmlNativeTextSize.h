@@ -2,7 +2,7 @@
 
 #include "UI/RmlBridge/RmlModelBinder.h"
 
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 
 extern unsigned int WindowWidth;
 extern unsigned int WindowHeight;

@@ -9,7 +9,7 @@
 #include "UI/Party/PartyInfoWindow.h"
 #include "UI/Party/PartyListRmlModel.h"
 #include "UI/RmlBridge/RmlThemedView.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 
 namespace Rml
 {

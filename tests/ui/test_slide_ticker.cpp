@@ -9,7 +9,7 @@
 #include "Engine/AI/ZzzAI.h"
 #include "Scenes/SceneCore.h"
 #include "UI/HUD/SlideTicker.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 
 #include <string>
 

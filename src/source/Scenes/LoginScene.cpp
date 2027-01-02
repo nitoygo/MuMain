@@ -34,7 +34,7 @@
 #include "UI/Core/WindowSystem.h"
 #include "UI/Options/OptionUpdates.h"
 #include "UI/Dialogs/CommonMessageBox.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 #include "UI/Windows/LoginSceneOverlay.h"
 #include "Render/Text/CUIRenderText.h"
 #include "Scenes/SceneLightingSetup.h"

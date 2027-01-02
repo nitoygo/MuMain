@@ -28,7 +28,7 @@ PATTERNS = [
 ]
 PATTERN_RE = re.compile("|".join(PATTERNS))
 
-EXEMPT_PREFIXES = ("UI/Scaling/",)
+EXEMPT_PREFIXES = ("Core/Scaling/",)
 EXEMPT_FILES = {
     # The world-space users of the stretched screen.
     "App/Platform/Windows/Winmain.cpp",

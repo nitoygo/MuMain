@@ -14,7 +14,7 @@
 #include <cwchar>
 
 #include "Camera/CameraProjection.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 
 namespace
 {

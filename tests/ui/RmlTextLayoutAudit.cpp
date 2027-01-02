@@ -1,7 +1,7 @@
 #include "stdafx.h"
 #include "RmlTextLayoutAudit.h"
 #include "UI/RmlBridge/RmlElementBox.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 #include <doctest.h>
 #include <RmlUi/Core/ComputedValues.h>
 #include <RmlUi/Core/FontEngineInterface.h>

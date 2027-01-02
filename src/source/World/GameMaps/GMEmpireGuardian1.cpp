@@ -17,7 +17,7 @@
 #include "Engine/Physics/PhysicsManager.h"
 #include "World/MapInfra/MapManager.h"
 #include "Engine/AI/GOBoid.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 
 GMEmpireGuardian1Ptr GMEmpireGuardian1::Make()
 {

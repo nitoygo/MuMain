@@ -3,7 +3,7 @@
 #include "RmlPanelGeometry.h"
 #include "RmlDraggable.h"
 
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 
 #include <RmlUi/Core/Element.h>
 #include <RmlUi/Core/ElementDocument.h>

@@ -6,7 +6,7 @@
 #include "UI/Inventory/ItemEnduranceInfo.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/Placement/WindowPlacement.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 #include "I18N/All.h"
 #include "GameLogic/Character/HeroState.h"
 

@@ -19,7 +19,7 @@
 #include "GameLogic/Pets/GIPetManager.h"
 #include "World/MapInfra/MapManager.h"
 #include "GameLogic/Skills/SkillManager.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 
 using namespace SEASON3C;
 

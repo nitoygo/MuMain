@@ -1,6 +1,6 @@
 #include "stdafx.h"
 #include "UI/Core/WindowManager.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
 
 using namespace SEASON3B;

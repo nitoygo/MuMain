@@ -1,7 +1,7 @@
 #include "stdafx.h"
 #include "UI/RmlBridge/RmlScaleInputs.h"
 
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 
 #include <RmlUi/Core/Context.h>
 #include <RmlUi/Core/Element.h>

@@ -5,7 +5,7 @@
 #include "Data/GameConfig/GameConfig.h"
 #include "UI/RmlBridge/RmlElementBox.h"
 #include "UI/RmlBridge/RmlScaleInputs.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 
 #include <RmlUi/Core.h>
 

@@ -26,7 +26,7 @@
 #include "UI/HUD/Skills/SkillIconAtlas.h"
 #include "UI/HUD/Skills/SkillRowIcon.h"
 #include "UI/HUD/Skills/SkillTooltip.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 #include "Core/Time/CTimCheck.h"
 #include "GameLogic/Social/MonkSystem.h"
 

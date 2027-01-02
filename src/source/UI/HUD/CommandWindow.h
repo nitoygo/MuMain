@@ -8,7 +8,7 @@
 #include "UI/HUD/CommandWindowRmlModel.h"
 #include "UI/RmlBridge/RmlStackingOrder.h"
 #include "UI/RmlBridge/RmlThemedView.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 #include "Engine/Object/ZzzCharacter.h"
 
 namespace Rml

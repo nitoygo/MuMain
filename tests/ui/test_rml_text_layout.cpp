@@ -6,7 +6,7 @@
 #include "UI/RmlBridge/RmlPanelGeometry.h"
 #include "UI/RmlBridge/RmlElementBox.h"
 #include "UI/RmlBridge/RmlPointer.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 #include <RmlUi/Core/ComputedValues.h>
 #include <RmlUi/Core/ElementScroll.h>
 #include <cctype>

@@ -5,7 +5,7 @@
 #include "UI/RmlBridge/RmlThemedView.h"
 #include "UI/RmlBridge/RmlTheme.h"
 #include "UI/RmlBridge/RmlTooltipPlacement.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 #include "Render/Text/CUIRenderTextSDLTtf.h"
 
 #include <RmlUi/Core/Context.h>

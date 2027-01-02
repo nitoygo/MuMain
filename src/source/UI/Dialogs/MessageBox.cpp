@@ -3,7 +3,7 @@
 #include "UI/Dialogs/MessageBox.h"	// self
 #include "UI/Core/WindowManager.h"
 #include "UI/RmlBridge/RmlPointer.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 #include "UI/Core/WindowCommon.h"
 #include "Render/Textures/ZzzOpenglUtil.h"
 

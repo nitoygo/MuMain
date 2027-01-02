@@ -16,7 +16,7 @@
 
 #include "World/MapInfra/w_MapHeaders.h"
 #include "Audio/DSPlaySound.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 
 using namespace SEASON4A;
 

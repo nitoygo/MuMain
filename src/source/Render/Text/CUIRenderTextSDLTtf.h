@@ -2,7 +2,7 @@
 
 #include "Render/Text/SdlTtfTextCache.h"
 #include "Render/Text/CUIRenderText.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 
 #include <string>
 

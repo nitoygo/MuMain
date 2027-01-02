@@ -7,7 +7,7 @@
 #include "UI/RmlBridge/RmlTooltip.h"
 #include "UI/RmlBridge/RmlTooltipPlacement.h"
 #include "UI/RmlBridge/RmlWorkspaceParticipant.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 
 #include <RmlUi/Core/ComputedValues.h>
 #include <RmlUi/Core/Context.h>

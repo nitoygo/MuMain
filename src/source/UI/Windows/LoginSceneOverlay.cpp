@@ -11,7 +11,7 @@
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
 #include "UI/RmlBridge/RmlThemedView.h"
 #include "UI/RmlBridge/RmlTheme.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 #include "App/Platform/Windows/Winmain.h" // g_hFont
 #include "Render/Text/CUIRenderText.h"
 

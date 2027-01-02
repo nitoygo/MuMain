@@ -12,7 +12,7 @@
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
 #include "UI/Placement/WindowPlacement.h"
 #include "UI/RmlBridge/RmlTheme.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 #include "UI/Dialogs/ConfirmRequest.h"
 #include "Network/Server/WSclient.h"
 #include "Core/Utilities/StringUtils.h"

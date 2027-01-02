@@ -30,7 +30,7 @@
 #include "UI/Inventory/InventoryCtrl.h"
 #include "UI/Core/WindowSystem.h"
 #include "GameLogic/Skills/SkillManager.h"
-#include "UI/Scaling/UITransform.h"
+#include "Core/Scaling/UITransform.h"
 #include "UI/Tooltip/LegacyTextListTooltip.h"
 
 #include "Core/Utilities/StringUtils.h"
